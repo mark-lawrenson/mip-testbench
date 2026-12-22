@@ -367,6 +367,16 @@ that point and enumerates each pentagon separately to prove the bound, while the
 LP relaxation scores 25% higher by taking half of every vertex. `light` and
 `gate` draw smaller versions; benchmark batteries keep their original mix.
 
+### Linearised products (`run products`)
+
+`run products` draws quadratic objectives in binaries, with each product as a
+column held by McCormick rows: sparse and dense graphs, missing products,
+products of three, and models that state only some of the rows. Half of the
+cases (`planted-products`) have a proven optimum at any size; the other half
+(`products`) have a feasible point. `products-t8` is the same at eight threads.
+A triangle cut derived from a row that is not in the model fails here, mostly
+with presolve off, since presolve fixes many columns that lack a row.
+
 ### Sanitizer builds (ASan and UBSan)
 
 ```sh

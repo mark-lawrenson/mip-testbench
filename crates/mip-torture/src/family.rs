@@ -185,7 +185,9 @@ pub const LP_FAMILIES: [(&str, Family); 4] = [
 /// `out-of-reach`, `far-sides`, `no-split`, `narrow-cut` and `short-day` are infeasible in three cases of
 /// four, and presolve does not show it. They are for the `infeasible` batteries: `FAMILIES` keeps the
 /// draws of the gates.
-pub const NAMED_FAMILIES: [(&str, Family); 26] = [
+/// `products` and `planted-products` are for the battery `products`: no other family has a column
+/// held by McCormick rows, and drawn with the rest they would move every seed of every gate.
+pub const NAMED_FAMILIES: [(&str, Family); 28] = [
     ("fine-scales", fine_scales),
     ("tolerance-edge", tolerance_edge),
     ("close-costs", close_costs),
@@ -212,6 +214,8 @@ pub const NAMED_FAMILIES: [(&str, Family); 26] = [
     ("no-split", no_split),
     ("narrow-cut", narrow_cut),
     ("short-day", one_machine::<true>),
+    ("products", products),
+    ("planted-products", planted_products),
 ];
 
 /// Models that few solvers read, for the battery `sets`: at most one of several columns, or two that are
@@ -1409,6 +1413,232 @@ fn cycle_cutoff(draw: &Draw) -> Result<Case, String> {
     let case = Case::certify("cycle-cutoff", model, Certificates::default())?;
     if case.facts.lower != Ext::PosInf {
         return Err("the cycle cutoff is not proven infeasible".into());
+    }
+    Ok(case)
+}
+
+/// Which McCormick rows of the products an instance states.
+#[derive(Clone, Copy, PartialEq)]
+enum Stated {
+    /// All three.
+    All,
+    /// Those that hold the product against its profit, as a modeller may write them.
+    Needed,
+    /// Any of the three, or none.
+    Any,
+}
+
+/// A column `y` for the product of the binaries `x_i` and `x_j`, which earns `profit`.
+struct Product {
+    pair: [usize; 2],
+    profit: i64,
+    /// Whether `y <= x_i`, `y <= x_j` and `x_i + x_j - y <= 1` are rows.
+    stated: [bool; 3],
+}
+
+impl Product {
+    fn draw(draw: &Draw, pair: [usize; 2], profit: i64, mixed: bool, stated: Stated) -> Product {
+        let stated = match if mixed { draw.pick(&[Stated::All, Stated::All, Stated::Needed, Stated::Any]) } else { stated } {
+            Stated::All => [true; 3],
+            Stated::Needed => [profit > 0, profit > 0, profit < 0],
+            Stated::Any => [draw.flag(), draw.flag(), draw.flag()],
+        };
+        Product { pair, profit, stated }
+    }
+
+    /// The most profitable value of `y` that its rows allow next to `x`. It is not
+    /// `x_i * x_j` where the row that would hold it there is not stated.
+    fn best(&self, x: &[bool]) -> bool {
+        let [i, j] = self.pair.map(|end| x[end]);
+        if self.profit > 0 {
+            (i || !self.stated[0]) && (j || !self.stated[1])
+        } else {
+            self.stated[2] && i && j
+        }
+    }
+
+    /// The rows stated, when `x` are the columns of the binaries and `y` that of the product.
+    fn rows(&self, x: &[usize], y: usize, rows: &mut Vec<Row>) {
+        let [i, j] = self.pair.map(|end| x[end]);
+        let all = [
+            (0, vec![(i, q(-1)), (y, q(1))]),
+            (0, vec![(j, q(-1)), (y, q(1))]),
+            (1, vec![(i.min(j), q(1)), (i.max(j), q(1)), (y, q(-1))]),
+        ];
+        for ((side, mut coefs), stated) in all.into_iter().zip(self.stated) {
+            if stated {
+                coefs.sort_by_key(|(col, _)| *col);
+                rows.push(row(rows.len(), Ext::NegInf, fin(q(side)), coefs));
+            }
+        }
+    }
+}
+
+fn stated(draw: &Draw) -> (bool, Stated) {
+    let kind = draw.int(0, 3);
+    (kind >= 2, if kind == 1 { Stated::Needed } else { Stated::All })
+}
+
+/// A column in [0, 1] that earns `profit`, whichever way the objective is written.
+fn earning(index: usize, integer: bool, sense: Sense, profit: i64) -> Col {
+    let cost = q(if sense == Sense::Max { profit } else { -profit });
+    Col { name: format!("x{index}"), lower: fin(q(0)), upper: fin(q(1)), integer, cost }
+}
+
+/// A quadratic program in binaries, linearised: each product that earns or costs something
+/// is a column held by McCormick rows. The graph of the products has two to twenty ends a
+/// binary, so it runs from a few paths to one in which most products lie on triangles. At
+/// times only some of the rows are stated, or a row limits how many binaries are chosen.
+/// Only a feasible point is known at the larger sizes.
+fn products(draw: &Draw) -> Result<Case, String> {
+    let count = draw.count(3, 8);
+    let sense = draw.pick(&[Sense::Max, Sense::Min]);
+    let whole = !draw.flag();
+    let (mixed, stated) = stated(draw);
+    let mut cols: Vec<Col> = (0..count).map(|index| earning(index, true, sense, draw.int(-9, 9))).collect();
+    let mut x: Vec<bool> = (0..count).map(|_| draw.flag()).collect();
+    let mut rows = Vec::new();
+    let mut pairs = std::collections::BTreeSet::new();
+    for _ in 0..count as i64 * draw.int(1, 10) {
+        let (i, j) = (draw.int(0, count as i64 - 1) as usize, draw.int(0, count as i64 - 1) as usize);
+        // A pair drawn twice, or a binary with itself, leaves one product fewer.
+        if i == j || !pairs.insert((i.min(j), i.max(j))) {
+            continue;
+        }
+        let product = Product::draw(draw, [i, j], draw.int(-9, 9), mixed, stated);
+        let y = cols.len();
+        product.rows(&(0..count).collect::<Vec<_>>(), y, &mut rows);
+        cols.push(earning(y, whole, sense, product.profit));
+        x.push(product.best(&x));
+    }
+    // Products of three, each a column below three binaries, so that it bounds three pairs.
+    for _ in 0..draw.count(0, 1) {
+        let mut ends = [0; 3].map(|_| draw.int(0, count as i64 - 1) as usize);
+        ends.sort_unstable();
+        if ends[0] == ends[1] || ends[1] == ends[2] {
+            continue;
+        }
+        let y = cols.len();
+        cols.push(earning(y, whole, sense, draw.int(-9, 9)));
+        for end in ends {
+            rows.push(row(rows.len(), Ext::NegInf, fin(q(0)), vec![(end, q(-1)), (y, q(1))]));
+        }
+        let sum = ends.iter().map(|end| (*end, q(1))).chain([(y, q(-1))]).collect();
+        rows.push(row(rows.len(), Ext::NegInf, fin(q(2)), sum));
+        x.push(ends.iter().all(|end| x[*end]));
+    }
+    if draw.int(0, 2) == 2 {
+        let chosen = x[..count].iter().filter(|x| **x).count() as i64;
+        let most = fin(q(chosen + draw.int(0, 2)));
+        rows.push(row(rows.len(), Ext::NegInf, most, (0..count).map(|col| (col, q(1))).collect()));
+    }
+    let point = x.into_iter().map(|x| q(x.into())).collect();
+    let instance = instance(sense, q(0), cols, rows);
+    Case::certify("products", instance, Certificates { point: Some(point), ..Certificates::default() })
+}
+
+/// The same kind of model with a proven optimum at any size. It is the sum of pieces of
+/// three to five binaries and at most ten columns, in which no product occurs twice. Each
+/// piece is a maximum cut, whose linear relaxation is best at one half with a gap wherever
+/// the piece has a triangle, and one of its binaries earns something more. A piece has its
+/// own copy of its binaries, and rows tie the copies of a binary together, so without these
+/// rows the pieces are solved by enumeration. The costs of each piece are rewritten so that
+/// one drawn choice of all binaries is best in every piece, and the ties do not cut the
+/// pieces' optima off. Once presolve has removed the copies the pieces are one graph, whose
+/// triangles also lie across pieces.
+fn planted_products(draw: &Draw) -> Result<Case, String> {
+    let count = draw.count(3, 4);
+    let sense = draw.pick(&[Sense::Max, Sense::Min]);
+    let (mixed, stated) = stated(draw);
+    let field = draw.pick(&[0, 2, 9]);
+    let target: Vec<bool> = (0..count).map(|_| draw.flag()).collect();
+    let (mut cols, mut rows, mut best): (Vec<Col>, Vec<Row>, Vec<Q>) = Default::default();
+    let mut first: Vec<Option<usize>> = vec![None; count];
+    let mut ties = Vec::new();
+    let mut pairs = std::collections::BTreeSet::new();
+    for _ in 0..draw.count(1, 6) {
+        let mut others: Vec<usize> = (0..count).collect();
+        let ends: Vec<usize> = (0..draw.int(3, 5).min(count as i64))
+            .map(|_| others.swap_remove(draw.int(0, others.len() as i64 - 1) as usize))
+            .collect();
+        let mut profits = vec![0; ends.len()];
+        profits[0] = draw.int(-field, field);
+        let mut earned = Vec::new();
+        for j in 1..ends.len() {
+            for i in 0..j {
+                let pair = (ends[i].min(ends[j]), ends[i].max(ends[j]));
+                // One product in six is missing, and so are those of an earlier piece.
+                if ends.len() + earned.len() < 10 && draw.int(0, 5) < 5 && pairs.insert(pair) {
+                    let weight = draw.int(0, 9);
+                    profits[i] += weight;
+                    profits[j] += weight;
+                    earned.push(([i, j], -2 * weight));
+                }
+            }
+        }
+        if earned.is_empty() && !cols.is_empty() {
+            continue;
+        }
+        let choices = || (0..1usize << ends.len()).map(|choice| (0..ends.len()).map(|end| choice >> end & 1 == 1).collect());
+        let chosen =
+            |profits: &[i64], x: &[bool]| profits.iter().zip(x).filter(|(_, x)| **x).map(|(profit, _)| profit).sum::<i64>();
+        let both = |x: &[bool]| earned.iter().filter(|([i, j], _)| x[*i] && x[*j]).map(|(_, profit)| profit).sum::<i64>();
+        let goal: Vec<bool> = ends.iter().map(|end| target[*end]).collect();
+        // Where the best choice differs from the drawn one, count the binary from the other
+        // side: x x' becomes x' - x x'. The gap of the linear relaxation stays as it was.
+        let best_choice: Vec<bool> = choices().max_by_key(|x: &Vec<bool>| chosen(&profits, x) + both(x)).unwrap_or_default();
+        for end in (0..ends.len()).filter(|end| best_choice[*end] != goal[*end]) {
+            profits[end] = -profits[end];
+            for ([i, j], profit) in earned.iter_mut().filter(|(pair, _)| pair.contains(&end)) {
+                profits[if *i == end { *j } else { *i }] += *profit;
+                *profit = -*profit;
+            }
+        }
+        let part: Vec<Product> =
+            earned.into_iter().map(|(pair, profit)| Product::draw(draw, pair, profit, mixed, stated)).collect();
+        // A product that its rows do not hold may favour another choice. The least push on the
+        // binaries that makes the drawn one best again.
+        let value =
+            |x: &[bool]| chosen(&profits, x) + part.iter().filter(|part| part.best(x)).map(|part| part.profit).sum::<i64>();
+        let mut push = 0;
+        for x in choices() {
+            let away = x.iter().zip(&goal).filter(|(x, goal)| x != goal).count() as i64;
+            while value(&x) - value(&goal) > push * away {
+                push += 1;
+            }
+        }
+        for (profit, goal) in profits.iter_mut().zip(&goal) {
+            *profit += if *goal { push } else { -push };
+        }
+        let place: Vec<usize> = (cols.len()..cols.len() + ends.len()).collect();
+        for (slot, end) in ends.iter().enumerate() {
+            match first[*end] {
+                Some(col) => ties.push((col, place[slot])),
+                None => first[*end] = Some(place[slot]),
+            }
+            cols.push(earning(place[slot], true, sense, profits[slot]));
+            best.push(q(goal[slot].into()));
+        }
+        for product in &part {
+            product.rows(&place, cols.len(), &mut rows);
+            cols.push(earning(cols.len(), true, sense, product.profit));
+            best.push(q(product.best(&goal).into()));
+        }
+    }
+    let mut relaxed = vec![false; rows.len()];
+    for (col, copy) in ties {
+        rows.push(row(rows.len(), fin(q(0)), fin(q(0)), vec![(col, q(1)), (copy, q(-1))]));
+    }
+    for _ in 0..draw.int(0, 2) {
+        let coefs = coefficients(draw, cols.len());
+        let (lower, upper) = sides(draw, &activity(&coefs, &best));
+        rows.push(row(rows.len(), lower, upper, coefs));
+    }
+    relaxed.resize(rows.len(), true);
+    let certificates = Certificates { point: Some(best), relaxed: Some(relaxed), ..Certificates::default() };
+    let case = Case::certify("planted-products", instance(sense, q(0), cols, rows), certificates)?;
+    if case.facts.lower != case.facts.upper {
+        return Err("the pieces do not prove their optimum".into());
     }
     Ok(case)
 }
@@ -3074,7 +3304,7 @@ mod tests {
         let (lower, upper) = (&case.facts.lower, &case.facts.upper);
         match case.family.as_str() {
             "planted-optimum" | "blocks" | "odd-cycles" | "cumulative" | "fine-scales" | "wide-range" | "widest-range"
-            | "near-multiple" | "tiny-term" | "stray-entries" | "merged-columns" => {
+            | "near-multiple" | "tiny-term" | "stray-entries" | "merged-columns" | "planted-products" => {
                 assert!(lower == upper && lower.finite().is_some())
             }
             "farkas-infeasible" | "cycle-cutoff" => assert_eq!(lower, &Ext::PosInf),
@@ -3087,7 +3317,7 @@ mod tests {
             "planted-ray" => assert_eq!(upper, &Ext::NegInf),
             "planted-witness" | "knapsack" | "multi-knapsack" | "big-m" | "set-cover" | "close-costs" | "repeated-blocks"
             | "one-machine" | "tours" | "lights-out" | "kinds-in-bins" | "probed-link" | "long-chain" | "product-chain"
-            | "last-digits" => {
+            | "last-digits" | "products" => {
                 assert!(upper.finite().is_some())
             }
             "parity-rows" => {

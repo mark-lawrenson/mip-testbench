@@ -1,0 +1,16 @@
+# `products` at eight threads. Two jobs, so that the threads of a run are not starved into
+# the time limit.
+solvers = ["candidate-t8"]
+baseline = "highs-t8"
+# How often each of the two gives no answer, side by side in the summary.
+compare_answers = true
+jobs = 2
+families = ["planted-products", "products"]
+size = 5
+runs = [2, 3]
+seconds = 120
+cases_per_round = 100
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"

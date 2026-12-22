@@ -205,6 +205,8 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   `kinds-in-bins` draws items of a few kinds for bins, for a presolve that merges like
   columns, and is apart for the same two transforms;
   `lp-applications` and `ipx-applications` draw those linear programs at small sizes with proven answers, and gate nothing yet;
+  `products` and `products-t8` gate a change that reads McCormick rows, such as triangle
+  cuts, on linearised products of binaries, which no other battery draws;
   `selftest-corpus/` is the one-file corpus of two trials.
 - `bank/<id>/`: one stored failure: `instance.mps`, `verdict.json`, `repro.sh`.
   `replay` gives the reference, the search and the baseline the limits of the battery
