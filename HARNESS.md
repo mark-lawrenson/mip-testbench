@@ -146,6 +146,12 @@ other large terms or larger. The family keeps that term at 0.01 to 10 times the 
 100 times upstream searches without end until the harness runs out of restarts. A model is
 drawn again if its best point misses a row by more than 5e-7 once doubles hold the numbers.
 
+Entries of at most 1e-9 in a MIP need care when a build is judged. 1.16.1 ignores them on loading, and the fork keeps
+them. With PRE-60 the first solve leaves out those of columns without a bound, and a second solve with all of them
+follows unless a limit ended the first. So one call can print two logs of a solve: read the last result, not the
+first. An exact judge can also call such a model infeasible where a point misses its rows by 1e-12, so hold the answer
+against 1.16.1 as well. If a limit ends the first solve, the dual bound belongs to the model without the entries.
+
 **`regressions`, `extremes-heavy` and `hunts` run in the background and do not block a freeze**
 (the owner's rule, 25 December 2026: only defects that real benchmark models can plausibly hit with
 default options and could invalidate the full Mittelmann-method run block a freeze; synthetic

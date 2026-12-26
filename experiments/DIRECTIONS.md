@@ -497,6 +497,7 @@ An entry looks like this:
 | [PRE-57](directions/presolve.md#pre-57--bounds-from-rows-give-a-continuous-column-the-rows-rounding-error--active) | Bounds from rows: give a continuous column the row's rounding error | Active | Opus 5.6 (T-01a2a1cf-d1ba), as the repair of false "Infeasible" answers |
 | [PRE-58](directions/presolve.md#pre-58--carry-the-rounding-of-each-row-side-through-presolve--unexplored) | Carry the rounding of each row side through presolve | Unexplored | Opus 5.6 (oracle thread), from a wrong answer among the generated models of LP-64 |
 | [PRE-59](directions/presolve.md#pre-59--give-implied-bounds-the-rounding-error-of-their-row-only-where-a-side-was-rounded--active) | Give implied bounds the rounding error of their row, only where a side was rounded | Active | Opus 5.6 (thread on simplex outside the node LP kernel), as the repair of three wrong answers |
+| [PRE-60](directions/presolve.md#pre-60--matrix-entries-that-sums-left-over-dont-decide-a-mip--active) | Matrix entries that sums left over don't decide a MIP | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of wrong "Optimal" answers |
 
 ## Conflict analysis
 
