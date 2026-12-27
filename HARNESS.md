@@ -644,7 +644,9 @@ With `MT_GUARD=N` in the environment a run is guarded, the same for every solver
 systemd scope of its own that holds its resident memory to N megabytes, instead of the limit `memory_mb`
 sets on its address space. A solver that reaches the cap is stopped (`incomplete.out-of-memory`), and so
 is one still running 10% after its time limit, or 5 seconds if that is more (`incomplete.stopped`). Both
-count as unsolved at the limit, and the run goes on; what such a solver had found is not judged. The `bench` line
+count as unsolved at the limit, and the run goes on; what such a solver had found is not judged. A worker
+keeps the memory of its last solve, so one that has held 1 GiB or more is started again once it has
+answered, before the other build solves. The `bench` line
 has the cap as `guard_mb`. `timing` lines have `peak_mb`, the most memory each solver's process has held
 since it started, and `stopped`, how long a stopped one had run. It needs a systemd user session (`XDG_RUNTIME_DIR`).
 
