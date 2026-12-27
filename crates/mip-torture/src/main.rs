@@ -49,7 +49,7 @@ const USAGE: &str =
     "usage: mip-torture run <battery> [--seed N] [--shard K] [--jobs J] [--seconds S] [--bank DIR] [--no-skips] [--sanitize] [--allow-unsandboxed]
        mip-torture bench <battery> [--seed N | --seed-from FILE] [--cases N | --sample N] [--seconds S] [--jobs J] [--shift SECONDS] [--diagnostics] [--track] [--first-by-name]
        mip-torture speedup [fast | long | t8 | wide | <battery>...] [--seed N | --seed-from FILE] [--jobs J] [--shift SECONDS]
-                           [--effect FRACTION --share FRACTION | --rounds N] [--panel]
+                           [--effect FRACTION --share FRACTION | --rounds N [--part guards|K | --from FILE,...]] [--panel]
        mip-torture work <experiment.toml> --rows FILE [--reuse FILE,...] [--jobs J]
        mip-torture screen <idea> --rows FILE [--reuse FILE,...] [--options K=V,...] [--env K=V,...] [--base-options K=V,...]
                           [--base-env K=V,...] [--line NAME=SHARE [--threads 8]] [--round N] [--jobs J]
@@ -1135,38 +1135,51 @@ fn benchmark(
         return Ok((true, Vec::new()));
     }
 
-    // Started once here only to learn what the corpus holds; the jobs start their own.
-    let mut corpus = corpus(&Engine::new(battery.clone(), &context.solvers, &context.sandbox)?);
-    let mut args: Vec<String> =
-        ["bench", name, "--seed", &seed.to_string(), "--seconds", &seconds.to_string()].map(String::from).to_vec();
-    if let Some(cases) = cases {
-        args.extend(["--cases".to_string(), cases.div_ceil(jobs).to_string()]);
-    }
-    if let Some((_, count)) = battery.sample {
-        corpus["sampled"] = json!(true);
-        args.extend(["--sample".to_string(), count.to_string()]);
-    }
-    let (held, _locks) = processors(jobs, each)?;
-    // The jobs take the files of a corpus from one queue: see `engine::Queue`.
-    let queue = std::env::temp_dir().join(format!("mip-torture-queue-{}-{seed:016x}", std::process::id()));
-    std::fs::create_dir_all(&queue).map_err(|error| format!("{}: {error}", queue.display()))?;
-    args.extend(["--queue".to_string(), queue.to_string_lossy().into_owned()]);
-    if track {
-        args.push("--track".to_string());
-    }
-    let started = Instant::now();
-    let reports = spawn_jobs(context, &args, jobs, &["timing"], &held, each as usize);
-    let _ = std::fs::remove_dir_all(&queue);
-    let timings: Vec<Value> = reports?.into_iter().flatten().collect();
+    let recorded = context.flags.get("from").map(|files| recorded(context, files, name, round, seed)).transpose()?;
+    let (timings, mut line) = match recorded {
+        Some(recorded) => recorded,
+        None => {
+            // Started once here only to learn what the corpus holds; the jobs start their own.
+            let mut corpus = corpus(&Engine::new(battery.clone(), &context.solvers, &context.sandbox)?);
+            let mut args: Vec<String> =
+                ["bench", name, "--seed", &seed.to_string(), "--seconds", &seconds.to_string()].map(String::from).to_vec();
+            if let Some(cases) = cases {
+                args.extend(["--cases".to_string(), cases.div_ceil(jobs).to_string()]);
+            }
+            if let Some((_, count)) = battery.sample {
+                corpus["sampled"] = json!(true);
+                args.extend(["--sample".to_string(), count.to_string()]);
+            }
+            let (held, _locks) = processors(jobs, each)?;
+            // The jobs take the files of a corpus from one queue: see `engine::Queue`.
+            let queue = std::env::temp_dir().join(format!("mip-torture-queue-{}-{seed:016x}", std::process::id()));
+            std::fs::create_dir_all(&queue).map_err(|error| format!("{}: {error}", queue.display()))?;
+            args.extend(["--queue".to_string(), queue.to_string_lossy().into_owned()]);
+            if track {
+                args.push("--track".to_string());
+            }
+            let started = Instant::now();
+            let reports = spawn_jobs(context, &args, jobs, &["timing"], &held, each as usize);
+            let _ = std::fs::remove_dir_all(&queue);
+            let timings: Vec<Value> = reports?.into_iter().flatten().collect();
+            let cases = timings.len();
+            if let Some((_, count)) = battery.sample {
+                if cases as u64 != count {
+                    return Err(format!("timed only {cases} of {count} sampled models"));
+                }
+            }
+            let line = json!({"event": "bench", "battery": name, "seed": seed, "round": round + 1, "jobs": jobs, "cases": cases,
+                      "seconds": (started.elapsed().as_secs_f64() * 10.0).round() / 10.0, "time_limit": battery.time_limit,
+                      "size": battery.size, "corpus": corpus, "candidate": context.candidate, "baseline": context.baseline,
+                      "profiles": {"candidate": context.profiles[0], "baseline": context.profiles[1]},
+                      "sandboxed": context.sandbox.enabled, "guard_mb": pool::guard()?,
+                      "held_on": held, "processors_per_job": each});
+            (timings, line)
+        }
+    };
     // The raw measurements come first, so that anyone can redo the arithmetic.
     for timing in &timings {
         println!("{timing}");
-    }
-    let cases = timings.len();
-    if let Some((_, count)) = battery.sample {
-        if cases as u64 != count {
-            return Err(format!("timed only {cases} of {count} sampled models"));
-        }
     }
     pool.extend(timings);
     let width = read.unwrap_or(bench::SURE);
@@ -1190,14 +1203,44 @@ fn benchmark(
     }
     let unblamed: Vec<&Value> = pool.iter().flat_map(|timing| timing["unblamed"].as_array().into_iter().flatten()).collect();
     clean &= unblamed.iter().all(|kind| !battery.fails(kind.as_str().unwrap_or_default()));
-    let line = json!({"event": "bench", "battery": name, "seed": seed, "round": round + 1, "jobs": jobs, "cases": cases, "ok": clean,
-                      "seconds": (started.elapsed().as_secs_f64() * 10.0).round() / 10.0, "time_limit": battery.time_limit,
-                      "size": battery.size, "corpus": corpus, "candidate": context.candidate, "baseline": context.baseline,
-                      "profiles": {"candidate": context.profiles[0], "baseline": context.profiles[1]},
-                      "sandboxed": context.sandbox.enabled, "guard_mb": pool::guard()?,
-                      "held_on": held, "processors_per_job": each});
+    line["ok"] = json!(clean);
     println!("{line}");
     Ok((clean, comparisons))
+}
+
+/// The timings of one round of a battery, and its `bench` line, from the outputs of earlier runs
+/// (`--from`): the parts of a verdict that was split over several machines (`--part`). They
+/// must be of the same workers and the same seed, and there must be just one such round.
+fn recorded(context: &Context, files: &str, name: &str, round: u64, seed: u64) -> Result<(Vec<Value>, Value), String> {
+    let mut found = Vec::new();
+    for file in files.split(',') {
+        let mut timings = Vec::new();
+        for line in read(Path::new(file))?.lines() {
+            let line: Value = serde_json::from_str(line).map_err(|error| format!("{file}: {error}"))?;
+            match line["event"].as_str() {
+                Some("timing") => timings.push(line),
+                Some("bench") => {
+                    let timings = std::mem::take(&mut timings);
+                    if line["battery"] != name || line["round"] != round + 1 {
+                        continue;
+                    }
+                    let ours = json!([seed, context.candidate, context.baseline, timings.len()]);
+                    if json!([line["seed"], line["candidate"], line["baseline"], line["cases"]]) != ours {
+                        return Err(format!(
+                            "{file}: round {} of {name} is of other workers, another seed or other cases",
+                            round + 1
+                        ));
+                    }
+                    found.push((timings, line));
+                }
+                _ => {}
+            }
+        }
+    }
+    match found.len() {
+        1 => Ok(found.remove(0)),
+        count => Err(format!("{count} recordings of round {} of {name}, not one", round + 1)),
+    }
 }
 
 /// The batteries of the fast mode: instances that take milliseconds to seconds.
@@ -1230,11 +1273,15 @@ const WIDE_T8: &str = "long-wide-t8";
 /// from the effect expected and the share of pairs in the bracket (`bench::FIXED`), and
 /// it is read once, after its last round. A battery that must only not be a slowdown is timed for one round.
 ///
+/// A verdict of `--rounds` can be split over machines that are alike. `--part guards` times the
+/// batteries that must only not be slower, and `--part K` round K of the others, on the texts that
+/// round has in one run. `--from` reads the outputs of all parts as if one run had timed them.
+///
 /// `--panel` also times the batteries that must show it on the tracking panel of
 /// `batteries/panel.toml`: the same neighbours every time, for a running tally. It
 /// decides nothing.
 fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), String>) -> Result<bool, String> {
-    let plan: Vec<(&str, bool)> = match names {
+    let mut plan: Vec<(&str, bool)> = match names {
         [] => FAST.iter().map(|name| (*name, false)).chain([(LONG, true)]).collect(),
         ["fast"] => FAST.iter().map(|name| (*name, true)).collect(),
         ["long"] => vec![(LONG, true)],
@@ -1290,7 +1337,27 @@ fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), St
     if seed == Panel::load()?.seed {
         return Err("that seed is the tracking panel's, and a verdict is never timed on the panel".into());
     }
-    looked()?;
+    let part = context.flags.get("part").map(String::as_str);
+    if part.is_some() && (fixed.is_none() || panel.is_some() || context.flags.contains_key("from")) {
+        return Err("--part needs --rounds, and goes with neither --panel nor --from".into());
+    }
+    let guards = part == Some("guards");
+    if let (Some(part), false) = (part, guards) {
+        let round = part.parse().ok().filter(|round| (1..=fixed.unwrap_or(0)).contains(round));
+        let round = round.ok_or("--part is guards or the number of a round")?;
+        looked()?;
+        let mut clean = true;
+        for (name, _) in plan.iter().filter(|(_, must_show)| *must_show) {
+            clean &= benchmark(context, name, seed, round - 1, None, false, &mut Vec::new())?.0;
+        }
+        return Ok(clean);
+    }
+    if guards {
+        plan.retain(|(_, must_show)| !must_show);
+    } else if !context.flags.contains_key("from") {
+        // Neither the guards nor a reading of recorded rounds opens a sealed model.
+        looked()?;
+    }
     let mut parts: Vec<bench::Part> = Vec::new();
     for (name, must_show) in &plan {
         if parts.last().is_some_and(|part| !part.passed()) {
@@ -1314,6 +1381,11 @@ fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), St
                 None => continue,
             }
         });
+    }
+    if guards {
+        let held = parts.len() == plan.len() && parts.iter().all(bench::Part::passed);
+        println!("{}", json!({"event": "guards", "held": held, "parts": bench::speedup(&parts)["parts"]}));
+        return Ok(held);
     }
     let mut line = bench::speedup(&parts);
     line["not_run"] = json!(plan[parts.len()..].iter().map(|(name, _)| name).collect::<Vec<_>>());

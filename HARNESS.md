@@ -494,6 +494,11 @@ answered, before the other build solves, and warmed up on two columns. The `benc
 has the cap as `guard_mb`. `timing` lines have `peak_mb`, the most memory each solver's process has held
 since it started, and `stopped`, how long a stopped one had run. It needs a systemd user session (`XDG_RUNTIME_DIR`).
 
+A verdict of `--rounds N` can be split over machines that are alike: `speedup wide --rounds N --part guards`
+on one, `--part K` for each round K on any, and then `--from` with all their outputs, which gives the lines one
+run would have given. Each round has the texts it has in one run. Run every part with the same workers
+at the same paths; `--from` refuses anything else, and a round that is missing or there twice.
+
 A `timing` line has `first`, the solver that went first. The two take turns, unless `bench` is given
 `--first-by-name`: then the seed and the name of the instance decide it. That is for a run of one file
 in each process, where the turns would always begin with the same solver.
