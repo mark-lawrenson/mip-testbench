@@ -9,7 +9,7 @@ use crate::exact::{self, Lp};
 use crate::family::{Draw, Family, FAMILIES, LP_FAMILIES, NAMED_FAMILIES};
 use crate::import;
 use crate::neighbour::{neighbour, repriced, spread, Change, NEIGHBOURS, REPRICED};
-use crate::pool::{Raw, Sandbox, Worker};
+use crate::pool::{self, Raw, Sandbox, Worker};
 use crate::protocol::{self, field, get, Fields};
 use crate::sealed::sealed;
 use crate::transform::{pull, push, scramble, Link, Mapped, Transform, TRANSFORMS};
@@ -35,6 +35,12 @@ pub const LOST_OPTIMUM: &str = "lost.optimum";
 pub const LOST_SLIGHTLY: &str = "lost.slightly";
 pub const TIME_EXCEEDED: &str = "limit.time-exceeded";
 pub const NO_ANSWER: &str = "incomplete.no-answer";
+/// In a guarded run (`pool::guard`) the solver reached the memory cap: no answer, and no crash.
+pub const OUT_OF_MEMORY: &str = "incomplete.out-of-memory";
+/// In a guarded run the solver was still running `OVERRUN` after its time limit, and was stopped.
+pub const STOPPED: &str = "incomplete.stopped";
+/// How long after its limit a guarded run stops a solve: this share of the limit, and at least these seconds.
+const OVERRUN: (f64, f64) = (0.1, 5.0);
 pub const MUST_SOLVE: &str = "incomplete.must-solve";
 pub const REFERENCE_UNAVAILABLE: &str = "reference.unavailable";
 pub const HARNESS_ERROR: &str = "harness.error";
@@ -460,6 +466,10 @@ pub struct Timed {
     pub kinds: Vec<&'static str>,
     /// The signal or exit code of a solver that died, and the end of what it wrote to stderr.
     pub died: Option<String>,
+    /// In a guarded run: the most memory its process has held since it started, and how
+    /// long it had run if it was stopped after its time limit.
+    pub peak_mb: Option<u64>,
+    pub stopped: Option<f64>,
 }
 
 impl Timed {
@@ -492,6 +502,8 @@ impl Timed {
             finish: None,
             kinds: Vec::new(),
             died: None,
+            peak_mb: None,
+            stopped: None,
         }
     }
 }
@@ -908,7 +920,11 @@ impl Engine {
             let options = self.options(solver, None);
             let (name, _, worker) = &mut self.solvers[solver];
             let warmed = worker.renew().and_then(|()| worker.solve(WARM, &options, Duration::from_secs(60)));
-            warmed.map_err(|error| format!("cannot start {name}: {error}"))?;
+            let warmed = warmed.map_err(|error| format!("cannot start {name}: {error}"))?;
+            // Without a systemd user session no worker of a guarded run starts, which is no crash of a solver.
+            if let (Raw::Died { stderr, .. }, true) = (&warmed, pool::guard()?.is_some()) {
+                return Err(format!("{name} died before its first model: {}", stderr.trim()));
+            }
         }
         Ok(())
     }
@@ -1782,7 +1798,11 @@ impl Engine {
         }
         // The limit the solver was actually given, which for a replay is the recorded one.
         let limit = get(&run.options, "time_limit").and_then(|text| text.parse::<f64>().ok()).unwrap_or(self.battery.time_limit);
-        let (latest, deadline) = self.patience(limit);
+        let guarded = pool::guard()?.is_some();
+        let (latest, deadline) = match guarded {
+            true => (f64::INFINITY, Duration::from_secs_f64(limit + (OVERRUN.0 * limit).max(OVERRUN.1))),
+            false => self.patience(limit),
+        };
         // An intermittent crash is given several chances to show itself while it is being shrunk.
         let attempts = if self.target == Some(CRASH_SIGNAL) || self.target == Some(CRASH_EXIT) { 8 } else { 1 };
         let died = |signal: Option<i32>, code: Option<i32>, context: &str| match signal {
@@ -1797,6 +1817,7 @@ impl Engine {
                 (solver, _) => &mut self.solvers[solver].2,
             };
             let raw = worker.solve(&run.text, &run.options, deadline).map_err(|error| format!("cannot run a worker: {error}"))?;
+            let peak_mb = worker.peak_mb;
             self.stats.runs += 1;
             if let (Raw::Reply { fields, .. }, true, None) = (&raw, run.solver != BASELINE, self.target) {
                 self.stats.reach.count(fields);
@@ -1810,10 +1831,16 @@ impl Engine {
                 };
                 Timed { seconds, concluded: true, ..Timed::default() }
             });
+            self.clock.last_mut().expect("pushed above").peak_mb = peak_mb;
             outcome = match raw {
+                Raw::Hung { seconds } if guarded => {
+                    self.clock.last_mut().expect("pushed above").stopped = Some(seconds);
+                    return Ok((vec![finding(STOPPED, format!("stopped after {seconds:.1} s; the limit was {limit} s"))], None));
+                }
                 Raw::Hung { seconds } => {
                     (vec![finding(HANG, format!("no answer after {seconds:.1} s; the limit was {limit} s"))], None)
                 }
+                Raw::OutOfMemory => return Ok((vec![finding(OUT_OF_MEMORY, "the solver reached its memory cap".into())], None)),
                 Raw::Died { signal, code, stderr } => {
                     let context =
                         if stderr.trim().is_empty() { String::new() } else { format!("; stderr ends: {}", stderr.trim()) };

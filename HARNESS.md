@@ -720,6 +720,14 @@ target/release/mip-torture bench bench --diagnostics --jobs 1 --cases 500 --seed
 jq 'select(.event == "comparison") | {rounds, ratio, verdict, diagnostics}' comparison.jsonl
 ```
 
+With `MT_GUARD=N` in the environment a run is guarded, the same for every solver. Each worker runs in a
+systemd scope of its own that holds its resident memory to N megabytes, instead of the limit `memory_mb`
+sets on its address space. A solver that reaches the cap is stopped (`incomplete.out-of-memory`), and so
+is one still running 10% after its time limit, or 5 seconds if that is more (`incomplete.stopped`). Both
+count as unsolved at the limit, and the run goes on; what such a solver had found is not judged. The `bench` line
+has the cap as `guard_mb`. `timing` lines have `peak_mb`, the most memory each solver's process has held
+since it started, and `stopped`, how long a stopped one had run. It needs a systemd user session (`XDG_RUNTIME_DIR`).
+
 A `timing` line has `died`, the signal or exit code and the end of stderr, when a solver
 crashed on it. With `--diagnostics`, `timing` lines report `nodes`, `lp_iterations`, `ipm_iterations`,
 `crossover_iterations`, and an `answer` hash (status, objective, bound, point)

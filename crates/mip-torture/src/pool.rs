@@ -33,14 +33,26 @@ impl Sandbox {
         Command::new("bwrap").args(probe).args(["/usr/bin/true"]).output().is_ok_and(|output| output.status.success())
     }
 
-    fn command(&self, worker: &[String], scratch: &Path) -> Command {
-        let mut limit = format!("--as={}", self.memory_mb * 1024 * 1024);
+    /// With a `scope`, a name and a cap in megabytes, the worker runs in a systemd scope of
+    /// its own that holds its resident memory to the cap, instead of its address space.
+    fn command(&self, worker: &[String], scratch: &Path, scope: Option<(&str, u64)>) -> Command {
+        let mut limit = match scope {
+            Some(_) => "--as=unlimited".into(),
+            None => format!("--as={}", self.memory_mb * 1024 * 1024),
+        };
+        let start = |program: &str| {
+            let Some((name, cap)) = scope else { return Command::new(program) };
+            let mut command = Command::new("systemd-run");
+            command.args(["--user", "--scope", "--quiet", "--unit", name, "-p", &format!("MemoryMax={cap}M")]);
+            command.args(["-p", "MemorySwapMax=0", "-p", "OOMPolicy=kill", "--", program]);
+            command
+        };
         if !self.enabled {
-            let mut command = Command::new("prlimit");
+            let mut command = start("prlimit");
             command.arg(limit).arg("--").args(worker).current_dir(scratch);
             return command;
         }
-        let mut command = Command::new("bwrap");
+        let mut command = start("bwrap");
         command.args(["--unshare-all", "--die-with-parent", "--new-session", "--clearenv"]);
         command.args(["--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp"]);
         let system = ["/usr", "/lib", "/lib64", "/bin"].map(PathBuf::from);
@@ -74,6 +86,8 @@ pub enum Raw {
         code: Option<i32>,
         stderr: String,
     },
+    /// The worker reached the memory cap of a guarded run and was stopped for it.
+    OutOfMemory,
     /// No reply by the deadline; the worker was stopped.
     Hung {
         seconds: f64,
@@ -90,6 +104,10 @@ pub struct Worker {
     serial: u64,
     dead: bool,
     pub respawns: u64,
+    /// The systemd scope of the process, in a guarded run.
+    scope: Option<String>,
+    /// The most memory the process has held since it started, as of its last request.
+    pub peak_mb: Option<u64>,
 }
 
 // Per worker, including shrinking. A solver can answer some requests between crashes.
@@ -98,10 +116,25 @@ const MODEL_FILE: &str = "case.mps";
 const STDERR_FILE: &str = "stderr.log";
 static SCRATCH_SERIAL: AtomicU64 = AtomicU64::new(0);
 
-fn start(command: &[String], sandbox: &Sandbox, scratch: &Path) -> io::Result<(Child, ChildStdin, Receiver<String>)> {
+type Started = (Child, ChildStdin, Receiver<String>, Option<String>);
+
+/// `$MT_GUARD`: the cap on the memory of each worker of a guarded run, in megabytes. Such a run
+/// also stops each solve soon after its time limit (`engine::OVERRUN`), and neither counts as a crash.
+pub fn guard() -> Result<Option<u64>, String> {
+    let Some(text) = std::env::var_os("MT_GUARD") else { return Ok(None) };
+    let cap = text.to_str().and_then(|text| text.parse().ok()).filter(|cap| *cap > 0);
+    cap.map(Some).ok_or_else(|| format!("MT_GUARD is {text:?}, not a number of megabytes"))
+}
+
+fn start(command: &[String], sandbox: &Sandbox, scratch: &Path) -> io::Result<Started> {
     let stderr = File::create(scratch.join(STDERR_FILE))?;
-    let mut child =
-        sandbox.command(command, scratch).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::from(stderr)).spawn()?;
+    let cap = guard().map_err(io::Error::other)?;
+    let scope = cap.map(|_| {
+        let serial = SCRATCH_SERIAL.fetch_add(1, Ordering::Relaxed);
+        format!("mip-torture-{}-{serial}.scope", std::process::id())
+    });
+    let mut command = sandbox.command(command, scratch, scope.as_deref().zip(cap));
+    let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::from(stderr)).spawn()?;
     let stdin = child.stdin.take().ok_or_else(|| io::Error::other("worker has no stdin"))?;
     let stdout = child.stdout.take().ok_or_else(|| io::Error::other("worker has no stdout"))?;
     let (sender, lines) = mpsc::channel();
@@ -112,7 +145,29 @@ fn start(command: &[String], sandbox: &Sandbox, scratch: &Path) -> io::Result<(C
             }
         }
     });
-    Ok((child, stdin, lines))
+    Ok((child, stdin, lines, scope))
+}
+
+/// What systemd says of a scope whose processes have died: whether its cap killed them, and
+/// the most memory they held. It can take a moment to notice.
+fn out_of_memory(scope: &str) -> io::Result<(bool, Option<u64>)> {
+    let ask = |args: &[&str]| Command::new("systemctl").arg("--user").args(args).arg(scope).output();
+    for _ in 0..100 {
+        let output = ask(&["show", "-p", "Result", "-p", "ActiveState", "-p", "MemoryPeak"])?;
+        let text = String::from_utf8_lossy(&output.stdout);
+        let value = |key: &str| text.lines().find_map(|line| line.strip_prefix(key)?.strip_prefix('='));
+        if value("Result") == Some("oom-kill") {
+            let peak = value("MemoryPeak").and_then(|bytes| bytes.parse::<u64>().ok()).map(|bytes| bytes >> 20);
+            ask(&["reset-failed"])?;
+            return Ok((true, peak));
+        }
+        if output.status.success() && matches!(value("ActiveState"), Some("inactive" | "failed")) {
+            return Ok((false, None));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    // Unknown, so it stays a crash. Ending the whole run for it would cost more.
+    Ok((false, None))
 }
 
 impl Worker {
@@ -121,7 +176,7 @@ impl Worker {
         let serial = SCRATCH_SERIAL.fetch_add(1, Ordering::Relaxed);
         let scratch = root.join(format!("mip-torture-{}-{serial}", std::process::id()));
         fs::create_dir_all(&scratch)?;
-        let (child, stdin, lines) = start(command, sandbox, &scratch)?;
+        let (child, stdin, lines, scope) = start(command, sandbox, &scratch)?;
         Ok(Worker {
             command: command.to_vec(),
             sandbox: sandbox.clone(),
@@ -132,6 +187,8 @@ impl Worker {
             serial: 0,
             dead: false,
             respawns: 0,
+            scope,
+            peak_mb: None,
         })
     }
 
@@ -146,13 +203,20 @@ impl Worker {
         }
         let _ = self.child.kill();
         let _ = self.child.wait();
-        let (child, stdin, lines) = start(&self.command, &self.sandbox, &self.scratch)?;
-        (self.child, self.stdin, self.lines) = (child, stdin, lines);
+        (self.child, self.stdin, self.lines, self.scope) = start(&self.command, &self.sandbox, &self.scratch)?;
         if self.dead {
             self.respawns += 1;
             self.dead = false;
         }
         Ok(())
+    }
+
+    fn read_peak(&self) -> Option<u64> {
+        self.scope.as_ref()?;
+        let cgroup = fs::read_to_string(format!("/proc/{}/cgroup", self.child.id())).ok()?;
+        let path = cgroup.lines().find_map(|line| line.strip_prefix("0::"))?;
+        let peak = fs::read_to_string(format!("/sys/fs/cgroup{path}/memory.peak")).ok()?;
+        Some(peak.trim().parse::<u64>().ok()? >> 20)
     }
 
     /// Sends one instance and waits for the reply, at most until `deadline`. An error
@@ -175,18 +239,36 @@ impl Worker {
                 // Anything that is not the reply to this request is solver chatter.
                 Ok(line) => match Reply::parse(&line) {
                     Some(reply) if reply.id == id => {
+                        self.peak_mb = self.read_peak();
                         return Ok(Raw::Reply { fields: reply.fields, seconds: started.elapsed().as_secs_f64() });
                     }
                     _ => continue,
                 },
                 Err(RecvTimeoutError::Timeout) => {
+                    self.peak_mb = self.read_peak();
+                    let seconds = started.elapsed().as_secs_f64();
                     let _ = self.child.kill();
                     let _ = self.child.wait();
                     self.dead = true;
-                    return Ok(Raw::Hung { seconds: started.elapsed().as_secs_f64() });
+                    if self.scope.is_some() {
+                        // A guarded run stops solves as a matter of course: no limit on these restarts.
+                        self.dead = false;
+                        self.renew()?;
+                    }
+                    return Ok(Raw::Hung { seconds });
                 }
                 Err(RecvTimeoutError::Disconnected) => {
                     let status = self.child.wait()?;
+                    self.peak_mb = None;
+                    if let Some(scope) = &self.scope {
+                        let (killed, peak) = out_of_memory(scope)?;
+                        if killed {
+                            self.peak_mb = peak;
+                            // No crash, so it doesn't count towards the limit on restarts.
+                            self.renew()?;
+                            return Ok(Raw::OutOfMemory);
+                        }
+                    }
                     let log = fs::read(self.scratch.join(STDERR_FILE)).unwrap_or_default();
                     let stderr = String::from_utf8_lossy(&log[log.len().saturating_sub(2000)..]).into_owned();
                     let code = status.code();

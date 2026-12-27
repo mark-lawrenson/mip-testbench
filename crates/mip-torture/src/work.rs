@@ -27,7 +27,7 @@
 
 use crate::bench::{Finish, Finishes};
 use crate::case::Case;
-use crate::engine::{SolverSpec, CRASH_EXIT, CRASH_SIGNAL, HANG, NO_ANSWER};
+use crate::engine::{SolverSpec, CRASH_EXIT, CRASH_SIGNAL, HANG, NO_ANSWER, OUT_OF_MEMORY};
 use crate::neighbour::numbered;
 use crate::pool::{Raw, Sandbox, Worker};
 use crate::protocol::{self, field, get, Fields};
@@ -435,6 +435,10 @@ impl<'a> Bench<'a> {
             Raw::Reply { fields, seconds } => (fields, seconds),
             Raw::Hung { seconds } => {
                 (row["kinds"], row["seconds"], row["status"]) = (json!([HANG]), json!(seconds), json!("hung"));
+                return Ok(row);
+            }
+            Raw::OutOfMemory => {
+                (row["kinds"], row["status"]) = (json!([OUT_OF_MEMORY]), json!("out of memory"));
                 return Ok(row);
             }
             // `env` says so when it cannot start the worker, which is no crash of a solver.
