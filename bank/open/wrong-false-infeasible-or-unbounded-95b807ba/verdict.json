@@ -1,0 +1,30 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 10,
+  "detail": "claims infeasible or unbounded, but -17141130437473637000000000000 <= z* <= -17141130437473637000000000000 is proven",
+  "family": "judge:tinyu1500036913",
+  "harness": "0.1.0",
+  "id": "wrong-false-infeasible-or-unbounded-95b807ba",
+  "kind": "wrong.false-infeasible-or-unbounded",
+  "options": {
+    "abs_gap": "0",
+    "presolve": "on",
+    "rel_gap": "0",
+    "threads": "1",
+    "time_limit": "60"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-false-infeasible-or-unbounded-95b807ba",
+  "rows": 5,
+  "solver": "candidate",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

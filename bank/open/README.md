@@ -242,3 +242,15 @@ They wait until after the freeze (the coordinator, 2026-12-26), and LP-106 has t
 
 `bank/open/wrong-false-optimal-ae9436d3` is the drawn LP `3-3786`, with a wrong answer that 1.16.1 shares: -7215779, and the optimum is
 -8434194. It belongs to LP-106. On the 43,000 LPs at default options the fork has 58 false "Optimal" and 1.16.1 has 48.
+
+`bank/open/wrong-false-infeasible-or-unbounded-95b807ba` is a known fault that doesn't block the freeze (the stand-in
+coordinator, 2026-12-27), because 1.16.1 is wrong on the same text. It is `tinyu` 1500036913 of the freeze hunt, with
+10 columns, 5 rows and coefficients down to 5.2e-14. The optimum is -1.714e28. The head t39b (`a62256058` with the node
+LP kernel on, `f20d4ff91` off) finds that value and still ends "Primal infeasible or unbounded", with 1, 2 and 8 threads,
+at five of five seeds at zero gaps and at default options. 1.16.1 says "Infeasible" in the same runs.
+The first commit with this answer is `3eb43f293`, "MIP: a MIP can have a ray where that of its LP misses a row". Its
+parent `9532a3e21` ends "Unknown", which is no wrong answer, and so does the older head n19 (`c561f5361`). So the commit
+turned a lost answer into a wrong one.
+A lead that isn't traced in the code: the direction `x0` = `x2` = 1, `x9` = 6.7e-14 / 9.2 gains 1 and meets every row
+except `r2`, which it misses by 3.8e-28. Whether this is the ray that the fork accepts isn't known. The hunt drew one
+such model in 587,718 on `a62256058`.
