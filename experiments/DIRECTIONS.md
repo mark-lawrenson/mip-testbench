@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 4 | 0 | 19 | 2 | 9 | 24 | 58 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 5 | 0 | 15 | 2 | 7 | 39 | 68 |
+| [Primal/LNS](#primallns) | 7 | 0 | 15 | 2 | 7 | 39 | 70 |
 | [Structural](#structural) | 2 | 0 | 6 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 32 | 0 | 110 | 13 | 95 | 318 | 568 |
+| All | 34 | 0 | 110 | 13 | 95 | 318 | 570 |
 
 ## Tree size
 
@@ -632,6 +632,8 @@ An entry looks like this:
 | [HEUR-67](directions/primal-lns.md#heur-67--lane-boxes-a-row-rules-out-four-columns-at-a-time--active) | Lane boxes: a row rules out four columns at a time | Active | Opus 5.6 (thread on C++ performance), after a profile of the batch with HEUR-65: lanes take 10.3% of wall on the 19 long files, and `propagateRow` alone 17% on uccase8 |
 | [HEUR-68](directions/primal-lns.md#heur-68--one-lp-near-the-incumbent-chooses-the-columns-that-a-sub-mip-leaves-free--parked) | One LP near the incumbent chooses the columns that a sub-MIP leaves free | Parked | Opus 5.6 (thread on good solutions fast), after LB-RELAX (Huang and others, 2023) |
 | [HEUR-69](directions/primal-lns.md#heur-69--slope-scaling-before-the-repair-chains-on-fixed-charge-models--parked) | Slope scaling before the repair chains on fixed-charge models | Parked | Opus 5.6 (local search review), after Kim and Pardalos (1999) |
+| [HEUR-70](directions/primal-lns.md#heur-70--repair-chains-on-the-original-model-chosen-where-they-gain-more-than-dives--active) | Repair chains on the original model, chosen where they gain more than dives | Active | Opus 5.6 (local search review), after Blaise, Artigues and Benoist (2020); the switch by the owner |
+| [HEUR-71](directions/primal-lns.md#heur-71--lanes-dive-for-a-first-solution-while-there-is-none--active) | Lanes dive for a first solution while there is none | Active | Opus 5.6 (thread "good solutions fast") |
 
 ## Structural
 
