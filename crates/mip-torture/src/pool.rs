@@ -103,6 +103,8 @@ pub struct Worker {
     lines: Receiver<String>,
     serial: u64,
     dead: bool,
+    /// Whether the process has solved nothing yet: its first answer waits for it to start.
+    pub cold: bool,
     pub respawns: u64,
     /// The systemd scope of the process, in a guarded run.
     scope: Option<String>,
@@ -189,6 +191,7 @@ impl Worker {
             lines,
             serial: 0,
             dead: false,
+            cold: true,
             respawns: 0,
             scope,
             peak_mb: None,
@@ -216,6 +219,7 @@ impl Worker {
             std::thread::sleep(Duration::from_millis(50));
         }
         (self.child, self.stdin, self.lines, self.scope) = start(&self.command, &self.sandbox, &self.scratch)?;
+        self.cold = true;
         if self.dead {
             self.respawns += 1;
             self.dead = false;
@@ -243,6 +247,7 @@ impl Worker {
         if self.dead {
             self.renew()?;
         }
+        self.cold = false;
         fs::write(self.scratch.join(MODEL_FILE), mps)?;
         self.serial += 1;
         let id = self.serial.to_string();

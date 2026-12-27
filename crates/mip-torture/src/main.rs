@@ -47,7 +47,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const USAGE: &str =
     "usage: mip-torture run <battery> [--seed N] [--shard K] [--jobs J] [--seconds S] [--bank DIR] [--no-skips] [--sanitize] [--allow-unsandboxed]
-       mip-torture bench <battery> [--seed N | --seed-from FILE] [--cases N | --sample N] [--seconds S] [--jobs J] [--shift SECONDS] [--diagnostics] [--track]
+       mip-torture bench <battery> [--seed N | --seed-from FILE] [--cases N | --sample N] [--seconds S] [--jobs J] [--shift SECONDS] [--diagnostics] [--track] [--first-by-name]
        mip-torture speedup [fast | long | t8 | wide | <battery>...] [--seed N | --seed-from FILE] [--jobs J] [--shift SECONDS]
                            [--effect FRACTION --share FRACTION | --rounds N] [--panel]
        mip-torture work <experiment.toml> --rows FILE [--reuse FILE,...] [--jobs J]
@@ -301,9 +301,10 @@ fn command(args: &[String]) -> Result<bool, String> {
     let mut rest = args[1..].iter();
     while let Some(arg) = rest.next() {
         match arg.strip_prefix("--") {
-            Some(flag @ ("allow-unsandboxed" | "no-replay" | "no-skips" | "sanitize" | "diagnostics" | "panel" | "track")) => {
-                drop(flags.insert(flag.to_string(), String::new()))
-            }
+            Some(
+                flag @ ("allow-unsandboxed" | "no-replay" | "no-skips" | "sanitize" | "diagnostics" | "panel" | "track"
+                | "first-by-name"),
+            ) => drop(flags.insert(flag.to_string(), String::new())),
             Some(flag) => drop(flags.insert(flag.to_string(), rest.next().ok_or(USAGE)?.clone())),
             None => positional.push(arg.as_str()),
         }
@@ -735,7 +736,7 @@ fn spawn_jobs(
             None => Command::new(&exe),
         };
         command.args(args).args(["--job", &job.to_string(), "--of", &jobs.to_string(), "--jobs", "1"]);
-        for flag in ["allow-unsandboxed", "no-skips", "sanitize", "diagnostics"] {
+        for flag in ["allow-unsandboxed", "no-skips", "sanitize", "diagnostics", "first-by-name"] {
             if context.flags.contains_key(flag) {
                 command.arg(format!("--{flag}"));
             }
@@ -1073,6 +1074,7 @@ fn benchmark(
     let seconds = context.number("seconds")?.unwrap_or(battery.seconds);
     let cases = context.number("cases")?;
     let seed = if round == 0 { seed } else { mix(seed, [2, round, 0]) };
+    battery.first_by_name = context.flags.contains_key("first-by-name").then_some(seed);
     if let Some(count) = context.number("sample")? {
         if cases.is_some() || battery.corpus.is_none() || !battery.families.is_empty() || battery.passes != 1 {
             return Err("--sample requires a single-pass corpus benchmark without --cases".into());

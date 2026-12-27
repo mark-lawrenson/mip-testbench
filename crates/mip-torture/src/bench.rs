@@ -243,6 +243,7 @@ pub fn line(battery: &Battery, case: &Measured) -> Value {
         "rows": case.rows,
         "seconds": scored.iter().map(|(seconds, _)| *seconds).collect::<Vec<f64>>(),
         "states": scored.iter().map(|(_, state)| *state).collect::<Vec<&str>>(),
+        "first": battery.solvers.get(case.first),
         "kinds": case.runs.iter().map(|run| run.kinds.clone()).collect::<Vec<_>>(),
         "unblamed": case.unblamed,
         "skipped": case.skipped,
@@ -1014,6 +1015,7 @@ mod tests {
             cols: 1,
             rows: 1,
             runs,
+            first: 0,
             unblamed: Vec::new(),
             skipped: Vec::new(),
         };
