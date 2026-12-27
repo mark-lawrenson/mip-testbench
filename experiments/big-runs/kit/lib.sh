@@ -1,0 +1,11 @@
+# lib.sh: what both runs share. MT_GUARD: each solver process may hold 59,392 MB (58 GiB), and is stopped 10% after its time limit; the harness scores either as unsolved, for both builds.
+export MT_GUARD=59392 XDG_RUNTIME_DIR=/run/user/$(id -u)
+# ready DIR: waits for the time in START and for a HEAD that names a build in READY, then sets h and the workers. It never gives up: a head named late costs time, not the run.
+# sweep: deletes the working folders of benchmark processes that have ended, in /dev/shm, where a killed one leaves the text of its model. Prints how many models are still there, those of living processes too.
+sweep() { local d p; for d in /dev/shm/mip-torture-*-*; do [ -d "$d" ] || continue; p=${d#/dev/shm/mip-torture-}; p=${p%%-*}; case $(cat /proc/$p/comm 2>/dev/null) in mip*) ;; *) rm -rf "$d" ;; esac; done; find /dev/shm -path '*/mip-torture-*' -name '*.mps*' 2>/dev/null | wc -l; }
+ready() { local r t w=0; t=$(date -u -d "$(cat START)" +%s) || return 1; [ ! -s READY ] && return 1; systemctl --user reset-failed "mip-torture-*" 2>/dev/null; systemd-run --user --scope -q -p MemoryMax=${MT_GUARD}M -- true || { say "the guard can't start here"; return 1; }; while [ "$(date +%s)" -lt "$t" ]; do sleep 20; done
+  while :; do h=$(cat HEAD 2>/dev/null || true); r=$(grep "^$h " READY); [ ${#h} = 40 ] && [ -n "$r" ] && grep -q '  HEAD$' SHA256 && sha256sum -c --quiet SHA256 2>/dev/null && break; [ $w = 1 ] || { say "waiting: HEAD doesn't name a build of READY, or SHA256 has no sum of it"; w=1; }; sleep 20; done
+  . ./upstream.env; . ./$h.env; export MT_BASELINE MT_CANDIDATE; R=$r; }
+same() { set -- $R; [ "$2" = "$(sha256sum < "$MT_CANDIDATE" | cut -d' ' -f1)" ] && [ "$5" = "$(sha256sum < "$MT_BASELINE" | cut -d' ' -f1)" ] && [ "$3" = "$6" ] && { [ "${TEST:-0}" = 1 ] || [[ "$3" == best-* ]]; }; }
+harness() { [ -d mt ] || git clone -q https://github.com/mark-lawrenson/mip-torture mt || return 1; git -C mt fetch -q origin && git -C mt fetch -q "$PWD/guard.bundle" guard/memory && git -C mt checkout -q --detach "$HARNESS" && (cd mt && cargo build --locked --release --workspace > ../cargo.log 2>&1); }
+clean_harness() { [ "$(git -C mt rev-parse HEAD)" = "$HARNESS" ] && [ -z "$(git -C mt status --porcelain --untracked-files=no -- . ':!experiments/looks.jsonl')" ]; }

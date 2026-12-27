@@ -1,0 +1,7 @@
+#!/bin/bash
+# ship.sh [FROM] [TO...]: after sealed.sh prep on FROM (t1), copies the same `best` workers to every shard, by way of the orb, with READY and the env files. Each shard's READY is checked against the bytes that arrived.
+set -euo pipefail; F=${1:-t1}; shift || true; [ $# -gt 0 ] || set -- t1 b3 b4 b5; P=T-01a2a1cf-e2cb; t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+ssh $F "cd ~/$P/${SEALED:-sealed} && for e in upstream.env \$(awk '{print \$1\".env\"}' READY); do d=\$(dirname \$(sed 's/.*=//' \$e)); d=\${d#\$HOME/}; for f in highs-shim profile version upstream install/bin/highs; do [ ! -e ~/\$d/\$f ] || echo \$d/\$f; done; done | sort -u > ship.list && tar -czf - -C ~ -T ship.list" > $t/w.tgz
+scp -q $F:$P/${SEALED:-sealed}/READY $F:$P/${SEALED:-sealed}/'*.env' $t/
+for x in "$@"; do [ "$x" = $F ] || ssh $x "tar -xzf - -C ~" < $t/w.tgz; scp -q $t/READY $t/*.env $x:$P/${MITT:-mitt}/; [ "$x" = $F ] || [ -n "${MITT:-}" ] || scp -q $t/READY $t/*.env $x:$P/sealed/
+  ssh $x "cd $P/${MITT:-mitt} && . ./lib.sh && export TEST=${TEST:-0} && while read -r h rest; do . ./upstream.env; . ./\$h.env; R=\"\$h \$rest\"; same && echo \"$x: \${h:0:9} the same bytes\" || { echo \"$x: \${h:0:9} DIFFERS\"; exit 1; }; [[ \$(\$(dirname \$MT_CANDIDATE)/install/bin/highs --version) == *\${h:0:9}* ]] || { echo \"$x: wrong version\"; exit 1; }; done < READY; \$(dirname \$MT_BASELINE)/install/bin/highs --version | head -1"; done
