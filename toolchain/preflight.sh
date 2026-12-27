@@ -4,7 +4,7 @@
 #   toolchain/preflight.sh [--sums FILE] [--blas FILE] [--models FILE|DIRECTORY] [--reserved FILE] ... || exit 9
 #
 #   --sums      a manifest of `sha256sum`, checked in its own directory: the rule, scripts, builds and lists
-#               are the ones that were registered
+#               are the ones that were registered; a path69.py there must be toolchain/path69.py
 #   --blas      a HiPO binary, or a BLAS library: what it links can be called from several threads at once
 #   --models    a list of names, files or URLs, or a directory of .mps files: any run may use every one of them
 #               (`mip-torture permitted`), and none is reserved
@@ -24,8 +24,11 @@ fault() {
 names() { tr -s ' \t\r' '\n' | sed -E 's#.*/##; s/\.gz$//I; s/\.mps$//I; /^$/d' | tr '[:upper:]' '[:lower:]' | sort -u; }
 
 sums() {
-    local said
+    local said kit
     said=$(cd "$(dirname "$1")" && sha256sum --check --strict --quiet "$(basename "$1")" 2>&1) || fault "$1: ${said//$'\n'/; }"
+    # A kit's path69.py is the one in toolchain/, byte for byte: older copies exited 0 on a missing file or a failed run
+    kit=$(dirname "$1")/path69.py
+    [ ! -e "$kit" ] || cmp -s "$kit" "$(dirname "$0")/path69.py" || fault "$kit isn't $(dirname "$0")/path69.py: copy that one from mip-torture's toolchain/"
 }
 
 # Debian's serial OpenBLAS doesn't lock, so HiPO's parallel tree got corrupt factors from it. A threaded build
