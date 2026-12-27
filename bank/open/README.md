@@ -254,3 +254,16 @@ turned a lost answer into a wrong one.
 A lead that isn't traced in the code: the direction `x0` = `x2` = 1, `x9` = 6.7e-14 / 9.2 gains 1 and meets every row
 except `r2`, which it misses by 3.8e-28. Whether this is the ray that the fork accepts isn't known. The hunt drew one
 such model in 587,718 on `a62256058`.
+
+`bank/open/incomplete-must-solve-00a9c9f0` and `bank/open/incomplete-must-solve-8e11fc60` are lost answers of the fork at
+default options, and they don't block the freeze (the stand-in coordinator, 2026-12-27). `strays` drew them at seeds
+26122700161 and 26122700172. Both have 13 columns and matrix values of 7e-13 and less among values of ordinary size.
+1.16.1 answers both. t39 (`09f0ac6e5`, the solver code of `a62256058`), t38, t36, t31, t26 and `1cde8635b` don't. Older heads
+weren't run. In both, HiGHS prints "Failed to solve node with all integer columns fixed", and the cause isn't traced.
+
+- `00a9c9f0`: the optimum by 1.16.1 is -867.61. At default options t39 has that point and a dual bound of -871.47, and
+  stops at the time limit: 10 seconds at seed 0 and 2 seconds at seeds 0 to 2. t26 and `1cde8635b` stop at a worse
+  point, -861.91.
+- `8e11fc60`: a maximisation with the optimum 86.01 by 1.16.1. At default options t39 has that point at seeds 0 to 2 and
+  ends "Unknown" with a dual bound of 5064.87. With the stored options, presolve off and gaps of zero, it has no answer
+  at ten of ten seeds, where 1.16.1 says "optimal" at all ten.
