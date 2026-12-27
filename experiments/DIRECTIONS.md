@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 4 | 0 | 12 | 3 | 6 | 59 | 84 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
-| [LP kernel](#lp-kernel) | 9 | 0 | 15 | 3 | 18 | 61 | 106 |
-| [Cuts](#cuts) | 2 | 0 | 13 | 1 | 10 | 51 | 77 |
-| [Presolve](#presolve) | 4 | 0 | 19 | 2 | 11 | 24 | 60 |
+| [LP kernel](#lp-kernel) | 9 | 0 | 16 | 3 | 18 | 61 | 107 |
+| [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
+| [Presolve](#presolve) | 6 | 1 | 18 | 2 | 11 | 24 | 62 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 7 | 0 | 15 | 2 | 7 | 39 | 70 |
+| [Primal/LNS](#primallns) | 7 | 0 | 16 | 2 | 7 | 39 | 71 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 33 | 0 | 110 | 14 | 98 | 318 | 573 |
+| All | 37 | 1 | 111 | 14 | 98 | 318 | 579 |
 
 ## Tree size
 
@@ -352,6 +352,7 @@ An entry looks like this:
 | [LP-105](directions/lp-kernel.md#lp-105--the-node-lp-kernel-updates-four-positions-at-a-time-after-a-pivot-on-the-same-path--active) | The node LP kernel updates four positions at a time after a pivot, on the same path | Active | Opus 5.6 (thread on C++ performance), after a profile of n47 |
 | [LP-106](directions/lp-kernel.md#lp-106--an-optimal-lp-misses-a-row-by-far-more-than-highs-reports--unexplored) | An "Optimal" LP misses a row by far more than HiGHS reports | Unexplored | Opus 5.6 (T-01a2a1b4), from the review of the rebased LP-65, on a question of the coordinator |
 | [LP-107](directions/lp-kernel.md#lp-107--cheaper-ratio-tests-refactorisations-and-scaling-in-the-node-lp-kernel-on-the-same-path--active) | Cheaper ratio tests, refactorisations and scaling in the node LP kernel, on the same path | Active | Opus 5.6 (next-wave node LP kernel thread), after a profile of the kernel by source line |
+| [LP-109](directions/lp-kernel.md#lp-109--keep-the-edge-weights-of-a-large-basis-when-cut-rows-come-and-go--parked) | Keep the edge weights of a large basis when cut rows come and go | Parked | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: in 14 runs without a node before 1,800 s, LP iterations don't explain 26,009 of the 32,153 seconds of cut rounds |
 | [LP-110](directions/lp-kernel.md#lp-110--the-primal-clean-up-ends-when-only-rounding-is-left-in-the-duals--unexplored) | The primal clean-up ends when only rounding is left in the duals | Unexplored | Opus 5.6 (T-01a2a528), from a stall on cdma that T-01a2b53e found |
 
 ## Cuts
@@ -435,6 +436,8 @@ An entry looks like this:
 | [CUT-77](directions/cuts.md#cut-77--screen-a-base-row-and-its-negation-in-one-pass--killed) | Screen a base row and its negation in one pass | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), which wrote it |
 | [CUT-78](directions/cuts.md#cut-78--give-up-a-scale-of-the-cmir-search-once-it-cant-beat-the-best-one--killed) | Give up a scale of the cMIR search once it can't beat the best one | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), which wrote it |
 | [CUT-79](directions/cuts.md#cut-79--subtour-rows-over-sets-of-places-from-order-times-with-big-m--active) | Subtour rows over sets of places, from order times with big-M | Active | Opus 5.6 (hard-model thread), from kind 1 of CUT-73 |
+| [CUT-80](directions/cuts.md#cut-80--give-up-a-separator-row-that-is-certain-to-be-too-long-before-adding-it-up-same-path--active) | Give up a separator row that is certain to be too long before adding it up, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile of the roots of ds, ivu52 and minutedispatchstrategy |
+| [CUT-81](directions/cuts.md#cut-81--cut-selection-compares-a-candidate-only-with-chosen-cuts-that-share-a-column-same-path--active) | Cut selection compares a candidate only with chosen cuts that share a column, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from PRE-61's table of stretches in which a solve reads no clock |
 
 ## Presolve
 
@@ -459,7 +462,7 @@ An entry looks like this:
 | [PRE-17](directions/presolve.md#pre-17--presolve-again-at-subtree-entry--killed) | Presolve again at subtree entry | Killed | not recorded |
 | [PRE-18](directions/presolve.md#pre-18--two-row-bound-strengthening-in-presolve--killed) | Two-row bound strengthening in presolve | Killed | not recorded |
 | [PRE-19](directions/presolve.md#pre-19--copy-scips-presolve--killed) | Copy SCIP's presolve | Killed | not recorded |
-| [PRE-20](directions/presolve.md#pre-20--split-the-model-into-connected-components--parked) | Split the model into connected components | Parked | Neon |
+| [PRE-20](directions/presolve.md#pre-20--split-the-model-into-connected-components--reopened) | Split the model into connected components | Reopened | Neon; built by Opus 5.6 (thread on last ideas for models that time out) |
 | [PRE-21](directions/presolve.md#pre-21--clique-aware-row-activities--killed) | Clique-aware row activities | Killed | Neon |
 | [PRE-22](directions/presolve.md#pre-22--implied-integrality-from-network-structure--killed) | Implied integrality from network structure | Killed | Opus 5.6 (speedup oracle) |
 | [PRE-23](directions/presolve.md#pre-23--pass-local-continuous-fixings-to-the-node-lp--killed) | Pass local continuous fixings to the node LP | Killed | Astra 6.3 (performance oracle) |
@@ -500,6 +503,8 @@ An entry looks like this:
 | [PRE-59](directions/presolve.md#pre-59--give-implied-bounds-the-rounding-error-of-their-row-only-where-a-side-was-rounded--landed) | Give implied bounds the rounding error of their row, only where a side was rounded | Landed | Opus 5.6 (thread on simplex outside the node LP kernel), as the repair of three wrong answers |
 | [PRE-60](directions/presolve.md#pre-60--matrix-entries-that-sums-left-over-dont-decide-a-mip--active) | Matrix entries that sums left over don't decide a MIP | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of wrong "Optimal" answers at default options |
 | [PRE-61](directions/presolve.md#pre-61--a-solve-reads-no-clock-for-long-stretches--active) | A solve reads no clock for long stretches | Active | Opus 5.6 (oracle thread), after neos-5018451-chiese ran past its limit. The dive of (4) was found twice, as TREE-72 and by T-01a2a5a4-3e73 on strayfree2340 |
+| [PRE-62](directions/presolve.md#pre-62--a-changed-column-is-walked-only-if-it-may-be-in-a-checked-equation-same-path--active) | A changed column is walked only if it may be in a checked equation, same path | Active | Franz Wesselmann, upstream pull request 3860, merged after 1.16.1; ported by Opus 5.6 (thread on last ideas for models that time out) |
+| [PRE-63](directions/presolve.md#pre-63--find-the-cliques-on-the-edge-of-a-set-of-two-by-that-edge-same-path--active) | Find the cliques on the edge of a set of two by that edge, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile of the presolve of neos-5129192-manaia |
 
 ## Conflict analysis
 
@@ -579,7 +584,7 @@ An entry looks like this:
 | [HEUR-10](directions/primal-lns.md#heur-10--feasibility-jump-and-the-feasibility-pump-stop-at-the-time-limit--landed) | Feasibility Jump and the feasibility pump stop at the time limit | Landed | Opus 5.5 (time-limit worker) |
 | [HEUR-11](directions/primal-lns.md#heur-11--limit-how-many-workers-run-rins-at-once--killed) | Limit how many workers run RINS at once | Killed | Neon (algorithm briefs) |
 | [HEUR-12](directions/primal-lns.md#heur-12--proximity-search-and-local-branching-at-the-root--killed) | Proximity search and local branching at the root | Killed | Fable 5.2 (combinations and repairs oracle) as brief 15; Neon again as N9 |
-| [HEUR-13](directions/primal-lns.md#heur-13--no-analytic-centre-inside-sub-mips--killed) | No analytic centre inside sub-MIPs | Killed | Opus 5.5 (Track 1 worker) |
+| [HEUR-13](directions/primal-lns.md#heur-13--no-analytic-centre-inside-sub-mips--parked) | No analytic centre inside sub-MIPs | Parked | Opus 5.5 (Track 1 worker) |
 | [HEUR-14](directions/primal-lns.md#heur-14--lns-jobs-on-idle-cores-beside-the-tree-search--killed) | LNS jobs on idle cores beside the tree search | Killed | not recorded |
 | [HEUR-15](directions/primal-lns.md#heur-15--chain-root-heuristics-past-the-effort-gate--killed) | Chain root heuristics past the effort gate | Killed | Fable 5.2 (combinations and repairs oracle) |
 | [HEUR-16](directions/primal-lns.md#heur-16--raise-heuristic-effort-from-005-to-04--killed) | Raise heuristic effort from 0.05 to 0.4 | Killed | Fable 5.2 (combinations and repairs oracle) as the free-effort curve |
@@ -637,6 +642,7 @@ An entry looks like this:
 | [HEUR-69](directions/primal-lns.md#heur-69--slope-scaling-before-the-repair-chains-on-fixed-charge-models--parked) | Slope scaling before the repair chains on fixed-charge models | Parked | Opus 5.6 (local search review), after Kim and Pardalos (1999) |
 | [HEUR-70](directions/primal-lns.md#heur-70--repair-chains-on-the-original-model-chosen-where-they-gain-more-than-dives--active) | Repair chains on the original model, chosen where they gain more than dives | Active | Opus 5.6 (local search review), after Blaise, Artigues and Benoist (2020); the switch by the owner |
 | [HEUR-71](directions/primal-lns.md#heur-71--lanes-dive-for-a-first-solution-while-there-is-none--active) | Lanes dive for a first solution while there is none | Active | Opus 5.6 (thread "good solutions fast") |
+| [HEUR-72](directions/primal-lns.md#heur-72--drop-the-costs-and-look-for-any-point-at-the-dual-bound--killed) | Drop the costs and look for any point at the dual bound | Killed | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: 42 of 182 solved runs end with a solution, after the bound had already reached the optimum |
 
 ## Structural
 
