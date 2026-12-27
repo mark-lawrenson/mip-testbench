@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 3 | 0 | 13 | 3 | 6 | 59 | 84 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
-| [LP kernel](#lp-kernel) | 10 | 0 | 15 | 2 | 17 | 61 | 105 |
+| [LP kernel](#lp-kernel) | 9 | 0 | 15 | 2 | 18 | 61 | 105 |
 | [Cuts](#cuts) | 2 | 0 | 13 | 1 | 10 | 51 | 77 |
-| [Presolve](#presolve) | 5 | 0 | 19 | 2 | 9 | 24 | 59 |
+| [Presolve](#presolve) | 4 | 0 | 19 | 2 | 10 | 24 | 59 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 15 | 2 | 7 | 39 | 70 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 34 | 0 | 111 | 13 | 95 | 318 | 571 |
+| All | 32 | 0 | 111 | 13 | 97 | 318 | 571 |
 
 ## Tree size
 
@@ -346,7 +346,7 @@ An entry looks like this:
 | [LP-102](directions/lp-kernel.md#lp-102--scan-64-variables-at-once-in-seven-passes-of-the-highs-simplex-on-the-same-path--parked) | Scan 64 variables at once in seven passes of the HiGHS simplex, on the same path | Parked | Opus 5.6 (symmetry thread, on the coordinator's speed task), after a profile of the 19 long files |
 | [LP-103](directions/lp-kernel.md#lp-103--an-lp-or-a-node-of-the-tree-closes-only-on-what-row-multipliers-prove--active) | An LP or a node of the tree closes only on what row multipliers prove | Active | Opus 5.6 (Path A thread), after the coordinator ruled that a repair must remove its cause: 30 of 56 judged bounds were above the exact optimum in the control run of an earlier repair |
 | [LP-104](directions/lp-kernel.md#lp-104--count-the-rounding-of-a-row-at-the-sizes-its-columns-can-have-then-settle-stuck-nodes-by-the-models-own-lp--parked) | Count the rounding of a row at the sizes its columns can have, then settle stuck nodes by the model's own LP | Parked | Opus 5.6 (Path A thread), from two lost answers that T-01a2a0a0-4b2d found on n47 and bisected to `1b5a49a88` |
-| [LP-97](directions/lp-kernel.md#lp-97--lp-proofs-count-the-error-of-storing-an-integer--active) | LP proofs count the error of storing an integer | Active | Opus 5.6 (T-01a2a1cf-d1ba) |
+| [LP-97](directions/lp-kernel.md#lp-97--lp-proofs-count-the-error-of-storing-an-integer--landed) | LP proofs count the error of storing an integer | Landed | Opus 5.6 (T-01a2a1cf-d1ba) |
 | [LP-101](directions/lp-kernel.md#lp-101--fewer-steps-in-propagation-and-dual-proofs-for-the-same-results--killed) | Fewer steps in propagation and dual proofs for the same results | Killed | the coordinator (Opus 5.6), from a profile in which propagation, cliques and conflicts took 7.2 points on one thread; built by Opus 5.6 (T-01a2a1cf-d1ba) |
 | [LP-100](directions/lp-kernel.md#lp-100--let-highss-own-proof-decide-where-only-the-kernels-bound-falls-short--active) | Let HiGHS's own proof decide where only the kernel's bound falls short | Active | Opus 5.6 (next-wave node LP kernel thread), from four generated models that needed over 40,000 nodes with the kernel and that the drawn-model thread (T-01a2a0a0) found |
 | [LP-105](directions/lp-kernel.md#lp-105--the-node-lp-kernel-updates-four-positions-at-a-time-after-a-pivot-on-the-same-path--active) | The node LP kernel updates four positions at a time after a pivot, on the same path | Active | Opus 5.6 (thread on C++ performance), after a profile of n47 |
@@ -494,7 +494,7 @@ An entry looks like this:
 | [PRE-54](directions/presolve.md#pre-54--five-speedups-of-propagation-the-cut-pool-and-cliques-on-the-same-path--landed) | Five speedups of propagation, the cut pool and cliques on the same path | Landed | Opus 5.6 (thread on C++ performance), from profiles of 23 long development files |
 | [PRE-55](directions/presolve.md#pre-55--presolve-and-the-symmetry-check-stop-at-the-time-limit--landed) | Presolve and the symmetry check stop at the time limit | Landed | the coordinator (Opus 5.6), after neos-4535459-waipa ran past its limit; built by Opus 5.6 (adaptive-search thread) |
 | [PRE-56](directions/presolve.md#pre-56--undo-a-large-probe-by-copying-the-row-activities-back--active) | Undo a large probe by copying the row activities back | Active | Opus 5.6 (search control thread), from a profile of presolve on the long files that the coordinator asked for |
-| [PRE-57](directions/presolve.md#pre-57--bounds-from-rows-give-a-continuous-column-the-rows-rounding-error--active) | Bounds from rows: give a continuous column the row's rounding error | Active | Opus 5.6 (T-01a2a1cf-d1ba), as the repair of false "Infeasible" answers |
+| [PRE-57](directions/presolve.md#pre-57--bounds-from-rows-give-a-continuous-column-the-rows-rounding-error--landed) | Bounds from rows: give a continuous column the row's rounding error | Landed | Opus 5.6 (T-01a2a1cf-d1ba), as the repair of false "Infeasible" answers |
 | [PRE-58](directions/presolve.md#pre-58--carry-the-rounding-of-each-row-side-through-presolve--unexplored) | Carry the rounding of each row side through presolve | Unexplored | Opus 5.6 (oracle thread), from a wrong answer among the generated models of LP-64 |
 | [PRE-59](directions/presolve.md#pre-59--give-implied-bounds-the-rounding-error-of-their-row-only-where-a-side-was-rounded--active) | Give implied bounds the rounding error of their row, only where a side was rounded | Active | Opus 5.6 (thread on simplex outside the node LP kernel), as the repair of three wrong answers |
 | [PRE-60](directions/presolve.md#pre-60--matrix-entries-that-sums-left-over-dont-decide-a-mip--active) | Matrix entries that sums left over don't decide a MIP | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of wrong "Optimal" answers at default options |

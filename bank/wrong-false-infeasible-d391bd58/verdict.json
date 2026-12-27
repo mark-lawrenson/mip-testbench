@@ -6,16 +6,16 @@
       "1",
       "1",
       "1/20000000000000",
-      "1/2000"
+      "1/2000000"
     ],
     "ray": null,
     "relaxed": null
   },
   "columns": 4,
   "detail": "claims z* >= +inf, but a proven feasible point has objective 1",
-  "family": "judge:up1e10down1e2",
+  "family": "judge:integer-column",
   "harness": "0.1.0",
-  "id": "wrong-false-infeasible-b39b518b",
+  "id": "wrong-false-infeasible-d391bd58",
   "kind": "wrong.false-infeasible",
   "options": {
     "abs_gap": "0",
@@ -25,7 +25,7 @@
     "threads": "1",
     "time_limit": "20"
   },
-  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-false-infeasible-b39b518b",
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/wrong-false-infeasible-d391bd58",
   "rows": 3,
   "solver": "candidate",
   "tolerances": {

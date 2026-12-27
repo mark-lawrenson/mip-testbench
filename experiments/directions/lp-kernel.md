@@ -1141,14 +1141,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** The freeze is over. Build the allowance first, with sizes from the range that the rows leave each column, for example from two LPs a column where the proof is close. Column bounds alone would lose `1a03d002` and `fca5c3ff`. Then `2e09e8d26` on top, with units, paths on the 69 files and gates.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2aa32-beb4-77e7-b84a-c8ad08d2e9e9), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-103, `b2:~/reports/T-01a2aa32-beb4-stuck/` with `beb4-stuck-nodes-n47.bundle`, sha256 `bff8df0f…`
 
-### LP-97 · LP proofs count the error of storing an integer · Active
+### LP-97 · LP proofs count the error of storing an integer · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2a1cf-d1ba)
 - **Cross-examined by:** the coordinator (Opus 5.6) read the code, set the line and checked the figures
 - **Mechanism:** A node is closed by a proof from its LP's duals, with room for the rounding error of each row. That room took an integer coefficient or side as exact, although it can be the double nearest to a fraction. `88b6a1817` counts an integer with a quarter of the error of other numbers in a row, and with half a unit in the last place in the proof of the model itself. Also called: `rowRoundingError`, `lp-proof-stored-side`.
 - **Evidence:** Generated models with a side stored as an integer were closed wrongly; the unit case `lp-proof-stored-side` holds one. 7,507 generated models, none wrong. LP iterations over `deec9344f`, 69 files, 1 thread, zero gaps. **Seed 0 missed the line of 1.01: 1.266 pooled.** The proof of a node's bound moves 32 of the 35 changed paths there. Five fresh seeds, with their reading written down before the run, met it: 0.965 (0.899 to 1.009), mean 0.980 (0.955 to 1.001), all answers the same. mkc1 alone was flagged, 1.214 (1.040 to 1.418), and not again at seeds 6 to 15: 0.991 (0.805 to 1.219).
-- **Decision:** In the freeze candidate n47 as `428558f8c`. `master` gets it with n47. It is a repair, and no speedup is claimed.
+- **Decision:** Landed on `master` on 2026-12-27 with n47, as `428558f8c` in the merge [`73ff25af0`](https://github.com/mark-lawrenson/HiGHS/commit/73ff25af0d7f7ed8d3094025a58c5b32f984a6dd). It is a repair, and no speedup is claimed.
 - **Reopen if:** A proof closes a node that holds a better exact point.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1cf-d1ba-7435-b2bb-e8a992b5645a), PRE-57, PRE-11
 

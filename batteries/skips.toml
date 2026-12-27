@@ -466,6 +466,16 @@ about = """
 model has the value 16 and misses a row by 3e-6."""
 
 [[skip]]
+kind = "crash.error-status"
+upstream = "1.16.1"
+entry = "crash-error-status-b39b518b"
+fixed = "1c0f15b45ed4a0fe923a726bb16d575fc908a5e7"
+about = """
+4 columns, 3 rows, written by hand (`up1e10down1e2`, PRE-57). "Solve error" where 1 is the optimum. The side
+1000.00000000000005 is stored as 1000, and the next row multiplies the lost 5e-14 by 1e10. The fork gave a wrong
+answer of its own here, "Infeasible" with presolve on, until the commit above."""
+
+[[skip]]
 kind = "wrong.false-optimal"
 upstream = "1.16.1"
 entry = "wrong-false-optimal-5b06c8a1"

@@ -6,17 +6,17 @@
       "1",
       "1",
       "1/20000000000000",
-      "1/2000000"
+      "1/2000"
     ],
     "ray": null,
     "relaxed": null
   },
   "columns": 4,
-  "detail": "claims z* >= +inf, but a proven feasible point has objective 1",
-  "family": "judge:integer-column",
+  "detail": "the solver reported an error: model-status-4-run--1",
+  "family": "judge:up1e10down1e2",
   "harness": "0.1.0",
-  "id": "wrong-false-infeasible-d391bd58",
-  "kind": "wrong.false-infeasible",
+  "id": "crash-error-status-b39b518b",
+  "kind": "crash.error-status",
   "options": {
     "abs_gap": "0",
     "presolve": "on",
@@ -25,9 +25,9 @@
     "threads": "1",
     "time_limit": "20"
   },
-  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-false-infeasible-d391bd58",
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/upstream/crash-error-status-b39b518b",
   "rows": 3,
-  "solver": "candidate",
+  "solver": "highs",
   "tolerances": {
     "feasibility": "1e-6",
     "integrality": "1e-5",
