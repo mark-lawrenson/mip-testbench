@@ -1821,12 +1821,12 @@ impl Engine {
         };
         let mut outcome = (Vec::new(), None);
         for _ in 0..attempts {
-            let worker = match (run.solver, &mut self.baseline) {
-                (BASELINE, Some((_, _, worker))) => worker,
+            let (name, _, worker) = match (run.solver, &mut self.baseline) {
+                (BASELINE, Some(baseline)) => baseline,
                 (BASELINE, None) => return Err("a run of the baseline, and the battery has none".into()),
-                (solver, _) => &mut self.solvers[solver].2,
+                (solver, _) => &mut self.solvers[solver],
             };
-            let failed = |error| format!("cannot run a worker: {error}");
+            let failed = |error| format!("cannot run {name}: {error}");
             if guarded {
                 worker.ready(WARM, &run.options).map_err(failed)?;
             }
