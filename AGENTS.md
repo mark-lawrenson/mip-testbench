@@ -13,19 +13,22 @@ Profile, count, trace, tune and try things on the permitted files without a rule
 
 - **Three things need a line written before the run:** a landing that rests on a noisy measurement, a milestone or public
   claim, and the final check of a frozen build. Fresh seeds and a line keep twenty threads that try many ideas from
-  calling luck "faster". The line is one short message to the coordinator or one commit: what is run, and what counts as
-  met. It needs no manifest of hashes, no addenda and no answer before you start.
+  calling luck "faster". The line is one message to the coordinator, ten lines at most: what is run, and what counts as
+  met. Start once it is sent. If it changes before the result is read, send another message. Don't commit rule files,
+  addenda or hashes; the ledger row quotes the line. Only the run behind a public claim is registered in a file.
 - **A count without noise needs no line.** One thread repeats its instructions to 1 in 100,000, so a change that keeps the
   path and takes fewer is a saving, however small. Give it to the next batch.
 - **An interval that reaches across the line is unresolved: neither met nor missed.** Run more seeds, or park it. One seed
   never decides for a file, and a limit for a file has to be wider than that file's noise. An unresolved change doesn't land.
 - **New seeds are always allowed.** Pool them with the old ones and say how many times you looked; for a landing the new
-  ones decide alone. What isn't allowed is to read the same runs again until they pass, or to report only the good seeds.
+  ones decide alone. So a line never says that nothing is run again. What isn't allowed is to read the same runs again
+  until they pass, or to report only the good seeds.
 - **A line that measures the wrong thing may be corrected after the result.** Say what you had seen, and decide on fresh seeds.
 - **Hours, seed counts and dates that a thread sets for itself are estimates, not limits.** Go past them while the work is
   useful. The same goes for an estimate the coordinator gave, unless somebody waits for the server.
 - **Don't leave a server idle for a rule.** Only a timing run may keep other jobs off a machine, and only while it runs.
-  Build on the servers, not on a small orb.
+  Untimed work never waits for a freeze or for another job's reading: it takes the threads that are free, behind the
+  jobs that are due. Build on the servers, not on a small orb.
 - **A new rule says what it protects and when it ends.** One that is made in a thread for one result ends with that result.
 
 ## Before you start an experiment
@@ -38,7 +41,7 @@ Profile, count, trace, tune and try things on the permitted files without a rule
 - Run Gurobi and other commercial solvers on toy models only, never on a corpus file. Keep every Gurobi and COPT figure, and every conclusion about how either performs, also one drawn from published logs, in Amp threads and private Space artifacts: none goes in the ledger, the catalog, other files here or in the fork, a commit message or a pull request (the owner, 2026-12-22).
 - Workers don't push to `main` here or to `master` of the fork. The coordinator does, after reading the raw evidence.
 - **A bug is not tuning.** You may run any permitted file to find out why a solve is wrong, slow or stuck, also one on a list that is kept for checking (the tail check, a count's fresh files), and repair the cause. Say so, and judge the repair on other files. For a sealed `long-wide` file ask the coordinator first, since the file is replaced afterwards.
-- When you finish, send the coordinator the ledger row and the catalog entry, new or changed, with a bundle of the commits and the raw logs in your backup folder.
+- When you finish, send the coordinator the ledger row and the catalog entry, new or changed, with a bundle of the commits and the raw logs in your backup folder. That is one row for a finished question or a whole head, not one for each commit, slot or line met.
 
 ## Long-running experiments in Amp
 
@@ -194,7 +197,7 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   `bank/lp/upstream/<id>/` holds those of upstream's HiPO, for the lp batteries.
 - `bank/open/<id>/`: failures that nobody has repaired, most of them shared with upstream. No
   battery replays them and they have no skip, because an open skip would excuse the kind in every
-  gate. `replay` takes them. With the repair, move the entry to `bank/upstream/` and add its skip
+  gate. `replay` takes them, and `bank/open/README.md` has notes on single models. With the repair, move the entry to `bank/upstream/` and add its skip
   with `fixed`, or to `bank/` or `bank/lp/` if upstream gets it right.
 
 ## Known bugs of upstream
