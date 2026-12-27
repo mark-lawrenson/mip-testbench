@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 4 | 0 | 19 | 2 | 9 | 24 | 58 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 6 | 0 | 14 | 2 | 7 | 39 | 68 |
+| [Primal/LNS](#primallns) | 5 | 0 | 15 | 2 | 7 | 39 | 68 |
 | [Structural](#structural) | 2 | 0 | 6 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 33 | 0 | 109 | 13 | 95 | 318 | 568 |
+| All | 32 | 0 | 110 | 13 | 95 | 318 | 568 |
 
 ## Tree size
 
@@ -625,7 +625,7 @@ An entry looks like this:
 | [HEUR-60](directions/primal-lns.md#heur-60--feasibility-jump-updates-the-moves-of-a-rows-variables-in-one-loop--landed) | Feasibility Jump updates the moves of a row's variables in one loop | Landed | Opus 5.6 (thread on ideas outside the node LP kernel) |
 | [HEUR-61](directions/primal-lns.md#heur-61--lane-boxes-a-row-in-one-cache-line-and-its-data-asked-for-ahead--active) | Lane boxes: a row in one cache line, and its data asked for ahead | Active | Opus 5.6 (thread on C++ performance) |
 | [HEUR-62](directions/primal-lns.md#heur-62--cheaper-sub-mip-setup-on-the-same-path--killed) | Cheaper sub-MIP setup on the same path | Killed | the coordinator (Opus 5.6), after a profile in which sub-MIPs were the largest serial phase at 8 threads |
-| [HEUR-63](directions/primal-lns.md#heur-63--lane-boxes-that-grow-while-they-find-nothing--active) | Lane boxes that grow while they find nothing | Active | the coordinator (Opus 5.6) and, independently, Opus 5.6 (thread on good solutions fast) |
+| [HEUR-63](directions/primal-lns.md#heur-63--lane-boxes-that-grow-while-they-find-nothing--parked) | Lane boxes that grow while they find nothing | Parked | the coordinator (Opus 5.6) and, independently, Opus 5.6 (thread on good solutions fast) |
 | [HEUR-64](directions/primal-lns.md#heur-64--heuristics-in-the-tree-choose-their-neighbourhood-by-what-has-paid--parked) | Heuristics in the tree choose their neighbourhood by what has paid | Parked | the owner asked for adaptive heuristics; designed by Opus 5.6 (thread on good solutions fast) |
 | [HEUR-65](directions/primal-lns.md#heur-65--lane-boxes-a-multiplication-rules-out-most-columns-of-a-row--active) | Lane boxes: a multiplication rules out most columns of a row | Active | Opus 5.6 (thread on C++ performance), after a profile of n47: lanes take 11.7% of wall on the 19 long files |
 | [HEUR-66](directions/primal-lns.md#heur-66--heuristics-in-the-tree-have-their-own-share-of-its-work-from-its-start--parked) | Heuristics in the tree have their own share of its work, from its start | Parked | the HiGHS Research Space, on the lead that HEUR-64 left; designed by Opus 5.6 (thread on good solutions fast) |
