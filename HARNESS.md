@@ -490,7 +490,9 @@ sets on its address space. A solver that reaches the cap is stopped (`incomplete
 is one still running 10% after its time limit, or 5 seconds if that is more (`incomplete.stopped`). Both
 count as unsolved at the limit, and the run goes on; what such a solver had found is not judged. A worker
 keeps the memory of its last solve, so one that has held 1 GiB or more is started again once it has
-answered, before the other build solves, and warmed up on two columns. The `bench` line
+answered, as is one that was stopped or died. The other build solves when that memory is back, for which
+the harness waits up to 60 seconds and then says so, and when the new process has solved two columns.
+If a worker can't start again its answer stands, and its next solve tries once more. The `bench` line
 has the cap as `guard_mb`. `timing` lines have `peak_mb`, the most memory each solver's process has held
 since it started, and `stopped`, how long a stopped one had run. It needs a systemd user session (`XDG_RUNTIME_DIR`).
 

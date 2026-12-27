@@ -104,10 +104,12 @@ pub struct Worker {
     serial: u64,
     dead: bool,
     /// Whether the process has solved nothing yet: its first answer waits for it to start.
-    pub cold: bool,
+    cold: bool,
     pub respawns: u64,
     /// The systemd scope of the process, in a guarded run.
     scope: Option<String>,
+    /// Its cgroup, known once it has answered: a process that has ended can't be asked.
+    place: Option<PathBuf>,
     /// The most memory the process has held since it started, as of its last request.
     pub peak_mb: Option<u64>,
 }
@@ -194,6 +196,7 @@ impl Worker {
             cold: true,
             respawns: 0,
             scope,
+            place: None,
             peak_mb: None,
         })
     }
@@ -202,21 +205,57 @@ impl Worker {
         self.dead && self.respawns >= MAX_RESPAWNS
     }
 
+    /// Starts a process that has died again and has a fresh one solve `warm`, so that no timed
+    /// solve waits for a start, its own or that of the other build's worker beside it.
+    pub fn ready(&mut self, warm: &str, options: &Fields) -> io::Result<()> {
+        if self.dead {
+            self.renew()?;
+        }
+        if self.cold {
+            self.solve(warm, options, Duration::from_secs(60))?;
+        }
+        Ok(())
+    }
+
+    /// A restart after an answer is known. If it fails the answer stands, and the next solve tries again.
+    fn restart(&mut self) {
+        if let Err(error) = self.renew() {
+            eprintln!("mip-torture: {} didn't start again, the next solve tries: {error}", self.command.join(" "));
+            self.dead = true;
+        }
+    }
+
+    /// Kills the process and, in a guarded run, everything in its cgroup, which it returns: a
+    /// bubblewrap that is killed while it starts can leave its child behind for good.
+    fn end(&mut self) -> Option<PathBuf> {
+        let cgroup = self.place.take().or_else(|| self.cgroup());
+        if let Some(cgroup) = &cgroup {
+            let _ = fs::write(cgroup.join("cgroup.kill"), "1");
+        }
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        cgroup
+    }
+
     /// Ends the process and starts another. `respawns` counts those the worker forced.
     pub fn renew(&mut self) -> io::Result<()> {
         if self.exhausted() {
             return Err(io::Error::other("worker respawn limit reached"));
         }
-        let cgroup = self.cgroup();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        let cgroup = self.end();
         // The solver inside ends a moment later, and gives its memory back only then.
-        for _ in 0..1200 {
-            let busy = |path: &PathBuf| fs::read_to_string(path.join("cgroup.procs")).is_ok_and(|procs| !procs.is_empty());
-            if !cgroup.as_ref().is_some_and(busy) {
-                break;
+        if let Some(cgroup) = cgroup {
+            let busy = || fs::read_to_string(cgroup.join("cgroup.procs")).is_ok_and(|procs| !procs.is_empty());
+            let waited = Instant::now();
+            while busy() && waited.elapsed() < Duration::from_secs(60) {
+                std::thread::sleep(Duration::from_millis(50));
             }
-            std::thread::sleep(Duration::from_millis(50));
+            if busy() {
+                let held =
+                    fs::read_to_string(cgroup.join("memory.current")).ok().and_then(|bytes| bytes.trim().parse::<u64>().ok());
+                let held = held.map_or("unknown".into(), |bytes| (bytes >> 20).to_string());
+                eprintln!("mip-torture: {} still holds memory 60 s after its end, MB: {held}", self.command.join(" "));
+            }
         }
         (self.child, self.stdin, self.lines, self.scope) = start(&self.command, &self.sandbox, &self.scratch)?;
         self.cold = true;
@@ -235,8 +274,9 @@ impl Worker {
         path.ends_with(scope.as_str()).then(|| PathBuf::from(format!("/sys/fs/cgroup{path}")))
     }
 
-    fn read_peak(&self) -> Option<u64> {
-        let peak = fs::read_to_string(self.cgroup()?.join("memory.peak")).ok()?;
+    fn read_peak(&mut self) -> Option<u64> {
+        self.place = self.cgroup();
+        let peak = fs::read_to_string(self.place.as_ref()?.join("memory.peak")).ok()?;
         Some(peak.trim().parse::<u64>().ok()? >> 20)
     }
 
@@ -264,7 +304,7 @@ impl Worker {
                         let seconds = started.elapsed().as_secs_f64();
                         self.peak_mb = self.read_peak();
                         if self.peak_mb.is_some_and(|peak| peak >= KEPT_MB) {
-                            self.renew()?;
+                            self.restart();
                         }
                         return Ok(Raw::Reply { fields: reply.fields, seconds });
                     }
@@ -273,13 +313,13 @@ impl Worker {
                 Err(RecvTimeoutError::Timeout) => {
                     self.peak_mb = self.read_peak();
                     let seconds = started.elapsed().as_secs_f64();
-                    let _ = self.child.kill();
-                    let _ = self.child.wait();
-                    self.dead = true;
                     if self.scope.is_some() {
                         // A guarded run stops solves as a matter of course: no limit on these restarts.
-                        self.dead = false;
-                        self.renew()?;
+                        self.restart();
+                    } else {
+                        let _ = self.child.kill();
+                        let _ = self.child.wait();
+                        self.dead = true;
                     }
                     return Ok(Raw::Hung { seconds });
                 }
@@ -291,7 +331,7 @@ impl Worker {
                         if killed {
                             self.peak_mb = peak;
                             // No crash, so it doesn't count towards the limit on restarts.
-                            self.renew()?;
+                            self.restart();
                             return Ok(Raw::OutOfMemory);
                         }
                     }
@@ -309,8 +349,7 @@ impl Worker {
 
 impl Drop for Worker {
     fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        self.end();
         let _ = fs::remove_dir_all(&self.scratch);
     }
 }
