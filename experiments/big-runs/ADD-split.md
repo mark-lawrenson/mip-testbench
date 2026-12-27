@@ -23,7 +23,7 @@ By sha256:
 - `mitt.toml` stays `e1b0e80dad314f2a1a1d08ae2c34365b3afd80e6e054b319c535642d3e69cfa7`
 
 ## When the Mittelmann-method run starts
-The sealed run starts on Monday as soon as the coordinator has named the head, and not before 01:15Z. It was set for 04:00Z, with the head named by 03:30Z; the start was moved before any reading, so that a head whose checks are all met doesn't wait. Nothing else about the run changes. The Mittelmann-method run starts by itself only if both hold:
+The sealed run starts on Monday as soon as the coordinator has named the head, which needs every check of the head met. It was set for 04:00Z, with the head named by 03:30Z, then for not before 01:15Z; both moves were made before any reading, so that a head whose checks are all met doesn't wait. Nothing else about the run changes. The Mittelmann-method run starts by itself only if both hold:
 - the ratio on `long-wide-t8` in the sealed run is below 0.25;
 - the frozen head has at least one tail item that is active at default options: the conflict cap or the queue change of T-01a2a9fa-13ac, the early-search pair of T-01a2ab16, STR-14, or TREE-61. A file `TAIL`, written when the head is named, gives the commit of each and says whether it is `on` or `off` at default options. Only `on` counts. A commit that isn't in the head is refused.
 
