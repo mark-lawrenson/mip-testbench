@@ -65,9 +65,9 @@ An entry looks like this:
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 16 | 2 | 7 | 39 | 71 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
-| [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
+| [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 37 | 1 | 111 | 14 | 98 | 318 | 579 |
+| All | 37 | 1 | 111 | 14 | 99 | 318 | 580 |
 
 ## Tree size
 
@@ -691,6 +691,7 @@ An entry looks like this:
 | [MEAS-21](directions/measurement.md#meas-21--does-a-tree-node-get-dearer-through-a-run-on-hard-files--killed) | Does a tree node get dearer through a run on hard files | Killed | Fable 5.2 (5x gap thread), for the Space's request of 2026-12-24 |
 | [MEAS-23](directions/measurement.md#meas-23--the-mipfeas-score-from-our-own-logs--parked) | The MIPFEAS score from our own logs | Parked | Claude (thread "good plans quickly") |
 | [MEAS-24](directions/measurement.md#meas-24--gates-for-numbers-far-apart-and-why-the-faults-of-december-got-through--landed) | Gates for numbers far apart, and why the faults of December got through | Landed | the owner, through the HiGHS Research Space; Opus 5.6 (harness gaps) built it on the generators and models of the fault hunts |
+| [MEAS-25](directions/measurement.md#meas-25--what-long-solves-hold-in-memory--landed) | What long solves hold in memory | Landed | the pre-freeze review, as its action 3; Opus 5.6 (thread of the memory runs) did it |
 
 ## Rust port
 

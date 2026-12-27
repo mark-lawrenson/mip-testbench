@@ -262,3 +262,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed with the coordinator's review. The node LP kernel is off by default and not covered: with it on at `cab5057b5`, 330 cases of `big-m`, `multi-knapsack` and others had no wrong answer, and `near-multiple` had 25 in 2,885, against 26 in 3,022 with it off. Its check stays the exact one of the kernel hunt, inside the solver, until it is on by default and every gate runs it.
 - **Reopen if:** `regressions` skips nothing in a family any more: move the family to `extremes`. Or a wrong answer lands that none of the families draws. Or the fork gets `wrong-false-infeasible-f7f8531d` right: take the cap off `wide-range`.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f); closest entries MEAS-10, MEAS-14, PRE-11
+
+### MEAS-25 · What long solves hold in memory · Landed
+
+- **Theme:** Measurement
+- **Proposed by:** the pre-freeze review, as its action 3; Opus 5.6 (thread of the memory runs) did it
+- **Cross-examined by:** the coordinator read the report; another thread's 120 s solves of 280 files were used to choose the models
+- **Mechanism:** Run permitted models for one to two hours as the big runs do, with 8 threads and a cap of 58 GiB, and sample the memory of the process every 5 s. A heap profile says who holds it. Also called: hour-long runs, `hour.py`.
+- **Evidence:** No crash, hang or full cap in 46 solves of 38 files, 19 hours in all. The highest peak was 40.0 GiB. Two things hold most of the memory. Open nodes take about 50 kB each on neos-1112782 and grow without end. The workers' copies of a large LP stop growing, at 31 GiB on rmine14 and on neos-4972437-bojana. At 27 GiB on rmine14 the node LP kernels held 12 of it, with at most 512 MB of old bases and factors each. A model with 824,000 rows and columns peaked at 35.3 GiB, so size alone doesn't reach the cap. The free lists of the cut and conflict pools waste under 3% on neos-1605075.
+- **Decision:** Nothing was changed for the freeze. A guard that starts fewer workers on large models was offered and isn't needed.
+- **Reopen if:** A big run is stopped by the cap. Then look at open nodes first: 2 bits for a status and 12 bytes for a bound change would take about a third off a node on the same path. That is an estimate from the sizes, not a measurement.
+- **Links:** [thread](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-61, LP-64
