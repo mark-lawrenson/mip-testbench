@@ -1826,13 +1826,16 @@ impl Engine {
                 (BASELINE, None) => return Err("a run of the baseline, and the battery has none".into()),
                 (solver, _) => &mut self.solvers[solver].2,
             };
-            let raw = worker.solve(&run.text, &run.options, deadline).map_err(|error| format!("cannot run a worker: {error}"))?;
+            let failed = |error| format!("cannot run a worker: {error}");
+            if guarded {
+                worker.ready(WARM, &run.options).map_err(failed)?;
+            }
+            let raw = worker.solve(&run.text, &run.options, deadline).map_err(failed)?;
             let peak_mb = worker.peak_mb;
-            // A guarded run has started it again to free its memory: no solve after this one waits for that.
-            if guarded && worker.cold {
-                worker
-                    .solve(WARM, &run.options, Duration::from_secs(60))
-                    .map_err(|error| format!("cannot run a worker: {error}"))?;
+            // A worker that ended or was started again gets ready now, not beside the next solve.
+            // The answer stands if that fails, and the line above tries again.
+            if guarded {
+                worker.ready(WARM, &run.options).unwrap_or_else(|error| eprintln!("mip-torture: {}", failed(error)));
             }
             self.stats.runs += 1;
             if let (Raw::Reply { fields, .. }, true, None) = (&raw, run.solver != BASELINE, self.target) {
