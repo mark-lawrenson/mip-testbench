@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
 | [LP kernel](#lp-kernel) | 10 | 0 | 15 | 2 | 17 | 61 | 105 |
 | [Cuts](#cuts) | 2 | 0 | 13 | 1 | 10 | 51 | 77 |
-| [Presolve](#presolve) | 4 | 0 | 19 | 2 | 9 | 24 | 58 |
+| [Presolve](#presolve) | 5 | 0 | 19 | 2 | 9 | 24 | 59 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 15 | 2 | 7 | 39 | 70 |
-| [Structural](#structural) | 2 | 0 | 6 | 1 | 4 | 2 | 15 |
+| [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 34 | 0 | 110 | 13 | 95 | 318 | 570 |
+| All | 34 | 0 | 111 | 13 | 95 | 318 | 571 |
 
 ## Tree size
 
@@ -497,7 +497,7 @@ An entry looks like this:
 | [PRE-57](directions/presolve.md#pre-57--bounds-from-rows-give-a-continuous-column-the-rows-rounding-error--active) | Bounds from rows: give a continuous column the row's rounding error | Active | Opus 5.6 (T-01a2a1cf-d1ba), as the repair of false "Infeasible" answers |
 | [PRE-58](directions/presolve.md#pre-58--carry-the-rounding-of-each-row-side-through-presolve--unexplored) | Carry the rounding of each row side through presolve | Unexplored | Opus 5.6 (oracle thread), from a wrong answer among the generated models of LP-64 |
 | [PRE-59](directions/presolve.md#pre-59--give-implied-bounds-the-rounding-error-of-their-row-only-where-a-side-was-rounded--active) | Give implied bounds the rounding error of their row, only where a side was rounded | Active | Opus 5.6 (thread on simplex outside the node LP kernel), as the repair of three wrong answers |
-| [PRE-60](directions/presolve.md#pre-60--matrix-entries-that-sums-left-over-dont-decide-a-mip--active) | Matrix entries that sums left over don't decide a MIP | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of wrong "Optimal" answers |
+| [PRE-60](directions/presolve.md#pre-60--matrix-entries-that-sums-left-over-dont-decide-a-mip--active) | Matrix entries that sums left over don't decide a MIP | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of wrong "Optimal" answers at default options |
 
 ## Conflict analysis
 
@@ -653,7 +653,7 @@ An entry looks like this:
 | [STR-11](directions/structural.md#str-11--measure-the-search-while-it-runs-and-let-a-policy-change-its-decisions--landed) | Measure the search while it runs and let a policy change its decisions | Landed | Mark, who asked for a layer that adaptive rules can be built on; designed by Opus 5.6 |
 | [STR-12](directions/structural.md#str-12--end-a-root-that-no-longer-moves-either-bound--parked) | End a root that no longer moves either bound | Parked | Opus 5.6 (search control thread), from the logs of a census of slow files |
 | [STR-13](directions/structural.md#str-13--end-a-sub-mip-that-no-longer-gets-nearer-to-a-solution--parked) | End a sub-MIP that no longer gets nearer to a solution | Parked | Opus 5.6 (search control thread), from STR-12's "Reopen if" |
-| [STR-14](directions/structural.md#str-14--search-inside-a-sub-mip-around-the-main-mips-solution--active) | Search inside a sub-MIP around the main MIP's solution | Active | Opus 5.6 (search control thread), from the logs of STR-13 |
+| [STR-14](directions/structural.md#str-14--search-inside-a-sub-mip-around-the-main-mips-solution--parked) | Search inside a sub-MIP around the main MIP's solution | Parked | Opus 5.6 (search control thread), from the logs of STR-13 |
 | [STR-15](directions/structural.md#str-15--let-a-sub-mip-that-is-finding-solutions-go-on--parked) | Let a sub-MIP that is finding solutions go on | Parked | Opus 5.6 (search control thread), from the logs of STR-13 and STR-14 |
 
 ## Measurement
