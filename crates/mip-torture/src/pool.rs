@@ -112,6 +112,9 @@ pub struct Worker {
 
 // Per worker, including shrinking. A solver can answer some requests between crashes.
 const MAX_RESPAWNS: u64 = 16;
+/// A worker keeps the memory of its last solve while the other build solves. In a guarded run,
+/// one that has held this much is started again as soon as it has answered.
+const KEPT_MB: u64 = 1024;
 const MODEL_FILE: &str = "case.mps";
 const STDERR_FILE: &str = "stderr.log";
 static SCRATCH_SERIAL: AtomicU64 = AtomicU64::new(0);
@@ -201,8 +204,17 @@ impl Worker {
         if self.exhausted() {
             return Err(io::Error::other("worker respawn limit reached"));
         }
+        let cgroup = self.cgroup();
         let _ = self.child.kill();
         let _ = self.child.wait();
+        // The solver inside ends a moment later, and gives its memory back only then.
+        for _ in 0..1200 {
+            let busy = |path: &PathBuf| fs::read_to_string(path.join("cgroup.procs")).is_ok_and(|procs| !procs.is_empty());
+            if !cgroup.as_ref().is_some_and(busy) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
         (self.child, self.stdin, self.lines, self.scope) = start(&self.command, &self.sandbox, &self.scratch)?;
         if self.dead {
             self.respawns += 1;
@@ -211,11 +223,16 @@ impl Worker {
         Ok(())
     }
 
-    fn read_peak(&self) -> Option<u64> {
-        self.scope.as_ref()?;
+    /// The cgroup of the scope, in a guarded run and while the process lives.
+    fn cgroup(&self) -> Option<PathBuf> {
+        let scope = self.scope.as_ref()?;
         let cgroup = fs::read_to_string(format!("/proc/{}/cgroup", self.child.id())).ok()?;
         let path = cgroup.lines().find_map(|line| line.strip_prefix("0::"))?;
-        let peak = fs::read_to_string(format!("/sys/fs/cgroup{path}/memory.peak")).ok()?;
+        path.ends_with(scope.as_str()).then(|| PathBuf::from(format!("/sys/fs/cgroup{path}")))
+    }
+
+    fn read_peak(&self) -> Option<u64> {
+        let peak = fs::read_to_string(self.cgroup()?.join("memory.peak")).ok()?;
         Some(peak.trim().parse::<u64>().ok()? >> 20)
     }
 
@@ -239,8 +256,12 @@ impl Worker {
                 // Anything that is not the reply to this request is solver chatter.
                 Ok(line) => match Reply::parse(&line) {
                     Some(reply) if reply.id == id => {
+                        let seconds = started.elapsed().as_secs_f64();
                         self.peak_mb = self.read_peak();
-                        return Ok(Raw::Reply { fields: reply.fields, seconds: started.elapsed().as_secs_f64() });
+                        if self.peak_mb.is_some_and(|peak| peak >= KEPT_MB) {
+                            self.renew()?;
+                        }
+                        return Ok(Raw::Reply { fields: reply.fields, seconds });
                     }
                     _ => continue,
                 },
