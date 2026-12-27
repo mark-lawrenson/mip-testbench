@@ -78,6 +78,10 @@ pub struct Battery {
     /// The tracking reading of the panel: integral and gap of each run (`--track`).
     #[serde(skip)]
     pub track: bool,
+    /// The seed that decides, with the name of the instance, which solver of a pair goes
+    /// first (`--first-by-name`). Without it they take turns.
+    #[serde(skip)]
+    pub first_by_name: Option<u64>,
     /// Whether this run may read models that `sealed` holds back (`--look`).
     #[serde(skip)]
     pub look: bool,
@@ -431,6 +435,8 @@ pub struct Measured {
     pub rows: usize,
     /// In the order of the battery's solvers.
     pub runs: Vec<Timed>,
+    /// The solver that went first.
+    pub first: usize,
     /// Findings that blame no run.
     pub unblamed: Vec<&'static str>,
     /// Kinds the battery skips that the first solver earned here: the pair is not compared.
@@ -1440,7 +1446,11 @@ impl Engine {
         let count = self.solvers.len();
         // Who goes first changes with every pair and with every round: a round of the
         // corpus is one pair, and the first pair after a start is not like the others.
-        let order: Vec<usize> = (0..count).map(|turn| (turn + self.measured.len() + self.rounds as usize) % count).collect();
+        let start = match self.battery.first_by_name {
+            Some(seed) => (spread(seed ^ crate::bank::digest(case.family.bytes()), 0) % count as u64) as usize,
+            None => self.measured.len() + self.rounds as usize,
+        };
+        let order: Vec<usize> = (0..count).map(|turn| (turn + start) % count).collect();
         let runs: Vec<Run> = order
             .iter()
             .map(|solver| Run {
@@ -1494,7 +1504,7 @@ impl Engine {
         let (cols, rows) = (case.instance.cols.len(), case.instance.rows.len());
         let text = crate::bank::digest(first.text.bytes());
         self.stats.texts.insert(text);
-        self.measured.push(Measured { family: case.family, text, cols, rows, runs: timed, unblamed, skipped });
+        self.measured.push(Measured { family: case.family, text, cols, rows, runs: timed, first: order[0], unblamed, skipped });
         Ok(())
     }
 
@@ -1818,6 +1828,12 @@ impl Engine {
             };
             let raw = worker.solve(&run.text, &run.options, deadline).map_err(|error| format!("cannot run a worker: {error}"))?;
             let peak_mb = worker.peak_mb;
+            // A guarded run has started it again to free its memory: no solve after this one waits for that.
+            if guarded && worker.cold {
+                worker
+                    .solve(WARM, &run.options, Duration::from_secs(60))
+                    .map_err(|error| format!("cannot run a worker: {error}"))?;
+            }
             self.stats.runs += 1;
             if let (Raw::Reply { fields, .. }, true, None) = (&raw, run.solver != BASELINE, self.target) {
                 self.stats.reach.count(fields);
