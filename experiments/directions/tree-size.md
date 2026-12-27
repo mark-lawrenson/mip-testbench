@@ -739,7 +739,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** At least 4 of the 69 development files fix 2.5% of their integers there on two of three seeds.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a21b-55b5-7716-916d-cbb651c747bf), [report](https://ampcode.com/artifacts/scip-comparison-report-d7fdfb4e-08b3-4ee4-ac05-70708024c0ab), TREE-28, TREE-54, CUT-01, PRE-25
 
-### TREE-72 · Putting back the open nodes of a deep dive ignores the time limit · Parked
+### TREE-72 · Putting back the open nodes of a deep dive ignores the time limit · Active
 
 - **Theme:** Tree size
 - **Proposed by:** Opus 5.6 (dual-bound thread), found as a run that did not stop
@@ -755,9 +755,10 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   | `cd74be790` | 6 of 10 | 60.0, killed at 400, 258.2, 60.8, 92.2, 60.2, 61.5, 117.8, 63.8, 129.7 |
 
   At 8 threads, seeds 0 to 3, the first three builds end between 60.0 and 60.6 s, but for one run of `ba6844b28` at 62.9 s. Read with a debugger in two runs of `bc67fbff2`, 7 s apart: no node and no LP iteration is added, while the open nodes on the stack fall from 4,911 to 4,535 to 4,153 and from 7,741 to 7,479 to 7,167, about 40 to 55 a second, over a stack of about 300,000 bound changes. One call of `propagate` in `cd74be790` changed 452 bounds 128,726 times. **Reach:** none on unchanged models so far. In 265 runs of 53 unchanged permitted models the worst was 7.3 s past its limit (uccase8, at the root, another cause). Of the models changed for 520-4, railway_8_1_0 ran over on five seeds of five and berlin_5_8_0 on one.
-- **Decision:** Parked. The fault is upstream's, it costs time and no answer, and no permitted model shows it as it is. Proposed repair, not built: once time is up, an open node goes back with the bound it has, without `propagate`. That bound stays valid.
-- **Reopen if:** An unchanged permitted model ends well past its limit for this reason, or a repair joins a later set.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2a317-02fa-7364-8192-72beef1a01f9), PRE-39
+  *Seen since on models as they are:* the permitted file tokyometro spends 50.3 s in this loop without a look at the clock at 1 thread, 57.3 s in 1.16.1. strayfree2340, a generated model of 13 columns with a limit of 2 s, ends 54.2 s late.
+- **Decision:** Repaired in `b65a69934`, the third of the clock checks of PRE-61, which has the runs. Once time is up, one node goes back for all that are still open, with the whole model and the least of their bounds, and nothing is propagated. That bound stays valid. strayfree2340 then ends 0.07 to 0.08 s late. For the freeze head with the node LP kernel only; `master` and the head without the kernel still have the fault.
+- **Reopen if:** A solve still ends late in `HighsSearch::stashOpenNodes`.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a317-02fa-7364-8192-72beef1a01f9), [repair](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), PRE-39, PRE-61
 
 ### TREE-73 · Propagate the dual bound through the objective row · Killed
 

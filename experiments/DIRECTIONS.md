@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 3 | 0 | 13 | 3 | 6 | 59 | 84 |
+| [Tree size](#tree-size) | 4 | 0 | 12 | 3 | 6 | 59 | 84 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
 | [LP kernel](#lp-kernel) | 9 | 0 | 15 | 2 | 18 | 61 | 105 |
 | [Cuts](#cuts) | 2 | 0 | 13 | 1 | 10 | 51 | 77 |
-| [Presolve](#presolve) | 4 | 0 | 19 | 2 | 10 | 24 | 59 |
+| [Presolve](#presolve) | 5 | 0 | 19 | 2 | 10 | 24 | 60 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 15 | 2 | 7 | 39 | 70 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 32 | 0 | 111 | 13 | 97 | 318 | 571 |
+| All | 34 | 0 | 110 | 13 | 97 | 318 | 572 |
 
 ## Tree size
 
@@ -140,7 +140,7 @@ An entry looks like this:
 | [TREE-68](directions/tree-size.md#tree-68--bound-a-node-by-adding-up-gomory-rows--killed) | Bound a node by adding up Gomory rows | Killed | Opus 5.6 (SCIP comparison) |
 | [TREE-69](directions/tree-size.md#tree-69--close-several-strong-branching-sides-before-the-next-lp--killed) | Close several strong-branching sides before the next LP | Killed | Opus 5.6 (SCIP comparison), from SCIP's `branch_relpscost.c` |
 | [TREE-70](directions/tree-size.md#tree-70--return-to-the-cut-loop-after-root-strong-branching-fixes-a-column--unexplored) | Return to the cut loop after root strong branching fixes a column | Unexplored | Opus 5.6 (SCIP comparison), from SCIP's `solve.c` |
-| [TREE-72](directions/tree-size.md#tree-72--putting-back-the-open-nodes-of-a-deep-dive-ignores-the-time-limit--parked) | Putting back the open nodes of a deep dive ignores the time limit | Parked | Opus 5.6 (dual-bound thread), found as a run that did not stop |
+| [TREE-72](directions/tree-size.md#tree-72--putting-back-the-open-nodes-of-a-deep-dive-ignores-the-time-limit--active) | Putting back the open nodes of a deep dive ignores the time limit | Active | Opus 5.6 (dual-bound thread), found as a run that did not stop |
 | [TREE-73](directions/tree-size.md#tree-73--propagate-the-dual-bound-through-the-objective-row--killed) | Propagate the dual bound through the objective row | Killed | Opus 5.6 (tree-size diagnosis), from SCIP's `prop_pseudoobj.c` |
 | [TREE-74](directions/tree-size.md#tree-74--a-rejected-solution-makes-an-infeasible-mip-end-as-optimal--landed) | A rejected solution makes an infeasible MIP end as optimal | Landed | the coordinator (Opus 5.6), after `edge` failed on a repair set; Opus 5.6 (tree-size diagnosis) traced and repaired it |
 | [TREE-75](directions/tree-size.md#tree-75--restart-the-root-less-often-or-more-often--killed) | Restart the root less often, or more often | Killed | Opus 5.6 (root-to-proof thread) |
@@ -498,6 +498,7 @@ An entry looks like this:
 | [PRE-58](directions/presolve.md#pre-58--carry-the-rounding-of-each-row-side-through-presolve--unexplored) | Carry the rounding of each row side through presolve | Unexplored | Opus 5.6 (oracle thread), from a wrong answer among the generated models of LP-64 |
 | [PRE-59](directions/presolve.md#pre-59--give-implied-bounds-the-rounding-error-of-their-row-only-where-a-side-was-rounded--active) | Give implied bounds the rounding error of their row, only where a side was rounded | Active | Opus 5.6 (thread on simplex outside the node LP kernel), as the repair of three wrong answers |
 | [PRE-60](directions/presolve.md#pre-60--matrix-entries-that-sums-left-over-dont-decide-a-mip--active) | Matrix entries that sums left over don't decide a MIP | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of wrong "Optimal" answers at default options |
+| [PRE-61](directions/presolve.md#pre-61--a-solve-reads-no-clock-for-long-stretches--active) | A solve reads no clock for long stretches | Active | Opus 5.6 (oracle thread), after neos-5018451-chiese ran past its limit. The dive of (4) was found twice, as TREE-72 and by T-01a2a5a4-3e73 on strayfree2340 |
 
 ## Conflict analysis
 
