@@ -20,6 +20,7 @@ else:
     else:
         ratio = w[0]["comparisons"][0]["ratio"]
         if not ratio < LIMIT: why.append(f"the ratio isn't below {LIMIT}")
+        if not w[0]["ok"]: why.append("an answer on the sealed files failed, so the ratio counts ten limits for it")
 print("wait" if why else "start")
 print(f"sealed ratio {ratio}, active tail items {sum(l[41:44] == "on " for l in tail)}: the full run " + ("waits, and the servers are free" if why else "starts, and its score is the result"))
 for x in why: print("because:", x)

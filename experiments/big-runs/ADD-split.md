@@ -4,7 +4,7 @@ Thread T-01a2a1cf-e2cb, 27 December 2026, before either run and before any row o
 
 By sha256:
 - harness commit `9692eaeefa0ffd7627c7b4397196d579459b5841`, the one of the guard addendum and four commits
-- `trigger.py` `6a23d91387118e52331a00ca421554acd39b7a787a03837170b3592315c3bc2e`
+- `trigger.py` `0f8c4126445888a3be045afe0e904fb142e51010c120cf1e54a26f6046a0e786`
 - `mitt_score.py` `9e1e10f8ddbf59961394f1190299e904758af55deb35b36765ab368034aed9ba`
 - `mitt.sh` `69983d6727fa39e10cfe1eb5d10f8a1898c1cec184b077e079ab28ab40a9ab89`
 - `split.sh` `d43d702bafce7b7216953b67447d024a734d6c29115a07d1038eb3edbb74b6f0`
@@ -25,7 +25,7 @@ The sealed run goes on Monday at 04:00Z as planned. The Mittelmann-method run st
 - the ratio on `long-wide-t8` in the sealed run is below 0.25;
 - the frozen head has at least one tail item that is active at default options: the conflict cap or the queue change of T-01a2a9fa-13ac, the early-search pair of T-01a2ab16, STR-14, or TREE-61. A file `TAIL`, written when the head is named, gives the commit of each and says whether it is `on` or `off` at default options. Only `on` counts. A commit that isn't in the head is refused.
 
-`trigger.py` reads this and prints "start" or "wait". No ratio also means "wait". It prints whether the sealed verdict is held and whether `looser` is empty, and neither changes the start. If the run starts, its score is the result. If not, it waits, and the four servers go back to other work after the sealed run. The next go is then the coordinator's, with the Space, at a projection of 0.20 or better. This replaces the 0.20 trigger, the band up to 0.23 and the label "trigger not met". The run no longer goes on whatever the sealed run reads.
+`trigger.py` reads this and prints "start" or "wait". No ratio also means "wait", and so does a failed answer of either build on a sealed file: it counts as ten limits, so a wrong answer of upstream would lower our ratio. It prints whether the sealed verdict is held and whether `looser` is empty, and neither changes the start. If the run starts, its score is the result. If not, it waits, and the four servers go back to other work after the sealed run. The next go is then the coordinator's, with the Space, at a projection of 0.20 or better. This replaces the 0.20 trigger, the band up to 0.23 and the label "trigger not met". The run no longer goes on whatever the sealed run reads.
 
 ## The sealed run on t1, b3, b4 and b5
 - **What changes:** `speedup wide --rounds 4` has four rounds of the same 40 files. Each server times one whole round, both builds of a pair on the same server: t1 round 1, b3 round 2, b4 round 3, b5 round 4. The seed and so every text are those of a run on one server.
