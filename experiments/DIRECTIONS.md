@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 4 | 0 | 12 | 3 | 6 | 59 | 84 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
-| [LP kernel](#lp-kernel) | 9 | 0 | 15 | 2 | 18 | 61 | 105 |
+| [LP kernel](#lp-kernel) | 9 | 0 | 15 | 3 | 18 | 61 | 106 |
 | [Cuts](#cuts) | 2 | 0 | 13 | 1 | 10 | 51 | 77 |
 | [Presolve](#presolve) | 4 | 0 | 19 | 2 | 11 | 24 | 60 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 16 | 4 | 23 |
 | [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 33 | 0 | 110 | 13 | 98 | 318 | 572 |
+| All | 33 | 0 | 110 | 14 | 98 | 318 | 573 |
 
 ## Tree size
 
@@ -352,6 +352,7 @@ An entry looks like this:
 | [LP-105](directions/lp-kernel.md#lp-105--the-node-lp-kernel-updates-four-positions-at-a-time-after-a-pivot-on-the-same-path--active) | The node LP kernel updates four positions at a time after a pivot, on the same path | Active | Opus 5.6 (thread on C++ performance), after a profile of n47 |
 | [LP-106](directions/lp-kernel.md#lp-106--an-optimal-lp-misses-a-row-by-far-more-than-highs-reports--unexplored) | An "Optimal" LP misses a row by far more than HiGHS reports | Unexplored | Opus 5.6 (T-01a2a1b4), from the review of the rebased LP-65, on a question of the coordinator |
 | [LP-107](directions/lp-kernel.md#lp-107--cheaper-ratio-tests-refactorisations-and-scaling-in-the-node-lp-kernel-on-the-same-path--active) | Cheaper ratio tests, refactorisations and scaling in the node LP kernel, on the same path | Active | Opus 5.6 (next-wave node LP kernel thread), after a profile of the kernel by source line |
+| [LP-110](directions/lp-kernel.md#lp-110--the-primal-clean-up-ends-when-only-rounding-is-left-in-the-duals--unexplored) | The primal clean-up ends when only rounding is left in the duals | Unexplored | Opus 5.6 (T-01a2a528), from a stall on cdma that T-01a2b53e found |
 
 ## Cuts
 
