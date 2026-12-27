@@ -261,6 +261,12 @@ pub fn line(battery: &Battery, case: &Measured) -> Value {
     if case.runs.iter().any(|run| run.died.is_some()) {
         line["died"] = case.runs.iter().map(|run| json!(run.died)).collect();
     }
+    if case.runs.iter().any(|run| run.peak_mb.is_some()) {
+        line["peak_mb"] = case.runs.iter().map(|run| json!(run.peak_mb)).collect();
+    }
+    if case.runs.iter().any(|run| run.stopped.is_some()) {
+        line["stopped"] = case.runs.iter().map(|run| json!(run.stopped)).collect();
+    }
     if battery.track {
         line["integral"] = case.runs.iter().map(|run| json!(run.integral)).collect();
         line["gap"] = case.runs.iter().map(|run| json!(run.gap)).collect();
@@ -1101,6 +1107,8 @@ mod tests {
         assert_eq!(score(&battery, &run(Some(0.25), false, &["incomplete.no-answer"])), (4.0, "unsolved"));
         assert_eq!(score(&battery, &run(Some(0.25), true, &["wrong.objective"])), (40.0, "failed"));
         assert_eq!(score(&battery, &run(None, true, &["crash.signal"])), (40.0, "failed"));
+        assert_eq!(score(&battery, &run(None, true, &[crate::engine::OUT_OF_MEMORY])), (4.0, "unsolved"));
+        assert_eq!(score(&battery, &run(None, true, &[crate::engine::STOPPED])), (4.0, "unsolved"));
         assert_eq!(score(&battery, &run(None, true, &[])), (4.0, "unsolved"));
     }
 }

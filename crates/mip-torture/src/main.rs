@@ -1192,7 +1192,7 @@ fn benchmark(
                       "seconds": (started.elapsed().as_secs_f64() * 10.0).round() / 10.0, "time_limit": battery.time_limit,
                       "size": battery.size, "corpus": corpus, "candidate": context.candidate, "baseline": context.baseline,
                       "profiles": {"candidate": context.profiles[0], "baseline": context.profiles[1]},
-                      "sandboxed": context.sandbox.enabled,
+                      "sandboxed": context.sandbox.enabled, "guard_mb": pool::guard()?,
                       "held_on": held, "processors_per_job": each});
     println!("{line}");
     Ok((clean, comparisons))
