@@ -11,6 +11,7 @@
 - `small3-144.mps`, `small3-234.mps`, `small3-243.mps`: the same miss with small sides, wrong on `c999e5c54` too. The exact optima are -0.1, -0.1 and -1. From T-01a2a5a4-3e73.
 - `rounded-side.mps`: no miss at all, only the rounding error of a side that was large. The exact optimum is -332.5. The first candidate of PRE-69, `8ba1b3a3e`, ends at -490. From T-01a2a5a4-3e73.
 - `rngc-94.mps`: a miss of 9e-13 times a cost of 1e10, in a row whose other side is -1e5. The exact optimum is 9.991, and `c999e5c54` and the second candidate, `93a8c6311`, end at 10. From T-01a2a5a4-3e73.
+- `two-656.mps`, `two-2821.mps`: a forcing row, and a substitution by a binary column, that don't weigh a small miss against the cost. The exact optima are -0.00992 and -0.4335, and `c999e5c54` and `8087abdce` end at 0.
 - `rngc.py`, `hidc.py`, `hid.py`: draw models in which a large side, or a large fixed term that leaves the row, could hide a miss. From T-01a2a5a4-3e73. `both2.py` runs them on builds by tag and judges against the optimum of the text and that of its numbers as doubles.
 - `dec8.py`: draws such models. `exactopt.py` and `exactlp.py` give the exact optimum. From T-01a2a5a4-3e73. `dec8run.py` runs them on builds by tag, and takes an answer as right between the optimum of the text and that of its numbers stored as doubles.
 - `singleton/`: a free column with one entry is substituted out of a rounded row (PRE-69, place 6).

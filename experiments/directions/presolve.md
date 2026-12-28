@@ -795,6 +795,28 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
   *The second candidate, `93a8c6311`, isn't frozen either.* Its test of the cost also left out what the rounding of the largest side can explain. T-01a2a5a4-3e73 showed that this hides real misses: with a cost of 1e10 on the column, [`rngc-94.mps`](../exact-side/rngc-94.mps) ends at 10 for 9.991, as on `c999e5c54`. The third candidate, `8087abdce`, drops the commit that did this: its sources are those of `52b57e0eb`, and it adds unit cases. The commit's other half counted the sides that the initial sweep changed, and that sweep never runs in a MIP presolve. One more line, registered at 2026-12-28T09:49Z, before a drawn model of it has run (`rngc-94.mps` was known to be right on `52b57e0eb` from T-01a2a5a4-3e73's review):
   10. `rngc-94.mps`: "Optimal" within 1e-4 of 9.991, seeds 0 to 2, 1 and 8 threads. Models 1000 to 1499 of T-01a2a5a4-3e73's families `rngc` (ranged rows) and `hidc` (a large fixed term leaves the row), and 1000 to 1249 of `hid`, zero gaps, judged against both the optimum of the text and that of the numbers as doubles: none is wrong where `c999e5c54` isn't, and no `rngc` model is wrong at all. An answer counts as wrong if it is worse than both by more than 2e-6, plus 1e-9 of its size, plus 2e-15 times the cost of the column, which is one rounding of the side. Those of `hidc` and `hid` that stay wrong are counted.
+
+  *Results of `8087abdce` on the reserved seeds, 2026-12-28,* one thread, gaps of zero, against `c999e5c54`:
+
+  | Models | Wrong, base | Wrong, candidate |
+  |---|---|---|
+  | `gen3.py` 61 to 64, large sides, 12,000 | 0 | 0 |
+  | the same, `SMALLX=1`, 12,000 | 145 | 1 |
+  | the same, `SMALLX=0`, 12,000 (not in line 3) | 300 | 4 |
+  | `rngc.py`, 500 | 227 | 0 |
+  | `hidc.py`, 500 | 75 | 0 |
+  | `hid.py`, 250 | 17 | 4 |
+
+  No model is newly wrong. On the 4,000 decimal models of line 9 both builds are right on 3,442 and gain on 558, and no verdict moves. Of `rngc`, 54 models end without an answer that the base answered: 35 wrongly, 19 with a gain.
+
+  With `SMALLX=0`, 84 answers go from right to a gain within the tolerance, and 66 the other way. The median gain of the 84 is 13 and the largest 899, since the family divides by coefficients near 1e-8. In 25 of the 84 the base is right only by the wide allowance of the generator. The coordinator ruled that these are no lost right answers under line 4: the harness records such gains and doesn't fail them. In the six largest where the base was close to the optimum, the point misses its rows by less than 1e-6, checked in fractions; they went to LP-112.
+
+  *The five wrong answers of `gen3.py` that stay* are the same on the base, and are traced with a build that prints each step:
+  - Three are chains (`63n-chain-2494`, `64n-chain-454`, `64s-chain-1706`): `y1` inherits the miss of `y0` through a row, and only that of `y0` is recorded. A known limit.
+  - [`two-656`](../exact-side/two-656.mps): a forcing row takes a slack of up to 1e-14 as rounding. Its slack is 9.99e-15, and it fixes a column with a cost of 9.9e11.
+  - [`two-2821`](../exact-side/two-2821.mps): `rowPresolve` substitutes the columns of an equation that a binary column decides. It gives their rows room for the miss of 2.6e-12, but doesn't weigh it against a cost of 3.5e11.
+
+  The last two are places where the cost isn't asked, as repair 2 does for implied integers. They have no code, and this candidate doesn't claim them. The four of `hid.py` that stay belong to the other known limit: the rounding of a large side can hide a real miss from the room (T-01a2a5a4-3e73).
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66
 
