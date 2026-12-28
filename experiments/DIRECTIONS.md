@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 4 | 0 | 12 | 3 | 6 | 59 | 84 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
-| [LP kernel](#lp-kernel) | 9 | 0 | 17 | 3 | 18 | 61 | 108 |
+| [LP kernel](#lp-kernel) | 9 | 0 | 17 | 4 | 18 | 61 | 109 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
-| [Presolve](#presolve) | 6 | 1 | 18 | 2 | 11 | 24 | 62 |
+| [Presolve](#presolve) | 8 | 1 | 18 | 3 | 11 | 24 | 65 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 16 | 2 | 7 | 39 | 71 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 37 | 1 | 113 | 14 | 99 | 318 | 582 |
+| All | 39 | 1 | 113 | 16 | 99 | 318 | 586 |
 
 ## Tree size
 
@@ -355,6 +355,7 @@ An entry looks like this:
 | [LP-109](directions/lp-kernel.md#lp-109--keep-the-edge-weights-of-a-large-basis-when-cut-rows-come-and-go--parked) | Keep the edge weights of a large basis when cut rows come and go | Parked | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: in 14 runs without a node before 1,800 s, LP iterations don't explain 26,009 of the 32,153 seconds of cut rounds |
 | [LP-110](directions/lp-kernel.md#lp-110--the-primal-clean-up-ends-when-only-rounding-is-left-in-the-duals--unexplored) | The primal clean-up ends when only rounding is left in the duals | Unexplored | Opus 5.6 (T-01a2a528), from a stall on cdma that T-01a2b53e found |
 | [LP-111](directions/lp-kernel.md#lp-111--let-the-node-lp-kernel-go-on-with-a-long-lp-of-a-large-model--parked) | Let the node LP kernel go on with a long LP of a large model | Parked | Opus 5.6 (thread of the memory runs before the freeze), from two roots that stood still after a restart |
+| [LP-112](directions/lp-kernel.md#lp-112--a-more-exact-proof-in-the-search-for-right-answers-that-end-unknown--unexplored) | A more exact proof in the search, for right answers that end "Unknown" | Unexplored | the coordinator (Opus 5.6), on 12 lost answers that Opus 5.6 (T-01a2a1b4-04ec) judged |
 
 ## Cuts
 
@@ -506,6 +507,9 @@ An entry looks like this:
 | [PRE-61](directions/presolve.md#pre-61--a-solve-reads-no-clock-for-long-stretches--active) | A solve reads no clock for long stretches | Active | Opus 5.6 (oracle thread), after neos-5018451-chiese ran past its limit. The dive of (4) was found twice, as TREE-72 and by T-01a2a5a4-3e73 on strayfree2340 |
 | [PRE-62](directions/presolve.md#pre-62--a-changed-column-is-walked-only-if-it-may-be-in-a-checked-equation-same-path--active) | A changed column is walked only if it may be in a checked equation, same path | Active | Franz Wesselmann, upstream pull request 3860, merged after 1.16.1; ported by Opus 5.6 (thread on last ideas for models that time out) |
 | [PRE-63](directions/presolve.md#pre-63--find-the-cliques-on-the-edge-of-a-set-of-two-by-that-edge-same-path--active) | Find the cliques on the edge of a set of two by that edge, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile of the presolve of neos-5129192-manaia |
+| [PRE-64](directions/presolve.md#pre-64--column-stuffing-allows-for-the-rounding-error-of-the-side--active) | Column stuffing allows for the rounding error of the side | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong optimum on `knap900880275`, which T-01a29aa5-7fa1 found |
+| [PRE-65](directions/presolve.md#pre-65--the-small-cost-of-a-mip-column-without-a-bound-isnt-zero--active) | The small cost of a MIP column without a bound isn't zero | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong "Optimal" on `tinyu1900037887`, which T-01a29aa5-7fa1 found |
+| [PRE-66](directions/presolve.md#pre-66--no-room-for-the-rounding-of-a-side-that-no-rounding-has-touched--unexplored) | No room for the rounding of a side that no rounding has touched | Unexplored | Opus 5.6 (T-01a2a1b4-04ec), from the trace of three lost answers at the coordinator's request |
 
 ## Conflict analysis
 

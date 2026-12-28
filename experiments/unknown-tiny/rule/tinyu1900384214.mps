@@ -1,0 +1,49 @@
+NAME w
+ROWS
+ N obj
+ E r0
+ G r1
+ E r2
+ E r3
+ E r4
+COLUMNS
+ x0 obj -71e-12
+ x0 r0 -52e-16
+ x0 r4 3e-1
+ x1 obj 0e0
+ x1 r0 8e-1
+ x1 r2 5e-1
+ MARKER 'MARKER' 'INTORG'
+ x2 obj -2e0
+ x2 r1 -2e-7
+ MARKER 'MARKER' 'INTEND'
+ x3 obj 85e-2
+ x3 r1 27044e-11
+ x3 r3 7e0
+ x3 r4 -29999999915e-10
+ x4 obj -9e0
+ x5 obj 0e0
+ x5 r2 -5e0
+ x5 r3 -7e-1
+RHS
+ RHS r0 36e0
+ RHS r1 270439999998e-7
+ RHS r2 -525e-1
+ RHS r3 699999999993e0
+ RHS r4 -2999999991515e-1
+RANGES
+ RNG r1 1e-14
+BOUNDS
+ MI BND x0
+ PL BND x0
+ MI BND x1
+ PL BND x1
+ LO BND x2 0e0
+ UP BND x2 1e0
+ MI BND x3
+ PL BND x3
+ MI BND x4
+ UP BND x4 192e0
+ LO BND x5 0e0
+ PL BND x5
+ENDATA

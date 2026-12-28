@@ -1,0 +1,83 @@
+NAME w
+ROWS
+ N obj
+ L r0
+ L r1
+ E r2
+ E r3
+ E r4
+ E r5
+ E r6
+COLUMNS
+ MARKER 'MARKER' 'INTORG'
+ x0 obj 0e0
+ x0 r0 2e0
+ x0 r3 -4e-5
+ x0 r5 -20e-3
+ MARKER 'MARKER' 'INTEND'
+ x1 obj -2e0
+ x1 r3 -4e-5
+ x1 r5 10e-3
+ MARKER 'MARKER' 'INTORG'
+ x2 obj -1e0
+ x2 r2 42e0
+ x2 r4 -26e0
+ MARKER 'MARKER' 'INTEND'
+ MARKER 'MARKER' 'INTORG'
+ x3 obj 7e0
+ x3 r0 -4e0
+ x3 r1 9e0
+ x3 r5 3e-2
+ MARKER 'MARKER' 'INTEND'
+ MARKER 'MARKER' 'INTORG'
+ x4 obj 8e0
+ x4 r3 -8e-5
+ MARKER 'MARKER' 'INTEND'
+ x5 obj 0e0
+ x5 r2 9e-6
+ MARKER 'MARKER' 'INTORG'
+ x6 obj 0e0
+ x6 r1 4e0
+ x6 r5 -60e-3
+ MARKER 'MARKER' 'INTEND'
+ x7 obj 4e0
+ x7 r6 -2e-5
+ MARKER 'MARKER' 'INTORG'
+ x8 obj 0e0
+ x8 r4 -275e0
+ MARKER 'MARKER' 'INTEND'
+ MARKER 'MARKER' 'INTORG'
+ x9 obj 6e-7
+ x9 r4 -55e0
+ x9 r6 -18e0
+ MARKER 'MARKER' 'INTEND'
+RHS
+ RHS r0 3e1
+ RHS r1 -17e0
+ RHS r2 4428e-6
+ RHS r3 -5928e-5
+ RHS r4 -1375e8
+ RHS r5 1434e-2
+ RHS r6 -4500000000000118e-5
+BOUNDS
+ LO BND x0 0e0
+ PL BND x0
+ LO BND x1 0e0
+ UP BND x1 63e2
+ LO BND x2 0e0
+ UP BND x2 1e0
+ LO BND x3 -3e0
+ UP BND x3 4e0
+ LO BND x4 0e0
+ UP BND x4 1e0
+ LO BND x5 0e0
+ UP BND x5 52e1
+ LO BND x6 0e0
+ UP BND x6 2e0
+ LO BND x7 -66e0
+ UP BND x7 66e0
+ LO BND x8 0e0
+ UP BND x8 1e0
+ LO BND x9 -1000e0
+ UP BND x9 25e8
+ENDATA
