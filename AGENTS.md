@@ -29,7 +29,8 @@ Profile, count, trace, tune and try things on the permitted files without a rule
 - **Don't leave a server idle for a rule.** Only a timing run may keep other jobs off a machine, and only while it runs.
   Untimed work never waits for a freeze or for another job's reading: it takes the threads that are free, behind the
   jobs that are due. Build on the servers, not on a small orb.
-- **A new rule says what it protects and when it ends.** One that is made in a thread for one result ends with that result.
+- **A new rule replaces or shortens an old one,** and says what it protects and when it ends. One that is made in a thread
+  for one result ends with that result.
 
 ## Before you start an experiment
 
@@ -142,7 +143,6 @@ files), and both must say "faster". `long` is `bench long-bench` (perturbed file
 the long corpus), which must say "faster". Without a mode it runs all three: the two
 fast ones must not say "slower" and the long one must say "faster". Every timed answer
 must pass in each, and it stops at the first battery that does not let the verdict stand.
-A battery whose answer is close is timed again, for up to four rounds: see "How `speedup` and `bench` decide" in HARNESS.md.
 
 Exit code 0 means nothing failed, 1 that something did, 2 that the harness could not
 do its job. A failure is stored under `bank/` and replayed first by every later run.
@@ -452,6 +452,7 @@ when a verdict is believed and how small a gain each mode can see.
 
 ## Conventions
 
+- New logic gets its own function, with a comment that says why it is there.
 - The MPS text is the specification of an instance. Each decimal literal means its
   exact rational value; solvers and the kernel all read the same text. Generators
   must only use numbers with a finite decimal expansion (`mps::write` refuses others).
