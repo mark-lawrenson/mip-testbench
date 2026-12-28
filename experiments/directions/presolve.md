@@ -942,6 +942,19 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   *The second version, `66031948b`.* The cost can still be in another row when a row is looked at, and only reach the column when that row is substituted. The first version's test passed then. Now a row that fixes or replaces an open continuous column takes no miss above min(1e-14, 2.2e-16 x max(1, |side|)), whatever the cost is, and the test of the cost stays for smaller ones (`c52a9c8a9`, T-01a2a5a4-3e73). On the tuning seed, 1,423 of 2,600 models are wrong on `8087abdce` and 141 on `66031948b`. In none of the 141 did either row take a miss. In 139 it is the implied-integer rule, PRE-74.
 
   *Known limit:* presolve's own rounding can hide a real slack of a forcing row. [`hidden-side.mps`](../exact-side/hidden-side.mps) ends at 0 for -10.1988 on both builds. The row's known error is far above the real one there, so weighing it would refuse many good rows (T-01a2a5a4-3e73).
+
+  *Results of `66031948b` against `8087abdce`, 2026-12-28.* All lines but line 5, the paths, are met.
+
+  | Unrun seeds | Models | Wrong, base | Wrong, `66031948b` | Newly wrong |
+  |---|---|---|---|---|
+  | 2a, `costmiss.py` 11 to 14 | 8,000 | 841 | 98 | 0 |
+  | 2b, `var.py` 11 and 12 | 5,200 | 2,883 | 260 | 0 |
+  | 3, `gen3.py` 81 to 84 | 36,000 | 9 | 7 | 0 |
+
+  - Line 1: `two-656`, `two-2821`, `late-bin` and `late-force` end at or below their optimum, seeds 0 to 2, 1 and 8 threads.
+  - Lines 2a and 2b: in none of the 358 that stay wrong did either row take a miss. In 347 the implied-integer rule ignored it (PRE-74). In 11, all `bin2-two`, that rule recorded the miss, and the answer is wrong all the same. T-01a2a5a4-3e73 found one cause: when two columns are left in the row, `doubletonEq` replaces one by the other without the row's room ([`two-col.mps`](../exact-side/two-col.mps), -4.51 for -6.76, right with that rule off). It isn't the cause in every such model.
+  - Line 4: no answer moves on 256 stored models, at gaps of zero or at default options, on 4,000 of `dec8.py`, or on the families of PRE-64, 65 and 66 (16,500 models at zero, 10,500 at default options). On `gen3.py`, 3 right answers become gains within the tolerance and 13 the other way. In 2a and 2b, 51 become gains and 189 the other way.
+  - Line 6: 975 unit cases pass at 1 core, and at 8 only `mip-merged-columns-of-huge-range` fails. The 24 ctests pass. `light`, `wide` and `edge` have no failure. `strays` 28120811 to 28120813 fails once a seed, on the same instance as the base. Each place has unit models that fail without the repair.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-69
 
@@ -949,7 +962,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing what PRE-73 leaves; T-01a2a5a4-3e73 found the same cause in its review
-- **Cross-examined by:** none recorded
+- **Cross-examined by:** T-01a2a5a4-3e73 reviewed `1467b2704` and repaired what it found
 - **Mechanism:** `recordImpliedIntegerMiss` gives the rows of an implied integer room for what its value misses, but not if four roundings of the row's side explain the miss. Storing the side and the coefficient explains only one, if presolve has never changed the side. A real miss of up to four is lost, and a cost that reaches the column later turns it into a wrong objective. The change counts a miss from one rounding on (2.2e-16 x |side|) where presolve hasn't changed the side, and leaves sides that it has changed as they are. Closest entries: PRE-69, whose repair 1 this narrows; PRE-73, on which it stands.
 - **Evidence:** A trial, `fe5627937`, written before these lines, cures 112 of the 139 models of `var.py` seed 7 in which this rule is the cause. On `dec8.py` 0 to 999, ordinary decimals without any miss, three right answers become gains: number 51 (15.7935 for 15.8), 115 (77.8987 for 77.9) and 848 (152.7979 for 152.8).
 - **Decision:** The coordinator opened this on 2026-12-28 as an entry of its own on top of PRE-73, so that the frozen code of PRE-69 stays as it is. It lands after the full run, behind PRE-69 and PRE-73. Lines, registered at 2026-12-28T11:31Z, before any counted run, against `66031948b`:
@@ -960,5 +973,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   5. Lines 4 to 6 of PRE-73, with `66031948b` as the base, unrun seeds, and a unit model that fails without the change.
 
   Another thread reviews the code before the unrun seeds are used.
+
+  *The version that runs, `37ffe013d`.* The review found why the three decimal models moved: presolve scales the column just before it converts it, and rounds the coefficient. So other rows of a column just scaled get two roundings, and the row that gave the scale is held against that scale itself (`485cf5025`, T-01a2a5a4-3e73). Sides changed by `roundSidesToMultiples` or by the presolve before a restart count as changed. The three end right again. On top there is only a unit model, number 51.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), PRE-69, PRE-73
