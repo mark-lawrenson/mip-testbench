@@ -64,10 +64,10 @@ An entry looks like this:
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
-| [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
+| [Structural](#structural) | 1 | 0 | 8 | 1 | 4 | 2 | 16 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 54 | 1 | 121 | 14 | 103 | 320 | 613 |
+| All | 54 | 1 | 122 | 14 | 103 | 320 | 614 |
 
 ## Tree size
 
@@ -694,6 +694,7 @@ An entry looks like this:
 | [STR-13](directions/structural.md#str-13--end-a-sub-mip-that-no-longer-gets-nearer-to-a-solution--parked) | End a sub-MIP that no longer gets nearer to a solution | Parked | Opus 5.6 (search control thread), from STR-12's "Reopen if" |
 | [STR-14](directions/structural.md#str-14--search-inside-a-sub-mip-around-the-main-mips-solution--parked) | Search inside a sub-MIP around the main MIP's solution | Parked | Opus 5.6 (search control thread), from the logs of STR-13 |
 | [STR-15](directions/structural.md#str-15--let-a-sub-mip-that-is-finding-solutions-go-on--parked) | Let a sub-MIP that is finding solutions go on | Parked | Opus 5.6 (search control thread), from the logs of STR-13 and STR-14 |
+| [STR-16](directions/structural.md#str-16--hold-back-a-kind-of-work-whose-last-calls-brought-nothing--parked) | Hold back a kind of work whose last calls brought nothing | Parked | Opus 5.6 (search control thread), as a ranking of the decisions of STR-11's layer |
 
 ## Measurement
 
