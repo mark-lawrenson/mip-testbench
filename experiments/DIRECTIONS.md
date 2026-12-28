@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
 | [LP kernel](#lp-kernel) | 11 | 0 | 20 | 3 | 18 | 63 | 115 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
-| [Presolve](#presolve) | 9 | 1 | 19 | 3 | 11 | 24 | 67 |
+| [Presolve](#presolve) | 9 | 1 | 20 | 3 | 11 | 24 | 68 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 45 | 1 | 117 | 15 | 99 | 320 | 597 |
+| All | 45 | 1 | 118 | 15 | 99 | 320 | 598 |
 
 ## Tree size
 
@@ -517,7 +517,8 @@ An entry looks like this:
 | [PRE-63](directions/presolve.md#pre-63--find-the-cliques-on-the-edge-of-a-set-of-two-by-that-edge-same-path--active) | Find the cliques on the edge of a set of two by that edge, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile of the presolve of neos-5129192-manaia |
 | [PRE-64](directions/presolve.md#pre-64--column-stuffing-allows-for-the-rounding-error-of-the-side--active) | Column stuffing allows for the rounding error of the side | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong optimum on `knap900880275`, which T-01a29aa5-7fa1 found |
 | [PRE-65](directions/presolve.md#pre-65--the-small-cost-of-a-mip-column-without-a-bound-isnt-zero--active) | The small cost of a MIP column without a bound isn't zero | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong "Optimal" on `tinyu1900037887`, which T-01a29aa5-7fa1 found |
-| [PRE-66](directions/presolve.md#pre-66--no-room-for-the-rounding-of-a-side-that-no-rounding-has-touched--unexplored) | No room for the rounding of a side that no rounding has touched | Unexplored | Opus 5.6 (T-01a2a1b4-04ec), from the trace of three lost answers at the coordinator's request |
+| [PRE-66](directions/presolve.md#pre-66--no-room-for-the-rounding-of-a-side-that-no-rounding-has-touched--parked) | No room for the rounding of a side that no rounding has touched | Parked | Opus 5.6 (T-01a2a1b4-04ec), from the trace of three lost answers at the coordinator's request |
+| [PRE-69](directions/presolve.md#pre-69--test-the-rows-error-before-a-free-column-with-one-entry-is-substituted--unexplored) | Test the row's error before a free column with one entry is substituted | Unexplored | Opus 5.6 (T-01a2a1b4-04ec), from tracing wrong values on the planted family of PRE-66 |
 | [PRE-68](directions/presolve.md#pre-68--cliques-and-probing-allow-for-every-miss-within-the-tolerance--active) | Cliques and probing allow for every miss within the tolerance | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of two wrong optima that its hunt found on the final head |
 | [PRE-67](directions/presolve.md#pre-67--keep-a-cancelled-coefficient-if-its-column-has-no-bound--parked) | Keep a cancelled coefficient if its column has no bound | Parked | Opus 5.6 (T-01a2ad30), from wrong answers of `ed9be6525` on T-01a2aa32-beb4's feasible texts |
 

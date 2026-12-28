@@ -3,6 +3,12 @@
 - `implied.mps`: a continuous column that presolve makes an implied integer. The exact optimum is -0.09. The first repair, `bfca21552`, ends "Optimal" at 0.
 - `sum.lp`: a coefficient that the LP reader rounds to an integer when it adds two terms, and didn't mark. The exact optimum is 23. `bfca21552` ends "Optimal" at 13. `sum-swapped.lp` has the two terms in the other order, which was marked.
 - `lost-558.mps`: the exact optimum is -366. `c999e5c54` ends "Optimal" and `bfca21552` "Unknown".
+- `miss.mps`: an implied integer that misses its integer by 5e-13, times 10000 in another row. The exact optimum is -0.1. Version 3 of the repair, `28578d664`, ends "Optimal" at -0.004.
+- `miss-cost.mps`: the same kind of miss, times a cost of 1e10. The exact optimum is -0.0723, and version 4, `bfb5eb42a`, ends "Optimal" at 0.
+- `small-term-dual-fixing.mps`: dual fixing loses a term of 9e-4 next to 1.3e13. The model is feasible, and version 3 ends "Infeasible".
+- `small-term.mps`: a worst-case bound loses a term of 5e-7 next to 4.6e12. The exact optimum is -22.66, and version 4 ends "Optimal" at 0.
+- `known-error-cost.mps`: a row's known error of 1e-11, times a cost of 4.8e11. The exact optimum is -2.674, and version 5, `8295463c5`, ends "Optimal" at -2.411.
+- `gen3.py`: draws models like `miss.mps`. A bound above the one feasible value is wrong; a value below it is a gain within the tolerance. It needs `gen2.py` next to it.
 - `gen2.py`: models with one planted solution, checked in fractions against the written text. It drives builds of the thread that wrote it, by tag.
 
-The first three are from T-01a2a5a4-3e73, the others from T-01a2a1b4-04ec.
+`implied.mps`, `sum.lp`, `lost-558.mps` and `miss.mps` are from T-01a2a5a4-3e73, the generators from T-01a2a1b4-04ec.
