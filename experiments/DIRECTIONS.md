@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 16 | 0 | 21 | 3 | 18 | 63 | 121 |
 | [Cuts](#cuts) | 3 | 0 | 14 | 2 | 12 | 53 | 84 |
-| [Presolve](#presolve) | 13 | 1 | 21 | 2 | 15 | 25 | 77 |
+| [Presolve](#presolve) | 13 | 2 | 21 | 2 | 15 | 24 | 77 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 56 | 1 | 125 | 15 | 105 | 326 | 628 |
+| All | 56 | 2 | 125 | 15 | 105 | 325 | 628 |
 
 ## Tree size
 
@@ -515,7 +515,7 @@ An entry looks like this:
 | [PRE-44](directions/presolve.md#pre-44--keep-a-literals-clique-neighbours-between-queries--parked) | Keep a literal's clique neighbours between queries | Parked | Opus 5.6 (thread on the time outside the node LP), from its profile of clique merging |
 | [PRE-45](directions/presolve.md#pre-45--clique-merging-forks-and-joins-all-threads-for-every-few-candidates--landed) | Clique merging forks and joins all threads for every few candidates | Landed | Opus 5.6 (8-thread coordinator thread), an observation from the count of PAR-75; Opus 5.6 (presolve thread) found the repair |
 | [PRE-46](directions/presolve.md#pre-46--probe-a-few-nonbasic-columns-with-lps-at-tree-nodes-picked-by-reduced-cost--killed) | Probe a few nonbasic columns with LPs at tree nodes, picked by reduced cost | Killed | the coordinator (Opus 5.6) asked for a few probes a node picked by one signal; Opus 5.6 (thread on multi-column splits) chose the signal |
-| [PRE-47](directions/presolve.md#pre-47--independent-parts-below-the-root-counted-with-scips-components-handler--killed) | Independent parts below the root, counted with SCIP's components handler | Killed | Fable 5.2 (5x gap thread), for the Space's request of 2026-12-24 |
+| [PRE-47](directions/presolve.md#pre-47--independent-parts-below-the-root-counted-with-scips-components-handler--reopened) | Independent parts below the root, counted with SCIP's components handler | Reopened | Fable 5.2 (5x gap thread), for the Space's request of 2026-12-24; reopened by Opus 5.6 (first-principles hunt) |
 | [PRE-48](directions/presolve.md#pre-48--row-propagation-in-presolve-that-uses-what-a-binary-implies-for-the-other-columns--parked) | Row propagation in presolve that uses what a binary implies for the other columns | Parked | Opus 5.6 (thread on ideas outside the node LP kernel), for the Space's request of 2026-12-24 |
 | [PRE-49](directions/presolve.md#pre-49--clique-probing-set-each-member-of-a-clique-to-1-in-turn-and-keep-what-all-cases-imply--killed) | Clique probing: set each member of a clique to 1 in turn and keep what all cases imply | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), for the Space's request of 2026-12-24 |
 | [PRE-50](directions/presolve.md#pre-50--presolve-in-double-double-arithmetic--unexplored) | Presolve in double-double arithmetic | Unexplored | Opus 5.6 (thread on simplex outside the node LP kernel), from the audit of the repair set of 2026-12-25 |
