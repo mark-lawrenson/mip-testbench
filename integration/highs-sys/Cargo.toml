@@ -1,0 +1,10 @@
+[package]
+name = "consumer"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+highs-sys = { version = "=1.16.1", default-features = false, features = ["discover"] }
+
+[workspace]

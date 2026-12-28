@@ -12,6 +12,9 @@ binary, its crate and its data folders (`~/.local/share/mip-torture`) keep that 
   claims against independent proofs.
 - `speedup` times candidate and baseline builds back to back on identical models,
   including fresh random variations of real MIPLIB files.
+- [`./ci integration`](integration/README.md) checks solver selection, callbacks
+  and downstream consumers on a named build. The C++ and Rust ports share the
+  cases and generated inputs. These checks run separately from timing.
 
 An optimisation lands only after passing both checks (or keeping the exact search
 path while cutting verified instruction counts). A bug fix must eliminate the

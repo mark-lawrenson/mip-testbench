@@ -6,11 +6,17 @@
 #
 #   ./ci            everything
 #   ./ci quick      skip the smoke run, the gate and the benchmark
+#   ./ci integration --prefix DIR --revision SHA --out DIR [--tier dev|periodic|release]
 #
 # To gate a candidate, see AGENTS.md: `mip-torture run light`, then `run gate`.
 set -euo pipefail
 cd "$(dirname "$0")"
 export PATH="$HOME/.cargo/bin:$PATH"
+
+if [ "${1:-}" = integration ]; then
+    shift
+    exec python3 integration/run.py "$@"
+fi
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -36,6 +42,7 @@ cargo test --workspace --quiet
 mkdir -p out
 step "faulty-solver self-tests"
 cargo build --release --quiet -p mip-torture
+python3 -B integration/test_runner.py
 target/release/mip-torture selftest | tee out/selftest.jsonl | jq -r 'if .event == "trial"
     then "\(if .ok then "ok  " else "FAIL" end)  \(.trial): expected \(.expected // "no failure"), got \(.got // "no failure")"
     else "selftest ok: \(.ok), sandboxed: \(.sandboxed)" end'
