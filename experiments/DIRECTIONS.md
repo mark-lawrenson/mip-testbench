@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 6 | 0 | 12 | 3 | 6 | 59 | 86 |
+| [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 59 | 87 |
 | [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 5 | 0 | 13 | 1 | 10 | 51 | 80 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 55 | 1 | 118 | 14 | 99 | 320 | 607 |
+| All | 56 | 1 | 118 | 14 | 99 | 320 | 608 |
 
 ## Tree size
 
@@ -159,6 +159,7 @@ An entry looks like this:
 | [TREE-88](directions/tree-size.md#tree-88--race-a-few-policies-from-one-state-of-a-stalled-tree-and-keep-the-leader--parked) | Race a few policies from one state of a stalled tree and keep the leader | Parked | Opus 5.6 (adaptive-search thread), from its fork table of stalled trees and the runs of TREE-86 |
 | [TREE-89](directions/tree-size.md#tree-89--at-a-gap-of-zero-stop-where-the-bound-cant-get-closer--active) | At a gap of zero, stop where the bound can't get closer | Active | Opus 5.6 (T-01a2ad30), from lost answers of `run merged` |
 | [TREE-90](directions/tree-size.md#tree-90--start-the-root-again-from-the-original-model-when-one-objective-value-is-left--active) | Start the root again from the original model when one objective value is left | Active | Opus 5.6 (T-01a2a528-d01a), from the trace of pigeon-11 |
+| [TREE-91](directions/tree-size.md#tree-91--the-strip-test-trusts-only-an-exact-ratio-in-every-row--active) | The strip test trusts only an exact ratio in every row | Active | Opus 5.6 (T-01a2aaec-3ce1), from a false "Infeasible" found while repairing the rays of LP-104 |
 
 ## Parallel search
 
