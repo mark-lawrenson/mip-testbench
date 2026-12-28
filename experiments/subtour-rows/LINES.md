@@ -180,3 +180,20 @@ By the words of the fifth addendum these six void parts 2, 3 and 4. The final he
 **The port.** `d6876f121` on `04542745f`. One conflict, in `check/TestMipSolver.cpp`, with both sides kept. The patch is the same in every other file, and the port adds the same 132 lines to the tests.
 
 **The run.** Job `956x-13ac-cut79-rehearsal` on c1, folder `~/T-01a2a9fa-13ac/subtour-r1`: part 2 on the same 68 files, all unit tests with `libhighs_extras.so`, and the eight gates with seed 7911 and the harness of `main` at `5056c30`. The inputs are hashed in `SHA256SUMS.in` before the start, and the builds in `SHA256SUMS.built` before the first solve.
+
+## Seventh addendum of 28 December 2026: the count for on by default
+
+The owner wants no switch to land dormant, so CUT-79 lands on by default or not at all. This is the line for that. It was sent to the coordinator before the first solve (02:17Z). The part of line 2 about a single file was added by the coordinator, and written down here at 02:26Z, while the count ran and before any figure of it was read: only finished seeds and the number of rows had been looked at. The text above is unchanged: its 20172 bytes have the sha256 `a055e88d0d44eb865af6d0e2ed32e772f1b9179c299bdaad66edc442683602b9`.
+
+**Run.** Job `956on` on c1, port `01304d60e` on the final head `ed9be6525`, one build, option on against off, 8 threads deterministic.
+
+1. **Generated tours** (`tours`), seeds 10301 to 10320, 20 models each: LP iterations + 10, geometric mean, whole 95% interval over the seeds below 0.70, no failed answer.
+2. **The 11 real files of part 3**, seeds 10301 to 10305, 300 s. Whole 95% interval of the geometric mean over the files below 1.00, no wrong answer, **and the geometric mean stays below 1.00 with the single most influential file left out.** That is the file with the lowest ratio, so the line holds with any one file left out.
+3. **No harm to a file:** none has its own interval wholly above 1.10, and none ends on three or more fewer seeds. A flagged file runs again on ten fresh seeds, which decide alone.
+4. **Paths and gates** with the option on: 69 of 69 files at 1 and 8 threads, eight gates. Met before the count, on this port.
+
+**The figure of a real file** is its LP iterations if all ten solves end, otherwise the final gap |P - D| / max(|P|, |D|), held between 1e-4 and 1. A solve that ends as Optimal has the gap 1e-4. One that died, or has no point that passes the audit, has 1. So a seed's ratio lies between 1e-4 and 1e4, and one file that only one arm ends could carry the mean of 11 files to 0.43 alone. That is why line 2 leaves one out.
+
+**Seen before.** Part 3 on earlier builds, seeds 7901 to 7905, gave 0.835 on `5cd3a0181` and 0.826 on `e78502b04` on the same 11 files. Without neos-5260764-orauea these are 0.944 and 0.928, so the new condition would have been met there. A pass decides the default. It doesn't count as part 3's files that the author had not run.
+
+**Reading.** `read_on_tours.py` for line 1, `read_on.py` for lines 2 and 3, once, when the job has ended. `test_read_on.py` tries the new condition on made-up rows. All met: the option is turned on by default in a commit of its own, checked again by units, paths and gates. Missed: the code goes on the cleanup list.
