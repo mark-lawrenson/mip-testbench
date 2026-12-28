@@ -916,7 +916,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing the wrong answers that PRE-69 leaves
-- **Cross-examined by:** none recorded
+- **Cross-examined by:** T-01a2a5a4-3e73 reviewed the first version, `745757b8b`, and showed that it reads the cost too early; the second takes its repair
 - **Mechanism:** A row can give a column its value but for a small miss. Presolve takes the value and either ignores the miss or passes it on to the column's other rows. It doesn't ask what the miss does to the objective. After an earlier substitution, the column can have a cost of 1e11, and a miss of 1e-14 then moves the objective by 1e-3. The two places known are one fault:
   - A forcing row takes a slack of up to 1e-14 (`kHighsTiny`) as rounding and fixes its columns at their bounds.
   - `rowPresolve` finds an equation in which a binary column decides all others ("simple probing"), and replaces them by their bounds. The miss goes to their other rows by `passOnError`.
@@ -932,5 +932,33 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   6. The units pass at 1 and 8 cores, except `mip-merged-columns-of-huge-range`. Each of the two places has a unit model that fails without the repair. The 24 allowed ctests pass, and `light`, `wide`, `edge` and `strays` have no failure that `8087abdce` doesn't share.
 
   Another thread reviews the code before the build is frozen and the unrun seeds are used.
+
+  *Line 2 was loosened at 2026-12-28T11:31Z, before any reserved seed had run, by the coordinator's ruling.* The reason is the tuning on seed 7 of `var.py`: in 1 of 2,600 models, [`moved-int.mps`](../exact-side/moved-int.mps), a gain of `8087abdce` became a wrong answer. The forcing row is refused there, and the implied-integer rule then loses the same miss. "Adds none" is replaced by:
+  - 2a. [`costmiss.py`](../exact-side/costmiss.py), both kinds, seeds 11 to 14, 1,000 models each, against `8087abdce`: no wrong answer in which the forcing row or simple probing took a positive miss on an open continuous column, by the diagnostic build. Each newly wrong answer is listed, traced and named, and is allowed only if the implied-integer rule took the miss after one of the two rows was refused. There are at most 5 in all.
+  - 2b. The same for [`var.py`](../exact-side/var.py) (T-01a2a5a4-3e73), seeds 11 and 12, 200 models of each of the 13 kinds force-dbl, -two, -ineq, -chain; half-dbl, -two; halfineq-dbl; ineq-dbl; one-dbl; bin-dbl, -two; bin2-dbl, -two. At most 10 newly wrong in all, and in total at most a quarter as many wrong as on `8087abdce`.
+
+  [`late-bin.mps`](../exact-side/late-bin.mps) (exact optimum -41.827992) and [`late-force.mps`](../exact-side/late-force.mps) (-0.144125184) join line 1. The other lines stay.
+
+  *The second version, `66031948b`.* The cost can still be in another row when a row is looked at, and only reach the column when that row is substituted. The first version's test passed then. Now a row that fixes or replaces an open continuous column takes no miss above min(1e-14, 2.2e-16 x max(1, |side|)), whatever the cost is, and the test of the cost stays for smaller ones (`c52a9c8a9`, T-01a2a5a4-3e73). On the tuning seed, 1,423 of 2,600 models are wrong on `8087abdce` and 141 on `66031948b`. In none of the 141 did either row take a miss. In 139 it is the implied-integer rule, PRE-74.
+
+  *Known limit:* presolve's own rounding can hide a real slack of a forcing row. [`hidden-side.mps`](../exact-side/hidden-side.mps) ends at 0 for -10.1988 on both builds. The row's known error is far above the real one there, so weighing it would refuse many good rows (T-01a2a5a4-3e73).
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-69
+
+### PRE-74 · An implied integer ignores a miss of up to four roundings of its side · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing what PRE-73 leaves; T-01a2a5a4-3e73 found the same cause in its review
+- **Cross-examined by:** none recorded
+- **Mechanism:** `recordImpliedIntegerMiss` gives the rows of an implied integer room for what its value misses, but not if four roundings of the row's side explain the miss. Storing the side and the coefficient explains only one, if presolve has never changed the side. A real miss of up to four is lost, and a cost that reaches the column later turns it into a wrong objective. The change counts a miss from one rounding on (2.2e-16 x |side|) where presolve hasn't changed the side, and leaves sides that it has changed as they are. Closest entries: PRE-69, whose repair 1 this narrows; PRE-73, on which it stands.
+- **Evidence:** A trial, `fe5627937`, written before these lines, cures 112 of the 139 models of `var.py` seed 7 in which this rule is the cause. On `dec8.py` 0 to 999, ordinary decimals without any miss, three right answers become gains: number 51 (15.7935 for 15.8), 115 (77.8987 for 77.9) and 848 (152.7979 for 152.8).
+- **Decision:** The coordinator opened this on 2026-12-28 as an entry of its own on top of PRE-73, so that the frozen code of PRE-69 stays as it is. It lands after the full run, behind PRE-69 and PRE-73. Lines, registered at 2026-12-28T11:31Z, before any counted run, against `66031948b`:
+  1. [`moved-int.mps`](../exact-side/moved-int.mps): no answer and no dual bound above the exact optimum of the text and of its numbers as doubles, seeds 0 to 2, 1 and 8 threads, gaps of zero. `rounded-side.mps` stays within 1e-4 of -332.5.
+  2. `var.py`, seeds 13 and 14, 200 models of each of its 13 kinds: no newly wrong answer, and at most half as many wrong in all. Each that stays is traced.
+  3. `gen3.py`, 2,000 models on each of seeds 91 to 94, in all three shapes: no newly wrong answer.
+  4. `dec8.py` 28000 to 35999: no right answer becomes wrong or ends without an answer. Each move from right to a gain is listed, as are 51, 115 and 848. In each, the point misses its rows and bounds by at most 1e-6 and integrality by at most 1e-5, checked in fractions. There are at most 40.
+  5. Lines 4 to 6 of PRE-73, with `66031948b` as the base, unrun seeds, and a unit model that fails without the change.
+
+  Another thread reviews the code before the unrun seeds are used.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), PRE-69, PRE-73

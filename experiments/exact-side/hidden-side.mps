@@ -1,0 +1,51 @@
+* exact [-10.198813585, -10.198813585] ['WRONG', 'WRONG', 'WRONG', 'gain', 'gain'] ['0', '0', '0', '-515.872109105', '-515.872109105']
+NAME a
+ROWS
+ N obj
+ E g
+ E r0
+ E h
+ L d
+ E r1
+COLUMNS
+ M 'MARKER' 'INTORG'
+ u0 obj -3
+ u0 d 1
+ M 'MARKER' 'INTEND'
+ z1 obj -9
+ z1 r1 -0.000008
+ M 'MARKER' 'INTORG'
+ u1 obj -1
+ u1 d 1.5
+ M 'MARKER' 'INTEND'
+ z0 obj -8
+ z0 r0 -0.0000001
+ y r0 227542
+ y d 1
+ y r1 924164
+ x g 3
+ x d 3
+ M 'MARKER' 'INTORG'
+ v h 1
+ v d -10000
+ M 'MARKER' 'INTEND'
+RHS
+ RHS g 10000
+ RHS h 1
+ RHS d 0.00000000000053
+BOUNDS
+ LO BND u0 0
+ UP BND u0 2
+ LO BND z1 0
+ UP BND z1 49
+ LO BND u1 0
+ UP BND u1 2
+ LO BND z0 0
+ UP BND z0 61
+ LO BND y 0
+ UP BND y 2
+ LO BND x 0
+ UP BND x 10000
+ LO BND v 0
+ UP BND v 3
+ENDATA

@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 5 | 0 | 13 | 1 | 10 | 51 | 80 |
-| [Presolve](#presolve) | 14 | 1 | 20 | 2 | 11 | 24 | 72 |
+| [Presolve](#presolve) | 15 | 1 | 20 | 2 | 11 | 24 | 73 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 54 | 1 | 118 | 14 | 99 | 320 | 606 |
+| All | 55 | 1 | 118 | 14 | 99 | 320 | 607 |
 
 ## Tree size
 
@@ -529,6 +529,7 @@ An entry looks like this:
 | [PRE-71](directions/presolve.md#pre-71--column-stuffing-on-a-side-that-is-only-rounding-error--active) | Column stuffing on a side that is only rounding error | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of a group of wrong optima that its hunt found on the final head |
 | [PRE-72](directions/presolve.md#pre-72--a-stored-side-can-be-off-by-enough-to-move-a-column--active) | A stored side can be off by enough to move a column | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of big 901362456, which its hunt found on the final head |
 | [PRE-73](directions/presolve.md#pre-73--a-row-that-fixes-or-replaces-a-column-weighs-its-small-miss-against-the-columns-cost--active) | A row that fixes or replaces a column weighs its small miss against the column's cost | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing the wrong answers that PRE-69 leaves |
+| [PRE-74](directions/presolve.md#pre-74--an-implied-integer-ignores-a-miss-of-up-to-four-roundings-of-its-side--active) | An implied integer ignores a miss of up to four roundings of its side | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing what PRE-73 leaves; T-01a2a5a4-3e73 found the same cause in its review |
 
 ## Conflict analysis
 

@@ -1,0 +1,35 @@
+* exact [-0.144125184, -0.14412518400000002] ['WRONG', 'right', 'WRONG', 'right'] ['0', '-0.144125184', '0', '-0.144125184']
+NAME a
+ROWS
+ N obj
+ E r0
+ G d
+COLUMNS
+ M 'MARKER' 'INTORG'
+ u0 d -1
+ M 'MARKER' 'INTEND'
+ M 'MARKER' 'INTORG'
+ u2 d -1.5
+ M 'MARKER' 'INTEND'
+ y r0 434112
+ y d -1
+ M 'MARKER' 'INTORG'
+ u1 obj -3
+ u1 d -1.5
+ M 'MARKER' 'INTEND'
+ z0 obj -8
+ z0 r0 -0.0000002
+RHS
+ RHS d -0.0000000000000083
+BOUNDS
+ LO BND u0 0
+ UP BND u0 2
+ LO BND u2 0
+ UP BND u2 1
+ LO BND y 0
+ UP BND y 1
+ LO BND u1 0
+ UP BND u1 2
+ LO BND z0 0
+ UP BND z0 39
+ENDATA
