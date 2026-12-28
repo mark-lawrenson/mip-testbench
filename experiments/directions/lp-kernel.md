@@ -1496,3 +1496,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked as built on 28 December 2026, before any count: line 3, no right answer lost, is missed (the coordinator). The line isn't changed after a result. The hang of `m5` stays a **named fault** of the shipping head `ed9be6525`. The class texts 60 to 359 are unseen and stay so. Not run: units beyond 23 related cases at 1 processor, gates, the 69 files on the commit.
 - **Reopen if:** A form ends `m5` and its boxes, and loses no right answer at 1, 2 and 8 threads on `832156805e` and `15c291fcd2`, seeds 10 to 69. It starts over, with lines registered before any look, on the class texts 60 to 359. The place to work on is what the search does with a point in doubt.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2aaec-3ce1-75b4-9116-5db9e2d67da8), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-65, LP-104, LP-117, branch `fix/unknown-node-lp`, c2 `~/reports/T-01a2aaec-3ce1-lp104/`: `m5-pack.tgz` (sha256 `cfc9eb01…`, the count package with the commit as `m5.bundle`; it lacks a harness copy, its checksums and a fresh draw), `m5-line3.tgz` (`12431c9f…`), `m5-trace.tgz` (`a3fc6bbc…`)
+
+### LP-128 · Open nodes with the same cut rows share one list of them · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2be4a), while it looked for what grows on long runs
+- **Cross-examined by:** nobody yet
+- **Mechanism:** With `mip_warm_install` (LP-02) each open node keeps the basis its LP starts from: a byte for every column and row, and an id, a pool slot and a pointer for every cut row. Now nodes stashed from LPs with the same cut rows share one list, and each keeps only the statuses that aren't the usual one. Only the number of open nodes limits this memory. Also called: `queued-node-basis`, `HighsNodeBasis`.
+- **Evidence:** pb-gfrd-pnc, 8 threads, seed 0, an orb: 1,976 bases take 238 MB and use 32 different lists. To 8,000 nodes the path is the same and the peak falls from 3,595 to 3,446 MB (0.96), against a registered line of 0.85: missed. On scpj4scip to 1,000 nodes, on top of LP-133, 2,021 to 1,994 MB. On neos-1112782 the bound changes of the open nodes take 932 MB and the bases about 307 MB at 36,000 open nodes, and the fork has about 3 times the open nodes of 1.16.1. That is open, and this change doesn't touch it.
+- **Decision:** Waits for LP-133's job on c1. It lands only if it takes another 5% or more off the peak at 4,000 nodes.
+- **Reopen if:** Long runs of models with many columns still grow with the number of open nodes.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), `136f261b1` on `d4091f3cd`, the same patch as `546576634` on LP-133
+
+### LP-133 · A stored kernel factor keeps only the entries it has · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2be4a), from heap profiles of long runs that don't end
+- **Cross-examined by:** nobody yet
+- **Mechanism:** The node LP kernel keeps up to 40 snapshots with their factors. A factor that went to the store took along two arrays with room for every nonzero of the matrix, 12 bytes each, of which it uses a few. The limit of 512 MB a kernel goes by the entries in use since `dc4de6811`, so that room was in no count. Now the kernel keeps the two arrays and a stored factor has a copy of its part. Which snapshots are kept doesn't change. Also called: `node-lp-store`, `si` and `sv`.
+- **Evidence:** Exploratory, an orb, 8 threads, seed 0, scpj4scip (a million nonzeros): at 80 s eight kernels store 1,131 MB on the base, 646 MB of it that room, and 490 MB with the change. To 1,000 nodes the path is the same and the peak falls from 2,713 to 2,021 MB. With LP-128 on top, also on the same path: sp97ic to 2,000 nodes 2,361 to 2,046 MB, pb-gfrd-pnc to 1,500 nodes 2,260 to 1,822 MB. 983 unit cases and 24 ctests pass, and the new unit case fails on the old kernel. The base passes 5,000 MB after 135 s. With the change the run gets to 4,846 MB at 142 s, since sub-MIPs up to seven levels deep keep 79 kernels alive by then: that part is open. 1.16.1 nests them by the same rule, without these kernels.
+- **Decision:** Waits for its lines on c1, then for the landing queue.
+- **Reopen if:** The stores of the kernels are again far above what `heldBytes` counts.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), `1d07e1de4` on `ed279abda`

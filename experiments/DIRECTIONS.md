@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 12 | 3 | 6 | 62 | 91 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 16 | 0 | 22 | 3 | 19 | 63 | 123 |
+| [LP kernel](#lp-kernel) | 18 | 0 | 22 | 3 | 19 | 63 | 125 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
 | [Presolve](#presolve) | 15 | 2 | 21 | 2 | 15 | 24 | 79 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 60 | 2 | 126 | 15 | 106 | 326 | 635 |
+| All | 62 | 2 | 126 | 15 | 106 | 326 | 637 |
 
 ## Tree size
 
@@ -380,6 +380,8 @@ An entry looks like this:
 | [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--landed) | Two memory faults of the dual simplex | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
 | [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--active) | Start from yesterday's basis when an LP comes back with moved data | Active | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
 | [LP-127](directions/lp-kernel.md#lp-127--a-node-lp-that-ends-unknown-off-its-rows-is-solved-again-and-its-point-is-no-solution--parked) | A node LP that ends "Unknown" off its rows is solved again, and its point is no solution | Parked | Opus 5.6 (T-01a2aaec-3ce1), from `m5` (`bank/open/incomplete-no-answer-8a1b7d4d`), a search without an end that T-01a2a528-d01a found |
+| [LP-128](directions/lp-kernel.md#lp-128--open-nodes-with-the-same-cut-rows-share-one-list-of-them--active) | Open nodes with the same cut rows share one list of them | Active | Opus 5.6 (T-01a2be4a), while it looked for what grows on long runs |
+| [LP-133](directions/lp-kernel.md#lp-133--a-stored-kernel-factor-keeps-only-the-entries-it-has--active) | A stored kernel factor keeps only the entries it has | Active | Opus 5.6 (T-01a2be4a), from heap profiles of long runs that don't end |
 
 ## Cuts
 
