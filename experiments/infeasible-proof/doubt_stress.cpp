@@ -1,7 +1,9 @@
-// Exploratory: feasible MIPs whose presolve leaves sides made of much larger numbers. Every model has a planted point that
-// satisfies each row exactly in decimals, so "Infeasible" is wrong. Counts how often a build says so, and how often the
-// search was solved again.
+// MIPs whose presolve leaves sides made of much larger numbers. Every model has a planted point that satisfies each row
+// exactly in decimals. HiGHS gets the nearest doubles, and between rows that are nearly parallel their errors can leave
+// no solution. So give a model that ends "Infeasible" to `mip-torture judge`: run its seed with a count of 1 to write it.
+// Counts how often a build says so, and how often the search was solved again.
 // usage: doubt_stress KIND FIRST COUNT
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -56,6 +58,11 @@ int main(int argc, char** argv) {
       const int64_t room = integer[j] ? draw(0, 2) * draw(0, size) * 100000 : draw(0, size * 100000);
       lo[j] = draw(0, 1) ? 0 : std::max<int64_t>(0, x[j] - room);
       up[j] = x[j] + room;
+    }
+    // An LP never reaches the check
+    if (std::find(integer.begin(), integer.end(), true) == integer.end()) {
+      ++seen["not run, no integer column"];
+      continue;
     }
     if (kind == "chain") {
       // x_{i+1} is a multiple of x_i plus others, and coefficients shrink and grow along the way
