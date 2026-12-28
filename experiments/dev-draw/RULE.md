@@ -40,6 +40,13 @@ commit hash of the build that filters, `ed9be652504e49a33009903def85848cb95e6ada
    isn't solved. The filter stops when 60 have passed.
 6. **The halves.** The easy files that pass go to the two lists by turns, in the drawn order, and so do the open and hard
    ones. An energy family goes whole to the list that has fewer energy files. So no MIPLIB group is in both lists.
+7. **17 files are never held back** (added on 28 December, before the filter solved anything). `draw-touched.txt` names
+   them: sha256 `533da1fc643fa7ac696bfdf9a9a4b84911fe5f30acec43b511ca986e516178ba`, copied from b1
+   `~/T-01a2ab25/bigtree/draw-touched.txt`. [T-01a2ab25](https://ampcode.com/threads/T-01a2ab25-e7f3-727c-ac72-047f6c1739c9)
+   solved them with `ed9be6525` at seed 11, and part of them at seed 12, and read the counts of each file. The
+   [proof-tree study](https://ampcode.com/threads/T-01a29ff3-acd2-731f-8d6d-37bbc04b3d64) of 23 December had solved them
+   too. If one would go to `held-back.txt`, it is passed over for the next file in the drawn order for that list and
+   share, as one that the filter passes over is. It may go to `develop.txt`. The seed and the drawn order are unchanged.
 
 `filter.jsonl` has the filter's row for every file it solved, except those held back. `draw.py HARNESS check` says
 whether the two lists are what the draw gives.

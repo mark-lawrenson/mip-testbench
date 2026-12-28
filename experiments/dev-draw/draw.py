@@ -19,6 +19,7 @@ SHARE = {"easy": 20, "long": 10}  # of each half: files that MIPLIB calls easy, 
 HALF, ENERGY_FILES, OF_A_FAMILY = 30, 8, 2
 MOST_NONZEROS = 5_000_000
 MOST_ROWS = 2
+NOT_HELD_BACK = set(open(os.path.join(HERE, "draw-touched.txt")).read().split())  # solved and read elsewhere: see RULE.md
 
 # Power and natural gas. MIPLIB's page of a file says so, or, for `sing` and `uccase` (D. Espinoza), the paper on MIPLIB 2010 and the names do
 ENERGY = {
@@ -94,13 +95,16 @@ def choose(energy, main, files, ends):
         half = int(len(halves[1]) < len(halves[0]))
         for f in taken:
             put(half, f)
-    turn, home, taken = {k: 0 for k in SHARE}, {}, collections.Counter()
+    turn, home, taken, passed = {k: 0 for k in SHARE}, {}, collections.Counter(), set()
     # One file of a MIPLIB group. Only if that leaves a share short, a second one, for the half that has the first
     for most in range(1, OF_A_FAMILY + 1):
         for family, f in main:
             k = kind(f)
             room = [h for h in (turn[k], 1 - turn[k]) if count[h][k] < SHARE[k] and home.get(family, h) == h]
-            if f in halves[0] + halves[1] or not room or taken[family] == most:
+            if f in halves[0] + halves[1] or f in passed or not room or taken[family] == most:
+                continue
+            if room[0] == 1 and f in NOT_HELD_BACK:
+                passed.add(f)
                 continue
             if f not in ends:
                 return halves, f
