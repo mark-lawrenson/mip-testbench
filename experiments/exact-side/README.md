@@ -1,4 +1,4 @@
-# Models for PRE-66, exact sides
+# Models for PRE-66, exact sides, and PRE-69, small errors
 
 - `implied.mps`: a continuous column that presolve makes an implied integer. The exact optimum is -0.09. The first repair, `bfca21552`, ends "Optimal" at 0.
 - `sum.lp`: a coefficient that the LP reader rounds to an integer when it adds two terms, and didn't mark. The exact optimum is 23. `bfca21552` ends "Optimal" at 13. `sum-swapped.lp` has the two terms in the other order, which was marked.
@@ -8,6 +8,8 @@
 - `small-term-dual-fixing.mps`: dual fixing loses a term of 9e-4 next to 1.3e13. The model is feasible, and version 3 ends "Infeasible".
 - `small-term.mps`: a worst-case bound loses a term of 5e-7 next to 4.6e12. The exact optimum is -22.66, and version 4 ends "Optimal" at 0.
 - `known-error-cost.mps`: a row's known error of 1e-11, times a cost of 4.8e11. The exact optimum is -2.674, and version 5, `8295463c5`, ends "Optimal" at -2.411.
+- `small3-144.mps`, `small3-234.mps`, `small3-243.mps`: the same miss with small sides, wrong on `c999e5c54` too. The exact optima are -0.1, -0.1 and -1. From T-01a2a5a4-3e73.
+- `singleton/`: a free column with one entry is substituted out of a rounded row (PRE-69, place 6).
 - `gen3.py`: draws models like `miss.mps`. A bound above the one feasible value is wrong; a value below it is a gain within the tolerance. It needs `gen2.py` next to it.
 - `gen2.py`: models with one planted solution, checked in fractions against the written text. It drives builds of the thread that wrote it, by tag.
 

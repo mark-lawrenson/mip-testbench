@@ -1,0 +1,27 @@
+NAME a
+ROWS
+ N obj
+ E r2
+ E r3
+COLUMNS
+ M 'MARKER' 'INTORG'
+ x r3 139691
+ u0 r2 -1
+ u1 r2 -1
+ M 'MARKER' 'INTEND'
+ y r2 1
+ y r3 600000
+ zy obj -1
+ zy r3 0.00000054
+RHS
+ RHS r2 1.9999999999991
+ RHS r3 142691000
+BOUNDS
+ UP BND u0 1
+ UP BND u1 2
+ LO BND x 999
+ UP BND x 1000
+ LO BND y 4
+ UP BND y 6
+ UP BND zy 98
+ENDATA

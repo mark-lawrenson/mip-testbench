@@ -759,20 +759,30 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** The rules that rely on the room count their own errors first, `singletonRow` with a cost among them, and `gen3.py` then has no wrong answer on 12,000 unrun models. Or a model from an application loses its answer because one rounded integer in its file turns the exactness off, or because it comes through the API. A mark on each number is the better form then. Models are in [`experiments/unknown-tiny`](../unknown-tiny).
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-112
 
-### PRE-69 · Test the row's error before a free column with one entry is substituted · Unexplored
+### PRE-69 · Presolve counts its small errors against the rows and the cost they reach · Active
 
 - **Theme:** Presolve
-- **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing wrong values on the planted family of PRE-66
-- **Cross-examined by:** nobody yet
-- **Mechanism:** A free column with one entry can be substituted out of its row, and its cost then moves to the other columns of the row and to the offset. If the row's side is rounded, the offset is wrong by that error times cost / coefficient. The aggregator and `doubletonEq` ask `rowErrorFits` first; the substitution in `singletonCol` doesn't. Also called: free column substitution, singleton column.
-- **Evidence:** Six models of `exact-side/gen2.py` end "Optimal", or with a dual bound, further from the exact optimum than row misses explain. The fault is older than PRE-66: with one column fixed, `side-653` gives the same value on `c999e5c54`, 8.5e-5 off, 1.8e-6 of the objective. **A trial written before these lines,** `707c6239d`, adds the test for MIPs. It ends five of the six "Unknown" and loses no right answer in 700 drawn models.
-- **Decision:** Given to T-01a2a1b4-04ec by the coordinator on 2026-12-28, as work for after the freeze and apart from PRE-66. Lines, registered before the repair is written:
-  1. The six models have no "Optimal" and no dual bound that is further off than row misses explain, at three seeds, 1 and 8 threads. The one that the trial leaves is traced first. If it has another cause, it is named here and leaves this line.
-  2. No right answer is lost on the stored models, on fresh `strays` seeds, or on fresh seeds of the families of PRE-64, PRE-65 and PRE-66. Each changed answer is listed.
-  3. `light`, `wide`, `edge` and `gate` have no failure, and the units pass at 1 and 8 threads, with a new one that fails without the repair.
-  4. The 69 permitted files keep their paths at 1 and 8 threads, or each changed file is listed with both counts.
+- **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing wrong values on the planted families of PRE-66; T-01a2a5a4-3e73 wrote two of the repairs
+- **Cross-examined by:** nobody yet; T-01a2a5a4-3e73 is to review the whole
+- **Mechanism:** Presolve knows an error of 1e-12 or so, or loses a small term, and then multiplies it by a large coefficient or cost without a check. The room for a row's rounding error hides this only if the row happens to have a large side. Six places, one repair each:
+  1. A continuous column taken as an implied integer can miss it. Its rows get room for that miss (`10454d935`, T-01a2a5a4-3e73).
+  2. The same miss times the column's cost: such a column isn't taken as an integer (`417db2b5c`).
+  3. Dual fixing on a single equation compares two rounded doubles and loses a small term (`e22016f98`, T-01a2a5a4-3e73).
+  4. The residual sums behind worst-case bounds are rounded to a double and lose one too (`8295463c5`).
+  5. `singletonRow` sets a bound from a row with a known error, and doesn't weigh that against the column's cost. No code yet.
+  6. `singletonCol` substitutes a free column with one entry out of a row, without the test of the row's error (`rowErrorFits`) that the aggregator and `doubletonEq` make. No code yet, but for the trial below.
+
+  Also called: `recordImpliedIntegerMiss`, `costBearsMiss`, free column substitution, singleton column.
+- **Evidence:** Three models of T-01a2a5a4-3e73 are wrong on `c999e5c54`: [`small3-144`](../exact-side/small3-144.mps), [`small3-234`](../exact-side/small3-234.mps) and [`small3-243`](../exact-side/small3-243.mps). With small sides (`SMALLX=1`), [`gen3.py`](../exact-side/gen3.py) finds 29 wrong answers of `c999e5c54` in 3,000 models (seeds 1 and 2), and 948 of 1.16.1. With large sides it finds none of `c999e5c54` in 16,000. For place 6, six models of `gen2.py` ([`singleton`](../exact-side/singleton)) end further from the exact optimum than row misses explain. **A trial written before these lines,** `707c6239d`, adds the test for MIPs there. It ends five of the six "Unknown" and loses no right answer in 700 drawn models. Repairs 1 to 4 were written for PRE-66, before these lines, and have run on top of its rule only.
+- **Decision:** The coordinator widened this entry on 2026-12-28, as work for after the freeze. It stands on `c999e5c54`, without the rule of PRE-66. Lines, registered at 2026-12-28T08:37Z, before any of the six is on that base:
+  1. `small3-144`, `small3-234` and `small3-243`: no "Optimal" and no dual bound above the exact optimum, at three seeds, 1 and 8 threads. The same for the models of PRE-66, `miss`, `miss-cost`, `small-term`, `small-term-dual-fixing` and `known-error-cost`.
+  2. The six models of place 6: no "Optimal" and no dual bound that is further off than row misses explain. The one that the trial leaves is traced first. If it has another cause, it is named here and leaves this line.
+  3. `gen3.py`, 3,000 models on each of the unrun seeds 61 to 64, with large sides and again with `SMALLX=1`: no wrong answer where `c999e5c54` has none. Those of `c999e5c54` that stay are counted and traced.
+  4. No right answer is lost at default options and with gaps of zero: on the stored models, on fresh `strays` seeds, and on fresh seeds of the families of PRE-64, PRE-65 and PRE-66. Each changed answer is listed.
+  5. The 69 permitted files at 1 and 8 threads: each changed path is listed with both counts. Count line for the changed files: LP iterations at 8 threads over five seeds a side, geometric mean over these files at most 1.05. A file above 1.10 whose own 95% interval lies above 1 runs again on ten fresh seeds a side, and fails the line if they alone flag it again.
+  6. The units pass at 1 and 8 threads, except `mip-merged-columns-of-huge-range` (`d672e6570` repairs the test), or fail in the same way on `c999e5c54`. Each repair has a case that fails without it. The 24 allowed ctests pass, and `light`, `wide`, `edge` and `strays` have no failure that `c999e5c54` doesn't share.
 - **Reopen if:** not applicable yet
-- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66
 
 ### PRE-68 · Cliques and probing allow for every miss within the tolerance · Active
 
