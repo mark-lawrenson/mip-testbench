@@ -1304,7 +1304,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** LP-104, or a proof that charges the rounding of the coefficients, lets it pass those 1,500 texts without a new wrong bound and still cures the eleven models.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), LP-103, LP-104, LP-115
 
-### LP-115 · Report the bound that the search has proven, also if the incumbent has no price · Active
+### LP-115 · Report the bound that the search has proven, also if the incumbent has no price · Parked
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2ad30), from lost answers of `run merged`
@@ -1316,5 +1316,6 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   2. On all stored models, with presolve as stored, on and off, no status and no objective changes. No dual bound that changes is wrong for the harness.
   3. `light`, `wide`, `edge`, `extremes`, `strays` and `merged` have no failure that the parent doesn't share.
   4. The unit cases that pass on the parent pass, and a new one fails without the repair.
-- **Reopen if:** A bound that this returns is wrong.
+  **Parked on 28 December 2026, before its gates: a bound that it returns is wrong.** Text 382 of T-01a2aa32-beb4's feasible texts, without presolve, ends with a bound of -742355456542 at five of five seeds. The point that the text was drawn around is at -742430384131, and exact SCIP finds it optimal. The doubles that HiGHS stores for the text have no solution, so the proof is right for them and wrong for the text. `ed9be6525` makes the same proof and drops the bound. So this repair is right only where the proof counts the rounding of the numbers.
+- **Reopen if:** LP-104, or a proof that charges the rounding of the coefficients, lets it pass those 1,500 texts without a new wrong bound.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), [author of the price](https://ampcode.com/threads/T-01a2a528-d01a-7113-92e6-6b02f7941490), LP-104, ledger rows of 2026-12-26 on the price of the rounding room
