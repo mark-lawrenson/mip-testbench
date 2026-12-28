@@ -6,7 +6,7 @@
 use crate::bench::{Finish, Finishes};
 use crate::case::{Case, Certificates};
 use crate::exact::{self, Lp};
-use crate::family::{Draw, Family, FAMILIES, LP_FAMILIES, NAMED_FAMILIES};
+use crate::family::{every, Draw, Family, FAMILIES};
 use crate::import;
 use crate::neighbour::{neighbour, repriced, spread, Change, NEIGHBOURS, REPRICED};
 use crate::pool::{self, Raw, Sandbox, Worker};
@@ -738,7 +738,7 @@ impl Engine {
         let families = match (battery.families.is_empty(), corpus.is_empty()) {
             (true, true) => FAMILIES.to_vec(),
             (true, false) => Vec::new(),
-            (false, _) => named(&battery.families, &[&FAMILIES[..], &LP_FAMILIES[..], &NAMED_FAMILIES[..]].concat(), "family")?,
+            (false, _) => named(&battery.families, &every(), "family")?,
         };
         let transforms =
             named(&battery.transforms, &TRANSFORMS, "transform")?.into_iter().map(|(_, transform)| transform).collect();

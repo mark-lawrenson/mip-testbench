@@ -4,6 +4,7 @@
 //! arranged so that smaller draws give simpler instances, which is what makes a
 //! shrunk failure small: fewer columns and rows, finite bounds, zero coefficients.
 
+use crate::application::APPLICATIONS;
 use crate::case::{Case, Certificates, BLOCK_LIMIT};
 use crate::neighbour::spread;
 use hegel::generators as gs;
@@ -12,20 +13,50 @@ use mt_kernel::cert::{enumerate, Enumerated};
 use mt_kernel::model::{Col, Instance, Row, Sense};
 use mt_kernel::num::{approx, from_f64, q, ratio, Ext, Q};
 use num_traits::{Signed, Zero};
-use std::cell::Cell;
+use serde::Deserialize;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
+use std::fmt::{Display, Formatter};
+
+/// What the named choices of a family are narrowed to: the values that are left of a choice, or the
+/// least and the most of a number.
+pub type Choices = BTreeMap<String, Vec<Word>>;
+
+/// A value of a named choice, as a suite file writes it.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum Word {
+    Flag(bool),
+    Number(i64),
+    Text(String),
+}
+
+impl Display for Word {
+    fn fmt(&self, out: &mut Formatter) -> std::fmt::Result {
+        match self {
+            Word::Flag(flag) => write!(out, "{flag}"),
+            Word::Number(number) => write!(out, "{number}"),
+            Word::Text(text) => write!(out, "{text}"),
+        }
+    }
+}
 
 /// The choices of one test case.
 pub struct Draw<'a> {
-    tc: &'a TestCase,
+    /// Hegel's side of the case. A model that follows its seed alone has none.
+    tc: Option<&'a TestCase>,
     /// Multiplies the most columns, rows and blocks a family may draw.
     size: i64,
     /// The seed every draw is moved by and how many draws were, in a case that is timed.
     moved: Option<(u64, Cell<usize>)>,
+    /// What the named choices are narrowed to, and what each of them was.
+    only: Option<&'a Choices>,
+    named: RefCell<Vec<(&'static str, String)>>,
 }
 
 impl<'a> Draw<'a> {
     pub fn sized(tc: &'a TestCase, size: i64) -> Draw<'a> {
-        Draw { tc, size: size.max(1), moved: None }
+        Draw { tc: Some(tc), size: size.max(1), moved: None, only: None, named: RefCell::default() }
     }
 
     /// Draws that follow `seed` whatever Hegel draws: each is moved around its range
@@ -37,8 +68,13 @@ impl<'a> Draw<'a> {
         Draw { moved: Some((seed, Cell::new(0))), ..Draw::sized(tc, size) }
     }
 
+    /// Draws that follow `seed` and nothing else, for a model that has to be drawn again by itself.
+    pub fn alone(size: i64, seed: u64, only: &'a Choices) -> Draw<'a> {
+        Draw { tc: None, size: size.max(1), moved: Some((seed, Cell::new(0))), only: Some(only), named: RefCell::default() }
+    }
+
     pub fn int(&self, low: i64, high: i64) -> i64 {
-        let drawn = self.tc.draw(gs::integers::<i64>().min_value(low).max_value(high));
+        let drawn = self.tc.map_or(low, |tc| tc.draw(gs::integers::<i64>().min_value(low).max_value(high)));
         let Some((seed, draws)) = &self.moved else {
             return drawn;
         };
@@ -52,14 +88,50 @@ impl<'a> Draw<'a> {
     }
 
     pub fn flag(&self) -> bool {
-        match self.moved {
-            Some(_) => self.int(0, 1) == 1,
-            None => self.tc.draw(gs::booleans()),
+        match (&self.moved, self.tc) {
+            (None, Some(tc)) => tc.draw(gs::booleans()),
+            _ => self.int(0, 1) == 1,
         }
     }
 
     pub fn pick<T: Clone>(&self, items: &[T]) -> T {
         items[self.int(0, items.len() as i64 - 1) as usize].clone()
+    }
+
+    /// One of `values`, by a name that a suite can narrow and a report can show. A value that is there
+    /// twice is drawn twice as often.
+    pub fn choose<T: Clone + Display>(&self, name: &'static str, values: &[T]) -> T {
+        let only = self.only.and_then(|only| only.get(name));
+        let left = |value: &&T| only.is_none_or(|only| only.iter().any(|word| word.to_string() == value.to_string()));
+        let left: Vec<&T> = values.iter().filter(left).collect();
+        // Without any left the suite asks for a value that there is none of, and `narrowed` says so.
+        let value = if left.is_empty() { values[0].clone() } else { self.pick(&left).clone() };
+        self.named.borrow_mut().push((name, value.to_string()));
+        value
+    }
+
+    /// `count`, by a name that a suite can narrow to a least and a most.
+    pub fn number(&self, name: &'static str, low: i64, high: i64) -> usize {
+        let range = match self.only.and_then(|only| only.get(name)).map(Vec::as_slice) {
+            Some([Word::Number(least), Word::Number(most)]) => self.int(*least.min(most), *most.max(least)) as usize,
+            _ => self.count(low, high),
+        };
+        self.named.borrow_mut().push((name, range.to_string()));
+        range
+    }
+
+    /// The named choices that were made, or what a suite asks for that this family doesn't have.
+    pub fn choices(self) -> Result<Vec<(&'static str, String)>, String> {
+        let named = self.named.into_inner();
+        for (name, words) in self.only.into_iter().flatten() {
+            let made = named.iter().find(|(known, _)| known == name).map(|(_, value)| value);
+            let made = made.ok_or_else(|| format!("it has no choice {name:?}"))?;
+            let between = matches!(words.as_slice(), [Word::Number(least), Word::Number(most)] if made.parse().is_ok_and(|made: i64| (least..=most).contains(&&made)));
+            if !between && !words.iter().any(|word| word.to_string() == *made) {
+                return Err(format!("its choice {name:?} has none of these values, but {made:?}"));
+            }
+        }
+        Ok(named)
     }
 }
 
@@ -142,15 +214,20 @@ pub const NAMED_FAMILIES: [(&str, Family); 26] = [
     ("short-day", one_machine::<true>),
 ];
 
-fn fin(value: Q) -> Ext {
+/// Every family, by its name.
+pub fn every() -> Vec<(&'static str, Family)> {
+    [&FAMILIES[..], &LP_FAMILIES[..], &NAMED_FAMILIES[..], &APPLICATIONS[..]].concat()
+}
+
+pub fn fin(value: Q) -> Ext {
     Ext::Finite(value)
 }
 
-fn instance(sense: Sense, offset: Q, cols: Vec<Col>, rows: Vec<Row>) -> Instance {
+pub fn instance(sense: Sense, offset: Q, cols: Vec<Col>, rows: Vec<Row>) -> Instance {
     Instance { name: "case".into(), objective_name: "obj".into(), sense, offset, cols, rows }
 }
 
-fn row(index: usize, lower: Ext, upper: Ext, coefs: Vec<(usize, Q)>) -> Row {
+pub fn row(index: usize, lower: Ext, upper: Ext, coefs: Vec<(usize, Q)>) -> Row {
     Row { name: format!("r{index}"), lower, upper, coefs }
 }
 

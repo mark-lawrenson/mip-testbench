@@ -18,6 +18,7 @@
 //! `run` and `selftest` exit with 0 when nothing failed, 1 when something did, and
 //! 2 when the harness itself could not do its job.
 
+mod application;
 mod bank;
 mod bench;
 mod case;
