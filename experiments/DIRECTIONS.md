@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 16 | 0 | 21 | 3 | 18 | 63 | 121 |
 | [Cuts](#cuts) | 3 | 0 | 14 | 2 | 12 | 53 | 84 |
-| [Presolve](#presolve) | 13 | 2 | 21 | 2 | 15 | 24 | 77 |
+| [Presolve](#presolve) | 14 | 2 | 21 | 2 | 15 | 24 | 78 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 56 | 2 | 125 | 15 | 105 | 325 | 628 |
+| All | 57 | 2 | 125 | 15 | 105 | 325 | 629 |
 
 ## Tree size
 
