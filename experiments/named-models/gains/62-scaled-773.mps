@@ -1,0 +1,39 @@
+* planted -14.063184 room 1.32 ('Optimal', '-14.0519436087', '-14.0519436087') | ('Optimal', '-285.826941848', '-285.826941848')
+NAME w
+ROWS
+ N obj
+ E d0
+ E r0
+COLUMNS
+ M 'MARKER' 'INTORG'
+ u02 obj 0
+ u02 d0 -0.3
+ M 'MARKER' 'INTEND'
+ M 'MARKER' 'INTORG'
+ u01 obj 0
+ u01 d0 0.1
+ M 'MARKER' 'INTEND'
+ M 'MARKER' 'INTORG'
+ u00 obj 0
+ u00 d0 0.3
+ M 'MARKER' 'INTEND'
+ z0 obj -8
+ z0 r0 0.00000001
+ y0 obj 0
+ y0 d0 -0.1
+ y0 r0 195322
+RHS
+ RHS d0 0.300000000000009
+ RHS r0 0
+BOUNDS
+ LO BND u02 0
+ UP BND u02 2
+ LO BND u01 0
+ UP BND u01 2
+ LO BND u00 0
+ UP BND u00 2
+ LO BND z0 0
+ UP BND z0 101
+ LO BND y0 -2
+ UP BND y0 1
+ENDATA
