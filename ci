@@ -14,6 +14,15 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 step() { printf '\n== %s\n' "$*"; }
 
+# AGENTS.md: a line is a message to the coordinator, not a file. 54 such files were here on 28 December 2026.
+step "no new rule file"
+rules=$(git ls-files experiments | grep -E '(^|/)([A-Za-z0-9]+-)?(RULE|LINE|ADD)[^/]*\.md$')
+if [ "$(wc -l <<<"$rules")" -gt 54 ]; then
+    printf '%s\n' "$rules" "more than 54 rule files: send the line as a message, and quote it in the ledger row." \
+        "For the run behind a public claim, raise the number in ./ci." >&2
+    exit 1
+fi
+
 step "toolchain"
 toolchain/build.sh
 

@@ -6,7 +6,7 @@
 //! seed and thread count give the same number anywhere. Those that a build discards when one
 //! worker ends the search do: how far the others get before they stop depends on timing. This
 //! module runs such solves on any machine, as many at once as it holds, and reads them by the
-//! rules of `AGENTS.md`:
+//! rules of `HARNESS.md`:
 //!
 //! - Every solve is a row in a file. A row that is there is not run again, so an experiment
 //!   can be stopped and continued, and the rows of the baseline can be shared by everyone

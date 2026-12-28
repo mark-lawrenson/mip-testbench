@@ -265,8 +265,8 @@ is fixed in [`50f7188`](https://github.com/mark-lawrenson/HiGHS/commit/50f718821
 
 | Document | Contents |
 | --- | --- |
-| [HARNESS.md](HARNESS.md) | Operating guide: sanitizers, sharding, fixed-round planning, `MT_BUILD_PROFILE=best`, tracking panel, diagnostics, LP/HiPO workflows, and full benchmark history. |
+| [HARNESS.md](HARNESS.md) | Operating guide: what a change needs to land, sanitizers, sharding, fixed-round planning, `MT_BUILD_PROFILE=best`, tracking panel, diagnostics, LP/HiPO workflows, and full benchmark history. |
 | [experiments/DIRECTIONS.md](experiments/DIRECTIONS.md) | Research catalog: every idea tried or proposed, its current status, and reopen conditions. |
 | [experiments/README.md](experiments/README.md) | Live experiment ledger, parked queue, and regression table. |
 | [experiments/benchmarks.md](experiments/benchmarks.md) | 74 additional LP, energy MIP, and holdout models. |
-| [AGENTS.md](AGENTS.md) | Full rules: tolerances, finding kinds, corpus policy, and contributor conventions. |
+| [AGENTS.md](AGENTS.md) | Rules: tolerances, finding kinds, corpus policy, and contributor conventions. |

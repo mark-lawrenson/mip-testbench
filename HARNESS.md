@@ -5,12 +5,13 @@ historical per-commit benchmark logs. For the project overview see
 [README.md](README.md); for the research catalog see
 [experiments/DIRECTIONS.md](experiments/DIRECTIONS.md); for the live experiment
 ledger and regression log see [experiments/README.md](experiments/README.md);
-for tolerances and full rules see [AGENTS.md](AGENTS.md).
+for tolerances and the other rules see [AGENTS.md](AGENTS.md).
 
 ## Contents
 
 - [Setup and solver cache](#setup-and-solver-cache)
 - [Correctness gates, sanitizers, and sharding](#correctness-gates-sanitizers-and-sharding)
+- [What lands, and on what evidence](#what-lands-and-on-what-evidence)
 - [Benchmarking modes and workflows](#benchmarking-modes-and-workflows)
 - [Reproducing the CLI solution-export bug](#reproducing-the-cli-solution-export-bug)
 - [Historical benchmark log](#historical-benchmark-log)
@@ -346,7 +347,236 @@ machine and collect the results:
   duplicate, mismatched, or damaged shards). Sharding is for correctness runs
   only, not `speedup`.
 
+## What lands, and on what evidence
+
+These rules bind like those of [AGENTS.md](AGENTS.md), which only lists them.
+
+A speedup is accepted by `speedup` and by nothing else, in one of two modes. Every
+instance is timed as a pair with the baseline on the identical text.
+
+A change of search strategy, rather than a removal of cost, still needs `speedup` "faster" or the
+fixed-round verdict. A stack or a milestone needs `speedup wide`. A milestone is claimed on
+a fresh draw, against the best build of upstream (`MT_BUILD_PROFILE=best`).
+
+A result that was seen under an older or stricter line doesn't land by a new reading of the
+same runs. Run fresh seeds under the rules as they are now.
+
+### Cost removed on a changed path
+
+One exception, set by the HiGHS Research Space on 2026-12-20: a change that removes
+cost and also changes the search path, where the saving can be isolated by a placebo,
+lands on three parts instead of a "faster" verdict. Examples are carried weights, kept
+iterates and cut-row carries. The placebo is the change plus the old cost, paid and
+discarded, so it follows the change's path.
+
+1. Saving: `speedup t8` of the change against the placebo. Before this part counts,
+   the placebo must follow the change's path exactly, with identical deterministic
+   counts (nodes, LP iterations).
+2. Path: total LP iterations per model against the real baseline, 8 threads
+   deterministic, at least five seeds a side, against a ratio set before the run. A
+   model is flagged when it is above that ratio and its own 95% interval over seeds
+   also lies above 1. Run each flagged model again on ten fresh seeds a side. It fails
+   the change if the fresh seeds alone flag it again. List every model above the
+   ratio, flagged or not.
+3. Guard: `speedup t8` against the real baseline, with no battery "slower" and no
+   failed answer.
+
+Each part's line is set before the run, as described at the top of [AGENTS.md](AGENTS.md).
+
+### A cut or a reduction for one model structure
+
+A second exception, set by the coordinator on 2026-12-22 under the owner's standing
+approval of better methods: a cut or a reduction for one model structure, which
+`speedup` cannot show because the allowed files hardly hold it. It lands on five parts,
+each with its line set before the run.
+
+1. Family: a generated family in the harness, with certificates, drawn from new seeds
+   after the code is frozen. LP iterations over the baseline, 8 threads deterministic,
+   five seeds, with the whole 95% interval below the line. The line is at most 0.70.
+2. No reach, no change: identical status, bounds, nodes and LP iterations at 1 and 8
+   threads on every allowed file where the structure is not detected.
+3. Real files: list every permitted file that holds the structure before any is solved
+   with the change. Over the whole list LP iterations are below 1.00, and at least two
+   files that the author had not run improve, each with its own interval over five seeds
+   below 1.
+   A file that either arm fails to solve at the limit, set beforehand, is read by its
+   final gap instead, for better or worse.
+4. Guard: all gates pass, and no battery of `speedup` or `speedup t8` says "slower".
+5. Claim: the entry says which structure gains. The gain is not counted toward the 2x
+   milestone, which `speedup wide` alone decides.
+
+A change that passes parts 1, 2 and 4 and has fewer than two unrun files for part 3 is
+Parked, not Killed: the entry keeps its commit, its detector, its family and the
+structure to look for. It is read again when permitted files with that structure turn up.
+One that has the files and fails on them is Killed as built, and its family stays.
+
+### Gains of 1% to 5%
+
+A third exception, for gains of 1% to 5% (the owner's direction, 2026-12-22: collect
+small wins that multiply, and don't drop them because each is too small for the average).
+There are two routes. The first needs no line beyond what it says here, since its counts have no noise.
+
+- Same path: the change removes cost and nothing else. Status, bounds, nodes and LP
+  iterations are identical at 1 and 8 threads on every allowed file, compared at the last
+  common point where a run stops at a limit. Pooled instructions over the profile set fall,
+  no model's rise by more than 1%, all gates pass and no battery of `speedup` says
+  "slower". It lands alone or with others of its kind. The claim is the instruction count,
+  not a time. No smallest gain is asked for: don't add one.
+- Another path: the change joins a batch, never `master` alone. To join, it passes the
+  gates, its mechanism meets a count line, and on seeds it was not tuned on its LP
+  iterations are below 1.00 with no model flagged by the rule for path changes above. The
+  batch is frozen and timed as one against the build without it, on dedicated hardware,
+  with rounds set beforehand. Time it once the table under "Fixed-round planning" can show the
+  gain expected of it: about 10% for eight rounds. "Faster" lands all of it; otherwise
+  none of it lands. A part leaves only for a fault. A batch that failed may be split,
+  and its parts read on fresh seeds for the next batch, never again on the same ones. The
+  claim belongs to the batch, and no entry of a part repeats it.
+
+### The tail check
+
+A change to a heuristic, to a sub-MIP or to their budgets also gets a tail check (the
+owner's direction, 2026-12-24). A mean over files can read faster while one file that used
+to finish now stops at the limit. The check asks only about that and is no evidence of a gain.
+
+- Files: a fixed list of permitted hard files, each at 60 seconds or more or unsolved at 8
+  threads. It is chosen without looking at the change. Don't pick a setting by what it does on
+  these files. Running one to find a bug or see why it is slow is fine.
+- Runs: the build with the change and the one without it, 8 threads deterministic, 300
+  seconds, the same five seeds. They may run on any server that solves two at a time, since
+  a limit is far from a small difference in time.
+- A solve is bad if it stops at the limit while the file is one that either build finishes,
+  if it ends without a feasible point, or if its point is more than 1% worse than the best
+  one known. Each of the three is counted alone.
+- A file is flagged when the change has at least three more bad solves of five than the
+  build without it. It runs again on ten fresh seeds a side, and fails the change if it has
+  at least five more there. Read alone, those ten decide.
+- The entry lists every flagged file and both counts, also when the change passes. A change
+  that fails is Parked with the file named. A repair of it takes this check again on fresh seeds.
+- If the builds are equal, one of these counts fails a file at most once in 880 times. Over
+  forty files and three counts that is a false failure in at most 13% of checks, and in far
+  fewer when most files are bad always or never. A file that goes from 10% bad solves to 90%
+  is caught 92% of the time, one that goes from 20% to 80% in 55%.
+
 ## Benchmarking modes and workflows
+
+### How `speedup` and `bench` decide
+
+- The baseline is the `baseline` entry of `solvers.toml`: the worker `$MT_BASELINE`
+  points at, and upstream without it. A change to a fork is timed against the fork
+  as it was (`toolchain/build.sh baseline`, built as a candidate is). A fork that is
+  13% faster than upstream makes everything built on it "faster" than upstream,
+  whatever the change adds, and a change that slows the fork by less than that too.
+  The `bench` line of the output names both workers.
+- With another baseline the gates are as before: `light`, `wide`, `gate` and `corpus`
+  hold a candidate against upstream and against what is proven. In a benchmark the
+  answer a candidate is held against is the baseline's, and no known bug of upstream
+  is skipped for either, with one exception. A benchmark that names upstream as its
+  `baseline` (`hipo-bench` names `highs-hipo`) does not compare a pair, and fails
+  neither build, when all of these hold: both builds earn the same kind; upstream,
+  asked at run time in the place of each as `Engine::skipped` asks it, earns that kind
+  on the identical text and options; and an open skip names the kind for the
+  battery's bank and that solver (`Engine::shared`). The pair counts as `outside`.
+  Everything else fails as before: a kind one build earns alone, or that upstream gets
+  right. The `bench-skip-*` trials of `selftest.toml` check each case.
+- `speedup fast` is for what a solver does in milliseconds to seconds. It must show
+  on generated instances and on neighbours of the corpus files. One that only the
+  corpus shows is fitted to the kinds of model the corpus holds; one that only the
+  generator shows, to what it draws; one that shows only on files as they are, to
+  the files. All three fail.
+- `speedup long` is for models that take 30 seconds to minutes, where other code runs
+  than on small ones: the tree, the cuts, restarts. It must show on neighbours of the
+  files of `$MT_CORPUS/long`. No generator here draws such a model, so there is no
+  random half, and what stands against fitting is the neighbours alone and the fast
+  batteries of `speedup`.
+- A neighbour of a long model is often a short one, or one that nobody solves.
+  `long-bench` therefore has a bracket, `at_least = 30`, under a limit of 300 seconds:
+  a pair is compared only if one of the two solvers took 30 seconds or more, and the
+  comparison counts the rest as `outside`. The longer time of the pair decides.
+  Choosing by upstream's time alone would keep the pairs upstream was slow on, and
+  call identical solvers "faster".
+- In every benchmark, a pair that neither solver concluded on is not compared: it
+  says nothing about which is faster, and counted as equal it hides a difference.
+  It is `outside` too. An answer that failed counts wherever it was given.
+- `speedup` without a mode is the verdict to climb on: "faster" on the long models,
+  and not "slower" on either fast battery. A speedup on large models alone holds; one
+  bought with a slowdown on small ones fails.
+- To ask about one kind of instance alone, name the battery: `speedup corpus-bench`.
+- What the long verdict can see is limited by the solver, not by the clock. Of the 29
+  neighbours of the long set before its MIPLIB benchmark files were dropped, 12 to
+  18 were in the bracket; the 19 files of today put about 10 in a round. Upstream against itself differs by 2% on
+  such a pair. Upstream against upstream with another `random_seed` differs by about
+  30%: it takes another path through the search, as a changed solver does. Read as it
+  is, the 95% interval over a dozen such pairs calls one such solver in thirty "faster".
+- So a difference is believed only when the interval still shows it at twice its
+  width (`bench::SURE`), and `speedup` asks again where that could change its answer.
+  While the interval shows a difference at half its width (`bench::HINT`) that is not
+  believed, the battery is timed for another round, with a seed made of the first
+  one. The rounds are put together and read by the same rule, at most four times
+  (`bench::ROUNDS`). A corpus file counts once, however many rounds drew a neighbour
+  of it. Where a speedup must show, another round is timed only while it leans to
+  "faster"; where it must only not be a slowdown, only while it leans to "slower".
+- What that buys at one thread, from resampling the 95 pairs measured with seven other
+  solver seeds: a seed change alone is called "faster" in under one attempt in a thousand.
+  Those pairs are from before the long files were replaced and like columns priced alike.
+  At eight threads, from 32 pairs on today's files and texts, it is about 4 in 1,000. The
+  rest is from the one-thread pairs.
+  A speedup that changes the path is accepted 15% of the time if it is 10%, half the
+  time at 15%, 84% at 20% and 96% at 25%. One that keeps the path shows at a few
+  percent in one round. A change that does nothing costs 1.3 rounds on average.
+- The same was asked of the binary, on generated instances with 16 pairs a round and
+  a solver that is late by another amount on every model (`speedup-noise`,
+  `speedup-slight`). Different and not faster: accepted in 1 of 1000 runs, where the
+  plain interval accepted 40, at 1.3 rounds a run. About 12% faster behind that
+  noise: accepted in 84 of 300, at 2.9 rounds a run. A small speedup on long models
+  is expensive to show, and most of the time it is not shown.
+
+`bench` times every solver of a battery against its first on the same drawn
+instances and prints the ratio of times with a 95% interval; `bench.rs` states the
+rules. What keeps the answer from being fitted to:
+
+- Instances come from the seed, and `--seed-from` takes the seed from the bytes of
+  the candidate, so every build is timed on instances it was never run on. A corpus
+  (`corpus = "<dir>"`) adds real files, each as a drawn neighbour under a fresh rewrite.
+- Every draw of a timed instance is moved by a number from the seed (`Draw::seeded`).
+  Hegel opens each run with its simplest case whatever the seed, and a benchmark must
+  not time an instance that could be known in advance. `./ci` fails if a text is timed twice.
+- Both solvers get the identical text, back to back. Who goes first changes with
+  every pair and with every round. Time is what the harness measured.
+- A job of a benchmark is held on one processor (`taskset`), and its solvers with it;
+  the jobs get one thread of every core before a second of any (`held_on` in the
+  output). Left to the scheduler the processes wander, and upstream against itself
+  spread two to three times as wide from run to run. A benchmark therefore times one
+  thread.
+- A processor is one benchmark's alone. A second benchmark on the same machine takes
+  the next ones, and exits 2 when too few are left (`take` in `main.rs`; the locks are
+  files in the temporary directory and end with the process). Before that, three
+  sweeps of one job each all sat on processor 0, and the same seed gave ratios 0.06
+  apart. Under `taskset`, a benchmark has only the processors it was allowed.
+- A job starts its solver processes again before every round (`Engine::renew`): 100
+  pairs of generated instances, or one corpus file. Two processes of one solver can
+  differ by 2 to 3% for as long as they live, whatever they are given: about one pair
+  in 170 did. Kept for a whole run, one such pair had upstream called "slower" than
+  itself. Each fresh process solves a model of two columns before it is timed,
+  because its first answer waits for the process to start.
+- `./ci` fails if upstream against itself is called faster or slower. That is a
+  fault of the harness or of the machine: keep `out/bench.jsonl`.
+- Every timed answer is judged. A failing finding scores ten time limits, no
+  conclusion scores one. `bench` exits 1 if any timed answer failed.
+- "Faster" needs the interval, at twice its width above the ratio, below 0.99, and
+  "slower" the same above 1.01 (`bench::SURE`, `bench::MARGIN`). `low` and `high` in
+  the output are the 95% interval as it is; `verdict` is what is believed and
+  `leaning` what half the width shows. A difference under 1% is not called one: a
+  verdict asked for after every change must not be won by asking often. Run it on a
+  quiet machine; the default is half the cores.
+- Both times of a pair get `--shift` seconds added (default 0.001), so that noise far
+  below it does not count. Most generated instances solve in a millisecond or two, so
+  a difference shows there at about four fifths of its size: a solver that answers a
+  fifth sooner measured 0.84 on them and 0.83 on the corpus. Identical solvers still
+  measured 1.000, between 0.995 and 1.005.
+- `corpus-bench` is the same comparison on neighbours of the corpus files. It can be
+  run after every change: no two builds are timed on the same instances. What it
+  cannot rule out is a solver fitted to the kinds of model the corpus holds, so a
+  wider corpus is a better benchmark. Any `.mps` file can be added.
 
 ### Running a quiet comparison
 
@@ -414,10 +644,18 @@ nothing: on a fast machine few of the 19 long files reach 20 seconds.
 
 ### Timing at eight threads (`speedup t8`)
 
-`speedup t8` times `bench-t8`, `corpus-bench-t8`, and `long-bench-t8` at
-`threads = 8` (long bracket 20 s instead of 30 s). Each job pins 8 processors
-(one thread per physical core where available; 1 job on an 8-core `a1.xxlarge`
-orb). Parallel-search changes must pass `speedup t8` and not regress `speedup`.
+`speedup t8` is the same verdict at eight threads: `bench-t8` and `corpus-bench-t8`
+must not say "slower" and `long-bench-t8` must say "faster". Each `-t8` battery is
+its 1-thread battery with `candidate-t8` and `baseline-t8` (or `highs-t8`), which
+differ from theirs only in `threads = 8`, and `long-bench-t8` brackets at 20 seconds,
+not 30. A benchmark's `processors` (default 1) holds each job on that many
+processors, taken as one processor is (`take`, `cores_first`), so the 1-thread
+batteries keep one each. `light-t8` and `wide-t8` gate the parallel search against
+upstream at eight threads. A change to the parallel search must pass `speedup t8`
+and must not be "slower" in `speedup`; `./ci` holds upstream against itself in
+`bench-t8` where the machine has eight processors. `speedup t8` is for development.
+
+A job gets one thread per physical core where available: 1 job on an 8-core `a1.xxlarge` orb.
 
 ```sh
 target/release/mip-torture speedup t8     # 8-thread verdict for development
@@ -426,11 +664,21 @@ target/release/mip-torture speedup        # 1-thread guard
 
 ### Fixed-round planning (`--effect` / `--rounds`)
 
-Default sequential `speedup` adds rounds (up to four) when a result leans one way
-and reads at `2.0×` interval width + 1% margin. Fixed-round mode sets rounds
-before timing and reads each must-win battery once after its last round at
-`1.5×` width + 1% margin (minimum 2 rounds; guard batteries stay at 1 round,
-`2.0×`).
+The fixed-round mode (`--effect F` or `--rounds N`) sets, before anything is timed,
+how many rounds each battery that must show the speedup gets. `bench::FIXED` maps the
+share of pairs in the bracket and the expected speedup to the fewest rounds that show
+it 80% of the time on the 40 files of `long-wide-t8`, and `--effect` exits 2 on a
+battery with another number of files. Each is read once, after its last round, at
+`FIXED_WIDTH` (1.5) times the interval with the 1% `MARGIN`, and with at least
+`FIXED_MIN_ROUNDS` (2) rounds; a battery that must only not be slower gets one round,
+read at `SURE`, and passes if that has too few pairs for a verdict. No comparison is printed before the last round. The `speedup` line
+records `mode` (`sequential` or `fixed`), `width`, `planned_rounds`, `effect` and
+`share`. Rounds for 20/15/10/8%, simulated at eight threads with the noise of a seed
+change (sd 0.168 of a pair's log ratio, 0.083 to 0.229) and gains that differ between
+files by sd 0.05: 2/2/6/10 with 52% in the bracket, 2/3/8/13 with 40%, and 2/4/12/20
+with 26%. They have 80% power at sd 0.229 too. A share under 26% and a speedup under 8%
+are refused. A solver that is different and no faster is called "faster" in at most
+0.43% of verdicts, against a ceiling of 1%. The table below has every cell and its limits.
 
 ```sh
 target/release/mip-torture speedup <battery> --effect 0.15 --share 0.40  # rounds for 15%, on 40 files
@@ -480,15 +728,26 @@ bracket and read 1.0108 (0.9811 to 1.037).
 
 ### The verdict on a stack or a milestone (`speedup wide`)
 
-`long-wide-t8` must say "faster" after the planned rounds. `bench-t8`,
-`corpus-bench-t8` and `long-bench-t8` are timed first, for one round each, and must
-not say "slower". The sealed models are read only if all three pass, which "not shown" does. The command
+`speedup wide` is the verdict on a frozen stack or a milestone (approved by the owner
+on 2026-12-22). `long-wide-t8`, neighbours of 40 files that nobody develops on, must
+say "faster"; `bench-t8`, `corpus-bench-t8` and `long-bench-t8` must not say "slower",
+one round each, and are timed first. It runs only with rounds set before it, by
+`--effect` with `--share`, or by `--rounds`: a sequential run would look at the sealed
+files up to four times. Each run is a look, logged in `experiments/looks.jsonl`. Set the
+older, higher counts listed under "Fixed-round planning" with `--rounds`: the noise of these files is
+not measured.
+The 2x milestone is met inside the programme when it says "faster" with a ratio of at most 0.50
+over four rounds (the owner, 2026-12-22). A claim made outside needs a run by Mittelmann's method.
+
+The sealed models are read only if all three guards pass, which "not shown" does. The command
 logs its look by itself, and it exits `2` without fixed rounds and with `--panel`,
 since both would read the sealed models again and again.
 
-Measure the share first, with the baseline against itself on the timing host. That
-run is also the A/A control. It exits `1`, because a build is not faster than
-itself; read `verdict` and `share` of `long-wide-t8` in its `speedup` line:
+`--share` is the part of the pairs that reaches the 20 second bracket on the timing
+host. Measure it with `speedup wide --rounds N` of the baseline against itself, before
+any candidate is timed there. That run is the A/A control and is logged as a look.
+It exits `1`, because a build is not faster than itself: read `verdict` and `share` of
+`long-wide-t8` in its `speedup` line:
 
 ```sh
 eval "$(MT_BUILD_PROFILE=best toolchain/build.sh upstream)"      # or the baseline of a stack
@@ -502,16 +761,22 @@ when it is near a column.
 A milestone uses a fresh draw and the best build of upstream as the baseline, as
 above. `speedup t8` stays the verdict for development.
 
-The 19-file guard catches only large slowdowns. At 52% in the bracket it calls a
-solver that takes 20% longer "slower" 11% of the time, and one that takes 30% longer
-29%. At 26% it is 15% and 26%, and it also stops 4% of solvers that are no slower.
+The 19-file guard catches only large slowdowns. Simulated for one round at
+twice the interval, with 52% in the bracket it calls a solver that takes 20% longer "slower"
+11% of the time, and one that takes 30% longer 29%. At 26% it is 15% and 26%, and it also stops 4% of solvers that are no slower.
 That is at the older noise of sd 0.283. At 0.168 it is 42% and 80%, and 31% and 58%.
 
 ### Headline builds (`MT_BUILD_PROFILE=best`)
 
-Headline comparisons build upstream 1.16.1, baseline, and candidate with the same
-flags (`-march=x86-64-v3`, LTO, `-ffp-contract=off`) and two-pass PGO trained on
-29 recorded non-benchmark `corpus` files:
+Build profiles: `portable` (the default, unchanged, for every inner-loop `speedup`)
+and `best` (`MT_BUILD_PROFILE=best`), for headline runs against "the best upstream
+can be". Under `best`, `toolchain/build.sh upstream`, `baseline` and `candidate`
+build with one flag set (`BEST_FLAGS`: x86-64-v3, LTO, no floating-point
+contraction) and PGO trained on one recorded set (`PGO_TRAINING`: the 29 `corpus`
+files in no MIPLIB benchmark set and no Mittelmann table, at 1 and 8 threads). Each
+worker's directory has a `profile` file (`portable`, or `best-<hash of flags,
+training and compiler>`); the `bench` line names both, and `speedup` exits 2 when
+they differ.
 
 ```sh
 eval "$(MT_BUILD_PROFILE=best toolchain/build.sh upstream)"                              # MT_BASELINE
@@ -522,21 +787,25 @@ target/release/mip-torture speedup wide --rounds 4      # 15% at a share of 40%,
 `toolchain/build.sh upstream` writes the release next to its worker, and the harness then takes
 that worker for upstream: known bugs are skipped as with the toolchain's own shim, so a pair
 that upstream gets wrong isn't compared and doesn't fail the verdict.
-`speedup` exits `2` if candidate and baseline profiles differ. Inner-loop runs
-use the default `portable` profile.
 
 ### Tracking panel (`--panel` and `--track`)
 
-`--panel` adds one round on the fixed panel in `batteries/panel.toml` (a fixed
-seed `speedup` refuses for verdicts) so small 1% gains stay visible without
-affecting verdicts or exit codes (unless an answer is wrong). `"frozen": true`
-confirms the texts match the recorded digest. Milestone claims still require
-fresh-draw `speedup wide` against the best build of upstream 1.16.1.
+`--panel` times each battery that must show the speedup on the tracking panel too
+(`batteries/panel.toml`): one round drawn from a seed fixed once, never a build's
+and refused by `speedup`, so that every build is timed on the same texts and 1%
+items add up visibly in a tally. Its `panel` line has a ratio and no verdict,
+`frozen` while its texts hash to the recorded `digest`, and `claims`: a milestone
+needs a fresh-draw `speedup wide` against upstream 1.16.1. A wrong answer on the
+panel fails the run; nothing else on it counts toward `held`.
 
-On pairs where neither build finishes in time, `--track` (on automatically for
-the panel, or via `bench --track`) reports the primal-dual integral ratio and
-when the candidate first reached the baseline's final gap (or `"never"`). These
-metrics are tracking-only.
+The panel also takes a tracking reading for unsolved pairs (Direction row,
+2026-12-20): its jobs run with `--track`, which has the shim report the
+primal-dual integral HiGHS prints, its final gap and each fall of the gap
+(`MT_TRACK_GAP`, an interrupt callback, so no verdict run takes it). A timing line
+where no solver concluded gets `tracking`: each candidate's integral over the
+baseline's, and when its gap first reached the baseline's final gap, or "never".
+The `panel` line sums them up under `unsolved`. Nothing in `bench::report`,
+`leaning`, rounds or an exit code reads them. `bench --track` takes it too.
 
 ### Search-path diagnostics (`--diagnostics`)
 
@@ -770,7 +1039,7 @@ and a change that takes another path and saves nothing goes on once in five time
   no test, so eight threads need `--line`.
   Without a count of the build's own, use `work` on `corpus/long`.
 - Time saved by waiting less or by touching less memory, since no count shows it. Use `speedup t8`.
-- A gain under 5% on another path. Take it to a batch (the third exception in [AGENTS.md](AGENTS.md)).
+- A gain under 5% on another path. Take it to a batch ([the third exception](#gains-of-1-to-5)).
 - A change for one structure. `path` says on how many files it acted: if on few, count it with `work` on
   files that hold the structure.
 - What happens only in a large tree. The three large files here end at the root. Those with a tree take from
