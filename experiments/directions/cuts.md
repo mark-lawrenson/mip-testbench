@@ -978,6 +978,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** permitted files from two sources hold GF(2) equality systems that presolve does not already fix, so a structural parity closure would have reach; or a cheap detector exposes the XOR-gadget parity of models like s1234 without model-specific recognition.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [New doors for MIP](https://ampcode.com/artifacts/new-doors-for-mip-484c6fe0-6e9f-4aac-a087-052c812587aa), CUT-73, CUT-32, CUT-75, PRE-03, PRE-35, SYM-04
 
+### CUT-84 · A floor of twelve root cut rounds where a model has few integer columns · Parked
+
+- **Theme:** Cuts
+- **Proposed by:** Opus 5.6 (gap assessment thread)
+- **Cross-examined by:** nobody yet
+- **Mechanism:** Before the first restart the root's cut loop ends after `mip_root_sepa_rounds_factor` times the square root of `maxTreeSizeLog2`, which is about the number of integer columns. With the factor of 1 that CUT-69 brought, a model with 40 binaries gets 6 rounds, however many rows and continuous columns it has. Facility location and network design hold few binaries, many continuous columns and weak links between them, and need their cuts. The change gives every model at least 12 rounds, so one with 144 integer columns or more keeps its path. Also called: floor of root rounds, direction 7 of the gap assessment.
+- **Evidence:** Exploratory, a probe on `ed9be6525`, 1 thread, zero gaps. *Reach:* of 891 permitted files 677 end a root cut loop, 199 of them at the cap and 58 at a cap below 12. *Real files:* the 47 of these found when the count began, 60 s, seeds 0 to 2. On the 33 that both arms end, LP iterations without heuristics and trials read 0.954 (0.855 to 1.051), all of them 0.978 (0.869 to 1.093), nodes 0.869 (0.764 to 0.985) and the counted critical path 1.051 (0.939 to 1.159). The other 14 meet the limit in both arms. A forecast written before the count put files with more continuous than integer columns below 1.00 in LP iterations, and the others at 1.00 or more. The 23 of the first kind read 0.915 (0.790 to 1.034), but 1.073 (0.918 to 1.216) in the path. The ten others read 1.050 (0.944 to 1.223) and 1.002 (0.894 to 1.140). *33 generated models of 11 kinds, seeds 0 to 2:* path 0.910 (0.753 to 1.076), with 0.54 and 0.59 on two kinds of facility location, 0.63 on market split and 1.20 on a stochastic model. *What a stalled round is:* a round counts only if it adds less than a thousandth to the bound's gain so far and the smoothed movement of the LP solution doesn't grow by 1%. So a loop can go on without any gain in the bound while the solution moves: 31 rounds in a row on neos-850681 and 29 on neos-498623 (T-01a2bc88, one seed).
+- **Decision:** Parked. The proof gets a little shorter where the forecast said, and the longer root costs that much again. No line was missed, since none was registered, and no build has it.
+- **Reopen if:** Permitted facility-location or lot-sizing files with weak links turn up from two sources. Or as an action of the adaptive layer that adds rounds only while they still raise the bound, on models with more continuous than integer columns.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ba27-2a2b-7580-851a-ee4878a97f50), CUT-69, CUT-01, TREE-67, STR-16
+
 ### CUT-85 · Directed cut-set rows separated before presolve merges the network · Unexplored
 
 - **Theme:** Cuts
