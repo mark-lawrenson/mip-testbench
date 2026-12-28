@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 11 | 0 | 16 | 3 | 6 | 62 | 98 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 17 | 0 | 24 | 3 | 21 | 66 | 131 |
+| [LP kernel](#lp-kernel) | 19 | 0 | 24 | 3 | 21 | 66 | 133 |
 | [Cuts](#cuts) | 4 | 0 | 17 | 2 | 12 | 53 | 88 |
 | [Presolve](#presolve) | 18 | 1 | 24 | 2 | 18 | 25 | 88 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 70 | 1 | 141 | 16 | 112 | 331 | 671 |
+| All | 72 | 1 | 141 | 16 | 112 | 331 | 673 |
 
 ## Tree size
 
@@ -385,6 +385,8 @@ An entry looks like this:
 | [LP-130](directions/lp-kernel.md#lp-130--compare-objective-values-without-subtracting-a-large-offset--landed) | Compare objective values without subtracting a large offset | Landed | Opus 5.6 (T-01a29aa5-7fa1), from two `strays` texts whose answer is right and whose dual bound is off |
 | [LP-121](directions/lp-kernel.md#lp-121--a-ray-of-an-infeasible-root-lp-without-a-second-solve--active) | A ray of an infeasible root LP without a second solve | Active | Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't |
 | [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--landed) | Two memory faults of the dual simplex | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
+| [LP-123](directions/lp-kernel.md#lp-123--a-node-lp-whose-row-misses-its-side-by-a-margin-of-1e-6-is-not-infeasible--active) | A node LP whose row misses its side by a margin of 1e-6 is not infeasible | Active | Opus 5.6 (thread on last ideas for models that time out), from a trace of the LPs that the node LP kernel hands back |
+| [LP-124](directions/lp-kernel.md#lp-124--a-proof-of-infeasibility-ends-the-dual-simplex-also-beside-a-row-whose-claim-had-none--active) | A proof of infeasibility ends the dual simplex, also beside a row whose claim had none | Active | Opus 5.6 (thread on last ideas for models that time out), while looking for the cause of failed proofs in handed-back node LPs |
 | [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--parked) | Start from yesterday's basis when an LP comes back with moved data | Parked | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
 | [LP-127](directions/lp-kernel.md#lp-127--a-node-lp-that-ends-unknown-off-its-rows-is-solved-again-and-its-point-is-no-solution--parked) | A node LP that ends "Unknown" off its rows is solved again, and its point is no solution | Parked | Opus 5.6 (T-01a2aaec-3ce1), from `m5` (`bank/open/incomplete-no-answer-8a1b7d4d`), a search without an end that T-01a2a528-d01a found |
 | [LP-128](directions/lp-kernel.md#lp-128--open-nodes-with-the-same-cut-rows-share-one-list-of-them--active) | Open nodes with the same cut rows share one list of them | Active | Opus 5.6 (T-01a2be4a), while it looked for what grows on long runs |
