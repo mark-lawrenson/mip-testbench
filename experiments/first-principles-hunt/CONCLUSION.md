@@ -1,47 +1,43 @@
-# First-principles hunt: is there a major, general, single-solve work-skip?
+# First-principles hunt: is there a general way to skip most of the work of one solve?
 
-Opus 5.6, 28 December 2026. The hunt started from the artifact "New doors for MIP" and the owner's question: a
-*major* work-skip (not 1–5%) that is a **general** technique the solver **finds and applies itself** on **unseen**
-models at **default settings**, and **exact** (every status it claims is proven; the testbench polices subtle
-shortcuts, it does not excuse wrong ones). Cross-solve reuse (FTLC's bet 2) is out of scope. All figures exploratory.
+Opus 5.6, 28 December 2026. The question came from the artifact "New doors for MIP" and from the owner: a technique that
+the solver finds and applies by itself, on unseen models, at default settings, with every answer proven, and that saves
+about ten times and not 1 to 5%. All figures are exploratory.
 
-## Conclusion
+**None has been found, and the evidence doesn't rule one out.** Most rows below are ceilings of one way to do a thing,
+measured by other threads for other questions. The hunt's own probes were small. The owner has reopened it to all
+directions, reuse across solves included.
 
-**No major (≈10×) general single-solve exact work-skip is supported by the evidence.** Every single-solve lever is
-mapped to a ceiling at or below ~2×, or to a reach of about one permitted file. The two places 10× actually appears
-are **cross-solve reuse** (FTLC's bet 2, not this hunt) and **per-model hardcoded structure** (ruled out by the owner).
-The honest single-solve frontier is ~2×, from branching, collected in 1–5% batches. One measured opening remains and is
-being taken as a small lead (not a 10× claim): root work on small-tree files that continues past the point where the
-tree would already finish.
+## What is known about the levers of a single solve
 
-## Levers mapped and their ceilings
+| Lever | Most it could save | What that rests on |
+| --- | --- | --- |
+| Better branching | about 2 times | strong branching is within 2 times of the smallest tree (published); 11% fewer nodes here, TREE-13 |
+| Good solutions sooner | about 1.5 times where a tree is needed | solution given free of charge, HEUR-44 |
+| Old row multipliers as they are | none | TREE-36, TREE-37, TREE-38: hardly any LP avoided |
+| Parent's multipliers corrected by pivots | 1 to 4% of the leaves that stay open | TREE-92; it is the node LP under another name |
+| Dominated nodes | 0.7 to 3% of the nodes | TREE-78, small generated models |
+| An LP's basis seen before | below 1.02 times | LP-46, TREE-31 |
+| Holding back work that brought nothing | 3% | STR-16, with hindsight |
+| Bounds of blocks | 10 times and more on about 7 of 538 files | CUT-62, CUT-63, CUT-72 |
+| Parity, found by elimination | the whole tree on 1 of 69 files | CUT-83 |
+| Fixing what the root LP has integral, without a proof | wrong on 9 of 12 files | HEUR-74 |
 
-| Lever (single solve) | Where | Most it could save | Evidence |
-| --- | --- | --- | --- |
-| Better branching, fewer nodes | tree | ~2× (strong branching within 2× of the smallest tree; 11% in ours) | TREE-13 |
-| Find good solutions faster | heuristics | ~1.5× where a tree is needed (perfect, free primal: 0.51) | HEUR-44 |
-| Reuse old dual multipliers verbatim | node LP | ~0 LPs avoided (−1%) | TREE-36, TREE-37 |
-| Replay a sibling's proof | node LP | 0.37% of tree LP iterations | TREE-38 |
-| Correct parent duals by branched-column pivots | node LP | 1–4% net; it *is* HiGHS's cutoff-stopped node LP | TREE-92 (this hunt) |
-| Prune dominated nodes | tree | 0.7–3% | TREE-78 |
-| Jump to a basis seen before / sibling's basis | LP | <1.02×, killed | LP-46, TREE-31 |
-| Hold back work whose recent calls paid nothing | search | ≤3% (heuristics 0.97, cuts 0.99) | STR-16 |
-| Skip calls that change nothing | various | 8–10% | "Lessons from FTLC" |
-| Decomposition / block (Dantzig-Wolfe) bounds | tree/LP | 10×, but ~7 of ~538 files hold the structure | CUT-62, CUT-63, PRE-20, PRE-47, LP-48 |
-| Detect parity / rounding / lattice structure | presolve/cuts | ~1 file each (enlight8; market-split=LLL=PRE-03) | CUT-83, PRE-03 |
-| Speculative unproven skips (fix-all, confidence-optimal) | — | wrong on ~75%; fail every gate (correctness) | HEUR-74 |
-| First-order LP (PDLP) on the processor | root LP | no crossover-able basis reached; killed | LP-49 |
-| GPU first-order LP | root LP | untested (no GPU host; owner declined) | LP-49 reopen |
+Two places showed ten times: reuse of yesterday's proof when only costs move (FTLC's work, T-01a2bb95), and arguments
+written for one model, which the owner has ruled out.
 
-Cross-solve, for contrast (FTLC's axis, not counted here): warm-starting the LP from yesterday's basis when the
-right-hand side moves uses 3–100× fewer pivots when today stays feasible, and is useless when a 1% move makes today
-infeasible (4 of 8 files); HiGHS already warm-starts node LPs (LP-02).
+## Probes of the hunt that settle nothing
 
-## The one open lead (being researched now, under the owner's "small win" allowance)
-
-FTLC's work-cost ladder shows that on small-tree files HiGHS still spends 0.41 of a solve when told the solution and
-the cuts, and a crude tree takes 0.27 — so **root work continues past the point where a short tree would already have
-finished**. The next step measures where that root time goes (cut rounds, heuristics, probing, restarts) *after* the
-tree would have ended, on those files, and sends the split, the most it could save, and a kill test before any build.
-This is the opposite case to STR-12 (which ended a root on files that do not finish) and must not repeat STR-16
-(holding back work that paid nothing, ≤3%) or CUT-01/CUT-69 (shortening the root cut loop).
+- **An old LP basis when the right-hand side moves.** Nine LP relaxations of permitted files, stock HiGHS 1.16.1. Each row
+  got a draw of its own of up to 0.1%, 1% and 5%, equations too. That made five of the nine infeasible, four of them so
+  plainly that no pivot was needed, and the warm solve wasn't run on those. On the other four it took 0.3% to 33% of the
+  pivots of a cold solve and 0.10 to 0.30 of its time, but each of these LPs takes less than 0.15 s. The test has to be
+  made again with moves that a user would make, on LPs that take a while.
+- **Many LPs that differ by one bound, solved together.** Counted on four files, first pivots only: eight LPs side by side
+  would read the factor 1.6 to 4.8 times less, and sixteen 3.3 to 9.6 times less, before any overhead. Too few files to kill it.
+- **Models that fall into parts once a few columns are fixed** (the "Reopen if" of PRE-47). The count was stopped after 17
+  of 570 files, so its line hasn't been read.
+- **Where the root's time goes when the tree is small.** Six files of the hunt's own choice on the frozen head
+  `ed9be6525`, without a solution or cuts given, so it doesn't answer the question of FTLC's ladder. On neos-850681 and
+  neos-498623, 31 and 29 of the root's cut rounds in a row brought nothing; on neos-826224 and neos-824661 the first LP
+  takes most of the time; on the other two nothing stands out. How much of it could be saved wasn't measured.
