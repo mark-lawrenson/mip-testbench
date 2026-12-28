@@ -274,3 +274,8 @@ coordinator, 2026-12-28). It is `pair` 363 of the hunt in the review of LP-104, 
 presolve and without, at 1 and 8 threads. The frozen head `ed9be6525` says so at eight of ten. The proof of an infeasible LP is stored
 as a cut for all nodes, without room for the rounding of two columns that have no upper bound, and the cut misses the optimal
 point by 0.0144. With the repair the entry moves to `bank/upstream/`, with a skip that carries `fixed`.
+
+`bank/open/wrong-false-infeasible-19f51bab` is b382, a feasible text whose integer columns are bounded at 2e13. A cMIR cut
+rounds one of its coefficients up and excludes the exact point, -742430384131. 1.16.1 says "Infeasible" at ten of ten
+seeds without presolve, and the fork (`ed9be6525`) at six. CUT-82 has the repair and its lines. The entry moves to
+`bank/upstream` with the repair, for the same reason as `223e4ce3` above.
