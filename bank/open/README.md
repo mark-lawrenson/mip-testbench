@@ -268,14 +268,16 @@ weren't run. In both, HiGHS prints "Failed to solve node with all integer column
   ends "Unknown" with a dual bound of 5064.87. With the stored options, presolve off and gaps of zero, it has no answer
   at ten of ten seeds, where 1.16.1 says "optimal" at all ten.
 
-`bank/open/wrong-false-infeasible-223e4ce3` is a wrong answer that 1.16.1 shares, and it waits for LP-118, after LP-104 has landed (the
-coordinator, 2026-12-28). It is `pair` 363 of the hunt in the review of LP-104, with 3 columns and 2 rows. The optimum is
--19057972493, and no solution is left once the numbers are stored as doubles. 1.16.1 says "Infeasible" at ten of ten seeds, with
-presolve and without, at 1 and 8 threads. The frozen head `ed9be6525` says so at eight of ten. The proof of an infeasible LP is stored
-as a cut for all nodes, without room for the rounding of two columns that have no upper bound, and the cut misses the optimal
-point by 0.0144. With the repair the entry moves to `bank/upstream/`, with a skip that carries `fixed`.
+`bank/open/wrong-false-infeasible-223e4ce3` and `bank/open/wrong-false-infeasible-19f51bab` fail the fork and block nothing.
+They are reading errors, as `tiny` 40154742 above is (the coordinator, 2026-12-28). The judge goes by the decimals of the
+text, and its verdict stands. But what needs a repair is decided by the doubles that HiGHS stores. If the exact point misses
+a row by more than 5e-7 there, the text is named here and is no repair target.
 
-`bank/open/wrong-false-infeasible-19f51bab` is b382, a feasible text whose integer columns are bounded at 2e13. A cMIR cut
-rounds one of its coefficients up and excludes the exact point, -742430384131. 1.16.1 says "Infeasible" at ten of ten
-seeds without presolve, and the fork (`ed9be6525`) at six. CUT-82 has the repair and its lines. The entry moves to
-`bank/upstream` with the repair, for the same reason as `223e4ce3` above.
+- `223e4ce3` is `pair` 363 of the hunt in the review of LP-104, with 3 columns and 2 rows. The optimum is -19057972493. In
+  doubles that point misses a row by 0.0014, and no other point is left within 1e-6. 1.16.1 says "Infeasible" at ten of ten
+  seeds, with presolve and without, at 1 and 8 threads, and the frozen head `ed9be6525` at eight of ten.
+- `19f51bab` is b382, with integer columns bounded at 2e13 and the optimum -742430384131. In doubles that point misses a row
+  by 26.7, and no other is left. 1.16.1 says "Infeasible" at ten of ten seeds without presolve, and `ed9be6525` at six. A
+  cMIR cut excludes the point as well. CUT-82 repairs that, and shows it on texts that doubles hold exactly.
+
+The drawn text `plane` 30037 is of this kind too. Its exact point misses a row by 0.058 in doubles.
