@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 6 | 0 | 12 | 3 | 6 | 59 | 86 |
 | [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
-| [LP kernel](#lp-kernel) | 12 | 0 | 20 | 3 | 18 | 63 | 116 |
+| [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 5 | 0 | 13 | 1 | 10 | 51 | 80 |
 | [Presolve](#presolve) | 11 | 1 | 20 | 3 | 11 | 24 | 70 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 50 | 1 | 118 | 15 | 99 | 320 | 603 |
+| All | 51 | 1 | 118 | 15 | 99 | 320 | 604 |
 
 ## Tree size
 
@@ -366,6 +366,7 @@ An entry looks like this:
 | [LP-116](directions/lp-kernel.md#lp-116--the-price-of-a-solution-lets-an-integer-column-move-toward-its-integer--killed) | The price of a solution lets an integer column move toward its integer | Killed | the coordinator (Opus 5.6), from a trace of T-01a2aa21-9b99; this version by Opus 5.6 (T-01a2ad30) |
 | [LP-118](directions/lp-kernel.md#lp-118--charge-a-learned-proof-for-the-rounding-of-columns-without-a-bound--active) | Charge a learned proof for the rounding of columns without a bound | Active | Opus 5.6 (Path A thread), from four false "Infeasible" answers that were left in its review of LP-104 |
 | [LP-119](directions/lp-kernel.md#lp-119--the-feasibility-pump-ends-at-its-lp-iteration-limit--active) | The feasibility pump ends at its LP iteration limit | Active | Opus 5.6 (T-01a2a528), from a count of where LP time goes on the long files |
+| [LP-120](directions/lp-kernel.md#lp-120--exchange-on-a-tiny-pivot-when-a-dual-proof-would-be-lost--active) | Exchange on a tiny pivot when a dual proof would be lost | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of "Unknown" answers that the battery `strays` found on the final head |
 
 ## Cuts
 

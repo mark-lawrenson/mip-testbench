@@ -1380,3 +1380,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Lines are registered in `experiments/README.md`; the job waits for a free server. It claims the time of the root on those files and nothing about whole solves.
 - **Reopen if:** Active.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a528-d01a-7113-92e6-6b02f7941490), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), HEUR-41, LP-50, LP-51, LP-52
+
+### LP-120 · Exchange on a tiny pivot when a dual proof would be lost · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a29aa5-7fa1), as the repair of "Unknown" answers that the battery `strays` found on the final head
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the lines, and asked for unseen seeds on line 1 and the paths at 8 threads
+- **Mechanism:** A free column has a reduced cost of about 1e-13, so the last LP has no finite dual bound. `repairMultipliers` can move that cost to a column with a bound, by an exchange whose pivot is about as small. The column from one solve has few right digits there, so the exchange fails or isn't made. Refine the column by one step, and take the limit for a pivot from that step. The second version does so only where the frozen head would give up, or after it has chosen the same exchange.
+- **Evidence:** No registered result yet. *Before the lines, so none of it counts:* the first version ends optimal on all 8 texts and keeps the path of 69 of 69 files at 1 thread. It loses tinyu 900004261, where a refined entry makes it take an exchange that costs 1e5 of the bound. The price rule `9ccf75296` cures none of the 8.
+- **Decision:** The first version is dropped. The second is designed in `DESIGN-2.md` and not built yet.
+- **Reopen if:** Not closed.
+- **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), rule [`RULE-exchange.md`](../small-pivot-proof/RULE-exchange.md), design [`DESIGN-2.md`](../small-pivot-proof/DESIGN-2.md)
