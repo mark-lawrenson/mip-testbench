@@ -284,3 +284,29 @@ stores. If the exact point misses a row by more than 5e-7 there, the text is nam
   (tried with `light`). The unit case `mip-cut-with-coefficient-rounded-up` guards the repair.
 
 The drawn text `plane` 30037 is of this kind too. Its exact point misses a row by 0.058 in doubles.
+
+`bank/open/incomplete-no-answer-8a1b7d4d` (called `m5`) and `bank/open/incomplete-no-answer-642c08ba` are searches that
+never end. The first is a named known fault of the shipping head `ed9be6525`, as `dup308` was (the coordinator,
+2026-12-28). A repair is being worked out on `87d38687c` and lands after the stack of LP-104.
+
+- `m5` has two integer columns without bounds, four rows and no cost. T-01a2a528-d01a found it. As written it has one whole
+  point, (282869192542, 40409884648). In the doubles that HiGHS stores no point is within 1e-6, so a missing answer is no
+  target, only the search without an end. With presolve off and gaps of zero `ed9be6525` ends "Unknown" at 1 thread and
+  runs into the limit at 2, 4 and 8. At default options and 8 threads it still ran after 25 seconds. 1.16.1 says
+  "Infeasible", which is wrong for the text.
+- *Cause:* the scaled LP of a node ends "Infeasible". The check on the unscaled LP finds only a basis change that isn't
+  allowed, and ends "Unknown" at a point that misses a row by 151,491. `HighsLpRelaxation::run()` takes that point like
+  the solution of an LP. So the search splits at its fractions, one integer at a time, up to about 4e10.
+- *Why it ends at 1 thread:* by luck. The tree restarts after 11,002 nodes, when the open nodes have `x1` >= 999 in
+  common, and in that box a cut closes the root. At 2 threads the restart comes at `x1` >= 1000. As models of their own,
+  boxes from 999 and 1001 close at the root at 1, 2 and 8 threads and three seeds, and those from 998 and 1000 never do.
+  With `mip_allow_restart` off it ends too, after 18,557 nodes. A dive stops after 10,000 nodes there, and when the node
+  behind it is taken up again, its second LP has a point near `x0` = 2.8e11, so the walk jumps to where nothing is left.
+- `642c08ba` is text 1 of a class: feasible models whose only points are far out along a direction that the last digits
+  of the coefficients give. [`lastbits.py`](../../experiments/unknown-lp/lastbits.py) draws them. This one also holds in
+  doubles. Its optimum is -3, at `f1` near -1.8e13, as written and in doubles. With presolve off and gaps of zero
+  `ed9be6525` runs into the limit with the point 0 and the right bound of -3. 1.16.1 says "Optimal" at 0, which is wrong.
+  With default presolve both say so, at default gaps too, at 1 and 8 threads. That is a second fault, not traced.
+- Of the texts 0 to 59, with presolve off, gaps of zero and one second, `ed9be6525` runs into the limit on 29 at 1 thread
+  and on 29 at 2, and 1.16.1 on 1 and 1. Seven of the 60 hold in doubles. 1.16.1 says "Infeasible" on 35, which is wrong
+  for every text, and `ed9be6525` on 7. The other answers were only held against the drawn point, not against the optimum.
