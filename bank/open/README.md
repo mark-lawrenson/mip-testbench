@@ -268,16 +268,19 @@ weren't run. In both, HiGHS prints "Failed to solve node with all integer column
   ends "Unknown" with a dual bound of 5064.87. With the stored options, presolve off and gaps of zero, it has no answer
   at ten of ten seeds, where 1.16.1 says "optimal" at all ten.
 
-`bank/open/wrong-false-infeasible-223e4ce3` and `bank/open/wrong-false-infeasible-19f51bab` fail the fork and block nothing.
-They are reading errors, as `tiny` 40154742 above is (the coordinator, 2026-12-28). The judge goes by the decimals of the
-text, and its verdict stands. But what needs a repair is decided by the doubles that HiGHS stores. If the exact point misses
-a row by more than 5e-7 there, the text is named here and is no repair target.
+`bank/open/wrong-false-infeasible-223e4ce3` fails the fork, and `bank/open/wrong-false-infeasible-19f51bab` did until CUT-82
+landed. Neither blocks anything. They are reading errors, as `tiny` 40154742 above is (the coordinator, 2026-12-28). The
+judge goes by the decimals of the text, and its verdict stands. But what needs a repair is decided by the doubles that HiGHS
+stores. If the exact point misses a row by more than 5e-7 there, the text is named here and is no repair target.
 
 - `223e4ce3` is `pair` 363 of the hunt in the review of LP-104, with 3 columns and 2 rows. The optimum is -19057972493. In
   doubles that point misses a row by 0.0014, and no other point is left within 1e-6. 1.16.1 says "Infeasible" at ten of ten
   seeds, with presolve and without, at 1 and 8 threads, and the frozen head `ed9be6525` at eight of ten.
 - `19f51bab` is b382, with integer columns bounded at 2e13 and the optimum -742430384131. In doubles that point misses a row
   by 26.7, and no other is left. 1.16.1 says "Infeasible" at ten of ten seeds without presolve, and `ed9be6525` at six. A
-  cMIR cut excludes the point as well. CUT-82 repairs that, and shows it on texts that doubles hold exactly.
+  cMIR cut excluded the point as well. CUT-82 repaired that, and showed it on texts that doubles hold exactly. Since
+  `393cd0b82` the fork claims nothing here. The entry stays in this directory all the same. In `bank/upstream/` every gate
+  would replay it and fail with `incomplete.must-solve`, because 1.16.1 has its wrong answer at once and the fork has none
+  (tried with `light`). The unit case `mip-cut-with-coefficient-rounded-up` guards the repair.
 
 The drawn text `plane` 30037 is of this kind too. Its exact point misses a row by 0.058 in doubles.
