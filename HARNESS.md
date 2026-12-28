@@ -268,6 +268,15 @@ eval "$(MT_BUILD_PROFILE=v3 CANDIDATE_SRC=~/src/highs-fork toolchain/build.sh ca
 
 Upstream stays the portable shim there, which is what its users have.
 
+### Builds that are only edited and checked (`MT_CCACHE=1`)
+
+`MT_CCACHE=1 CANDIDATE_SRC=~/src/highs-fork toolchain/build.sh candidate` takes the files that an edit
+doesn't touch from `ccache`. On four processors a new state of the tree takes 145 s clean and 22 s this
+way after an edit to `HighsSearch.cpp`; an edit to a header that many files read saves less, and another
+checkout starts from nothing. It is for `candidate` and `baseline`, portable or `v3`. Build without it
+whatever you gate or time: such a build has a directory of its own and the profile `portable-ccache`,
+which `speedup` refuses against `portable`, and `MT_BUILD_PROFILE=best` doesn't take it.
+
 ### Larger planted models (`run cycles`)
 
 `run cycles` builds independent-set models from pentagons joined by random edges

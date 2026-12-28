@@ -9,6 +9,8 @@
 # MT_BUILD_PROFILE=best builds `upstream`, `candidate` and `baseline` with one flag set
 # (x86-64-v3, LTO, PGO on recorded corpus files) for headline runs; see `best_build`.
 # MT_BUILD_PROFILE=v3 builds the three for x86-64-v3 alone, for gates.
+# MT_CCACHE=1 takes the unchanged files of `candidate` and `baseline` from ccache, for builds
+# that are only edited and checked.
 #
 # `CANDIDATE_SRC=<a HiGHS source tree> toolchain/build.sh candidate` builds that tree and
 # the worker shim against it, and prints the MT_CANDIDATE to export.
@@ -69,6 +71,11 @@ log() { printf '\n== %s\n' "$*" >&2; }
 # (HighsCDouble uses fused multiply-add), so an answer can be wrong in one of the two builds only.
 PROFILE=${MT_BUILD_PROFILE:-portable}
 case $PROFILE in portable | v3 | best) ;; *) echo "MT_BUILD_PROFILE is portable, v3 or best, not $PROFILE" >&2; exit 2 ;; esac
+# What is gated or timed is built clean. A build with ccache gets a directory and a profile of its
+# own, so no clean build is taken from it and `speedup` refuses it against one.
+CCACHE=${MT_CCACHE:-0}
+case $CCACHE-$PROFILE in 0-* | 1-portable | 1-v3) ;; *) echo "MT_CCACHE is 0 or 1, and 1 isn't for MT_BUILD_PROFILE=best" >&2; exit 2 ;; esac
+[ "$CCACHE" = 0 ] || command -v ccache >/dev/null || { echo 'install ccache for MT_CCACHE=1' >&2; exit 2; }
 V3_FLAGS="-march=x86-64-v3 -ffp-contract=off"
 BEST_FLAGS="$V3_FLAGS -flto=auto -ffat-lto-objects"
 # PGO trains on these files of `corpus`, as they are: the 29 of 50 that are in no MIPLIB
@@ -517,7 +524,7 @@ best_build() {
 # `baseline` builds a tree the same way as what a candidate is timed against: for a
 # change to a fork, the fork as it was. $1 is the variable to export, $2 the tree.
 candidate() {
-    local here source tree id prefix variable=$1
+    local here source tree id prefix profile variable=$1
     here=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
     source=$here/workers/highs-shim/shim.cpp
     tree=$(cd "$2" && pwd)
@@ -526,12 +533,13 @@ candidate() {
     id=$( { git -C "$tree" rev-parse HEAD 2>/dev/null; git -C "$tree" diff HEAD 2>/dev/null; echo "$tree"
         (cd "$tree" && git ls-files -z --others --exclude-standard 2>/dev/null | xargs -0r sha256sum); } | sha256sum | cut -c1-12)
     prefix=$ROOT/candidate/$id
+    profile=$(profile_id)
     local cmake_flags=() shim_flags=(-O2) libs=()
     if [ "$PROFILE" = best ]; then
         if [ -n "${3:-}" ] || [ "$variable" = MT_SANITIZED ]; then
             echo "the best profile builds plain MIP workers only, not ${3:-sanitize}" >&2; exit 2
         fi
-        prefix=$ROOT/best/$id-$(profile_id)
+        prefix=$ROOT/best/$id-$profile
         read -ra shim_flags <<<"-O2 $BEST_FLAGS"
     elif [ "$PROFILE" = v3 ]; then
         if [ -n "${3:-}" ] || [ "$variable" = MT_SANITIZED ]; then
@@ -566,6 +574,12 @@ candidate() {
         cmake_flags=(-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DBUILD_CXX_EXE=OFF
             "-DCMAKE_C_FLAGS_RELEASE=${shim_flags[*]} -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELEASE=${shim_flags[*]} -DNDEBUG")
     fi
+    if [ "$CCACHE" = 1 ] && [[ $variable = MT_CANDIDATE || $variable = MT_BASELINE ]]; then
+        # Each state of the tree is built in another directory. Paths relative to it are the same in all of them.
+        export CCACHE_BASEDIR=/ CCACHE_NOHASHDIR=1
+        cmake_flags+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
+        prefix+=-ccache profile+=-ccache
+    fi
     if [ "$PROFILE" = best ] && [ ! -e "$prefix/.built" ]; then
         best_build "$tree" "$prefix"
         touch "$prefix/.built"
@@ -582,7 +596,7 @@ candidate() {
         g++ "${shim_flags[@]}" -std=c++17 -Wall -Wextra "$source" -I"$prefix/install/include/highs" \
             -L"$prefix/install/lib" -lhighs "${libs[@]}" -lpthread -o "$prefix/highs-shim"
     fi
-    profile_id >"$prefix/profile"
+    echo "$profile" >"$prefix/profile"
     echo "export $variable=$prefix/highs-shim"
 }
 
