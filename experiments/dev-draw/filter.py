@@ -1,4 +1,4 @@
-"""filter.py HARNESS HIGHS DIR CPUS: asks draw.py for the next file until both halves are full. Each file is fetched from
+"""filter.py HARNESS HIGHS DIR CPUS: asks draw.py for the next file until there is none. Each file is fetched from
 MIPLIB after `permitted` has printed its name, and solved once: 8 threads, zero gaps, seed 0, 60 s, on the processors CPUS.
 Writes DIR/rows.jsonl and DIR/SUMS. Safe to start again: a file with a row isn't solved twice."""
 import gzip, hashlib, json, os, re, shutil, subprocess, sys, time
@@ -42,4 +42,4 @@ while True:
         o.write(json.dumps(dict(file=f, ends=ends, status=status, seconds=own and float(own), wall=round(wall, 1), code=code, load=round(load, 1))) + "\n")
     print(time.strftime("%H:%M:%SZ", time.gmtime()), sum(1 for _ in open(rows)), "files asked about", flush=True)
 subprocess.run([sys.executable, "-B", f"{HERE}/draw.py", harness, "split", rows, f"{out}/SUMS"], check=True)
-print("both halves are full")
+print("the lists are written")

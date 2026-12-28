@@ -2,7 +2,7 @@
 collection.tsv that names a file of banned.txt, holdout-stems.txt or long-wide.txt.
 
   draw.py HARNESS order              the files in the order they are tried: stratum, name
-  draw.py HARNESS next ROWS          the next file the filter has to be asked about, or nothing when both halves are full
+  draw.py HARNESS next ROWS          the next file the filter has to be asked about, or nothing when there is none left to ask about
   draw.py HARNESS split ROWS SUMS    writes develop.txt and held-back.txt
   draw.py HARNESS check              whether the lists here are what the draw gives
 
@@ -19,7 +19,7 @@ SHARE = {"easy": 20, "long": 10}  # of each half: files that MIPLIB calls easy, 
 HALF, ENERGY_FILES, OF_A_FAMILY = 30, 8, 2
 MOST_NONZEROS = 5_000_000
 MOST_ROWS = 2
-NOT_HELD_BACK = set(open(os.path.join(HERE, "draw-touched.txt")).read().split())  # solved and read elsewhere: see RULE.md
+NOT_HELD_BACK = set(open(os.path.join(HERE, "draw-touched.txt")).read().split())  # some thread has solved them: see RULE.md
 
 # Power and natural gas. MIPLIB's page of a file says so, or, for `sing` and `uccase` (D. Espinoza), the paper on MIPLIB 2010 and the names do
 ENERGY = {
@@ -91,20 +91,18 @@ def choose(energy, main, files, ends):
                 return halves, f
             if ends[f] == "no":
                 taken.append(f)
-        # A family stays whole: it goes to the half with fewer energy files, and to develop's if they have as many
-        half = int(len(halves[1]) < len(halves[0]))
+        # A family stays whole: it goes to the half with fewer energy files, and to develop's if they have as many or
+        # one of its files can't be held back
+        half = int(len(halves[1]) < len(halves[0]) and not NOT_HELD_BACK & set(taken))
         for f in taken:
             put(half, f)
-    turn, home, taken, passed = {k: 0 for k in SHARE}, {}, collections.Counter(), set()
+    turn, home, taken = {k: 0 for k in SHARE}, {}, collections.Counter()
     # One file of a MIPLIB group. Only if that leaves a share short, a second one, for the half that has the first
     for most in range(1, OF_A_FAMILY + 1):
         for family, f in main:
             k = kind(f)
-            room = [h for h in (turn[k], 1 - turn[k]) if count[h][k] < SHARE[k] and home.get(family, h) == h]
-            if f in halves[0] + halves[1] or f in passed or not room or taken[family] == most:
-                continue
-            if room[0] == 1 and f in NOT_HELD_BACK:
-                passed.add(f)
+            room = [h for h in (turn[k], 1 - turn[k]) if count[h][k] < SHARE[k] and home.get(family, h) == h and not (h == 1 and f in NOT_HELD_BACK)]
+            if f in halves[0] + halves[1] or not room or taken[family] == most:
                 continue
             if f not in ends:
                 return halves, f
@@ -122,7 +120,7 @@ def rows(path):
 
 if __name__ == "__main__":
     energy, main, files = order(sys.argv[1])
-    what, full = sys.argv[2], lambda halves: all(len(h) == HALF for h in halves)
+    what, full = sys.argv[2], lambda halves: len(halves[0]) == HALF  # the held-back list may stay short
     listed = lambda half: sorted(half, key=lambda f: (files[f][1] != "easy", f))
     if what == "order":
         for s, part in (("energy", energy), ("main", main)):
@@ -136,9 +134,11 @@ if __name__ == "__main__":
         sums = {os.path.basename(l.split()[1]).removesuffix(".mps.gz"): l.split()[0] for l in open(sys.argv[4])}
         for name, half in zip(LISTS, halves):
             with open(os.path.join(HERE, name), "w") as o:
+                if name == LISTS[1]:
+                    o.write(f"# {'SHORT, ' * (len(half) < HALF)}{len(half)} of {HALF} files: see RULE.md\n")
                 o.writelines(f"{f} {sums[f]}\n" for f in listed(half))
     elif what == "check":
-        lists = [[l.split()[0] for l in open(os.path.join(HERE, name))] for name in LISTS]
+        lists = [[l.split()[0] for l in open(os.path.join(HERE, name)) if not l.startswith("#")] for name in LISTS]
         # filter.jsonl leaves the held-back files out. That one is on its list says what the filter found
         halves, missing = choose(energy, main, files, rows(os.path.join(HERE, "filter.jsonl")) | dict.fromkeys(lists[1], "no"))
         assert missing is None and full(halves) and [listed(h) for h in halves] == lists
