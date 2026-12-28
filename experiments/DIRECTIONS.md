@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 6 | 0 | 12 | 3 | 6 | 59 | 86 |
-| [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
+| [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
 | [LP kernel](#lp-kernel) | 11 | 0 | 20 | 3 | 18 | 63 | 115 |
 | [Cuts](#cuts) | 5 | 0 | 13 | 1 | 10 | 51 | 80 |
 | [Presolve](#presolve) | 10 | 1 | 20 | 3 | 11 | 24 | 69 |
@@ -244,6 +244,7 @@ An entry looks like this:
 | [PAR-79](directions/parallel-search.md#par-79--real-prices-for-the-main-threads-work-at-the-root-so-that-large-models-dont-wait-for-lanes--killed) | Real prices for the main thread's work at the root, so that large models don't wait for lanes | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), after HEUR-59 had failed at its count |
 | [PAR-80](directions/parallel-search.md#par-80--count-highss-simplex-at-the-root-by-its-own-work-where-that-is-less-than-its-rows--parked) | Count HiGHS's simplex at the root by its own work where that is less than its rows | Parked | Opus 5.6 (new adaptive mechanisms thread), from logs of slow roots |
 | [PAR-81](directions/parallel-search.md#par-81--random-numbers-of-its-own-for-each-start-row-of-the-path-separator-so-that-idle-threads-can-take-the-rows--killed) | Random numbers of its own for each start row of the path separator, so that idle threads can take the rows | Killed | Opus 5.6 (thread on the serial share at 8 threads), as the first condition in PAR-77's "Reopen if" |
+| [PAR-82](directions/parallel-search.md#par-82--lanes-run-in-the-simulated-parallel-search-too--active) | Lanes run in the simulated parallel search too | Active | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found that a unit test never set the option; the repair is by Opus 5.6 (T-01a29aa5) |
 
 ## LP kernel
 
