@@ -1,0 +1,21 @@
+# The families that a change is judged on: see "Judging a change on many families" in HARNESS.md.
+#
+#   mip-torture pool families --rows pool.jsonl                          which models are in, once a week for everyone
+#   mip-torture suite families --rows idea.jsonl --reuse pool.jsonl      the change against the build without it
+#   mip-torture model families facility-location-3 > model.mps           one of the first eight, to look into
+#
+# Each family counts once. A size is where a typical model takes 1.16.1 seconds and thousands of LP iterations.
+# `only` narrows the named choices of a family, such as only = { room = ["none"], customers = [20, 60] }. A fork
+# copies this file, keeps the families of its users, and adds their own models as a family of files:
+# [family.our-models] with files = "path/to/models".
+#
+# Another `draw` makes every model new.
+draw = 20261229
+pool = 72
+time_limit = 300
+
+[family.facility-location]
+size = 40
+
+[family.unit-commitment]
+size = 20

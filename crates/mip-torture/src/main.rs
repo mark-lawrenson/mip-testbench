@@ -5,6 +5,9 @@
 //! mip-torture bench <battery> [--seed N | --seed-from FILE] [--cases N] [--seconds S] [--jobs J] [--shift SECONDS]
 //! mip-torture work <experiment.toml> --rows FILE [--reuse FILES] [--jobs J]   (LP iterations of changes: see work.rs)
 //! mip-torture screen <idea> --rows FILE [--options K=V,...] [--env K=V,...]   (stops a dead idea in ten minutes: see screen.rs)
+//! mip-torture suite <suite> --rows FILE [--for FAMILY,...] [--read N]   (a change on many families of models: see suite.rs)
+//! mip-torture pool <suite> --rows FILE               (finds out which models of a suite are in, for all who use it)
+//! mip-torture model <suite> <family>-<number>        (prints a model of a suite)
 //! mip-torture certify <battery> [--seconds S] [--jobs J]   (stores an exact point next to each corpus file)
 //! mip-torture import <file.mps>                     (restates a file in the strict MPS subset)
 //! mip-torture permitted < names                     (prints the models of a list that any run may use)
@@ -31,8 +34,10 @@ mod import;
 mod neighbour;
 mod pool;
 mod protocol;
+mod real;
 mod screen;
 mod sealed;
+mod suite;
 mod transform;
 mod work;
 
@@ -54,18 +59,24 @@ const USAGE: &str =
        mip-torture work <experiment.toml> --rows FILE [--reuse FILE,...] [--jobs J]
        mip-torture screen <idea> --rows FILE [--reuse FILE,...] [--options K=V,...] [--env K=V,...] [--base-options K=V,...]
                           [--base-env K=V,...] [--line NAME=SHARE [--threads 8]] [--round N] [--jobs J]
+       mip-torture suite <suite> --rows FILE [--reuse FILE,...] [--options K=V,...] [--env K=V,...] [--base-options K=V,...]
+                         [--base-env K=V,...] [--for FAMILY,...] [--read N] [--jobs J]
+       mip-torture pool <suite> --rows FILE [--reuse FILE,...] [--jobs J]
+       mip-torture model <suite> <family>-<number>
        mip-torture certify <battery> [--seconds S] [--jobs J]
        mip-torture import <file.mps>
        mip-torture permitted < names
        mip-torture selftest [--allow-unsandboxed]
        mip-torture judge <file.mps> [--solver NAME] [--options KEY=VALUE,...] [--bank DIR] [--allow-unsandboxed]
        mip-torture replay <bank entry> [--solver NAME] [--sanitize] [--allow-unsandboxed]
-run, bench, speedup, work, screen, certify and judge refuse banned, holdout and long-wide models without --look \"<why>\", which is logged in experiments/looks.jsonl";
+run, bench, speedup, work, screen, suite, certify and judge refuse banned, holdout and long-wide models without --look \"<why>\", which is logged in experiments/looks.jsonl";
 
 /// Where every use of `--look` is logged.
 const LOOKS: &str = "experiments/looks.jsonl";
 /// Where every use of `screen` is logged, so that its verdicts can be held against what came of the ideas.
 const SCREENS: &str = "experiments/screens.jsonl";
+/// The same for `suite`.
+const SUITES: &str = "experiments/suites.jsonl";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -76,7 +87,10 @@ fn main() -> ExitCode {
         Some("faulty" | "saboteur") if args.len() >= 3 => io(faulty::run(&args[1], &args[2..])),
         Some("import") if args.len() == 2 => restate(&args[1]),
         Some("permitted") if args.len() == 1 => permitted(),
-        Some("run" | "bench" | "speedup" | "work" | "screen" | "certify" | "selftest" | "judge" | "replay") => command(&args),
+        Some(
+            "run" | "bench" | "speedup" | "work" | "screen" | "suite" | "pool" | "model" | "certify" | "selftest" | "judge"
+            | "replay",
+        ) => command(&args),
         _ => Err(USAGE.to_string()),
     };
     match result {
@@ -464,6 +478,15 @@ fn command(args: &[String]) -> Result<bool, String> {
         ("speedup", batteries) => speedup(&context, batteries, looked),
         ("work", [experiment]) => count_work(&context, Path::new(experiment)),
         ("screen", [idea]) => screen(&context, idea),
+        ("suite", [name]) => judge_suite(&context, name),
+        ("pool", [name]) => fill_pool(&context, name),
+        ("model", [name, model]) => {
+            let (suite, files) = suite(&context, name)?;
+            let (text, chosen) = suite.text(&files, model)?;
+            eprintln!("{model}: {chosen}");
+            print!("{text}");
+            Ok(true)
+        }
         ("certify", [battery]) => certify(&context, battery),
         ("selftest", []) => selftest(&context),
         ("judge", [file]) => judge(&context, Path::new(file)),
@@ -988,7 +1011,9 @@ fn fingerprint(path: &str) -> Result<u64, String> {
 fn count_work(context: &Context, path: &Path) -> Result<bool, String> {
     let experiment: work::Experiment = parse(path)?;
     let id = path.to_string_lossy();
-    let (lines, met) = in_lab(context, &experiment, &id, |cases, lab| work::run(&experiment, cases, lab, &id))?;
+    experiment.check().map_err(|reason| format!("{id}: {reason}"))?;
+    let cases = instances(context, &experiment)?;
+    let (lines, met) = in_lab(context, experiment.held, experiment.memory_mb, |lab| work::run(&experiment, cases, lab, &id))?;
     lines.iter().for_each(|line| println!("{line}"));
     Ok(met)
 }
@@ -1000,13 +1025,10 @@ fn pairs(context: &Context, flag: &str) -> Result<BTreeMap<String, String>, Stri
     given.map(|text| pair(text).ok_or_else(|| format!("--{flag} needs KEY=VALUE,..."))).collect()
 }
 
-/// Takes a first look at a change: see `screen`. The baseline is `$MT_BASELINE`, or without one the
-/// candidate itself, when the change is an option or a variable of it. `idea` is its name in the
-/// catalog, for the log.
-fn screen(context: &Context, idea: &str) -> Result<bool, String> {
-    let mut set: screen::Set = parse(Path::new("batteries/screen.toml"))?;
-    set.threads = context.flags.get("threads").unwrap_or(&set.threads).clone();
-    set.check()?;
+/// The baseline and the change that the flags tell of, and a number that follows from the change, so that
+/// asking again gives the same models. The baseline is `$MT_BASELINE`, or without one the candidate itself,
+/// when the change is an option or a variable of it.
+fn sides(context: &Context) -> Result<([Value; 2], u64), String> {
     let apart = std::env::var_os("MT_BASELINE").is_some();
     if apart {
         context.one_profile()?;
@@ -1014,9 +1036,17 @@ fn screen(context: &Context, idea: &str) -> Result<bool, String> {
     let solver = if apart { "baseline" } else { "candidate" };
     let base = json!({"solver": solver, "options": pairs(context, "base-options")?, "env": pairs(context, "base-env")?});
     let change = json!({"solver": "candidate", "options": pairs(context, "options")?, "env": pairs(context, "env")?});
-    // The change decides which pairs it gets, so that asking again gives the same answer.
     let told = json!([change, fingerprint(&context.candidate.to_string_lossy())?]).to_string();
-    let round = context.number("round")?.unwrap_or(bank::digest(told.bytes())) % set.rounds;
+    Ok(([base, change], bank::digest(told.bytes())))
+}
+
+/// Takes a first look at a change: see `screen`. `idea` is its name in the catalog, for the log.
+fn screen(context: &Context, idea: &str) -> Result<bool, String> {
+    let mut set: screen::Set = parse(Path::new("batteries/screen.toml"))?;
+    set.threads = context.flags.get("threads").unwrap_or(&set.threads).clone();
+    set.check()?;
+    let ([base, change], told) = sides(context)?;
+    let round = context.number("round")?.unwrap_or(told) % set.rounds;
     let experiment = json!({"corpus": set.corpus, "files": set.instances(round), "seeds": set.seeds(round), "time_limit": set.time_limit,
                             "options": {"threads": set.threads}, "held": true, "repeats": screen::REPEATS, "base": base, "arm": {"change": change}});
     let experiment: work::Experiment = serde_json::from_value(experiment).map_err(|error| error.to_string())?;
@@ -1027,8 +1057,9 @@ fn screen(context: &Context, idea: &str) -> Result<bool, String> {
     if line.is_none() && !set.alone() {
         return Err("LP iterations at eight threads failed their test on known results: give the build a count of its own and --line NAME=SHARE".into());
     }
+    let cases = instances(context, &experiment)?;
     let (mut line, worth) =
-        in_lab(context, &experiment, "screen", |cases, lab| screen::run(&set, round, line, &experiment, cases, lab))?;
+        in_lab(context, experiment.held, experiment.memory_mb, |lab| screen::run(&set, round, line, &experiment, cases, lab))?;
     line["idea"] = json!(idea);
     println!("{line}");
     // The log has the readings, and the rows have what each file did.
@@ -1038,16 +1069,57 @@ fn screen(context: &Context, idea: &str) -> Result<bool, String> {
     Ok(worth)
 }
 
-/// Loads the instances of an experiment as a battery's are, so that a sealed model is refused here
-/// too, takes the processors it needs, and hands both to `read`.
-fn in_lab<T>(
-    context: &Context,
-    experiment: &work::Experiment,
-    id: &str,
-    read: impl FnOnce(Vec<case::Case>, &work::Lab) -> Result<T, String>,
-) -> Result<T, String> {
-    experiment.check().map_err(|reason| format!("{id}: {reason}"))?;
-    let rows = context.flags.get("rows").ok_or("this needs --rows FILE, which keeps every solve")?;
+/// A suite by its name in `batteries/` or by the path of its file, and the files of its families that are files.
+fn suite(context: &Context, name: &str) -> Result<(suite::Suite, suite::Files), String> {
+    let path = if name.ends_with(".toml") { PathBuf::from(name) } else { PathBuf::from(format!("batteries/{name}.toml")) };
+    let suite: suite::Suite = parse(&path)?;
+    suite.check().map_err(|reason| format!("{}: {reason}", path.display()))?;
+    let mut files = suite::Files::new();
+    for (name, member) in &suite.family {
+        if let Some(dir) = &member.files {
+            let all = json!({"corpus": dir, "seeds": [0], "time_limit": suite.time_limit, "arm": {"same": {}}});
+            let cases = instances(context, &serde_json::from_value(all).map_err(|error| error.to_string())?)?;
+            files.insert(name.clone(), cases);
+        }
+    }
+    Ok((suite, files))
+}
+
+/// Finds out which models of the pool of a suite are in: see `suite::fill`.
+fn fill_pool(context: &Context, name: &str) -> Result<bool, String> {
+    let (suite, files) = suite(context, name)?;
+    let ([base, _], _) = sides(context)?;
+    let base = serde_json::from_value(base).map_err(|error| error.to_string())?;
+    let lines = in_lab(context, true, context.sandbox.memory_mb, |lab| suite::fill(&suite, &files, lab, &base))?;
+    lines.iter().for_each(|line| println!("{line}"));
+    Ok(true)
+}
+
+/// Judges a change on the families of a suite: see `suite`. `--for` names the families it was written for, and
+/// `--read N` reads N models of every family and judges nothing.
+fn judge_suite(context: &Context, name: &str) -> Result<bool, String> {
+    let (suite, files) = suite(context, name)?;
+    let ([base, change], told) = sides(context)?;
+    let experiment = json!({"corpus": "suite", "seeds": [0, 1], "time_limit": suite.time_limit, "held": true, "real": true,
+                            "base": base, "arm": {"change": change}});
+    let experiment: work::Experiment = serde_json::from_value(experiment).map_err(|error| error.to_string())?;
+    let own: Vec<&str> = context.flags.get("for").into_iter().flat_map(|names| names.split(',')).collect();
+    let read = context.number("read")?.map(|count| count as usize);
+    let (mut line, lands) =
+        in_lab(context, true, context.sandbox.memory_mb, |lab| suite::run(&suite, &files, lab, experiment, told, &own, read))?;
+    line["suite"] = json!(name);
+    line["base"] = base;
+    line["change"] = change;
+    line["unix_seconds"] = json!(SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_secs()));
+    println!("{line}");
+    if read.is_none() {
+        append(SUITES, &line.to_string())?;
+    }
+    Ok(lands)
+}
+
+/// The instances of an experiment, loaded as a battery's are, so that a sealed model is refused here too.
+fn instances(context: &Context, experiment: &work::Experiment) -> Result<Vec<case::Case>, String> {
     let source = json!({"solvers": ["candidate"], "corpus": experiment.corpus, "families": experiment.families,
                         "neighbours": [], "size": experiment.size});
     let mut battery: Battery = serde_json::from_value(source).map_err(|error| error.to_string())?;
@@ -1059,22 +1131,29 @@ fn in_lab<T>(
     for (name, reason) in engine.corpus().3 {
         eprintln!("mip-torture: left out {name}: {reason}");
     }
+    engine.cases(experiment.draw, experiment.cases)
+}
+
+/// Hands the solvers and the files of rows to `read`, and the processors on which solves are `held`, which
+/// stay this command's until it ends.
+fn in_lab<T>(
+    context: &Context,
+    held: bool,
+    memory_mb: u64,
+    read: impl FnOnce(&work::Lab) -> Result<T, String>,
+) -> Result<T, String> {
+    let rows = context.flags.get("rows").ok_or("this needs --rows FILE, which keeps every solve")?;
     let jobs = context.number("jobs")?;
     let cores = std::thread::available_parallelism().map_or(1, |cores| cores.get() as u64);
-    // The processors stay this experiment's until it ends, so that no other one is held there too.
-    let (processors, _held) = match experiment.held {
-        true => processors(jobs.unwrap_or(cores), 1)?,
-        false => Default::default(),
-    };
-    let lab = work::Lab {
-        sandbox: &pool::Sandbox { memory_mb: experiment.memory_mb, ..context.sandbox.clone() },
+    let (processors, _held) = if held { processors(jobs.unwrap_or(cores), 1)? } else { Default::default() };
+    read(&work::Lab {
+        sandbox: &pool::Sandbox { memory_mb, ..context.sandbox.clone() },
         solvers: &context.solvers,
         jobs,
         processors,
         rows: Path::new(rows),
         reuse: context.flags.get("reuse").into_iter().flat_map(|files| files.split(',')).map(Path::new).collect(),
-    };
-    read(engine.cases(experiment.draw, experiment.cases)?, &lab)
+    })
 }
 
 /// The seed of a benchmark: `--seed`, or one made of the files `--seed-from` names, or

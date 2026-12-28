@@ -31,6 +31,7 @@ use crate::engine::{SolverSpec, CRASH_EXIT, CRASH_SIGNAL, HANG, NO_ANSWER, OUT_O
 use crate::neighbour::numbered;
 use crate::pool::{Raw, Sandbox, Worker};
 use crate::protocol::{self, field, get, Fields};
+use crate::real;
 use mt_kernel::mps;
 use mt_kernel::num::{from_f64, Ext};
 use mt_kernel::rules::{assess, exceeds, kind, verdict, Gap, Status};
@@ -104,6 +105,10 @@ pub struct Experiment {
     /// Read arms only on the models that nobody found a solution of. The others are judged, and in no ratio.
     #[serde(default)]
     pub infeasible: bool,
+    /// Judge every optimum with whole numbers for its integers too (`real::exists`). Rows without that
+    /// are solved again.
+    #[serde(default)]
+    pub real: bool,
     /// What was registered before the run.
     pub line: Option<Line>,
 }
@@ -318,7 +323,9 @@ impl<'a> Bench<'a> {
             let text = std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
             // A line cut off by an interruption is a solve that is run again.
             for row in text.lines().filter_map(|line| serde_json::from_str::<Value>(line).ok()) {
-                rows.insert(json!([row["text"], row["worker"], row["options"], row["again"]]).to_string(), row);
+                if !experiment.real || row.get("real").is_some() {
+                    rows.insert(json!([row["text"], row["worker"], row["options"], row["again"]]).to_string(), row);
+                }
             }
         }
         Ok(Bench { experiment, models, settings, rows, dropped: false, until: None, lab })
@@ -344,6 +351,11 @@ impl<'a> Bench<'a> {
 
     pub fn row(&self, model: usize, setting: usize, seed: u64) -> Option<&Value> {
         self.rows.get(&self.key(&Solve { model, setting, seed, again: false }))
+    }
+
+    /// The hash of the text of a model.
+    pub fn text(&self, model: usize) -> &str {
+        &self.models[model].digest
     }
 
     /// The work of a row, if its solve ended with a conclusion, with what it dropped or without.
@@ -470,9 +482,22 @@ impl<'a> Bench<'a> {
             ["status", "objective", "dual_bound", "x"].into_iter().flat_map(|key| get(&fields, key).unwrap_or("-").bytes());
         row["answer"] = json!(format!("{:016x}", crate::bank::digest(bytes)));
         row["status"] = json!(get(&fields, "status").unwrap_or_default());
+        if self.experiment.real {
+            row["real"] = Value::Null;
+        }
         let kinds = match protocol::claim(&fields) {
             Err(_) => vec![kind::MALFORMED],
             Ok(claim) => {
+                if let (true, Status::Optimal, Some(point)) = (self.experiment.real, claim.status, &claim.point) {
+                    let judge = self.lab.solvers.get("highs").ok_or("solvers.toml has no solver \"highs\"")?;
+                    let worker = match workers.entry(self.settings.len()) {
+                        std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
+                        std::collections::hash_map::Entry::Vacant(entry) => {
+                            entry.insert(Worker::spawn(&judge.command, self.lab.sandbox).map_err(failed)?)
+                        }
+                    };
+                    row["real"] = json!(real::exists(&model.case.instance, point, worker).map_err(failed)?);
+                }
                 let assessment = assess(&model.case.instance, &claim, &Gap::zero());
                 let mut kinds: Vec<&str> =
                     verdict(&model.case.facts, &assessment).into_iter().map(|finding| finding.kind).collect();
@@ -515,7 +540,7 @@ fn student(freedom: f64) -> f64 {
     }
 }
 
-fn mean(values: &[f64]) -> f64 {
+pub fn mean(values: &[f64]) -> f64 {
     values.iter().sum::<f64>() / values.len() as f64
 }
 
@@ -543,13 +568,33 @@ impl Reading {
         Some(Reading { log: mean(logs), half })
     }
 
-    fn high(&self) -> f64 {
+    /// The mean over groups that count once each, however many values they have. Three or more are a sample of
+    /// what there is, and their means say how far that scatters. One or two are all that is asked about, and
+    /// what scatters is the values in them.
+    pub fn over(groups: &[&Vec<f64>]) -> Option<Reading> {
+        let means: Vec<f64> = groups.iter().map(|values| mean(values)).collect();
+        if means.len() > 2 {
+            return Reading::of(&means);
+        }
+        if groups.is_empty() || groups.iter().any(|values| values.len() < 2) {
+            return (!groups.is_empty()).then(|| Reading { log: mean(&means), half: f64::INFINITY });
+        }
+        let parts: Vec<(f64, f64)> = groups.iter().map(|values| spread(values)).collect();
+        let (variance, freedom) = parts.iter().fold((0.0, 0.0), |(all, free), (one, more)| (all + one, free + more));
+        Some(Reading { log: mean(&means), half: student(freedom) * variance.sqrt() / means.len() as f64 })
+    }
+
+    pub fn low(&self) -> f64 {
+        (self.log - self.half).exp()
+    }
+
+    pub fn high(&self) -> f64 {
         (self.log + self.half).exp()
     }
 
     pub fn json(&self) -> Value {
         let round = |value: f64| if value.is_finite() { json!((value * 10_000.0).round() / 10_000.0) } else { Value::Null };
-        json!({"ratio": round(self.log.exp()), "low": round((self.log - self.half).exp()), "high": round(self.high())})
+        json!({"ratio": round(self.log.exp()), "low": round(self.low()), "high": round(self.high())})
     }
 
     /// Whether a model with this reading is a loss: above `limit`, and surely above 1.
@@ -619,7 +664,7 @@ impl Tally {
 }
 
 impl Bench<'_> {
-    fn name(&self, model: usize) -> String {
+    pub fn name(&self, model: usize) -> String {
         self.models[model].name.clone()
     }
 

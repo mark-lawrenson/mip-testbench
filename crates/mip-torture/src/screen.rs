@@ -21,7 +21,7 @@
 
 use crate::bench::{Finish, Finishes};
 use crate::case::Case;
-use crate::work::{passes, Bench, Experiment, Lab, Reading, Solve, DROPPED, SHIFT};
+use crate::work::{mean, passes, Bench, Experiment, Lab, Reading, Solve, DROPPED, SHIFT};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -128,10 +128,11 @@ impl Set {
 }
 
 /// One instance at one seed, solved without the change and with it.
-struct Pair<'a> {
-    file: &'a str,
-    base: &'a Value,
-    new: &'a Value,
+pub struct Pair<'a> {
+    /// What it is a witness of: its file here, and itself in a suite.
+    pub file: &'a str,
+    pub base: &'a Value,
+    pub new: &'a Value,
 }
 
 impl Pair<'_> {
@@ -140,13 +141,13 @@ impl Pair<'_> {
     }
 
     /// Whether the sides took different paths. Where both ran into the limit nobody knows.
-    fn moved(&self) -> bool {
+    pub fn moved(&self) -> bool {
         !Bench::same(self.base, self.new) && self.sides().iter().any(|row| row["status"] != "limit")
     }
 
     /// The log of what the change costs over what the baseline costs. What a solve had cost when it was
     /// stopped is the least that it costs, and a pair with one such solve says no more than that.
-    fn ratio(&self, cost: impl Fn(&Value) -> Option<f64>) -> Option<f64> {
+    pub fn ratio(&self, cost: impl Fn(&Value) -> Option<f64>) -> Option<f64> {
         let log = (cost(self.new)? / cost(self.base)?).ln();
         match self.sides().map(|row| row["status"] == "limit") {
             [false, false] => Some(log),
@@ -157,9 +158,15 @@ impl Pair<'_> {
     }
 
     /// The LP iterations of a side, with those it dropped where both sides count them.
-    fn iterations(&self, row: &Value) -> Option<f64> {
+    pub fn iterations(&self, row: &Value) -> Option<f64> {
         let dropped = if self.sides().iter().all(|row| row[DROPPED].is_u64()) { row[DROPPED].as_f64()? } else { 0.0 };
         Some(row["lp_iterations"].as_f64()? + dropped + SHIFT)
+    }
+
+    /// The log of what an LP iteration of the change costs in instructions over one of the baseline.
+    pub fn each(&self) -> Option<f64> {
+        let each = |row: &Value| Some(instructions(row)? / self.iterations(row)?);
+        Some((each(self.new)? / each(self.base)?).ln())
     }
 
     /// The optimum, by either side.
@@ -199,12 +206,8 @@ impl Pair<'_> {
     }
 }
 
-fn instructions(row: &Value) -> Option<f64> {
+pub fn instructions(row: &Value) -> Option<f64> {
     row["instructions"].as_f64().filter(|count| *count > 0.0)
-}
-
-fn mean(values: &[f64]) -> f64 {
-    values.iter().sum::<f64>() / values.len() as f64
 }
 
 /// What the build of the change counted, as a share of its whole.
@@ -243,10 +246,7 @@ impl<'a> Look<'a> {
             moved: pairs.iter().filter(|pair| pair.moved()).count(),
             iterations: over_files(pairs, |pair| pair.ratio(|row| pair.iterations(row))),
             instructions: over_files(pairs, |pair| pair.ratio(instructions)),
-            each: over_files(pairs, |pair| {
-                let each = |row: &Value| Some(instructions(row)? / pair.iterations(row)?);
-                Some((each(pair.new)? / each(pair.base)?).ln())
-            }),
+            each: over_files(pairs, |pair| pair.each()),
             share: line.map(|(name, least)| (name, least, over_files(pairs, |pair| share(pair.new, name)))),
         }
     }
@@ -299,7 +299,7 @@ impl<'a> Look<'a> {
 }
 
 /// A ratio with its 95% interval.
-fn shown(reading: &Reading) -> String {
+pub fn shown(reading: &Reading) -> String {
     let [low, high] = [-1.0, 1.0].map(|side| (reading.log + side * reading.half).exp());
     format!("{:.3} ({low:.3} to {high:.3})", reading.log.exp())
 }
@@ -310,18 +310,14 @@ fn percent(share: &Reading) -> String {
     format!("{mean:.2}% ({low:.2} to {high:.2})")
 }
 
+/// What the kernel holds against the answer of a row.
+pub fn failed(row: &Value) -> BTreeSet<String> {
+    let kinds = row["kinds"].as_array().into_iter().flatten().filter_map(Value::as_str);
+    kinds.filter(|kind| !passes(kind)).map(String::from).collect()
+}
+
 /// What is wrong with the answers of the change, if anything is. It is stopped for that before all else.
-fn wrong(bench: &Bench, solves: &[Solve], pairs: &[Pair]) -> Option<String> {
-    let failed = |row: &Value| -> BTreeSet<String> {
-        row["kinds"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .filter(|kind| !passes(kind))
-            .map(String::from)
-            .collect()
-    };
+pub fn wrong(bench: &Bench, solves: &[Solve], pairs: &[Pair]) -> Option<String> {
     // A bug that the baseline has on the same text is no fault of the change.
     let faults = pairs.iter().flat_map(|pair| {
         failed(pair.new).difference(&failed(pair.base)).map(|kind| format!("{kind} on {}", pair.new["model"])).collect::<Vec<_>>()
@@ -520,7 +516,7 @@ pub fn run(
 }
 
 /// The pairs that both sides solved.
-fn paired<'a>(bench: &'a Bench, names: &[&'a str], solves: &[Solve]) -> Vec<Pair<'a>> {
+pub fn paired<'a>(bench: &'a Bench, names: &[&'a str], solves: &[Solve]) -> Vec<Pair<'a>> {
     let row = |solve: &Solve| bench.row(solve.model, solve.setting, solve.seed);
     let pair = |(file, sides): (&&'a str, &[Solve])| Some(Pair { file, base: row(&sides[0])?, new: row(&sides[1])? });
     names.iter().zip(solves.chunks(2)).filter_map(pair).collect()
