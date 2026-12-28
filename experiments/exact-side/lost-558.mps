@@ -1,0 +1,29 @@
+* planted -366.0 room 4.7e-06 ('Optimal', '-366', '-366') | ('Unknown', '-366', '-366.005166249') | ('Unknown', '-366', '-366.005166249')
+NAME w
+ROWS
+ N obj
+ E r0
+ E r1
+COLUMNS
+ M 'MARKER' 'INTORG'
+ x0 obj 0
+ x0 r0 -310346
+ M 'MARKER' 'INTEND'
+ M 'MARKER' 'INTORG'
+ x1 obj 0
+ x1 r1 398138
+ M 'MARKER' 'INTEND'
+ z0 obj -6
+ z0 r0 -11
+ z0 r1 -6
+ z1 obj -8
+ z1 r1 -11
+RHS
+ RHS r0 -35105789276861
+ RHS r1 43739374986792
+BOUNDS
+ UP BND x0 113118227
+ UP BND z0 29
+ UP BND x1 109859835
+ UP BND z1 52
+ENDATA
