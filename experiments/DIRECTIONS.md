@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 5 | 0 | 12 | 3 | 6 | 59 | 85 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
-| [LP kernel](#lp-kernel) | 12 | 0 | 18 | 3 | 18 | 62 | 113 |
+| [LP kernel](#lp-kernel) | 11 | 0 | 19 | 3 | 18 | 62 | 113 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
 | [Presolve](#presolve) | 9 | 1 | 18 | 3 | 11 | 24 | 66 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 44 | 1 | 114 | 15 | 99 | 319 | 592 |
+| All | 43 | 1 | 115 | 15 | 99 | 319 | 592 |
 
 ## Tree size
 
@@ -359,7 +359,7 @@ An entry looks like this:
 | [LP-112](directions/lp-kernel.md#lp-112--a-more-exact-proof-in-the-search-for-right-answers-that-end-unknown--unexplored) | A more exact proof in the search, for right answers that end "Unknown" | Unexplored | the coordinator (Opus 5.6), on 12 lost answers that Opus 5.6 (T-01a2a1b4-04ec) judged |
 | [LP-113](directions/lp-kernel.md#lp-113--refine-the-multipliers-of-a-proof-for-as-long-as-they-converge--parked) | Refine the multipliers of a proof for as long as they converge | Parked | Opus 5.6 (T-01a2a1b4-04ec), from the trace of five lost answers of `run strays` |
 | [LP-117](directions/lp-kernel.md#lp-117--after-a-refused-proof-of-infeasibility-solve-the-lp-for-the-moves-from-the-last-point--killed) | After a refused proof of infeasibility, solve the LP for the moves from the last point | Killed | Opus 5.6 (T-01a2ad30), from lost answers of `run merged` |
-| [LP-114](directions/lp-kernel.md#lp-114--repair-multipliers-with-pivots-that-are-small-but-real--active) | Repair multipliers with pivots that are small but real | Active | Opus 5.6 (T-01a2ad30), from two lost answers of `strays` |
+| [LP-114](directions/lp-kernel.md#lp-114--repair-multipliers-with-pivots-that-are-small-but-real--parked) | Repair multipliers with pivots that are small but real | Parked | Opus 5.6 (T-01a2ad30), from two lost answers of `strays` |
 | [LP-115](directions/lp-kernel.md#lp-115--report-the-bound-that-the-search-has-proven-also-if-the-incumbent-has-no-price--active) | Report the bound that the search has proven, also if the incumbent has no price | Active | Opus 5.6 (T-01a2ad30), from lost answers of `run merged` |
 
 ## Cuts
