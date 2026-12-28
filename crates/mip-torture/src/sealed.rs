@@ -5,6 +5,8 @@
 
 const BANNED: &str = include_str!("../../../batteries/banned.txt");
 const HOLDOUT_STEMS: &str = include_str!("../../../batteries/holdout-stems.txt");
+/// Standalone LPs only: exact stems, not prefixes that could also cover MIP sources.
+const LP_LARGE_SEALED: &str = include_str!("../../../batteries/lp-large-sealed.txt");
 /// Each name is followed by the hash of its archive.
 const LONG_WIDE: &str = include_str!("../../../batteries/long-wide.txt");
 
@@ -13,9 +15,9 @@ fn entries(list: &'static str) -> impl Iterator<Item = String> {
     list.lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#')).map(str::to_lowercase)
 }
 
-/// The names among `names` that are banned, of a holdout family, or in the long-wide set.
+/// The names among `names` that are banned, held out, or in the long-wide set.
 pub fn sealed(names: &[String]) -> Vec<&str> {
-    let banned: Vec<String> = entries(BANNED).collect();
+    let banned: Vec<String> = entries(BANNED).chain(entries(LP_LARGE_SEALED)).collect();
     let stems: Vec<String> = entries(HOLDOUT_STEMS).collect();
     let wide: Vec<String> = entries(LONG_WIDE).filter_map(|line| Some(line.split_whitespace().next()?.to_string())).collect();
     let held = |name: &&str| {
@@ -46,6 +48,13 @@ fn name(line: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_large_lp_holdout_is_sealed_by_exact_source_name() {
+        let stem = entries(LP_LARGE_SEALED).next().unwrap();
+        let list = format!("{}.MPS.gz\n{stem}-sibling.mps", stem.to_uppercase());
+        assert_eq!(permitted(&list), [format!("{stem}-sibling")]);
+    }
 
     #[test]
     fn a_banned_name_a_holdout_family_and_a_long_wide_model_are_sealed_and_their_siblings_are_not() {
