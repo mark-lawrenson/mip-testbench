@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 4 | 0 | 12 | 3 | 6 | 59 | 84 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
-| [LP kernel](#lp-kernel) | 10 | 0 | 17 | 3 | 18 | 61 | 109 |
+| [LP kernel](#lp-kernel) | 10 | 0 | 18 | 3 | 18 | 61 | 110 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
 | [Presolve](#presolve) | 8 | 1 | 18 | 3 | 11 | 24 | 65 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 40 | 1 | 113 | 15 | 99 | 318 | 586 |
+| All | 40 | 1 | 114 | 15 | 99 | 318 | 587 |
 
 ## Tree size
 
@@ -356,6 +356,7 @@ An entry looks like this:
 | [LP-110](directions/lp-kernel.md#lp-110--the-primal-clean-up-ends-when-only-rounding-is-left-in-the-duals--active) | The primal clean-up ends when only rounding is left in the duals | Active | Opus 5.6 (T-01a2a528), from a stall on cdma that T-01a2b53e found |
 | [LP-111](directions/lp-kernel.md#lp-111--let-the-node-lp-kernel-go-on-with-a-long-lp-of-a-large-model--parked) | Let the node LP kernel go on with a long LP of a large model | Parked | Opus 5.6 (thread of the memory runs before the freeze), from two roots that stood still after a restart |
 | [LP-112](directions/lp-kernel.md#lp-112--a-more-exact-proof-in-the-search-for-right-answers-that-end-unknown--unexplored) | A more exact proof in the search, for right answers that end "Unknown" | Unexplored | the coordinator (Opus 5.6), on 12 lost answers that Opus 5.6 (T-01a2a1b4-04ec) judged |
+| [LP-113](directions/lp-kernel.md#lp-113--refine-the-multipliers-of-a-proof-for-as-long-as-they-converge--parked) | Refine the multipliers of a proof for as long as they converge | Parked | Opus 5.6 (T-01a2a1b4-04ec), from the trace of five lost answers of `run strays` |
 
 ## Cuts
 
