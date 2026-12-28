@@ -1,0 +1,179 @@
+diff --git a/highs/mip/HighsSearch.cpp b/highs/mip/HighsSearch.cpp
+index 31b787cbc..5c0a8e7f1 100644
+--- a/highs/mip/HighsSearch.cpp
++++ b/highs/mip/HighsSearch.cpp
+@@ -7,6 +7,8 @@
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ #include "mip/HighsSearch.h"
+ 
++#include "mip/bt.h"
++
+ #include <functional>
+ #include <numeric>
+ #include <tuple>
+@@ -250,6 +252,7 @@ void HighsSearch::openChildNode(HighsInt col, double boundval,
+   assert(mipsolver.isColIntegral(col));
+ 
+   currnode.opensubtrees = 1;
++  if (!inheuristic && !mipsolver.submip) ++bt().steps;
+   currnode.branching_point = branchpoint;
+   currnode.branchingdecision.column = col;
+   currnode.branchingdecision.boundval = boundval;
+@@ -816,6 +819,7 @@ HighsInt HighsSearch::selectBranchingCandidate(int64_t maxSbIters,
+         pseudocost.addCutoffObservation(col, upbranch);
+         localdom.backtrack();
+         localdom.clearChangedCols();
++        if (!inheuristic && !mipsolver.submip) ++bt().prop;
+ 
+         if (!strip.inds.empty()) {
+           // propagation leaves no proof for this side of the strip, so get one
+@@ -848,6 +852,8 @@ HighsInt HighsSearch::selectBranchingCandidate(int64_t maxSbIters,
+       pseudocost.addInferenceObservation(col, inferences, upbranch);
+ 
+       if (trialsAhead) trialsAhead->setNext(domchg);
++      ++btTrialsHere;
++      if (!inheuristic && !mipsolver.submip) ++bt().trials;
+       int64_t numiters = lp->getNumLpIterations();
+       HighsLpRelaxation::Status status = playground.solveLp(localdom);
+       numiters = lp->getNumLpIterations() - numiters;
+@@ -913,6 +919,7 @@ HighsInt HighsSearch::selectBranchingCandidate(int64_t maxSbIters,
+               branchUpwards(col, upval, fracval);
+             }
+             nodestack[nodestack.size() - 2].opensubtrees = pruned ? 0 : 1;
++            if (!pruned && (!inheuristic && !mipsolver.submip)) ++bt().half;
+             nodestack[nodestack.size() - 2].other_child_lb = solbound;
+             nodestack[nodestack.size() - 2].skipDepthCount = 1;
+             depthoffset -= 1;
+@@ -948,6 +955,7 @@ HighsInt HighsSearch::selectBranchingCandidate(int64_t maxSbIters,
+         pseudocost.addCutoffObservation(col, upbranch);
+         localdom.backtrack();
+         lp->flushDomain(localdom);
++        if (!inheuristic && !mipsolver.submip) ++bt().infeas;
+ 
+         if (pruneEmptyStrip()) return true;
+ 
+@@ -1267,6 +1275,7 @@ HighsSearch::NodeResult HighsSearch::evaluateNode() {
+     }
+ #endif
+     int64_t oldnumiters = lp->getNumLpIterations();
++    if (!inheuristic && !mipsolver.submip) ++bt().lps;
+     HighsLpRelaxation::Status status = lp->resolveLp(&localdom);
+     if (!inheuristic && lp->objectiveUnproven(getCutoffBound()))
+       status = lp->improveDuals(&localdom);
+@@ -1901,6 +1910,8 @@ HighsSearch::NodeResult HighsSearch::branch() {
+     return NodeResult::kLpInfeasible;
+ 
+   inbranching = true;
++  long long btTrialsBefore = btTrialsHere;
++  int btWhy = 0;
+   strip.numClosed = 0;
+   strip.inds.clear();
+ 
+@@ -1914,6 +1925,8 @@ HighsSearch::NodeResult HighsSearch::branch() {
+   while (nodestack.back().opensubtrees == 2 &&
+          lp->scaledOptimal(lp->getStatus()) &&
+          !lp->getFractionalIntegers().empty()) {
++    btTrialsBefore = btTrialsHere;
++    btWhy = 0;
+     int64_t sbmaxiters = 0;
+     if (policy) pseudocost.setMinReliable(ownMinrel);
+     if (minrel > 0) {
+@@ -1924,6 +1937,7 @@ HighsSearch::NodeResult HighsSearch::branch() {
+                     1);
+       if (mipsolver.mipdata_->numRestarts <= 2) sbmaxiters = sbmaxiters >> 2;
+       if (sbiters > sbmaxiters) {
++        btWhy = 1;
+         pseudocost.setMinReliable(0);
+       } else if (sbiters > (sbmaxiters >> 1)) {
+         double reductionratio = (sbiters - (sbmaxiters >> 1)) /
+@@ -1937,6 +1951,7 @@ HighsSearch::NodeResult HighsSearch::branch() {
+     double degeneracyFac = lp->computeLPDegneracy(localdom);
+     pseudocost.setDegeneracyFactor(degeneracyFac);
+     if (degeneracyFac >= 10.0) pseudocost.setMinReliable(0);
++    if (degeneracyFac >= 10.0) btWhy |= 2;
+     if (policy) {
+       ownMinrel = pseudocost.getMinReliable();
+       if (ownMinrel > 0)
+@@ -1946,6 +1961,11 @@ HighsSearch::NodeResult HighsSearch::branch() {
+     // if (!mipsolver.submip)
+     //  printf("selecting branching cand with minrel=%d\n",
+     //         pseudocost.getMinReliable());
++    if (bt().full && (!inheuristic && !mipsolver.submip)) {
++      sbmaxiters = int64_t{1} << 60;
++      pseudocost.setDegeneracyFactor(1.0);
++      pseudocost.setMinReliable(kHighsIInf);
++    }
+     double downNodeLb = getCurrentLowerBound();
+     double upNodeLb = getCurrentLowerBound();
+     HighsInt branchcand =
+@@ -2460,6 +2480,12 @@ HighsSearch::NodeResult HighsSearch::branch() {
+       currnode.nodeBasis,
+       passStabilizerToChildNode ? currnode.stabilizerOrbits : nullptr);
+   nodestack.back().domgchgStackPos = domchgPos;
++  if (!inheuristic && !mipsolver.submip) {
++    ++bt().final;
++    if (btTrialsHere != btTrialsBefore) ++bt().tested;
++    if (btWhy & 1) ++bt().budget;
++    if (btWhy & 2) ++bt().degen;
++  }
+ 
+   return NodeResult::kBranched;
+ }
+@@ -2554,6 +2580,7 @@ bool HighsSearch::backtrack(bool recoverBasis) {
+     if (prune) {
+       localdom.backtrack();
+       localdom.clearChangedCols(numChangedCols);
++      if (!inheuristic && !mipsolver.submip) ++bt().closed;
+       if (countTreeWeight) treeweight += std::ldexp(1.0, -getCurrentDepth());
+       continue;
+     }
+@@ -2668,6 +2695,7 @@ bool HighsSearch::backtrackPlunge() {
+     if (prune) {
+       localdom.backtrack();
+       localdom.clearChangedCols(numChangedCols);
++      if (!inheuristic && !mipsolver.submip) ++bt().closed;
+       if (countTreeWeight) treeweight += std::ldexp(1.0, -getCurrentDepth());
+       continue;
+     }
+@@ -2757,6 +2785,7 @@ HighsSearch::NodeResult HighsSearch::dive(int64_t nodeLim) {
+ 
+   do {
+     ++nnodes;
++    if (!inheuristic && !mipsolver.submip) ++bt().nodes;
+     NodeResult result = evaluateNode();
+     HighsRoundEnd::publishWorkClock();
+ 
+diff --git a/highs/mip/bt.h b/highs/mip/bt.h
+new file mode 100644
+index 000000000..f0a8a71b0
+--- /dev/null
++++ b/highs/mip/bt.h
+@@ -0,0 +1,28 @@
++// Counting probe of thread T-01a2ab25 (never for master). It counts the branchings of the main MIP's tree the same way in every build and prints one line at the end.
++#pragma once
++#include <atomic>
++#include <cstdio>
++#include <cstdlib>
++struct BtCount {
++  using C = std::atomic<long long>;
++  C nodes{0};     // ++nnodes in dive(): what HiGHS prints
++  C lps{0};       // LPs solved by evaluateNode()
++  C steps{0};     // branchings made inside a trial: neither side is in `nodes`
++  C prop{0};      // of these, one side closed by propagation alone
++  C infeas{0};    // of these, one side closed by an infeasible LP
++  C half{0};      // of these, the other side stays open
++  C final{0};     // branchings after candidate selection
++  C tested{0};    // of these, with a trial LP at this node
++  C budget{0};    // of these, strong branching off because its budget is used up
++  C degen{0};     // of these, off because the node LP is degenerate
++  C trials{0};    // trial LPs
++  C closed{0};    // open sides closed without an LP when the search came back
++  const bool full = std::getenv("BT_FULL") != nullptr;
++  ~BtCount() {
++    std::printf("BT nodes=%lld lps=%lld steps=%lld prop=%lld infeas=%lld half=%lld final=%lld tested=%lld budget=%lld degen=%lld trials=%lld closed=%lld\n",
++                nodes.load(), lps.load(), steps.load(), prop.load(), infeas.load(), half.load(), final.load(), tested.load(), budget.load(), degen.load(), trials.load(), closed.load());
++    std::fflush(stdout);
++  }
++};
++inline BtCount& bt() { static BtCount b; return b; }
++inline thread_local long long btTrialsHere = 0;
