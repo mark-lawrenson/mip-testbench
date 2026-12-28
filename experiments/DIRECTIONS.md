@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 14 | 1 | 20 | 2 | 14 | 24 | 75 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
+| [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 1 | 0 | 8 | 1 | 4 | 2 | 16 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 54 | 1 | 122 | 14 | 103 | 320 | 614 |
+| All | 54 | 1 | 122 | 14 | 103 | 321 | 615 |
 
 ## Tree size
 
@@ -674,6 +674,7 @@ An entry looks like this:
 | [HEUR-71](directions/primal-lns.md#heur-71--lanes-dive-for-a-first-solution-while-there-is-none--active) | Lanes dive for a first solution while there is none | Active | Opus 5.6 (thread "good solutions fast") |
 | [HEUR-72](directions/primal-lns.md#heur-72--drop-the-costs-and-look-for-any-point-at-the-dual-bound--killed) | Drop the costs and look for any point at the dual bound | Killed | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: 42 of 182 solved runs end with a solution, after the bound had already reached the optimum |
 | [HEUR-73](directions/primal-lns.md#heur-73--sub-mips-on-idle-threads-beside-the-roots-cut-rounds--active) | Sub-MIPs on idle threads beside the root's cut rounds | Active | Opus 5.6 (thread T-01a29aa5-7fa1), from the coordinator's question about early good solutions |
+| [HEUR-74](directions/primal-lns.md#heur-74--trust-the-fix-all-integral-rens-restricted-optimum-as-the-global-one-without-a-proof--killed) | Trust the fix-all-integral (RENS) restricted optimum as the global one, without a proof | Killed | Opus 5.6 (first-principles hunt), as candidate 1 of the testbench-policed bold work-skips |
 
 ## Structural
 
