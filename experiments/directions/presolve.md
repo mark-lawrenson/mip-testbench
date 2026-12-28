@@ -763,7 +763,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing wrong values on the planted families of PRE-66; T-01a2a5a4-3e73 wrote two of the repairs
-- **Cross-examined by:** nobody yet; T-01a2a5a4-3e73 is to review the whole
+- **Cross-examined by:** T-01a2a5a4-3e73 reviewed the first candidate, `8ba1b3a3e`, and found that it loses right answers on decimal models without any miss
 - **Mechanism:** Presolve knows an error of 1e-12 or so, or loses a small term, and then multiplies it by a large coefficient or cost without a check. The room for a row's rounding error hides this only if the row happens to have a large side. Six places, one repair each:
   1. A continuous column taken as an implied integer can miss it. Its rows get room for that miss (`10454d935`, T-01a2a5a4-3e73). That commit uses parts of the rule of PRE-66, so it is rewritten for this base: only a miss larger than a storage error is recorded, in `rowMagnitude`.
   2. The same miss times the column's cost: such a column isn't taken as an integer (`417db2b5c`).
@@ -786,6 +786,12 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   7. The readers, added the same day at T-01a2a5a4-3e73's request and also before any code: the unit case `rounded-integers` marks the sum of `4000000000 x` and `-2e-7 x` in both orders, and an MPS side of 1 with a range of 4503599627370497, and fails without the repair. `sum.lp` and `sum-swapped.lp` stay "Optimal" at 23.
 
   T-01a2a5a4-3e73 reviews the result before the build is frozen and the paths are run.
+
+  *What stays of the six, on 2026-12-28, by line 6:* repairs 1 and 2, and the readers. With each repair switched off in turn on tuning seeds, 1 and 2 are needed: without them 20 and 31 of 2,400 models without `x` (`SMALLX=0`) are wrong, and with them none. Without 3, 4 and 5 no answer of 15,000 models turns wrong, since the wide room of `c999e5c54` covers those places. They wait for PRE-66. T-01a2a5a4-3e73 looked for a model that needs 3 and found none. Repair 6 turned 23 right answers of 5,000 into "Unknown" and leaves too. The values that led to it are mostly the text's own: stored as doubles, four of its six models have another exact optimum, and the build with all six ended at exactly that. `coef-1939` has another cause, 3.3e-3 below the optimum on both builds, and `int-818` ends "Unknown" on both. So line 2 falls away with the repair.
+
+  *The first candidate, `8ba1b3a3e`, isn't frozen.* When a large term leaves a row with decimals, the small side that is left has the rounding error of the large one. The candidate took that for a miss and gave the row's column too much room. Two commits repair it: `52b57e0eb` (T-01a2a5a4-3e73) and one that does the same for the test of the cost. Two more lines, registered at 2026-12-28T09:28Z, before a build with both has run:
+  8. [`rounded-side.mps`](../exact-side/rounded-side.mps): "Optimal" within 1e-4 of -332.5 at seeds 0, 1 and 2, with gaps of zero and at default options, presolve on. `8ba1b3a3e` ends at -490. With presolve off 1.16.1 and `ed9be6525` end there too: that point misses its rows by 3e-8 at most, so the judge records a gain within the tolerance (T-01a2a528-d01a).
+  9. 4,000 models of T-01a2a5a4-3e73's `dec8.py`, numbers 20000 to 23999, which nobody has run: no right answer of `c999e5c54` lost.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66
 
