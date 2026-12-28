@@ -1028,6 +1028,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
   *The version that runs, `2b6e92fa9`,* moves the bound if its error, times the largest of 1, the column's cost and its largest coefficient, is above 1e-6. On tuning seeds 3 and 5 of [`dom.py`](../exact-side/dom.py) it takes 142 wrong answers of 2,000 to 0. In the review, a build that always moves the bound gave the same verdicts on about 4,600 models. The test's lower branch was rarely reached there, so that says little about the limit itself.
 
-  *Not covered:* `checkForcingRow` looks at the stored slack only. If that is 0, it fixes the columns even where presolve has recorded a miss for the row. [`late-forcing-right`](../exact-side/late-forcing-right.mps) and [`recorded-cost`](../exact-side/recorded-cost.mps) end at 0 for -7.000000132 and -0.0024, the same on `37ffe013d` and 1.16.1 (T-01a2a5a4-3e73).
+  *Not covered:* `checkForcingRow` looks at the stored slack only. If that is 0, it fixes the columns even where presolve has recorded a miss for the row. [`late-forcing-right`](../exact-side/late-forcing-right.mps) and [`recorded-cost`](../exact-side/recorded-cost.mps) end at 0 for -7.000000132 and -0.0024, the same on `37ffe013d` and 1.16.1 (PRE-77).
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-73, PRE-74
+
+### PRE-77 · Presolve weighs a row's recorded miss against the cost · Active
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2a5a4-3e73, which found it in its review of PRE-76; Opus 5.6 (T-01a2a1b4-04ec) traced it
+- **Cross-examined by:** not yet
+- **Mechanism:** When a column becomes an implied integer, presolve records in its rows what the column misses. The record is part of the row's rounding error, and four rules ignore it if it is below 1e-6 in the column they fix or replace, whatever the cost. `checkForcingRow` weighs only the stored slack. `doubletonEq` asks `rowErrorFits`, which looks at the cost only above 1e-6. The conversion of the next column to an implied integer ignores it. `singletonRow` gives room only above 1e-6. The change keeps the recorded miss of a row as a number of its own, apart from rounding errors. A rule that fixes or replaces an open continuous column through the row weighs that number as PRE-73 weighs the stored slack. Rows with rounding errors alone behave as before. Closest entries: PRE-73, PRE-74 and PRE-76, on which it stands.
+- **Evidence:** [`late-forcing-right`](../exact-side/late-forcing-right.mps) ends "Optimal" at 0 for -7.000000132, and [`recorded-cost`](../exact-side/recorded-cost.mps) at 0 for -0.0024, on 1.16.1, `37ffe013d` and `2b6e92fa9`. Switching the forcing row off cures the first. In the second each of the four rules takes over when the one before is switched off.
+- **Decision:** The coordinator accepted this cause and these lines on 2026-12-28, before any code. It comes after PRE-76. The base is `2b6e92fa9`, gaps of zero unless stated:
+  1. Both models: no answer or dual bound above the exact optimum of the text and of its numbers as doubles, seeds 0 to 2, 1 and 8 threads.
+  2. A family that draws both structures, tuned on seeds 1 to 9 until the base is wrong on at least 50 of 1,000 of each. On seeds 11 to 14, 1,000 of each: no newly wrong answer, at most a quarter as many wrong in all, and each that stays is traced.
+  3. `gen3.py` seeds 99 to 102, 2,000 each in all three shapes, `var.py` seeds 17 and 18, 200 of each of its 13 kinds, and `dom.py` seeds 15 and 16, 1,000 each: no newly wrong answer.
+  4. No right answer becomes wrong or ends without an answer: `dec8.py` 44000 to 51999, the stored models, unrun seeds of the families of PRE-64, 65 and 66 (also at default options), and three unrun `strays` seeds. Moves from right to a gain are counted.
+  5. The paths of the 69 permitted files at 1 and 8 threads, by line 5 of PRE-73.
+  6. The units at 1 and 8 cores, the 24 allowed ctests, `light`, `wide` and `edge` have no failure that the base lacks. Each of the four rules has a unit case that fails without the repair. One model may cover several.
+
+  Another thread reviews the code before the build is frozen and the unrun seeds run.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-73, PRE-76

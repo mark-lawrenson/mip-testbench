@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 17 | 1 | 11 | 49 | 82 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 1 | 11 | 51 | 81 |
-| [Presolve](#presolve) | 13 | 1 | 20 | 2 | 14 | 25 | 75 |
+| [Presolve](#presolve) | 14 | 1 | 20 | 2 | 14 | 25 | 76 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 1 | 0 | 8 | 1 | 4 | 2 | 16 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 53 | 1 | 122 | 14 | 103 | 322 | 615 |
+| All | 54 | 1 | 122 | 14 | 103 | 322 | 616 |
 
 ## Tree size
 
@@ -535,6 +535,7 @@ An entry looks like this:
 | [PRE-74](directions/presolve.md#pre-74--an-implied-integer-ignores-a-miss-of-up-to-four-roundings-of-its-side--active) | An implied integer ignores a miss of up to four roundings of its side | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing what PRE-73 leaves; T-01a2a5a4-3e73 found the same cause in its review |
 | [PRE-75](directions/presolve.md#pre-75--a-row-keeps-its-fractions-where-a-column-has-no-bound--active) | A row keeps its fractions where a column has no bound | Active | Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104 |
 | [PRE-76](directions/presolve.md#pre-76--a-bound-from-a-row-leaves-out-the-rows-known-error-for-a-continuous-column--active) | A bound from a row leaves out the row's known error for a continuous column | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing `two-col.mps`, a model of T-01a2a5a4-3e73 |
+| [PRE-77](directions/presolve.md#pre-77--presolve-weighs-a-rows-recorded-miss-against-the-cost--active) | Presolve weighs a row's recorded miss against the cost | Active | T-01a2a5a4-3e73, which found it in its review of PRE-76; Opus 5.6 (T-01a2a1b4-04ec) traced it |
 
 ## Conflict analysis
 
