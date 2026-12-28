@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 61 | 89 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 16 | 0 | 21 | 3 | 18 | 63 | 121 |
+| [LP kernel](#lp-kernel) | 15 | 0 | 21 | 3 | 19 | 63 | 121 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
 | [Presolve](#presolve) | 14 | 2 | 21 | 2 | 15 | 24 | 78 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 58 | 2 | 125 | 15 | 105 | 325 | 630 |
+| All | 57 | 2 | 125 | 15 | 106 | 325 | 630 |
 
 ## Tree size
 
@@ -373,7 +373,7 @@ An entry looks like this:
 | [LP-119](directions/lp-kernel.md#lp-119--the-feasibility-pump-ends-at-its-lp-iteration-limit--active) | The feasibility pump ends at its LP iteration limit | Active | Opus 5.6 (T-01a2a528), from a count of where LP time goes on the long files |
 | [LP-120](directions/lp-kernel.md#lp-120--exchange-on-a-tiny-pivot-when-a-dual-proof-would-be-lost--active) | Exchange on a tiny pivot when a dual proof would be lost | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of "Unknown" answers that the battery `strays` found on the final head |
 | [LP-121](directions/lp-kernel.md#lp-121--a-ray-of-an-infeasible-root-lp-without-a-second-solve--active) | A ray of an infeasible root LP without a second solve | Active | Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't |
-| [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--active) | Two memory faults of the dual simplex | Active | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
+| [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--landed) | Two memory faults of the dual simplex | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
 | [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--active) | Start from yesterday's basis when an LP comes back with moved data | Active | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
 | [LP-127](directions/lp-kernel.md#lp-127--a-node-lp-that-ends-unknown-off-its-rows-is-solved-again-and-its-point-is-no-solution--parked) | A node LP that ends "Unknown" off its rows is solved again, and its point is no solution | Parked | Opus 5.6 (T-01a2aaec-3ce1), from `m5` (`bank/open/incomplete-no-answer-8a1b7d4d`), a search without an end that T-01a2a528-d01a found |
 
