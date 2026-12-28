@@ -109,12 +109,15 @@ pub const LP_FAMILIES: [(&str, Family); 4] = [
 /// and `last-digits` for the battery of its name:
 /// upstream fails on some of their cases too, and a battery with `regressions` holds a
 /// fork to the rest.
-pub const NAMED_FAMILIES: [(&str, Family); 19] = [
+/// `out-of-reach`, `far-sides`, `no-split`, `narrow-cut` and `short-day` are infeasible in three cases of
+/// four, and presolve does not show it. They are for the `infeasible` batteries: `FAMILIES` keeps the
+/// draws of the gates.
+pub const NAMED_FAMILIES: [(&str, Family); 24] = [
     ("fine-scales", fine_scales),
     ("tolerance-edge", tolerance_edge),
     ("close-costs", close_costs),
     ("repeated-blocks", repeated_blocks),
-    ("one-machine", one_machine),
+    ("one-machine", one_machine::<false>),
     ("tours", tours),
     ("variable-bounds", variable_bounds),
     ("multi-knapsack", multi_knapsack),
@@ -129,6 +132,11 @@ pub const NAMED_FAMILIES: [(&str, Family); 19] = [
     ("stray-entries", stray_entries),
     ("merged-columns", merged_columns),
     ("last-digits", last_digits),
+    ("out-of-reach", out_of_reach::<false>),
+    ("far-sides", out_of_reach::<true>),
+    ("no-split", no_split),
+    ("narrow-cut", narrow_cut),
+    ("short-day", one_machine::<true>),
 ];
 
 fn fin(value: Q) -> Ext {
@@ -749,6 +757,206 @@ fn farkas_infeasible<const LP: bool>(draw: &Draw) -> Result<Case, String> {
     )
 }
 
+/// Knapsacks of binary columns side by side, a best filling of each, and what the columns are worth. A
+/// knapsack has up to three limits. A value is close to the weights, so that many fillings are nearly as
+/// good and the LP is worth more than any.
+struct Knapsacks {
+    cols: Vec<Col>,
+    rows: Vec<Row>,
+    worth: Vec<(usize, Q)>,
+    best: Vec<Q>,
+}
+
+fn knapsacks(draw: &Draw, count: usize) -> Result<Knapsacks, String> {
+    let mut all = Knapsacks { cols: Vec::new(), rows: Vec::new(), worth: Vec::new(), best: Vec::new() };
+    for _ in 0..count {
+        let first = all.cols.len();
+        let width = draw.int(2, 12) as usize;
+        let weights: Vec<Vec<i64>> = (0..draw.int(1, 3)).map(|_| (0..width).map(|_| draw.int(10, 60)).collect()).collect();
+        let mean = |col| weights.iter().map(|row| row[col]).sum::<i64>() / weights.len() as i64;
+        let worth: Vec<i64> = (0..width).map(|col| mean(col) + draw.int(0, 6)).collect();
+        let part: Vec<Col> = (first..)
+            .zip(&worth)
+            .map(|(index, worth)| Col {
+                name: format!("x{index}"),
+                lower: fin(q(0)),
+                upper: fin(q(1)),
+                integer: true,
+                cost: q(*worth),
+            })
+            .collect();
+        let holds = |first: usize, index: usize| {
+            weights.iter().enumerate().map(move |(at, weights)| {
+                let coefs = weights.iter().enumerate().map(|(col, weight)| (first + col, q(*weight))).collect();
+                row(index + at, Ext::NegInf, fin(q(weights.iter().sum::<i64>() / 2)), coefs)
+            })
+        };
+        let alone = instance(Sense::Max, q(0), part.clone(), holds(0, 0).collect());
+        let Some(Enumerated::Optimal { point, .. }) = enumerate(&alone, BLOCK_LIMIT) else {
+            return Err("a knapsack has no best filling that enumeration finds".into());
+        };
+        all.best.extend(point);
+        all.worth.extend(worth.iter().enumerate().map(|(col, worth)| (first + col, q(*worth))));
+        all.rows.extend(holds(first, all.rows.len()));
+        all.cols.extend(part);
+    }
+    Ok(all)
+}
+
+/// Infeasible by a row that asks knapsacks for a little more than their best fillings are worth
+/// together, as a cutoff on the objective does. The LP has a point, since it fills each knapsack to
+/// the brim, so the gap of every one has to be closed. Rows that the best fillings satisfy tie the
+/// knapsacks together. The proof is a multiplier of 1 on that row, and the knapsacks enumerated.
+///
+/// One case in four is a twin that asks for no more than the best. It has a point, and hardly any
+/// other, so a solver that finds such models infeasible too easily fails on it.
+///
+/// With `FAR`, meters are read: a continuous column is a large base plus thousandths of what some
+/// columns do, and a row limits the sum of two meters. Presolve puts the columns in the place of the
+/// meters. That leaves small coefficients next to a side that is what is left of numbers of 1e6, as
+/// models of energy and stock have them.
+fn out_of_reach<const FAR: bool>(draw: &Draw) -> Result<Case, String> {
+    let Knapsacks { mut cols, mut rows, worth, best } = knapsacks(draw, draw.count(1, 1))?;
+    let parts = rows.len();
+    let excess = draw.pick(&[q(1), q(5), ratio(1, 8), q(0)]);
+    let twin = excess.is_zero();
+    let mut point = best.clone();
+    rows.push(row(parts, fin(activity(&worth, &best) + excess), Ext::PosInf, worth));
+    rows.extend(satisfied_rows(draw, draw.int(0, 3) as usize, &best));
+    if FAR {
+        for _ in 0..draw.int(1, 3) {
+            let (mut sum, mut limit) = (Vec::new(), q(0));
+            for _ in 0..2 {
+                let base = q(draw.int(100_000, 5_000_000)) + ratio(draw.int(0, 99), 100);
+                // Digits that no small multiple makes whole: presolve would round the side of such a row to an integer.
+                let read = coefficients(draw, best.len()).into_iter();
+                let read = read.map(|(col, coef)| (col, coef / q(1000) + ratio(draw.int(0, 9999), 10_000_000)));
+                let mut reads: Vec<(usize, Q)> = read.collect();
+                point.push(&base + activity(&reads, &best));
+                limit += &point[point.len() - 1];
+                reads.iter_mut().for_each(|(_, coef)| *coef = -&*coef);
+                let meter = cols.len();
+                let name = format!("x{meter}");
+                cols.push(Col { name, lower: fin(q(0)), upper: fin(q(10_000_000)), integer: false, cost: q(0) });
+                sum.push((meter, q(1)));
+                reads.push((meter, q(1)));
+                rows.push(row(rows.len(), fin(base.clone()), fin(base), reads));
+            }
+            rows.push(row(rows.len(), Ext::NegInf, fin(limit + ratio(draw.int(0, 5), 1000)), sum));
+        }
+    }
+    for (index, row) in rows.iter_mut().enumerate() {
+        row.name = format!("r{index}");
+    }
+    cols.iter_mut().filter(|col| col.integer).for_each(|col| col.cost = q(draw.int(-9, 9)));
+    let relaxed = (0..rows.len()).map(|index| index >= parts).collect();
+    let farkas = (0..rows.len()).map(|index| q(i64::from(index == parts))).collect();
+    let instance = instance(draw.pick(&[Sense::Min, Sense::Max]), q(0), cols, rows);
+    let certificates = match twin {
+        true => Certificates { point: Some(point), ..Certificates::default() },
+        false => Certificates { farkas: Some(farkas), relaxed: Some(relaxed), ..Certificates::default() },
+    };
+    Case::certify(if FAR { "far-sides" } else { "out-of-reach" }, instance, certificates)
+}
+
+/// Infeasible by equations over binaries that ask for half of their coefficients' sums, which no
+/// choice gives (market split). One half in every column solves the LP whatever else is fixed at a
+/// half, and nothing but trying the choices shows that there is none. The equations are a block among
+/// knapsacks that have solutions, and the rows that tie them together hold at that point of the LP.
+/// So a search that branches elsewhere learns nothing. The proof is the block, enumerated. One case
+/// in four is a twin whose equations have a drawn solution, for the reason that `out_of_reach` has them.
+fn no_split(draw: &Draw) -> Result<Case, String> {
+    let width = (4 * draw.size + draw.int(1, 4)).min(12) as usize;
+    let mut equations: Vec<Vec<i64>> = (0..draw.int(1, 3)).map(|_| (0..width).map(|_| draw.int(1, 99)).collect()).collect();
+    for equation in &mut equations {
+        equation[width - 1] += equation.iter().sum::<i64>() % 2;
+    }
+    let splits = |equations: &[Vec<i64>]| {
+        (0..1u32 << width).any(|choice| {
+            equations.iter().all(|equation| {
+                let taken = |(col, coef): (usize, &i64)| if choice >> col & 1 == 1 { *coef } else { -coef };
+                equation.iter().enumerate().map(taken).sum::<i64>() == 0
+            })
+        })
+    };
+    let twin = draw.int(0, 3) == 3;
+    // At the latest there is none when the last coefficient is more than all others together.
+    while !twin && splits(&equations) {
+        equations[0][width - 1] += 2;
+    }
+    let Knapsacks { mut cols, mut rows, best: mut point, .. } = knapsacks(draw, draw.count(0, 1))?;
+    let first = cols.len();
+    for index in first..first + width {
+        cols.push(Col { name: format!("x{index}"), lower: fin(q(0)), upper: fin(q(1)), integer: true, cost: q(0) });
+        point.push(if twin { q(draw.int(0, 1)) } else { ratio(1, 2) });
+    }
+    for equation in &equations {
+        let coefs: Vec<(usize, Q)> = equation.iter().enumerate().map(|(col, coef)| (first + col, q(*coef))).collect();
+        let side = fin(activity(&coefs, &point));
+        rows.push(row(rows.len(), side.clone(), side, coefs));
+    }
+    let parts = rows.len();
+    for tie in satisfied_rows(draw, draw.int(0, 3) as usize, &point) {
+        rows.push(Row { name: format!("r{}", rows.len()), ..tie });
+    }
+    cols.iter_mut().for_each(|col| col.cost = q(draw.int(-9, 9)));
+    let relaxed = (0..rows.len()).map(|index| index >= parts).collect();
+    let instance = instance(draw.pick(&[Sense::Min, Sense::Max]), q(0), cols, rows);
+    let certificates = match twin {
+        true => Certificates { point: Some(point), ..Certificates::default() },
+        false => Certificates { relaxed: Some(relaxed), ..Certificates::default() },
+    };
+    Case::certify("no-split", instance, certificates)
+}
+
+/// Infeasible because the arcs from one half of a network to the other have room for one unit less than has
+/// to cross. Every arc has a binary for its fixed charge. The LP has no point either, but no node shows it, so
+/// presolve leaves it to simplex. The proof is a multiplier of 1 on each node of the first half and -1 on
+/// each arc that leaves it. One case in four is a twin with room for all, for the reason that `out_of_reach`
+/// has them.
+///
+/// Of a fork that solves an LP again to get a proof, the LP iterations tell: `ed9be6525` took three times those of
+/// 1.16.1 here, because presolve of the LP left no ray.
+fn narrow_cut(draw: &Draw) -> Result<Case, String> {
+    let half = draw.count(2, 3);
+    let twin = draw.int(0, 3) == 3;
+    let mut need = vec![0; 2 * half];
+    let mut balance: Vec<Vec<(usize, Q)>> = vec![Vec::new(); 2 * half];
+    let (mut cols, mut links, mut farkas, mut point) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for (from, to) in (0..2 * half).flat_map(|from| (0..2 * half).map(move |to| (from, to))) {
+        // The arcs of a ring are always there, so that no node is cut off.
+        if from == to || (to != (from + 1) % (2 * half) && draw.int(0, 4) == 4) {
+            continue;
+        }
+        let (crosses, returns) = (from < half && to >= half, from >= half && to < half);
+        let flow = if returns { 0 } else { draw.int(1, 9) };
+        let room = if crosses { flow } else { flow + draw.int(5, 20) };
+        let arc = cols.len();
+        for (name, upper, cost) in [("x", Ext::PosInf, draw.int(1, 9)), ("y", fin(q(1)), draw.int(5, 50))] {
+            cols.push(Col { name: format!("{name}{arc}"), lower: fin(q(0)), upper, integer: name == "y", cost: q(cost) });
+        }
+        (need[from], need[to]) = (need[from] + flow, need[to] - flow);
+        balance[from].push((arc, q(1)));
+        balance[to].push((arc, q(-1)));
+        links.push(vec![(arc, q(1)), (arc + 1, q(-room))]);
+        farkas.push(q(-i64::from(crosses)));
+        point.extend([q(flow), q(1)]);
+    }
+    if !twin {
+        need[draw.int(0, half as i64 - 1) as usize] += 1;
+        need[half + draw.int(0, half as i64 - 1) as usize] -= 1;
+    }
+    let sides = need.iter().map(|need| (fin(q(*need)), fin(q(*need)))).chain(std::iter::repeat((Ext::NegInf, fin(q(0)))));
+    let coefs = balance.into_iter().chain(links).enumerate();
+    let rows = coefs.zip(sides).map(|((index, coefs), (lower, upper))| row(index, lower, upper, coefs)).collect();
+    let farkas = (0..2 * half).map(|node| q(i64::from(node < half))).chain(farkas).collect();
+    let certificates = match twin {
+        true => Certificates { point: Some(point), ..Certificates::default() },
+        false => Certificates { farkas: Some(farkas), ..Certificates::default() },
+    };
+    Case::certify("narrow-cut", instance(Sense::Min, q(0), cols, rows), certificates)
+}
+
 /// Unbounded by construction: a feasible point and a direction that every row and
 /// bound allows and that improves the objective for ever.
 fn planted_ray<const LP: bool>(draw: &Draw) -> Result<Case, String> {
@@ -1362,10 +1570,16 @@ fn best_schedule(jobs: &[Job], span: i64) -> Vec<i64> {
 /// binary and two big-M rows. The planted point is an optimal schedule, found by dynamic
 /// programming. It proves an upper bound only, but that convicts every wrong answer: a
 /// worse optimum and a bound above it contradict the point, and a better one has no point.
-fn one_machine(draw: &Draw) -> Result<Case, String> {
+///
+/// With `SHORT`, every job has to end one unit before the best schedule of all of them does, so there is no
+/// point (`short-day`). Nothing but trying the orders shows that. It comes without a proof, which the search of the
+/// harness finds for few jobs, and it needs none to convict: any point that a solver returns is refused.
+/// One case in four is a twin that ends in time.
+fn one_machine<const SHORT: bool>(draw: &Draw) -> Result<Case, String> {
     let count = (2 * draw.size + draw.int(1, draw.size + 1)).min(13) as usize;
     let grid = draw.pick(&[1, 1, 5]);
     let (setups, tardy, span) = (draw.flag(), draw.flag(), if draw.flag() { draw.int(1, 20) } else { 0 });
+    let (tardy, span) = if SHORT { (false, 1) } else { (tardy, span) };
     let jobs: Vec<Job> = (0..count)
         .map(|_| {
             let release = draw.int(0, 4 * count as i64) / grid * grid;
@@ -1374,7 +1588,7 @@ fn one_machine(draw: &Draw) -> Result<Case, String> {
                 release,
                 length,
                 place: if setups { draw.int(0, 5) } else { 0 },
-                weight: draw.int(0, 9),
+                weight: if SHORT { 0 } else { draw.int(0, 9) },
                 late: if tardy { draw.int(1, 9) } else { 0 },
                 due: release + length + draw.int(0, 5 * count as i64),
             }
@@ -1384,6 +1598,9 @@ fn one_machine(draw: &Draw) -> Result<Case, String> {
     // Every schedule without idle time at its end fits in this.
     let horizon = jobs.iter().map(|job| job.release).max().unwrap_or(0) + jobs.iter().map(|job| job.length + 5).sum::<i64>();
     let loose = draw.pick(&[1, 1, 1, 10, 1000]);
+    let end = jobs.iter().zip(&starts).map(|(job, start)| start + job.length).max().unwrap_or(0);
+    // The bounds of a job must not cross, or they alone would show that there is no point.
+    let short = SHORT && jobs.iter().all(|job| job.release + job.length < end) && draw.int(0, 3) != 3;
     let (mut cols, mut rows, mut x) = (Vec::new(), Vec::new(), Vec::new());
     let column = |index: usize, lower: i64, upper: Ext, integer: bool, cost: i64| Col {
         name: format!("x{index}"),
@@ -1394,7 +1611,8 @@ fn one_machine(draw: &Draw) -> Result<Case, String> {
     };
     let whole = draw.int(0, 3) == 3;
     for (job, start) in jobs.iter().zip(&starts) {
-        cols.push(column(cols.len(), job.release, fin(q(horizon)), whole, job.weight));
+        let latest = if SHORT { end - job.length - i64::from(short) } else { horizon };
+        cols.push(column(cols.len(), job.release, fin(q(latest)), whole, job.weight));
         x.push(q(*start));
     }
     for i in 0..count {
@@ -1413,15 +1631,16 @@ fn one_machine(draw: &Draw) -> Result<Case, String> {
         cols.push(column(cols.len(), 0, Ext::PosInf, false, job.late));
         x.push(q((start + job.length - job.due).max(0)));
     }
-    if span > 0 {
+    if span > 0 && !SHORT {
         for (index, job) in jobs.iter().enumerate() {
             rows.push(row(rows.len(), fin(q(job.length)), Ext::PosInf, vec![(index, q(-1)), (cols.len(), q(1))]));
         }
         cols.push(column(cols.len(), 0, Ext::PosInf, false, span));
-        x.push(q(jobs.iter().zip(&starts).map(|(job, start)| start + job.length).max().unwrap_or(0)));
+        x.push(q(end));
     }
     let instance = instance(Sense::Min, q(0), cols, rows);
-    Case::certify("one-machine", instance, Certificates { point: Some(x), ..Certificates::default() })
+    let name = if SHORT { "short-day" } else { "one-machine" };
+    Case::certify(name, instance, Certificates { point: (!short).then_some(x), ..Certificates::default() })
 }
 
 /// The customers of `tours`, their distances and what a vehicle may do.
@@ -2507,6 +2726,12 @@ mod tests {
                 assert!(lower == upper && lower.finite().is_some())
             }
             "farkas-infeasible" | "cycle-cutoff" => assert_eq!(lower, &Ext::PosInf),
+            // Infeasible, or a twin that has a point.
+            "out-of-reach" | "far-sides" | "no-split" | "narrow-cut" => {
+                assert!(*lower == Ext::PosInf || upper.finite().is_some())
+            }
+            // An infeasible one comes without a proof.
+            "short-day" => {}
             "planted-ray" => assert_eq!(upper, &Ext::NegInf),
             "planted-witness" | "knapsack" | "multi-knapsack" | "big-m" | "set-cover" | "close-costs" | "repeated-blocks"
             | "one-machine" | "tours" | "kinds-in-bins" | "probed-link" | "long-chain" | "product-chain" | "last-digits" => {

@@ -1,0 +1,25 @@
+# The infeasible gate: models without a solution that take a proof, about two minutes on all cores.
+#
+#   MT_CANDIDATE=<worker of the solver under test> mip-torture run infeasible
+#
+# On 2026-12-28 none of the 1,258 infeasible models in 7,000 draws of `light`, `gate` and `wide` took
+# more than one node. Here a third do, and those of `short-day` hundreds. One case in four is a twin that
+# has a solution, so a build that gives up a part of the tree too easily fails on those. An answer that
+# upstream has in a tenth of the time limit must not be missing. What a proof costs is for
+# `infeasible-work.toml`.
+solvers = ["candidate-fast"]
+# Upstream, which is asked about a finding of a kind that skips.toml lists.
+baseline = "highs-fast"
+# How often each of the two gives no answer, side by side in the summary.
+compare_answers = true
+families = ["narrow-cut", "short-day", "out-of-reach", "far-sides", "no-split"]
+size = 3
+runs = [2, 3]
+seconds = 120
+cases_per_round = 50
+# An infeasible case of `short-day` has no proof, and needs none: any point that a solver returns is refused.
+search = 0
+
+[policy]
+"numerical.*" = "record"
+"incomplete.no-answer" = "record"

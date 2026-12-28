@@ -101,6 +101,9 @@ pub struct Experiment {
     /// Models that are reported and left out of every mean.
     #[serde(default)]
     pub apart: Vec<String>,
+    /// Read arms only on the models that nobody found a solution of. The others are judged, and in no ratio.
+    #[serde(default)]
+    pub infeasible: bool,
     /// What was registered before the run.
     pub line: Option<Line>,
 }
@@ -158,6 +161,7 @@ impl Experiment {
         wrong(self.arm.is_empty() != self.factor.is_empty(), "an experiment has arms or factors, and not both")?;
         wrong(self.factor.len() <= FACTORS, "sixteen runs a file keep at most eight factors apart")?;
         wrong(self.factor.is_empty() || self.base_seeds.is_empty(), "`base_seeds` are for arms: a design has no baseline")?;
+        wrong(self.factor.is_empty() || !self.infeasible, "`infeasible` is for arms: a design reads every model")?;
         let mut keys: Vec<&String> = self.factor.values().flat_map(BTreeMap::keys).collect();
         let options = keys.len();
         keys.sort();
@@ -859,6 +863,9 @@ pub fn run(experiment: &Experiment, cases: Vec<Case>, lab: &Lab, id: &str) -> Re
     let repeats = bench.repeats();
     bench.run(repeats.clone())?;
     let repeated = bench.steady(&repeats);
+    let solved = |solve: &&Solve| bench.rows.get(&bench.key(solve)).is_some_and(|row| row["finish"].is_object());
+    let found: BTreeSet<usize> = solves.iter().filter(solved).map(|solve| solve.model).collect();
+    let read: Vec<usize> = every.into_iter().filter(|model| !experiment.infeasible || !found.contains(model)).collect();
 
     let limit = experiment.line.map_or(Line::flagged(), |line| line.flag);
     let (mut lines, mut met) = (Vec::new(), true);
@@ -872,12 +879,12 @@ pub fn run(experiment: &Experiment, cases: Vec<Case>, lab: &Lab, id: &str) -> Re
     };
     for (index, name) in experiment.arm.keys().enumerate() {
         let setting = index + 1;
-        let (tally, unsolved) = bench.compare(setting, &every, &experiment.seeds, &base, bench.dropped);
-        let kept = bench.dropped.then(|| bench.compare(setting, &every, &experiment.seeds, &base, false).0);
+        let (tally, unsolved) = bench.compare(setting, &read, &experiment.seeds, &base, bench.dropped);
+        let kept = bench.dropped.then(|| bench.compare(setting, &read, &experiment.seeds, &base, false).0);
         // A model is flagged by chance one time in three, over nineteen of them, so each is
         // looked at again on fresh seeds alone.
         let flagged: Vec<usize> =
-            every.iter().copied().filter(|model| tally.flagged(limit).contains(&bench.name(*model))).collect();
+            read.iter().copied().filter(|model| tally.flagged(limit).contains(&bench.name(*model))).collect();
         let mut again = json!({});
         let (mut losers, mut unread) = (Vec::new(), json!({}));
         if !flagged.is_empty() {
@@ -900,9 +907,9 @@ pub fn run(experiment: &Experiment, cases: Vec<Case>, lab: &Lab, id: &str) -> Re
             .map(|held| held && less.is_empty() && unsolved["candidate"].as_array().is_some_and(Vec::is_empty));
         met &= held.unwrap_or(true);
         // Equal counts are not yet the same path: nodes, bounds, status and point must agree too.
-        let moved = every.iter().filter(|model| !bench.unmoved(**model, [0, setting], &experiment.seeds));
+        let moved = read.iter().filter(|model| !bench.unmoved(**model, [0, setting], &experiment.seeds));
         let moved: Vec<String> = moved.map(|model| bench.name(*model)).collect();
-        line["unmoved"] = json!(count - moved.len());
+        line["unmoved"] = json!(read.len() - moved.len());
         line["moved"] = json!(moved);
         line["event"] = json!("arm");
         line["arm"] = json!(name);
@@ -979,7 +986,7 @@ pub fn run(experiment: &Experiment, cases: Vec<Case>, lab: &Lab, id: &str) -> Re
                 lines.push(line);
             }
         }
-        let stack = |dropped: bool| bench.compare(runs.len() - 1, &every, &experiment.seeds, &experiment.seeds, dropped);
+        let stack = |dropped: bool| bench.compare(runs.len() - 1, &read, &experiment.seeds, &experiment.seeds, dropped);
         let (tally, unsolved) = stack(bench.dropped);
         let mut line = tally.json(limit);
         if bench.dropped {
@@ -1074,7 +1081,8 @@ mod tests {
     /// A worker that says how much work it did by a rule: 1000 iterations and ten for each step
     /// of the seed, times what the options ask for; `drift` adds a number that is never the same.
     const WORKER: &str = r#"while read verb id path options; do
-        seed=0 work=1000 drift=0 nodes=5 counts= status=optimal bound=1
+        seed=0 work=1000 drift=0 nodes=5 counts= status=optimal bound=1 point=x=1
+        if grep -q none "$path"; then status=infeasible point=; fi
         if [ "$TENTH" = on ]; then work=900; fi
         for option in $options; do case $option in
             seed=*) seed=${option#*=};;
@@ -1086,6 +1094,7 @@ mod tests {
             nodes=on) nodes=6;;
             early=on) bound=0.999995;;
             status=*) status=${option#*=};;
+            lost=on) status=limit;;
             counts=on) counts=discarded_lp_iterations=1000;;
             counts=none) counts=discarded_lp_iterations=0;;
             counts=vary) counts=discarded_lp_iterations=$(date +%N | sed 's/^0*//');;
@@ -1093,7 +1102,7 @@ mod tests {
             serial=vary) counts=serial_work=$(date +%N | sed 's/^0*//');;
             drift=on) drift=$(date +%N | sed 's/^0*//');;
         esac; done
-        echo "done $id status=$status objective=1 dual_bound=$bound x=1 nodes=$nodes lp_iterations=$((work + 10 * seed + drift)) $counts"
+        echo "done $id status=$status objective=1 dual_bound=$bound $point nodes=$nodes lp_iterations=$((work + 10 * seed + drift)) $counts"
     done"#;
 
     /// Runs an experiment over four models of one column on that worker, with the rows in `file`.
@@ -1112,8 +1121,11 @@ mod tests {
         let spec = json!({"candidate": {"command": ["bash", "-c", WORKER]}, "gone": {"command": ["/no/such/worker"]}});
         let solvers = serde_json::from_value(spec).unwrap();
         let case = |name: &str| {
-            let text =
-                format!("NAME {name}\nROWS\n N cost\n L row\nCOLUMNS\n x{name} cost 1\n x{name} row 1\nRHS\n r row 1\nENDATA\n");
+            // One of `none` asks for x <= -1.
+            let side = if name.starts_with("none") { -1 } else { 1 };
+            let text = format!(
+                "NAME {name}\nROWS\n N cost\n L row\nCOLUMNS\n x{name} cost 1\n x{name} row 1\nRHS\n r row {side}\nENDATA\n"
+            );
             Case::certify(&format!("corpus:{name}"), mps::parse(&text).unwrap(), Default::default()).unwrap()
         };
         let lab = Lab { sandbox: &sandbox, solvers: &solvers, jobs: Some(2), processors: vec![], rows: file, reuse: vec![] };
@@ -1162,6 +1174,16 @@ mod tests {
             (&lines[1]["disagree"], &lines[1]["sound"], met),
             (&json!(["easy", "hard", "last", "other"]), &json!(false), false)
         );
+        // A line for proofs of infeasibility leaves out a model that has a solution, whatever it costs there.
+        let proofs = |arm: &str| {
+            let models = ["hard", "none", "none2", "none3"];
+            trial_of(&models, &format!("infeasible = true\n{easy}[arm.proof.options]\n{arm} = 'on'\n"), &rows("proofs"))
+        };
+        let (lines, met) = proofs("worse");
+        assert_eq!((&lines[0]["models"], &lines[0]["unmoved"], met), (&json!(3), &json!(3), true), "{lines:?}");
+        // But not one that has none and whose proof is lost.
+        let (lines, met) = proofs("lost");
+        assert_eq!((&lines[0]["unsolved"]["candidate"], met), (&json!(["none", "none2", "none3"]), false), "{lines:?}");
         // Two changes tried together come apart again, and do nothing more as a pair.
         let factors = "families = ['x']\ncases = 1\ntime_limit = 5\nseeds = [1]\n";
         let (lines, met) =

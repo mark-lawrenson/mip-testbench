@@ -113,6 +113,8 @@ target/release/mip-torture run extremes   # every change: 2 minutes, numbers far
 target/release/mip-torture run merged     # presolve or postsolve changed: 2 minutes, wide columns that are multiples of each other; nothing is skipped
 target/release/mip-torture run last-digits # no gate until PRE-67 lands: columns without a bound whose coefficients differ in their last digits
 target/release/mip-torture run strays     # every change: 2 minutes, matrix entries of 1e-17 to 1e-11; nothing is skipped
+target/release/mip-torture run infeasible # presolve, node LPs, pruning, cuts or restarts changed: 2 minutes, does it still prove that there is no solution?
+                                          # and for what it costs: `work batteries/infeasible-work.toml --rows FILE`, some minutes, one thread
 target/release/mip-torture run regressions # background/post-freeze: 2 minutes, wrong where upstream is right?
                                           # portable and v3 builds (see "Two builds" in HARNESS.md);
                                           # `extremes` blocks a landing from the one that brings the repairs of
@@ -177,6 +179,8 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   subtour rows, and is apart because `flip-signs` hides the structure;
   `tree` and `tree-t8` draw models that branch, for a change to node LPs, node selection,
   restarts or pruning, at one and eight threads;
+  `infeasible` draws models without a solution that take a proof, and `infeasible-work` counts the
+  LP iterations of those proofs over upstream's: the other gates draw none that need a second node;
   `extremes` and `regressions` draw numbers far apart, for every change: the fork gets all of the
   first right and nothing is skipped there, and the second skips what upstream gets as wrong;
   `extremes-heavy` draws both larger and `hunts` runs the stored models of the fault hunts;

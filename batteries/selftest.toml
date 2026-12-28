@@ -542,6 +542,16 @@ expect = "incomplete.must-solve"
 solvers = ["faulty-dodge"]
 baseline = "highs"
 
+# One that is only lost where there is no solution passes most batteries. The families of `infeasible` show it.
+[[trial]]
+name = "no-proof"
+expect = "incomplete.must-solve"
+[trial.battery]
+solvers = ["faulty-no-proof"]
+baseline = "highs"
+families = ["narrow-cut", "short-day", "out-of-reach", "far-sides", "no-split"]
+search = 0
+
 # A run that sets an iteration limit asks to be stopped: its stop is neither a missing
 # answer nor one the baseline could have given sooner. Only its point is judged.
 [[trial]]

@@ -3,7 +3,7 @@
 //! Bounds are stated in min-form: the scale on which a smaller objective is better
 //! (`Instance::min_form`). On it, an infeasible instance has optimum `+inf`.
 
-use crate::model::{Col, Instance, Row};
+use crate::model::{Col, Instance, Row, Sense};
 use crate::num::{Ext, Q};
 use num_traits::{Signed, ToPrimitive, Zero};
 
@@ -207,8 +207,9 @@ pub fn enumerate(instance: &Instance, limit: u64) -> Option<Enumerated> {
 ///
 /// Leaving out the rows marked in `dropped` only adds points, so the optimum of what
 /// is left is a lower bound. If the columns then split into groups that share no row,
-/// and each group is a pure integer program that `enumerate` solves within `limit`
-/// points, that optimum is the sum of the groups' optima. Anything else gives `-inf`.
+/// and each group is one column without a row, or a pure integer program that `enumerate`
+/// solves within `limit` points, that optimum is the sum of the groups' optima. Anything
+/// else gives `-inf`.
 pub fn separable_bound(instance: &Instance, dropped: &[bool], limit: u64) -> Ext {
     if dropped.len() != instance.rows.len() {
         return Ext::NegInf;
@@ -252,10 +253,19 @@ pub fn separable_bound(instance: &Instance, dropped: &[bool], limit: u64) -> Ext
                 part.rows.push(Row { coefs, ..(*row).clone() });
             }
         }
-        match enumerate(&part, limit) {
-            Some(Enumerated::Optimal { value, .. }) => total += value,
-            Some(Enumerated::Infeasible) => empty = true,
-            None => return Ext::NegInf,
+        // A column that no kept row holds is alone, and only its bounds limit it. It may be continuous.
+        let least = match part.rows.is_empty() {
+            true => dual_bound(&part, &[]),
+            false => match enumerate(&part, limit) {
+                Some(Enumerated::Optimal { value, .. }) => Ext::Finite(value),
+                Some(Enumerated::Infeasible) => Ext::PosInf,
+                None => Ext::NegInf,
+            },
+        };
+        match least {
+            Ext::Finite(value) => total += value,
+            Ext::PosInf => empty = true,
+            Ext::NegInf => return Ext::NegInf,
         }
     }
     // A row without columns has activity zero, whatever the point.
@@ -264,6 +274,33 @@ pub fn separable_bound(instance: &Instance, dropped: &[bool], limit: u64) -> Ext
         return Ext::PosInf;
     }
     Ext::Finite(total)
+}
+
+/// Whether the multipliers prove infeasibility together with the integers of a relaxation
+/// that falls apart, where neither does alone.
+///
+/// Every feasible `x` has `y·(Ax) >= sum(y_i * side_i)`, with the sides of `weak_duality`. So
+/// `sum(y_i * side_i) - y·(Ax)` is at most zero there, and the instance has no point if
+/// `separable_bound` finds that it is positive on every point of the relaxation. With all rows
+/// dropped this is `proves_infeasible` for an instance of integer columns alone.
+pub fn proves_parts_infeasible(instance: &Instance, y: &[Q], dropped: &[bool], limit: u64) -> bool {
+    if y.len() != instance.rows.len() {
+        return false;
+    }
+    let mut excess = instance.clone();
+    excess.sense = Sense::Min;
+    excess.offset = Q::zero();
+    excess.cols.iter_mut().for_each(|col| col.cost = Q::zero());
+    for (row, weight) in instance.rows.iter().zip(y).filter(|(_, weight)| !weight.is_zero()) {
+        let Ext::Finite(side) = (if weight.is_positive() { &row.lower } else { &row.upper }) else {
+            return false;
+        };
+        excess.offset += weight * side;
+        for (col, coef) in &row.coefs {
+            excess.cols[*col].cost -= weight * coef;
+        }
+    }
+    separable_bound(&excess, dropped, limit) > Ext::Finite(Q::zero())
 }
 
 #[cfg(test)]
@@ -409,13 +446,65 @@ mod tests {
         // A continuous column cannot be enumerated.
         instance.cols[4].integer = false;
         assert_eq!(separable_bound(&instance, &[false, false, true], 8), Ext::NegInf);
-        instance.cols[4].integer = true;
+        // Unless no row is left on it: then its bound counts, the one that its cost asks for.
+        assert_eq!(separable_bound(&instance, &[false, true, true], 4), Ext::Finite(q(-21)));
+        instance.cols[4].lower = Ext::NegInf;
+        assert_eq!(separable_bound(&instance, &[false, true, true], 4), Ext::Finite(q(-21)));
+        instance.cols[4].upper = Ext::PosInf;
+        assert_eq!(separable_bound(&instance, &[false, true, true], 4), Ext::NegInf);
+        instance.cols[4].cost = q(0);
+        assert_eq!(separable_bound(&instance, &[false, true, true], 4), Ext::Finite(q(-20)));
+        instance.cols[4] = Col { cost: q(1), ..mps::parse(LINKED).unwrap().cols[4].clone() };
         // One empty group empties the whole, also when it is a row without columns.
         instance.rows[0].lower = Ext::Finite(q(5));
         assert_eq!(separable_bound(&instance, &[false, false, true], 8), Ext::PosInf);
         assert_eq!(separable_bound(&instance, &[true, false, true], 8), Ext::Finite(q(-20)));
         instance.rows[0].coefs.clear();
         assert_eq!(separable_bound(&instance, &[false, false, true], 8), Ext::PosInf);
+    }
+
+    #[test]
+    fn multipliers_and_enumerated_parts_prove_together_what_neither_proves_alone() {
+        // LINKED with a fourth row that asks for value: the parts give at most 3 and 5, whatever the link says.
+        // The LP gives more: a and half of b are 4, c and half of d are 5.5.
+        let mut instance = mps::parse(LINKED).unwrap();
+        let value = |low: Q| Row {
+            name: "value".into(),
+            lower: Ext::Finite(low),
+            upper: Ext::PosInf,
+            coefs: [3, 2, 4, 3, 1].into_iter().map(q).enumerate().collect(),
+        };
+        let dropped = [false, false, true, true];
+        let y = [q(0), q(0), q(0), q(1)];
+        instance.rows.push(value(q(9)));
+        assert!(proves_parts_infeasible(&instance, &y, &dropped, 8));
+        // Neither the multipliers nor the parts alone.
+        assert!(!proves_infeasible(&instance, &y));
+        assert!(separable_bound(&instance, &dropped, 8) < Ext::PosInf);
+        // Anything beyond 8 is excluded, and 8 itself is not.
+        instance.rows[3] = value(ratio(81, 10));
+        assert!(proves_parts_infeasible(&instance, &y, &dropped, 8));
+        instance.rows[3] = value(q(8));
+        assert!(!proves_parts_infeasible(&instance, &y, &dropped, 8));
+        // The link excludes a with c. At half its weight a counts 2.5 and c 3.5, so the parts give 2.5 + 4.5
+        // = 7, and 8 less half of the link's side is 7.5. That is not enough to exclude 7.5.
+        assert!(proves_parts_infeasible(&instance, &[q(0), q(0), ratio(-1, 2), q(1)], &dropped, 8));
+        instance.rows[3] = value(ratio(15, 2));
+        assert!(!proves_parts_infeasible(&instance, &[q(0), q(0), ratio(-1, 2), q(1)], &dropped, 8));
+        // The row the other way round, with the other sign. A side that is not there proves nothing.
+        instance.rows[3] = value(q(9));
+        for (_, coef) in &mut instance.rows[3].coefs {
+            *coef = -&*coef;
+        }
+        (instance.rows[3].lower, instance.rows[3].upper) = (Ext::NegInf, Ext::Finite(q(-9)));
+        assert!(proves_parts_infeasible(&instance, &[q(0), q(0), q(0), q(-1)], &dropped, 8));
+        assert!(!proves_parts_infeasible(&instance, &y, &dropped, 8));
+        // Neither the objective nor its sense matters, and what cannot be enumerated proves nothing.
+        (instance.sense, instance.offset) = (Sense::Min, q(1000));
+        assert!(proves_parts_infeasible(&instance, &[q(0), q(0), q(0), q(-1)], &dropped, 8));
+        assert!(!proves_parts_infeasible(&instance, &[q(0), q(0), q(0), q(-1)], &dropped, 7));
+        assert!(!proves_parts_infeasible(&instance, &[q(0), q(0), q(-1)], &dropped, 8));
+        assert!(!proves_parts_infeasible(&instance, &[q(0), q(0), q(0), q(-1)], &[false, false, true], 8));
     }
 
     #[test]

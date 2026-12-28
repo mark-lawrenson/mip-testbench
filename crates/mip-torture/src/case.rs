@@ -1,7 +1,9 @@
 //! A case: an instance together with what is proven about it.
 
 use mt_kernel::audit::{audit, Tier};
-use mt_kernel::cert::{dual_bound, enumerate, proves_infeasible, proves_unbounded, separable_bound, Enumerated};
+use mt_kernel::cert::{
+    dual_bound, enumerate, proves_infeasible, proves_parts_infeasible, proves_unbounded, separable_bound, Enumerated,
+};
 use mt_kernel::model::Instance;
 use mt_kernel::mps;
 use mt_kernel::num::{parse_rational, Ext, Q};
@@ -22,7 +24,7 @@ pub struct Certificates {
     pub point: Option<Vec<Q>>,
     /// Row multipliers that bound the optimum by weak duality.
     pub dual: Option<Vec<Q>>,
-    /// Row multipliers that prove infeasibility.
+    /// Row multipliers that prove infeasibility, alone or with the blocks that `relaxed` leaves.
     pub farkas: Option<Vec<Q>>,
     /// A direction that, from the feasible point, improves the objective without end.
     pub ray: Option<Vec<Q>>,
@@ -63,7 +65,8 @@ impl Certificates {
             facts.learn_upper(Ext::NegInf);
         }
         if let Some(farkas) = &self.farkas {
-            if !proves_infeasible(instance, farkas) {
+            let with_blocks = |relaxed: &Vec<bool>| proves_parts_infeasible(instance, farkas, relaxed, BLOCK_LIMIT);
+            if !proves_infeasible(instance, farkas) && !self.relaxed.as_ref().is_some_and(with_blocks) {
                 return Err("the Farkas multipliers do not prove infeasibility".into());
             }
             facts.learn_lower(Ext::PosInf);

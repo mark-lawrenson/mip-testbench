@@ -109,6 +109,29 @@ or of how a node LP is installed. With `mip_feasibility_tolerance` at 1e-5, HiGH
 about one run in ten here and none in `wide`. To try another tolerance use that option: the
 MIP solver of HiGHS ignores `primal_feasibility_tolerance`.
 
+### Proofs of infeasibility (`run infeasible`, `work batteries/infeasible-work.toml`)
+
+A solver can lose the ability to prove that a model has no solution, and nothing else shows it.
+On 28 December 2026 none of the 1,258 infeasible models in 7,000 draws of `light`, `gate` and `wide`
+took more than one node. The fork had two faults that made it take 1.24 times the LP iterations of
+upstream on these families, and 2.7 times on `narrow-cut`, and every gate passed (LP-121).
+
+| Family | Why it has no solution |
+|---|---|
+| `narrow-cut` | the arcs between two halves of a network have room for one unit less than has to cross; the LP shows it |
+| `out-of-reach` | a row asks knapsacks for more than their best fillings are worth, as a cutoff does |
+| `far-sides` | the same, beside sums of 1e6 with coefficients of a thousandth, which presolve leaves as a small rest |
+| `no-split` | equations over binaries that no choice of them solves |
+| `short-day` | jobs on one machine that have to end one unit before the best schedule does; hundreds of nodes |
+
+One case in four is a twin that has a solution, often hardly more than one. A build that gives up a part of
+the tree too easily fails on those. The kernel has a proof of every infeasible case but those of `short-day`.
+
+`run infeasible` asks for correct answers, and for one wherever upstream has one in a tenth of the time.
+`work` asks what the proofs cost in LP iterations over 1.16.1. With `infeasible = true` an experiment
+reads only the models that no side found a solution of. The others are judged as ever. A model whose proof
+a side lost to the limit is still read, and stops the arm.
+
 ### Numbers far apart (`run extremes`, `run regressions`)
 
 Every other generator stays between -9 and 9 but for a few big-M values, so none of them asks what
@@ -878,6 +901,7 @@ base_seeds = [0, 1, 2]              # more seeds of the baseline alone, often th
 time_limit = 900
 options = {threads = "8"}           # one thread if this says nothing
 apart = ["neos-885086"]             # reported, and left out of the mean
+infeasible = false                  # true: read only the models that no side found a solution of
 base = {solver = "baseline"}        # `candidate` where a side names no solver
 line = {ratio = 0.95, below = 1.0, flag = 1.25}   # optional: set it before the run if the result decides a landing
 [arm.cap.options]

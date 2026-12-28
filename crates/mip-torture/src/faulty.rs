@@ -13,7 +13,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 29] = [
+pub const MODES: [&str; 30] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -58,6 +58,8 @@ pub const MODES: [&str; 29] = [
     "memory-hog",
     // Always stops "at a limit" with nothing to show: never wrong, never useful.
     "dodge",
+    // Stops "at a limit" where the solver finds that there is no solution, and is honest elsewhere.
+    "no-proof",
     // Honest on models with fewer than 25 columns; on larger ones it stops at the
     // first feasible point and calls it optimal. A bug that only a real tree shows.
     "deep-only",
@@ -247,6 +249,7 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
                 std::thread::sleep(std::time::Duration::from_secs_f64(late * pace));
             }
             "dodge" => reply.fields = vec![field("status", "limit")],
+            "no-proof" if get(&reply.fields, "status") == Some("infeasible") => reply.fields = vec![field("status", "limit")],
             _ => {}
         }
         let optimal = get(&reply.fields, "status") == Some("optimal");

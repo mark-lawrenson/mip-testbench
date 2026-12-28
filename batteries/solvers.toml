@@ -406,6 +406,11 @@ command = ["{self}", "faulty", "dodge", "{toolchain}/shim/highs-shim"]
 [faulty-dodge.options]
 mip_heuristic_run_feasibility_jump = ["false"]
 
+[faulty-no-proof]
+command = ["{self}", "faulty", "no-proof", "{toolchain}/shim/highs-shim"]
+[faulty-no-proof.options]
+mip_heuristic_run_feasibility_jump = ["false"]
+
 [faulty-deep-only]
 command = ["{self}", "faulty", "deep-only", "{toolchain}/shim/highs-shim"]
 [faulty-deep-only.options]
