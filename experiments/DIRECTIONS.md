@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 17 | 1 | 11 | 49 | 82 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 1 | 11 | 51 | 81 |
-| [Presolve](#presolve) | 14 | 1 | 20 | 2 | 14 | 24 | 75 |
+| [Presolve](#presolve) | 13 | 1 | 20 | 2 | 14 | 25 | 75 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 1 | 0 | 8 | 1 | 4 | 2 | 16 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 54 | 1 | 122 | 14 | 103 | 321 | 615 |
+| All | 53 | 1 | 122 | 14 | 103 | 322 | 615 |
 
 ## Tree size
 
@@ -491,7 +491,7 @@ An entry looks like this:
 | [PRE-29](directions/presolve.md#pre-29--raise-knapsack-weights-to-what-the-capacity-can-really-use--parked) | Raise knapsack weights to what the capacity can really use | Parked | Opus 5.6 (toy gap study) |
 | [PRE-30](directions/presolve.md#pre-30--one-work-budget-for-probing-that-grows-with-what-it-finds--killed) | One work budget for probing that grows with what it finds | Killed | Opus 5.6 (presolve thread) |
 | [PRE-31](directions/presolve.md#pre-31--factor-repeated-row-parts-through-a-new-column--parked) | Factor repeated row parts through a new column | Parked | Opus 5.6 (presolve thread) |
-| [PRE-32](directions/presolve.md#pre-32--replace-x-by-y-when-y--1-makes-the-only-blocking-row-redundant--active) | Replace x by y when y = 1 makes the only blocking row redundant | Active | Opus 5.6 (essay-leads worker), from popso v0.7.0 |
+| [PRE-32](directions/presolve.md#pre-32--replace-x-by-y-when-y--1-makes-the-only-blocking-row-redundant--killed) | Replace x by y when y = 1 makes the only blocking row redundant | Killed | Opus 5.6 (essay-leads worker), from popso v0.7.0 |
 | [PRE-33](directions/presolve.md#pre-33--upstreams-knapsack-presolve--parked) | Upstream's knapsack presolve | Parked | Mark Turner (HiGHS #3807) and Franz Wesselmann (#3984), both merged upstream after 1.16.1; the coordinator (Opus 5.6) asked for the count |
 | [PRE-35](directions/presolve.md#pre-35--merge-interchangeable-columns-at-the-end-of-presolve--landed) | Merge interchangeable columns at the end of presolve | Landed | Opus 5.6 (catalog synthesis), from Van der Hulst's reduction by colour refinement (paper) |
 | [PRE-36](directions/presolve.md#pre-36--keep-the-larger-of-two-parallel-rows--parked) | Keep the larger of two parallel rows | Parked | Opus 5.6 (small-value and solve-error thread), from the trace of f2002042739 |
