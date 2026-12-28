@@ -547,6 +547,7 @@ An entry looks like this:
 | [PRE-76](directions/presolve.md#pre-76--a-bound-from-a-row-leaves-out-the-rows-known-error-for-a-continuous-column--active) | A bound from a row leaves out the row's known error for a continuous column | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing `two-col.mps`, a model of T-01a2a5a4-3e73 |
 | [PRE-77](directions/presolve.md#pre-77--presolve-weighs-a-rows-recorded-miss-against-the-cost--active) | Presolve weighs a row's recorded miss against the cost | Active | T-01a2a5a4-3e73, which found it in its review of PRE-76; Opus 5.6 (T-01a2a1b4-04ec) traced it |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
+| [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--active) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Active | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
 
 ## Conflict analysis
 
