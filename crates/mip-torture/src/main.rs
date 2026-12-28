@@ -95,7 +95,8 @@ struct Context {
     baseline: PathBuf,
     /// The build profile of each, from the `profile` file `toolchain/build.sh` writes
     /// beside a worker: `portable`, `v3` or `best-<id>`, with `-ccache` behind it for a build
-    /// with MT_CCACHE=1. A worker without one is portable.
+    /// with MT_CCACHE=1. A worker without one is portable. The second line of the file names
+    /// the compiler, and is left out here.
     profiles: [String; 2],
     /// Where `{corpus}` in a battery points: `$MT_CORPUS`. No worker can see it.
     corpus: PathBuf,
@@ -411,7 +412,8 @@ fn command(args: &[String]) -> Result<bool, String> {
     let sandbox = pool::Sandbox { enabled, read_only, memory_mb: 4096, sanitized: sanitize.then(|| candidate.clone()) };
     let profile = |worker: &Path| {
         let file = worker.parent().map(|dir| dir.join("profile"));
-        file.and_then(|file| std::fs::read_to_string(file).ok()).map_or("portable".to_string(), |text| text.trim().to_string())
+        file.and_then(|file| std::fs::read_to_string(file).ok())
+            .map_or("portable".to_string(), |text| text.lines().next().unwrap_or_default().trim().to_string())
     };
     let profiles = [profile(&candidate), profile(&baseline)];
     // A build from ccache is to edit and check. No figure and no stored point comes from one.

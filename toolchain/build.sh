@@ -55,16 +55,19 @@ OPENBLAS_VERSION=0.3.29
 OPENBLAS_SHA256=38240eee1b29e2bde47ebb5d61160207dc68668a54cac62c076bb5032013b1eb
 OPENBLAS=$ROOT/openblas-$OPENBLAS_VERSION-pthread
 
+# HiGHS's CMake takes clang++ wherever it is installed. All that is compiled here is compiled by GCC.
+export CC=gcc CXX=g++
+
 log() { printf '\n== %s\n' "$*" >&2; }
 
 # Build profiles of upstream, the baseline and the candidate. `portable` (the default) is
 # what inner-loop `speedup` times and is unchanged. `best` (MT_BUILD_PROFILE=best) builds
 # each of the three alike as the best it can be, for headline runs: `upstream`, `baseline`
 # and `candidate` under it share one flag set, one PGO training set and one compiler.
-# Each worker's directory holds a `profile` file, and `speedup` refuses two workers whose
-# profiles differ. The flags follow the propagation thread's variants (x86-64-v3, LTO,
-# PGO on corpus files only, no floating-point contraction); its final list replaces them
-# here, and any change makes another profile id.
+# Each worker's directory holds a `profile` file: the profile, and on a second line the compiler
+# that CMake found. `speedup` refuses two workers whose profiles differ. The flags follow the
+# propagation thread's variants (x86-64-v3, LTO, PGO on corpus files only, no floating-point
+# contraction); its final list replaces them here, and any change makes another profile id.
 #
 # `v3` (MT_BUILD_PROFILE=v3) is for gates: the instructions of `best` without LTO and PGO, so it
 # builds as fast as `portable`. HiGHS computes some sums and products differently there
@@ -571,7 +574,7 @@ candidate() {
         prefix=$ROOT/sanitize/$id
         # Instrument both languages and the shim. A diagnostic must end the worker.
         shim_flags=(-O1 -g1 -fno-omit-frame-pointer -fsanitize=address,undefined -fno-sanitize-recover=all -no-pie)
-        cmake_flags=(-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DBUILD_CXX_EXE=OFF
+        cmake_flags=(-DBUILD_CXX_EXE=OFF
             "-DCMAKE_C_FLAGS_RELEASE=${shim_flags[*]} -DNDEBUG" "-DCMAKE_CXX_FLAGS_RELEASE=${shim_flags[*]} -DNDEBUG")
     fi
     if [ "$CCACHE" = 1 ] && [[ $variable = MT_CANDIDATE || $variable = MT_BASELINE ]]; then
@@ -580,23 +583,26 @@ candidate() {
         cmake_flags+=(-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache)
         prefix+=-ccache profile+=-ccache
     fi
-    if [ "$PROFILE" = best ] && [ ! -e "$prefix/.built" ]; then
-        best_build "$tree" "$prefix"
-        touch "$prefix/.built"
-    elif [ "$variable" = MT_SANITIZED ] || [ ! -e "$prefix/.built" ]; then
-        log "building $variable from $tree"
-        cmake -S "$tree" -B "$prefix/build" -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix/install" \
-            -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DZLIB=OFF "${cmake_flags[@]}" >/dev/null
-        cmake --build "$prefix/build" -j "$JOBS" >&2
-        cmake --install "$prefix/build" >/dev/null
+    if [ "$variable" = MT_SANITIZED ] || [ ! -e "$prefix/.built" ]; then
+        if [ "$PROFILE" = best ]; then
+            best_build "$tree" "$prefix"
+        else
+            log "building $variable from $tree"
+            cmake -S "$tree" -B "$prefix/build" -G Ninja \
+                -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix/install" \
+                -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DZLIB=OFF "${cmake_flags[@]}" >/dev/null
+            cmake --build "$prefix/build" -j "$JOBS" >&2
+            cmake --install "$prefix/build" >/dev/null
+        fi
+        { echo "$profile"
+            sed -nE 's/^set\(CMAKE_CXX_COMPILER_(ID|VERSION) "(.*)"\)$/\2/p' "$prefix"/build/CMakeFiles/*/CMakeCXXCompiler.cmake | xargs
+        } >"$prefix/profile"
         touch "$prefix/.built"
     fi
     if [ ! -x "$prefix/highs-shim" ] || [ "$source" -nt "$prefix/highs-shim" ] || [ "$prefix/.built" -nt "$prefix/highs-shim" ]; then
         g++ "${shim_flags[@]}" -std=c++17 -Wall -Wextra "$source" -I"$prefix/install/include/highs" \
             -L"$prefix/install/lib" -lhighs "${libs[@]}" -lpthread -o "$prefix/highs-shim"
     fi
-    echo "$profile" >"$prefix/profile"
     echo "export $variable=$prefix/highs-shim"
 }
 

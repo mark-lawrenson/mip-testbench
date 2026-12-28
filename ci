@@ -270,6 +270,30 @@ EOF
         grep -q "${refused[0]} takes no build from ccache, and the baseline has profile portable-ccache" "$d/errors"
     done
     MT_CANDIDATE="$d/cached/highs-shim" expect 0 target/release/mip-torture run "$d/same.toml" --jobs 1
+
+    # The tree installs the HiGHS of the toolchain, and asks for clang first as HiGHS does. This clang fails.
+    step "a build uses GCC where clang is installed too, and its profile file says so"
+    mkdir "$d/clang" "$d/tree"
+    printf '#!/bin/sh\nexit 1\n' | tee "$d/clang/clang" >"$d/clang/clang++"
+    chmod +x "$d/clang/clang" "$d/clang/clang++"
+    cat >"$d/tree/CMakeLists.txt" <<EOF
+cmake_minimum_required(VERSION 3.15...3.27)
+include(Platform/Linux-Determine-C OPTIONAL)
+include(Platform/Linux-C OPTIONAL)
+set(CMAKE_C_COMPILER_NAMES clang gcc)
+include(Platform/Linux-Determine-CXX OPTIONAL)
+include(Platform/Linux-CXX OPTIONAL)
+set(CMAKE_CXX_COMPILER_NAMES clang++ g++)
+project(tree C CXX)
+install(DIRECTORY ${MT_TOOLCHAIN:-$HOME/.cache/mip-torture}/highs-release/ DESTINATION .)
+EOF
+    for profile in portable v3; do
+        PATH="$PWD/$d/clang:$PATH" MT_TOOLCHAIN="$PWD/$d/gcc" CANDIDATE_SRC="$d/tree" MT_BUILD_PROFILE=$profile expect 0 toolchain/build.sh candidate
+        worker=$(sed -n 's/^export MT_CANDIDATE=//p' "$d/report")
+        printf '%s\nGNU %s\n' "$profile" "$(g++ -dumpfullversion)" | diff - "$(dirname "$worker")/profile"
+    done
+    MT_CANDIDATE="$worker" expect 0 "${bench[@]}" --jobs 1 --sample 1
+    jq -e 'select(.event == "bench") | .profiles == {"candidate": "v3", "baseline": "portable"}' "$d/report"
     rm -rf "$d"
 )
 
