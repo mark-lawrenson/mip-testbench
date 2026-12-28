@@ -13,7 +13,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 28] = [
+pub const MODES: [&str; 29] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -29,6 +29,8 @@ pub const MODES: [&str; 28] = [
     // The same on about half of them, and which half follows from the text of the model:
     // a bug that a solver and a change of it share, as a fork shares upstream's.
     "known-bug",
+    // `false-infeasible`, but only at eight threads.
+    "false-infeasible-t8",
     // Reports a solve error on models with three or more columns.
     "error-status",
     // The same on about half of them, by the text of the model, as `known-bug` does.
@@ -250,7 +252,9 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
         let optimal = get(&reply.fields, "status") == Some("optimal");
         let objective = number(&reply.fields, "objective").filter(|_| optimal);
         let columns = get(&reply.fields, "x").map_or(0, |x| x.split(',').count());
+        let eight = get(&request.options, "threads") == Some("8");
         match (mode, objective) {
+            ("false-infeasible-t8", Some(_)) if columns >= 3 && eight => reply.fields = vec![field("status", "infeasible")],
             ("false-infeasible", Some(_)) if columns >= 3 => reply.fields = vec![field("status", "infeasible")],
             ("known-bug", Some(_)) if columns >= 3 && crate::bank::digest(text.bytes()).is_multiple_of(2) => {
                 reply.fields = vec![field("status", "infeasible")];

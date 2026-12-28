@@ -918,6 +918,31 @@ impl Engine {
         options
     }
 
+    /// What a battery replays an entry with: the options above, and then, if the solver
+    /// declares other thread counts than theirs, its first one. An entry keeps the threads it
+    /// was found with, so without the second run a battery at eight threads tests its bank at one.
+    /// `replay_options` drops every option if the solver doesn't declare one of them. The second
+    /// run keeps those that it declares, such as presolve.
+    pub fn replays(&self, solver: &str, recorded: &Fields) -> Vec<Fields> {
+        let stored = self.replay_options(solver, recorded);
+        let declared = self.solvers.iter().find(|(name, _, _)| name == solver).map(|(_, spec, _)| &spec.options);
+        let own = declared
+            .and_then(|options| options.get("threads"))
+            .filter(|counts| !counts.iter().any(|count| get(&stored, "threads") == Some(count.as_str())))
+            .and_then(|counts| counts.first());
+        let second = own.map(|own| {
+            let mut options: Fields = stored.iter().filter(|(key, _)| key != "threads").cloned().collect();
+            for (key, value) in recorded {
+                if key != "threads" && get(&options, key).is_none() && declared.is_some_and(|options| options.contains_key(key)) {
+                    options.push(field(key, value));
+                }
+            }
+            options.push(field("threads", own));
+            options
+        });
+        std::iter::once(stored).chain(second).collect()
+    }
+
     /// Starts every solver process again and has each solve `WARM`, untimed. What a
     /// process is dealt at its start it keeps for as long as it lives, and its first
     /// answer waits for it to start: see "Fresh processes" in `bench.rs`.
@@ -2169,6 +2194,32 @@ mod tests {
             let engine = Engine::new(battery, &specs, &sandbox).unwrap();
             let options = engine.replay_options(solver, &recorded(from));
             assert_eq!(get(&options, "simplex_iteration_limit").is_some(), kept, "{from} replayed on {solver}");
+        }
+    }
+
+    #[test]
+    fn a_battery_replays_an_entry_at_its_own_thread_count_too() {
+        let specs = toml::from_str(include_str!("../../../batteries/solvers.toml")).unwrap();
+        let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };
+        // `candidate-t8` doesn't declare the feasibility jump, so the stored run loses its options.
+        let jump = field("mip_heuristic_run_feasibility_jump", "false");
+        for (solver, threads, jump, expected) in [
+            ("candidate-t8", Some("1"), None, vec![(Some("1"), Some("off")), (Some("8"), Some("off"))]),
+            ("candidate-t8", Some("1"), Some(&jump), vec![(None, None), (Some("8"), Some("off"))]),
+            ("candidate-t8", None, None, vec![(None, Some("off")), (Some("8"), Some("off"))]),
+            ("candidate-t8", Some("8"), None, vec![(Some("8"), Some("off"))]),
+            ("candidate-fast", Some("8"), None, vec![(Some("8"), Some("off")), (Some("1"), Some("off"))]),
+            ("candidate-fast", Some("2"), None, vec![(Some("2"), Some("off"))]),
+        ] {
+            let battery = toml::from_str(&format!("solvers = ['{solver}']")).unwrap();
+            let engine = Engine::new(battery, &specs, &sandbox).unwrap();
+            let mut recorded = vec![field("presolve", "off"), field("time_limit", "5")];
+            recorded.extend(threads.map(|threads| field("threads", threads)));
+            recorded.extend(jump.cloned());
+            let replays = engine.replays(solver, &recorded);
+            let got: Vec<_> = replays.iter().map(|options| (get(options, "threads"), get(options, "presolve"))).collect();
+            assert_eq!(got, expected, "{solver} at {threads:?}");
+            assert!(replays.iter().all(|options| get(options, "time_limit") == Some("5")));
         }
     }
 

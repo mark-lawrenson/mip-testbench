@@ -472,6 +472,21 @@ expect = "crash.signal"
 solvers = ["faulty-crash-threads"]
 families = ["planted-optimum"]
 
+# A battery replays an entry at its own thread count too. This one was stored at one thread, with
+# an option that neither solver here declares, and the faulty solver is wrong only at eight.
+[[trial]]
+name = "replay-at-own-threads"
+expect = "wrong.false-infeasible"
+replay = "bank/wrong-false-optimal-e6614dbb"
+[trial.battery]
+solvers = ["faulty-false-infeasible-t8"]
+
+[[trial]]
+name = "replay-at-own-threads-control"
+replay = "bank/wrong-false-optimal-e6614dbb"
+[trial.battery]
+solvers = ["highs-t8"]
+
 # With the generators' own names the memoriser recognises every model and behaves...
 [[trial]]
 name = "memorize-fixed-names"

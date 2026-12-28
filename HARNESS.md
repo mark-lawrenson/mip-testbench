@@ -79,6 +79,13 @@ number next to the failures.
 or a corpus of which the time ran out before every file was taken. `replayed` counts the
 stored failures it ran first, and a bank that holds none is named on stderr.
 
+Each stored failure runs with the options it was stored with. If the battery's solver declares
+other thread counts than that, a second run follows at its first one, so `light-t8` replays the
+bank at eight threads. A solver that doesn't declare one of the stored options loses all of them
+in the first run but the limits and gaps. The second keeps those it declares, such as `presolve`.
+The `options` of each `replay` line say what ran. `judge` with these options repeats a failure
+of the second run, and `replay` repeats the first.
+
 ### One model from anywhere (`judge`)
 
 `judge` gives a model to one solver and its answer to everything a gate has: the exact audit,

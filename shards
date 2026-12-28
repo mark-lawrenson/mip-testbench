@@ -106,11 +106,12 @@ def collect(plan, results):
         *events, summary = map(json.loads, log.read_text().splitlines())
         expected = dict(event='summary', battery=plan['battery'], seed=plan['seed'], shard=k, sandboxed=True)
         check(expected.items() <= summary.items(), f'{out}: mismatched summary')
-        replays = []
+        # An entry can run twice, at the stored thread count and at the battery's own.
+        replays = set()
         failures = 0
         for event in events:
             if event['event'] == 'replay':
-                replays.append((event['id'], event['solver'], event.get('upstream', False)))
+                replays.add((event['id'], event['solver'], event.get('upstream', False)))
                 failures += event['fails']
             elif event['event'] == 'failure':
                 failures += 1

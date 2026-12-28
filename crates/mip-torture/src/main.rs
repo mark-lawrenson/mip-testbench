@@ -585,6 +585,11 @@ fn corpus(engine: &Engine) -> Value {
     json!({"files": files, "proven": proven, "refused": refused})
 }
 
+/// Options as the lines of a run show them.
+fn shown(options: &protocol::Fields) -> Value {
+    options.iter().map(|(key, value)| (key.clone(), json!(value))).collect::<serde_json::Map<_, _>>().into()
+}
+
 fn run(context: &Context, name: &str) -> Result<bool, String> {
     let battery = context.battery(name)?;
     let seconds = context.number("seconds")?.unwrap_or(battery.seconds);
@@ -628,24 +633,25 @@ fn run(context: &Context, name: &str) -> Result<bool, String> {
         let fixed = skips.as_ref().and_then(|skips| skips.fixed(&entry.id)).filter(|_| known);
         let skippable = battery.regressions || known && (control || fixed.is_none());
         for solver in engine.solver_names() {
-            let options = engine.replay_options(&solver, &entry.failure.options);
-            let found = engine.check_open(&entry.failure.text, &solver, &options, &entry.failure.certificates, skippable)?;
-            let all: Vec<&str> = found.iter().map(|(finding, _)| finding.kind).collect();
-            let skipped: Vec<&str> = found.iter().filter(|(_, skipped)| *skipped).map(|(finding, _)| finding.kind).collect();
-            let fails = found.iter().any(|(finding, skipped)| battery.fails(finding.kind) && !skipped) && !entry.quarantined;
-            failures += u64::from(fails);
-            let mut line = json!({"event": "replay", "id": entry.id, "solver": solver, "kinds": all,
-                                  "quarantined": entry.quarantined, "fails": fails});
-            if known {
-                line["upstream"] = json!(true);
-                line["skipped"] = json!(skipped);
-                // Whether the solver still does what the entry was stored for.
-                line["reproduced"] = json!(all.contains(&entry.failure.kind.as_str()));
-                line["fixed"] = json!(fixed);
-            }
-            println!("{line}");
-            if engine.exhausted() {
-                break 'replays;
+            for options in engine.replays(&solver, &entry.failure.options) {
+                let found = engine.check_open(&entry.failure.text, &solver, &options, &entry.failure.certificates, skippable)?;
+                let all: Vec<&str> = found.iter().map(|(finding, _)| finding.kind).collect();
+                let skipped: Vec<&str> = found.iter().filter(|(_, skipped)| *skipped).map(|(finding, _)| finding.kind).collect();
+                let fails = found.iter().any(|(finding, skipped)| battery.fails(finding.kind) && !skipped) && !entry.quarantined;
+                failures += u64::from(fails);
+                let mut line = json!({"event": "replay", "id": entry.id, "solver": solver, "options": shown(&options), "kinds": all,
+                                      "quarantined": entry.quarantined, "fails": fails});
+                if known {
+                    line["upstream"] = json!(true);
+                    line["skipped"] = json!(skipped);
+                    // Whether the solver still does what the entry was stored for.
+                    line["reproduced"] = json!(all.contains(&entry.failure.kind.as_str()));
+                    line["fixed"] = json!(fixed);
+                }
+                println!("{line}");
+                if engine.exhausted() {
+                    break 'replays;
+                }
             }
         }
     }
@@ -1558,6 +1564,8 @@ struct Trial {
     looser: Option<Vec<String>>,
     /// The harness must refuse the battery, with an error that says this, and run nothing.
     refused: Option<String>,
+    /// Replay this entry of the bank as a run of the battery does, in place of drawing cases.
+    replay: Option<PathBuf>,
     battery: Battery,
 }
 
@@ -1602,6 +1610,17 @@ fn selftest(context: &Context) -> Result<bool, String> {
         let mut failure: Option<Failure> = None;
         let mut timed = None;
         let mut timings = Vec::new();
+        if let Some(dir) = &trial.replay {
+            trial.rounds = 0;
+            let entry = bank::load(dir)?.failure;
+            for solver in engine.solver_names() {
+                for options in engine.replays(&solver, &entry.options) {
+                    let found = engine.check(&entry.text, &solver, &options, &entry.certificates)?;
+                    let failed = found.iter().map(|finding| finding.kind).find(|kind| trial.battery.fails(kind));
+                    timed = timed.or(failed.map(String::from));
+                }
+            }
+        }
         for round in 0..trial.rounds {
             if trial.bench {
                 let measured = engine.measure(mix(0x5e1f_7e57, [1, 0, round]), trial.battery.cases_per_round, None)?;
