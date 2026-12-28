@@ -1,0 +1,24 @@
+# Columns that are multiples of each other, over ranges of up to 1e12, for every change to how
+# presolve merges columns or postsolve splits them again.
+#
+#   MT_CANDIDATE=<worker of the solver under test> mip-torture run merged
+#
+# See `merged_columns` in family.rs. HiGHS 1.16.1 looks for the split by trying one integer after
+# the other and doesn't read the clock, and so did the fork until da14cd0fb: a solve never ended.
+#
+# Nothing is skipped: upstream hangs here and calls feasible models infeasible. A missing answer is
+# only recorded: half the answers it would be held against are a false "infeasible" of upstream, and
+# with gaps of zero, a point and a bound of 1e13 that differ in the last digit keep a solver at work.
+solvers = ["candidate-fast"]
+baseline = "highs-fast"
+families = ["merged-columns"]
+bank = "bank/merged"
+runs = [1, 2]
+seconds = 120
+time_limit = 2
+cases_per_round = 300
+search = 0
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"

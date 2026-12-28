@@ -295,6 +295,26 @@ search = 0
 [trial.battery.policy]
 "numerical.*" = "record"
 
+# HiGHS 1.16.1 itself never ends on some of these, so the fault that is caught here is a real one.
+# After a change of the pinned release that repairs it, this trial needs another solver.
+[[trial]]
+name = "merged-columns"
+expect = "hang.deadline"
+[trial.battery]
+solvers = ["faulty-none"]
+families = ["merged-columns"]
+runs = [1, 1]
+time_limit = 0.5
+search = 0
+shrink_seconds = 0
+[trial.battery.policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"
+"crash.*" = "record"
+"limit.*" = "record"
+"wrong.*" = "record"
+"disagree.*" = "record"
+
 # None of them is held against HiGHS next to itself, and the family it gets right is clean.
 [[trial]]
 name = "control-regressions"

@@ -34,6 +34,7 @@ target/release/mip-torture run light     # 2 min, generated models
 target/release/mip-torture run wide      # 2 min, a few hundred columns
 target/release/mip-torture run extremes  # 2 min, numbers far apart: portable and v3
 target/release/mip-torture run strays    # 2 min, entries of 1e-17 to 1e-11 that a file should not have
+target/release/mip-torture run merged    # 2 min, wide columns that presolve merges and postsolve splits
 target/release/mip-torture run regressions # 2 min, background/post-freeze: portable and v3
 target/release/mip-torture run cycles    # 2 min, up to 1,200 binaries
 target/release/mip-torture run gate      # 30 min, full reference gate
@@ -187,6 +188,27 @@ infeasible, whatever a solver says of them.
 a worse value on about one case in 4,000 and gave no answer on one in 500 that 1.16.1 solves. 1.16.1 with
 `small_matrix_value = 1e-12` is wrong on one case in 16, and is the faulty solver of the self-test.
 `scale-rows` is left out, because it can lift an entry above 1e-9.
+
+### Merged columns (`run merged`)
+
+Presolve merges two columns that are multiples of each other, and postsolve splits the value again.
+With an integer column in the pair, 1.16.1 may look for the split by trying one integer after the
+other. Over a range of 1e10 that takes longer than any limit, above 9e15 adding one can change nothing,
+and the loop doesn't read the clock. The fork had the loop until `da14cd0fb`.
+
+`merged-columns` draws groups of two or three such columns, integer and continuous, with ranges of a few
+units beside ranges of 1e7 to 1e12. Presolve merges them only if their costs are the same multiple of each
+other. The family therefore plants every column of a group with a reduced cost of zero, which proves the
+point optimal wherever in its range the column is.
+
+Nothing is skipped. `t51` (`9c1d78ae6`) hung at each of three seeds, after 35, 283 and 682 cases.
+1.16.1 hangs too, and calls 1 feasible model in 100 infeasible. `t53a` (`ed9be6525`) had no failure in
+15,135 cases on a portable and an x86-64-v3 build.
+
+A missing answer is only recorded. `t53a` has one on about 1 case in 130. Of 14 of them looked at, 7 have a
+point and a bound that differ in the last digits of a double, which a gap of zero never accepts. The other 7
+end without a finite bound or without a point, and are answers the fork loses. In 7 of the 14 what
+1.16.1 says instead is a false "infeasible".
 
 ### Optima lost inside the tolerance (`lost.optimum`)
 

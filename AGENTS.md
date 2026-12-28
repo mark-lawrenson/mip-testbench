@@ -110,6 +110,7 @@ target/release/mip-torture run light      # every change: 2 minutes, no referenc
 target/release/mip-torture run wide       # every change: 2 minutes, instances of a few hundred columns
 target/release/mip-torture run edge       # presolve, LP kernel or node LPs changed: does it still work to 1e-6?
 target/release/mip-torture run extremes   # every change: 2 minutes, numbers far apart; nothing is skipped
+target/release/mip-torture run merged     # presolve or postsolve changed: 2 minutes, wide columns that are multiples of each other; nothing is skipped
 target/release/mip-torture run strays     # every change: 2 minutes, matrix entries of 1e-17 to 1e-11; nothing is skipped
 target/release/mip-torture run regressions # background/post-freeze: 2 minutes, wrong where upstream is right?
                                           # portable and v3 builds (see "Two builds" in HARNESS.md);

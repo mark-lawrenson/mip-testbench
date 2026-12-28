@@ -105,9 +105,10 @@ pub const LP_FAMILIES: [(&str, Family); 4] = [
 /// `multi-knapsack` branches, and is for the tree batteries: the others keep their mix.
 /// `kinds-in-bins` has classes of like columns, which those transforms take apart too.
 /// `wide-range`, `widest-range`, `near-multiple`, `tiny-term`, `probed-link`, `long-chain` and
-/// `product-chain` are for `extremes`, and `stray-entries` is for `strays`: upstream fails on some of their cases too, and a battery with `regressions` holds a
+/// `product-chain` are for `extremes`, `stray-entries` is for `strays` and `merged-columns` for `merged`:
+/// upstream fails on some of their cases too, and a battery with `regressions` holds a
 /// fork to the rest.
-pub const NAMED_FAMILIES: [(&str, Family); 17] = [
+pub const NAMED_FAMILIES: [(&str, Family); 18] = [
     ("fine-scales", fine_scales),
     ("tolerance-edge", tolerance_edge),
     ("close-costs", close_costs),
@@ -125,6 +126,7 @@ pub const NAMED_FAMILIES: [(&str, Family); 17] = [
     ("long-chain", long_chain),
     ("product-chain", product_chain),
     ("stray-entries", stray_entries),
+    ("merged-columns", merged_columns),
 ];
 
 fn fin(value: Q) -> Ext {
@@ -2167,6 +2169,59 @@ fn scatter(coefs: &mut Vec<(usize, Q)>, col: usize, coef: Q) -> bool {
     place.is_err()
 }
 
+/// A planted optimum with groups of columns that are multiples of each other, which presolve merges
+/// into one. A group mixes integer and continuous columns, and ranges of a few units with ranges of
+/// 1e7 to 1e11, so that postsolve has to find which of very many integers leaves the other column
+/// in its bounds. HiGHS 1.16.1 tries one after the other and doesn't read the clock.
+///
+/// Presolve merges columns only if their costs are the same multiple of each other. A column of a
+/// group therefore gets no reduced cost, wherever its value is: its limits are stated as infinite.
+fn merged_columns(draw: &Draw) -> Result<Case, String> {
+    let ordinary = draw.count(0, 3);
+    let mut planted = small_columns(draw, ordinary);
+    let height = draw.count(1, 4);
+    let mut coefs: Vec<Vec<(usize, Q)>> = (0..height).map(|_| coefficients(draw, ordinary)).collect();
+    for _ in 0..draw.count(1, 4) {
+        let mut base: Vec<i64> = (0..height).map(|_| draw.pick(&[0, 1, 2, 3, 5, 7]) * draw.pick(&[1, -1])).collect();
+        base[draw.int(0, height as i64 - 1) as usize] = draw.int(1, 7);
+        for copy in 0..draw.pick(&[2, 2, 3]) {
+            let scale = match copy {
+                0 => q(1),
+                _ => {
+                    let (digits, power) =
+                        draw.pick(&[(1, 0), (2, 0), (3, 0), (7, 0), (5, -1), (15, -1), (1, -1), (1, -2), (1, 3)]);
+                    decimal(digits, power) * q(draw.pick(&[1, -1]))
+                }
+            };
+            let integer = draw.flag();
+            // Eighths for a continuous column, which every double holds.
+            let part = |value: Q| if integer { value } else { value + ratio(draw.int(0, 7), 8) };
+            let wide = |low: i64, high: i64| match draw.flag() {
+                true => decimal(draw.int(1, 9), draw.int(7, 11) as i32),
+                false => q(draw.int(low, high)),
+            };
+            let low = part(-wide(0, 6));
+            let high = &low + part(wide(1, 9));
+            let inside = part((&low + (&high - &low) * ratio(draw.int(0, 8), 9)).floor()).max(low.clone());
+            let value = draw.pick(&[low.clone(), high.clone(), inside.min(high.clone())]);
+            let col = planted.cols.len();
+            planted.add(high, integer, value);
+            planted.cols[col].lower = fin(low);
+            planted.limits[col] = (Ext::NegInf, Ext::PosInf);
+            for (coefs, coef) in coefs.iter_mut().zip(&base).filter(|(_, coef)| **coef != 0) {
+                coefs.push((col, q(*coef) * &scale));
+            }
+        }
+    }
+    let mut rows = Vec::new();
+    for coefs in coefs {
+        let value = activity(&coefs, &planted.x);
+        let (lower, upper) = if draw.flag() { (fin(value.clone()), fin(value)) } else { sides(draw, &value) };
+        rows.push(row(rows.len(), lower, upper, coefs));
+    }
+    priced(draw, "merged-columns", planted, rows, || q(1))
+}
+
 /// A chain of three or four equations through which a continuous column is up to 1e11 times an integer
 /// one, beside terms of 1e6 to 1e9 in one equation, and a row that is a multiple of that equation but for
 /// a residue. Presolve works the chain into the equation, so the coefficient that arrives there is a
@@ -2387,7 +2442,7 @@ mod tests {
         let (lower, upper) = (&case.facts.lower, &case.facts.upper);
         match case.family.as_str() {
             "planted-optimum" | "blocks" | "odd-cycles" | "cumulative" | "fine-scales" | "wide-range" | "widest-range"
-            | "near-multiple" | "tiny-term" | "stray-entries" => {
+            | "near-multiple" | "tiny-term" | "stray-entries" | "merged-columns" => {
                 assert!(lower == upper && lower.finite().is_some())
             }
             "farkas-infeasible" | "cycle-cutoff" => assert_eq!(lower, &Ext::PosInf),
