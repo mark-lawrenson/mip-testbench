@@ -1,0 +1,65 @@
+{"file": "uccase10", "ends": "no", "status": "Time limit reached", "seconds": 60.25, "wall": 62.0, "code": 1, "load": 5.2}
+{"file": "uccase7", "ends": "no", "status": "Time limit reached", "seconds": 60.14, "wall": 60.8, "code": 1, "load": 2.9}
+{"file": "ofi", "ends": "no", "status": "Time limit reached", "seconds": 60.16, "wall": 64.2, "code": 1, "load": 2.5}
+{"file": "ofi2", "ends": "no", "status": "Time limit reached", "seconds": 60.99, "wall": 65.0, "code": 1, "load": 3.3}
+{"file": "minutedispatchstrategy", "ends": "no", "status": "Time limit reached", "seconds": 60.07, "wall": 60.6, "code": 1, "load": 3.5}
+{"file": "hgms62", "ends": "no", "status": "Time limit reached", "seconds": 60.67, "wall": 65.0, "code": 1, "load": 1.9}
+{"file": "hgms30", "ends": "no", "status": "Time limit reached", "seconds": 60.32, "wall": 62.4, "code": 1, "load": 2.1}
+{"file": "sing11", "ends": "no", "status": "Time limit reached", "seconds": 60.26, "wall": 61.4, "code": 1, "load": 1.7}
+{"file": "scpj4scip", "ends": "no", "status": "Time limit reached", "seconds": 60.03, "wall": 61.5, "code": 1, "load": 2.0}
+{"file": "bts4-cta", "ends": "no", "status": "Time limit reached", "seconds": 60.22, "wall": 61.0, "code": 1, "load": 1.7}
+{"file": "neos-555001", "ends": "yes", "status": "Optimal", "seconds": 0.57, "wall": 0.6, "code": 0, "load": 1.6}
+{"file": "lectsched-3", "ends": "yes", "status": "Optimal", "seconds": 32.14, "wall": 32.7, "code": 0, "load": 1.6}
+{"file": "neos-807639", "ends": "yes", "status": "Optimal", "seconds": 2.38, "wall": 2.4, "code": 0, "load": 2.1}
+{"file": "gfd-schedulen55f2d50m30k3i", "ends": "error", "status": null, "seconds": null, "wall": 0.6, "code": 255, "load": 2.5}
+{"file": "elitserienhandball3i", "ends": "error", "status": null, "seconds": null, "wall": 0.2, "code": 255, "load": 2.5}
+{"file": "fhnw-sq3", "ends": "no", "status": "Time limit reached", "seconds": 60.01, "wall": 60.2, "code": 1, "load": 2.4}
+{"file": "neos-4335793-snake", "ends": "no", "status": "Time limit reached", "seconds": 60.01, "wall": 60.3, "code": 1, "load": 4.7}
+{"file": "neos-4797081-pakoka", "ends": "no", "status": "Time limit reached", "seconds": 60.0, "wall": 60.5, "code": 1, "load": 2.8}
+{"file": "swath2", "ends": "yes", "status": "Optimal", "seconds": 21.51, "wall": 21.7, "code": 0, "load": 1.9}
+{"file": "stockholm", "ends": "no", "status": "Time limit reached", "seconds": 60.04, "wall": 60.4, "code": 1, "load": 2.9}
+{"file": "rmatr200-p20", "ends": "no", "status": "Time limit reached", "seconds": 60.19, "wall": 60.6, "code": 1, "load": 2.1}
+{"file": "neos-4760493-puerua", "ends": "no", "status": "Time limit reached", "seconds": 60.07, "wall": 61.0, "code": 1, "load": 4.7}
+{"file": "neos-3116779-oban", "ends": "yes", "status": "Optimal", "seconds": 0.02, "wall": 0.1, "code": 0, "load": 4.6}
+{"file": "umts", "ends": "no", "status": "Time limit reached", "seconds": 60.01, "wall": 60.2, "code": 1, "load": 4.6}
+{"file": "neos-5079731-flyers", "ends": "no", "status": "Time limit reached", "seconds": 60.19, "wall": 61.5, "code": 1, "load": 5.9}
+{"file": "map14860-20", "ends": "yes", "status": "Optimal", "seconds": 59.38, "wall": 61.0, "code": 0, "load": 4.3}
+{"file": "fhnw-binpack4-77", "ends": "no", "status": "Time limit reached", "seconds": 60.02, "wall": 60.2, "code": 1, "load": 4.5}
+{"file": "biella1", "ends": "no", "status": "Time limit reached", "seconds": 60.04, "wall": 60.3, "code": 1, "load": 4.0}
+{"file": "neos-3611689-kaihu", "ends": "yes", "status": "Optimal", "seconds": 0.37, "wall": 0.4, "code": 0, "load": 5.5}
+{"file": "pigeon-08", "ends": "yes", "status": "Optimal", "seconds": 0.28, "wall": 0.3, "code": 0, "load": 5.5}
+{"file": "piperout-d20", "ends": "yes", "status": "Optimal", "seconds": 5.63, "wall": 6.0, "code": 0, "load": 5.1}
+{"file": "neos-935769", "ends": "no", "status": "Time limit reached", "seconds": 60.03, "wall": 60.2, "code": 1, "load": 4.8}
+{"file": "f2gap40400", "ends": "yes", "status": "Optimal", "seconds": 0.02, "wall": 0.0, "code": 0, "load": 3.3}
+{"file": "neos-799711", "ends": "no", "status": "Time limit reached", "seconds": 60.17, "wall": 60.7, "code": 1, "load": 3.1}
+{"file": "gr4x6", "ends": "yes", "status": "Optimal", "seconds": 0.03, "wall": 0.1, "code": 0, "load": 5.0}
+{"file": "n13-3", "ends": "yes", "status": "Optimal", "seconds": 1.59, "wall": 1.7, "code": 0, "load": 5.0}
+{"file": "neos-826650", "ends": "no", "status": "Time limit reached", "seconds": 60.01, "wall": 60.1, "code": 1, "load": 5.0}
+{"file": "supportcase20", "ends": "no", "status": "Time limit reached", "seconds": 60.06, "wall": 60.3, "code": 1, "load": 5.8}
+{"file": "app3", "ends": "yes", "status": "Optimal", "seconds": 1.43, "wall": 1.5, "code": 0, "load": 6.7}
+{"file": "acc-tight2", "ends": "yes", "status": "Optimal", "seconds": 0.12, "wall": 0.2, "code": 0, "load": 6.8}
+{"file": "iis-hc-cov", "ends": "no", "status": "Time limit reached", "seconds": 60.05, "wall": 60.4, "code": 1, "load": 6.8}
+{"file": "neos-1603965", "ends": "no", "status": "Time limit reached", "seconds": 62.06, "wall": 62.5, "code": 1, "load": 6.4}
+{"file": "neos-2294525-abba", "ends": "no", "status": "Time limit reached", "seconds": 60.46, "wall": 60.8, "code": 1, "load": 5.7}
+{"file": "neos-1442119", "ends": "no", "status": "Time limit reached", "seconds": 60.0, "wall": 60.1, "code": 1, "load": 5.0}
+{"file": "fjspeasy01i", "ends": "error", "status": null, "seconds": null, "wall": 0.1, "code": 255, "load": 6.3}
+{"file": "milo-v12-6-r1-58-1", "ends": "no", "status": "Time limit reached", "seconds": 60.03, "wall": 60.3, "code": 1, "load": 6.3}
+{"file": "map18", "ends": "no", "status": "Time limit reached", "seconds": 60.15, "wall": 61.8, "code": 1, "load": 5.5}
+{"file": "amaze22012-07-04i", "ends": "error", "status": null, "seconds": null, "wall": 0.1, "code": 255, "load": 6.3}
+{"file": "neos-5044663-wairoa", "ends": "error", "status": null, "seconds": null, "wall": 0.5, "code": 255, "load": 5.8}
+{"file": "oocsp-racks030e6cci", "ends": "error", "status": null, "seconds": null, "wall": 0.5, "code": 255, "load": 5.8}
+{"file": "shipschedule6shipsmixi", "ends": "error", "status": null, "seconds": null, "wall": 0.2, "code": 255, "load": 5.3}
+{"file": "mrcpspj30-17-10i", "ends": "error", "status": null, "seconds": null, "wall": 0.2, "code": 255, "load": 5.3}
+{"file": "elitserienhandball14i", "ends": "error", "status": null, "seconds": null, "wall": 0.2, "code": 255, "load": 5.3}
+{"file": "bley_xs1", "ends": "error", "status": null, "seconds": null, "wall": 0.1, "code": 255, "load": 4.9}
+{"file": "l2p1i", "ends": "error", "status": null, "seconds": null, "wall": 1.6, "code": 255, "load": 4.9}
+{"file": "mrcpspj30-15-5i", "ends": "error", "status": null, "seconds": null, "wall": 0.1, "code": 255, "load": 4.6}
+{"file": "mario-t-hard5i", "ends": "error", "status": null, "seconds": null, "wall": 0.6, "code": 255, "load": 4.6}
+{"file": "elitserienhandball11i", "ends": "error", "status": null, "seconds": null, "wall": 0.2, "code": 255, "load": 4.2}
+{"file": "mspsphard01i", "ends": "error", "status": null, "seconds": null, "wall": 0.2, "code": 255, "load": 4.2}
+{"file": "bley_xs1noM", "ends": "error", "status": null, "seconds": null, "wall": 0.1, "code": 255, "load": 4.2}
+{"file": "mrcpspj30-53-3i", "ends": "error", "status": null, "seconds": null, "wall": 0.1, "code": 255, "load": 3.9}
+{"file": "elitserienhandball13i", "ends": "error", "status": null, "seconds": null, "wall": 0.2, "code": 255, "load": 3.9}
+{"file": "amaze22012-03-15i", "ends": "error", "status": null, "seconds": null, "wall": 0.3, "code": 255, "load": 3.9}
+{"file": "cvrpa-n64k9vrpi", "ends": "error", "status": null, "seconds": null, "wall": 1.3, "code": 255, "load": 3.7}
+{"file": "rvb-sub", "ends": "error", "status": null, "seconds": null, "wall": 0.0, "code": 255, "load": 3.4}
