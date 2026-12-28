@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 4 | 0 | 12 | 3 | 6 | 59 | 84 |
+| [Tree size](#tree-size) | 5 | 0 | 12 | 3 | 6 | 59 | 85 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
 | [LP kernel](#lp-kernel) | 12 | 0 | 18 | 3 | 18 | 62 | 113 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 43 | 1 | 114 | 15 | 99 | 319 | 591 |
+| All | 44 | 1 | 114 | 15 | 99 | 319 | 592 |
 
 ## Tree size
 
@@ -157,6 +157,7 @@ An entry looks like this:
 | [TREE-86](directions/tree-size.md#tree-86--solve-an-expensive-subtree-as-a-model-of-its-own--parked) | Solve an expensive subtree as a model of its own | Parked | Opus 5.6 (adaptive-search thread), for files that time out in the tree |
 | [TREE-87](directions/tree-size.md#tree-87--branch-by-the-size-of-the-subtrees-a-column-has-led-to--parked) | Branch by the size of the subtrees a column has led to | Parked | Opus 5.6 (adaptive-search thread), from the node logs of T-01a2a528 |
 | [TREE-88](directions/tree-size.md#tree-88--race-a-few-policies-from-one-state-of-a-stalled-tree-and-keep-the-leader--parked) | Race a few policies from one state of a stalled tree and keep the leader | Parked | Opus 5.6 (adaptive-search thread), from its fork table of stalled trees and the runs of TREE-86 |
+| [TREE-89](directions/tree-size.md#tree-89--at-a-gap-of-zero-stop-where-the-bound-cant-get-closer--active) | At a gap of zero, stop where the bound can't get closer | Active | Opus 5.6 (T-01a2ad30), from lost answers of `run merged` |
 
 ## Parallel search
 

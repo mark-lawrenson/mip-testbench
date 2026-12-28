@@ -940,3 +940,19 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked. The second reading that the pass had earned, the same line on stalled files outside the table, was not run, because the line doesn't show a gain at equal cost. No policy was written. Some files do gain for good: neos-3665875-lesum with "infer", neos-5182409-nasivi, supportcase20 and ta1-UUM with a restart. A race of 30 s doesn't tell them from those whose lead melts, such as maxgasflow, sct31 and neos-3592146-hawea.
 - **Reopen if:** Something seen in the race tells a lasting lead from a head start, or a race costs a third of this one and keeps its choices. The line has to charge every copy, let today's tree restart as it does, and read what is closed after the race. Give the copies of a file the same kind of core.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ab25-e7f3-727c-ac72-047f6c1739c9), probe `5b495fb7d` on n47 `6e9ea9c64` (not pushed), b2 `~/handout/ab25-race/`: `RULE-race.md` sha256 `f43bd74a…`, `ADDENDUM-race.md` `a2ec2ead…`, runs `race-runs.tgz` `dd91a614…`, `check.py` and `charge.py`; PAR-35, PAR-78, TREE-05, TREE-07, TREE-84, TREE-85, TREE-86, CUT-07
+
+### TREE-89 · At a gap of zero, stop where the bound can't get closer · Active
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2ad30), from lost answers of `run merged`
+- **Cross-examined by:** nobody yet
+- **Mechanism:** With a gap of zero, a node stays open unless its bound is within 1e-6 of the best solution. From an objective of about 1e9 on that is less than what each LP proof pays for its own rounding, which is 1e-15 of the objective. So no proof can close the node, and the search goes on until the time limit, although the log shows a gap of 0%. The step by which a new solution has to be better is now at least 2e-15 of the objective. The final status already counts a gap of 1e-6 of the objective as closed. Also called: gap of a few doubles, `computeNewUpperLimit`, `leastGain`.
+- **Evidence:** On `ed9be6525` with gaps of zero, `0e6035cc`, `130733b0`, `060ec783`, `346e5be0` and `c6569142` hold the right solution at once and stop at the time limit. Bound and solution are 1 to 6 doubles apart. On `346e5be0`, `824747af` and `c6569142` that is 1.1e-15 to 1.2e-15 of the objective. `0e6035cc` takes 3,553 nodes in 2 s. At default gaps all five that were tried end at once.
+- **Decision:** Lines, set on 28 December 2026 before the repair was written:
+  1. Those of the six models whose doubles have an optimum in exact arithmetic end "Optimal" at ten seeds, within 1e-14 of the exact optimum of the text, relatively.
+  2. On all stored models no right answer turns wrong or missing.
+  3. No file of the 69 has an objective of 5e8 or more at zero gaps without being listed, and all others keep their nodes and LP iterations at 1 and 8 threads.
+  4. `light`, `wide`, `edge`, `extremes`, `strays` and `merged` have no failure that the parent doesn't share.
+  5. The unit cases that pass on the parent pass, and a new one fails without the repair.
+- **Reopen if:** Not decided yet.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), LP-103, LP-115
