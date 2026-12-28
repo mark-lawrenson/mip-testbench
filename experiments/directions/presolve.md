@@ -754,7 +754,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A clique or implication cuts off a point that misses a dropped row by no more than the tolerance.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-64
 
-### PRE-67 · Keep a cancelled coefficient if its column has no bound · Active
+### PRE-67 · Keep a cancelled coefficient if its column has no bound · Parked
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2ad30), from wrong answers of `ed9be6525` on T-01a2aa32-beb4's feasible texts
@@ -772,5 +772,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   - **Line 1:** met at ten seeds by 12 of the 13 texts and, on `87d38687c`, by the four restart texts. 316 stays "Infeasible" in the solve without presolve. With LP-104 it has a dual bound that is too high instead. 15 more texts of T-01a2aaec-3ce1 that the restart's presolve ended on `87d38687c`: none is ended there now. Without presolve, `lb35` and `lb114` still end "Infeasible" and `lb312` has a wrong bound, as on `ed9be6525` without presolve. With LP-104 as well `lb114` is cured, and `lb35` has a wrong bound.
   - **T-01a2aa32-beb4's check:** its own rule loses `2a1efb53` and `83d12c82` too (two seeds), so neither rule is the repair. z3 gives 548.06 and 568.5 as the exact optima. Text 316: `ed9be6525` ends it in presolve at 0 nodes and `120343f92` after 6 nodes, so the presolve part is cured. What is left is a ray of a node LP, which LP-104 refuses. With LP-104 the search goes on, to a dual bound of -555608955608 at beb4's limit of 2 s, and the exact point costs -827853730787.
   - Line 6 in part: the new unit case fails on `ed9be6525` and passes here. The whole set and lines 3 to 5 weren't run.
-- **Reopen if:** Not decided yet.
+  - **Ruling, 28 December 2026:** Parked, with no exception for the two models, since a repair can't cost a right answer at default options (the coordinator). It lands as one stack in this order: LP-104, LP-114, PRE-67, then the splitting commit `87d38687c`. Line 2 then asks that both models end "Optimal" at default options.
+  - **The stack, before its lines are run:** `94ad87778` is `fb0c39414`, then the changes of `b36f75053`, `120343f92` and `87d38687c`. Both stored models end "Optimal" at ten of ten seeds, 1 thread. Of the 13 texts, presolve on, 144, 217, 316, 797 and 849 have a dual bound that is too high (two seeds, 0.5 s). Without the splitting commit (`ad13d08d7`) only 316 has. Without LP-114 but with the splitting commit (`cb01f01ce`) 316 and 797 have. So 144, 217 and 849 need LP-114 and the splitting commit together. In 144 the bound is 41751591302.6 and the exact point costs 38349334738.
+- **Reopen if:** LP-104 meets its own lines. Then the gates, the 1,500 texts, the 69 paths and all units run on the whole stack.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), [texts and second trace](https://ampcode.com/threads/T-01a2aa32-beb4-77e7-b84a-c8ad08d2e9e9), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66, LP-104
