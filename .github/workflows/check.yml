@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       highs_ref:
-        description: Branch or commit of mark-lawrenson/HiGHS to check
+        description: Branch or commit of mark-lawrenson/TurboHiGHS to check
         default: master
 
 permissions:
@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          repository: mark-lawrenson/HiGHS
+          repository: mark-lawrenson/TurboHiGHS
           ref: ${{ inputs.highs_ref || 'master' }}
       - run: git log -1 --format='HiGHS %H %s' | tee -a "$GITHUB_STEP_SUMMARY"
       - run: cmake -S . -B build -DBUILD_TESTING=ON -DALL_TESTS=ON

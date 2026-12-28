@@ -1,10 +1,12 @@
-# mip-torture
+# mip-testbench
 
 Can AI agents make [HiGHS](https://github.com/ERGO-Code/HiGHS) solve mixed-integer
 programs faster without introducing wrong answers? Agents edit
-[a fork of HiGHS](https://github.com/mark-lawrenson/HiGHS) (C++ and a safe
-[Rust port](https://github.com/mark-lawrenson/HiGHS/tree/rust)) without human code
+[a fork of HiGHS](https://github.com/mark-lawrenson/TurboHiGHS) (C++ and a safe
+[Rust port](https://github.com/mark-lawrenson/TurboHiGHS/tree/rust)) without human code
 review. This repository checks correctness and measures speed.
+The repository was called mip-torture until 28 December 2026. The harness
+binary, its crate and its data folders (`~/.local/share/mip-torture`) keep that name.
 
 - `run` audits every solution in exact rational arithmetic and checks solver
   claims against independent proofs.

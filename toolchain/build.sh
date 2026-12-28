@@ -136,7 +136,7 @@ prebuilt() (
     local tmp url sha
     tmp=$(mktemp -d "$ROOT/.prebuilt.XXXXXXXX")
     trap 'rm -rf "$tmp"' EXIT
-    url=https://github.com/mark-lawrenson/mip-torture/releases/download/orb-solvers-v1/solvers-debian13-amd64.tar.gz
+    url=https://github.com/mark-lawrenson/mip-testbench/releases/download/orb-solvers-v1/solvers-debian13-amd64.tar.gz
     sha=1717540f84441fffa00023d6045efebeaab670e68add7309d8a8a3acec511a73
     log "fetching pinned solver cache"
     if ! curl --compressed --proto '=https' -fsSL --max-time 30 -o "$tmp/cache.tgz" "$url"; then

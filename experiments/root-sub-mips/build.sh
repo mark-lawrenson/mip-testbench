@@ -1,7 +1,7 @@
 #!/bin/bash
 # build.sh: the two programs of RULE-rootsub-1 from public HiGHS and the bundle: head = ed9be6525, sub = 4c3507ae7 with the option on by its default
 set -u; cd "$(dirname "$0")" || exit 9; mkdir -p bin log; J=${J:-8}
-[ -d highs.git ] || { git clone -q --bare https://github.com/mark-lawrenson/HiGHS highs.part && mv highs.part highs.git; } || exit 9
+[ -d highs.git ] || { git clone -q --bare https://github.com/mark-lawrenson/TurboHiGHS highs.part && mv highs.part highs.git; } || exit 9
 git -C highs.git fetch -q "$PWD/root-side-user.bundle" '+refs/heads/root-side-user:refs/x/sub' || exit 9
 for n in head sub; do
   c=$(sed -n "s/^${n^^}=//p" COMMITS); [ -n "$c" ] || exit 9

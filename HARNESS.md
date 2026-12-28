@@ -23,7 +23,7 @@ Requirements: Linux with unprivileged user namespaces, Rust, `jq`, and Python
 C++ compiler, GMP, MPFR, Boost, zlib, and bubblewrap via `apt`.
 
 On Debian 13 amd64, `.agents/setup` fetches the
-[prebuilt solver cache](https://github.com/mark-lawrenson/mip-torture/releases/tag/orb-solvers-v1),
+[prebuilt solver cache](https://github.com/mark-lawrenson/mip-testbench/releases/tag/orb-solvers-v1),
 checks its SHA-256, and falls back to building from source if the download fails
 or a solver pin changes. The shim and harness always build locally. To force a
 full source build, run `toolchain/build.sh` with an empty `MT_TOOLCHAIN`.
