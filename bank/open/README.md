@@ -311,3 +311,8 @@ never end. The first is a named known fault of the shipping head `ed9be6525`, as
 - Of the texts 0 to 59, with presolve off, gaps of zero and one second, `ed9be6525` runs into the limit on 29 at 1 thread
   and on 29 at 2, and 1.16.1 on 1 and 1. Seven of the 60 hold in doubles. 1.16.1 says "Infeasible" on 35, which is wrong
   for every text, and `ed9be6525` on 7. The other answers were only held against the drawn point, not against the optimum.
+
+`bank/open/wrong-self-inconsistent-628c9c13` and `bank/open/wrong-self-inconsistent-1d86741e` are texts of `strays`
+with a right objective and a dual bound that is off, on `ed9be6525` and on `master` `206e3cfce`; 1.16.1 is clean on
+both. The presolve of a restart leaves an offset of 9.4e14 and -2.7e17, and rounding hides that the gap is open.
+`9e9230a9b` cures both, at 30 seeds each at 1 and 8 threads. See LP-130.

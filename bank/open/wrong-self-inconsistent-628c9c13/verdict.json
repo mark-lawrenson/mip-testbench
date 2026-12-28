@@ -1,0 +1,53 @@
+{
+  "battery": "strays",
+  "certificates": {
+    "dual": [
+      "-1",
+      "0",
+      "0",
+      "2"
+    ],
+    "farkas": null,
+    "point": [
+      "72",
+      "19",
+      "-37",
+      "1",
+      "12",
+      "0",
+      "8",
+      "-17",
+      "6"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 9,
+  "detail": "status optimal with objective -4.4552e2, but the dual bound -445.52581515151513 leaves the gap open",
+  "family": "stray-entries",
+  "harness": "0.1.0",
+  "id": "wrong-self-inconsistent-628c9c13",
+  "job": 0,
+  "kind": "wrong.self-inconsistent",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "1",
+    "threads": "1",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay /home/user/workspace/repo/.amp/in/orb-backup/hunt/fz/corner/out5/texts/bk-xs-98005/wrong-self-inconsistent-628c9c13",
+  "round": 39,
+  "rows": 4,
+  "sandboxed": true,
+  "seed": 98005,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

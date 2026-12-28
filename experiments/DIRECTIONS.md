@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 61 | 89 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 15 | 0 | 21 | 3 | 19 | 63 | 121 |
+| [LP kernel](#lp-kernel) | 16 | 0 | 22 | 3 | 19 | 63 | 123 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
-| [Presolve](#presolve) | 14 | 2 | 21 | 2 | 15 | 24 | 78 |
+| [Presolve](#presolve) | 15 | 2 | 21 | 2 | 15 | 24 | 79 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 57 | 2 | 125 | 15 | 106 | 325 | 630 |
+| All | 59 | 2 | 126 | 15 | 106 | 325 | 633 |
 
 ## Tree size
 
@@ -372,6 +372,8 @@ An entry looks like this:
 | [LP-118](directions/lp-kernel.md#lp-118--charge-a-learned-proof-for-the-rounding-of-columns-without-a-bound--active) | Charge a learned proof for the rounding of columns without a bound | Active | Opus 5.6 (Path A thread), from four false "Infeasible" answers that were left in its review of LP-104 |
 | [LP-119](directions/lp-kernel.md#lp-119--the-feasibility-pump-ends-at-its-lp-iteration-limit--active) | The feasibility pump ends at its LP iteration limit | Active | Opus 5.6 (T-01a2a528), from a count of where LP time goes on the long files |
 | [LP-120](directions/lp-kernel.md#lp-120--exchange-on-a-tiny-pivot-when-a-dual-proof-would-be-lost--active) | Exchange on a tiny pivot when a dual proof would be lost | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of "Unknown" answers that the battery `strays` found on the final head |
+| [LP-129](directions/lp-kernel.md#lp-129--keep-the-proof-of-an-lp-that-ends-at-a-huge-corner--parked) | Keep the proof of an LP that ends at a huge corner | Parked | Opus 5.6 (T-01a29aa5-7fa1), from the `strays` texts that LP-120 leaves "Unknown" |
+| [LP-130](directions/lp-kernel.md#lp-130--compare-objective-values-without-subtracting-a-large-offset--active) | Compare objective values without subtracting a large offset | Active | Opus 5.6 (T-01a29aa5-7fa1), from two `strays` texts whose answer is right and whose dual bound is off |
 | [LP-121](directions/lp-kernel.md#lp-121--a-ray-of-an-infeasible-root-lp-without-a-second-solve--active) | A ray of an infeasible root LP without a second solve | Active | Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't |
 | [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--landed) | Two memory faults of the dual simplex | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
 | [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--active) | Start from yesterday's basis when an LP comes back with moved data | Active | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
@@ -547,6 +549,7 @@ An entry looks like this:
 | [PRE-75](directions/presolve.md#pre-75--a-row-keeps-its-fractions-where-a-column-has-no-bound--landed) | A row keeps its fractions where a column has no bound | Landed | Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104 |
 | [PRE-76](directions/presolve.md#pre-76--a-bound-from-a-row-leaves-out-the-rows-known-error-for-a-continuous-column--active) | A bound from a row leaves out the row's known error for a continuous column | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing `two-col.mps`, a model of T-01a2a5a4-3e73 |
 | [PRE-77](directions/presolve.md#pre-77--presolve-weighs-a-rows-recorded-miss-against-the-cost--active) | Presolve weighs a row's recorded miss against the cost | Active | T-01a2a5a4-3e73, which found it in its review of PRE-76; Opus 5.6 (T-01a2a1b4-04ec) traced it |
+| [PRE-79](directions/presolve.md#pre-79--a-forcing-column-whose-rows-have-no-side-left-comes-back-as-infinity--active) | A forcing column whose rows have no side left comes back as infinity | Active | Opus 5.6 (T-01a29aa5-7fa1), from five `strays` texts that end with an objective of -nan |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
 | [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--active) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Active | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
 
