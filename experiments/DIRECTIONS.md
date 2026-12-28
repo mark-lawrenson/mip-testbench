@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 61 | 89 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 16 | 0 | 21 | 3 | 18 | 63 | 121 |
-| [Cuts](#cuts) | 3 | 0 | 14 | 2 | 12 | 53 | 84 |
+| [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
 | [Presolve](#presolve) | 14 | 2 | 21 | 2 | 15 | 24 | 78 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 57 | 2 | 125 | 15 | 105 | 325 | 629 |
+| All | 58 | 2 | 125 | 15 | 105 | 325 | 630 |
 
 ## Tree size
 
@@ -465,6 +465,7 @@ An entry looks like this:
 | [CUT-85](directions/cuts.md#cut-85--directed-cut-set-rows-separated-before-presolve-merges-the-network--unexplored) | Directed cut-set rows separated before presolve merges the network | Unexplored | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-86](directions/cuts.md#cut-86--hull-cuts-of-rows-with-few-distinct-coefficients--killed) | Hull cuts of rows with few distinct coefficients | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-87](directions/cuts.md#cut-87--row-sums-in-which-the-continuous-columns-cancel-as-source-rows-for-rounding--killed) | Row sums in which the continuous columns cancel, as source rows for rounding | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
+| [CUT-88](directions/cuts.md#cut-88--add-up-rows-and-cmir-cuts-several-terms-at-a-time-same-path--active) | Add up rows and cMIR cuts several terms at a time, same path | Active | Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head |
 
 ## Presolve
 
