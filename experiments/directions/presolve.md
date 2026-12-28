@@ -818,9 +818,10 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
   The last two are places where the cost isn't asked, as repair 2 does for implied integers. They have no code, and this candidate doesn't claim them. The four of `hid.py` that stay (1026, 1095, 1122 and 1146) belong to the other known limit: the rounding of a large side can hide a real miss from the room (T-01a2a5a4-3e73). `8ba1b3a3e`, which doesn't make that comparison, isn't wrong on them.
 
-  *The other lines of `8087abdce`,* against `c999e5c54`. All that is still open is line 5, the paths.
+  *The other lines of `8087abdce`,* against `c999e5c54`. All lines are met.
   - Lines 1, 8 and `rngc-94.mps`: met at seeds 0 to 2, 1 and 8 threads.
   - Line 4: no answer moves on 253 stored models, nor on fresh seeds of the families of PRE-64, 65 and 66, at gaps of zero (28,500 models) or at default options (16,500 models).
+  - Line 5: all 69 permitted files keep their path at 1 and at 8 threads. Instructions at 1 thread are 1.00001 pooled, and 1.0003 on the highest file (drayage-100-12).
   - Line 6: at 1 core all 975 unit cases that ran pass, without the three of `highs-callback-mip-user-*solution`. At 8 cores only `mip-merged-columns-of-huge-range` fails. The 24 ctests pass, and `light`, `wide` and `edge` have no failure. `strays` with seeds 28120801 to 28120803 fails once a seed with `incomplete.must-solve`, on the same instance as the base. Each presolve repair has a unit model that fails without it, and `rounded-integers` fails without the readers' repair, at the MPS side.
   - Line 7: `sum.lp` and `sum-swapped.lp` end "Optimal" at 23.
 - **Reopen if:** not applicable yet
@@ -952,7 +953,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   | 3, `gen3.py` 81 to 84 | 36,000 | 9 | 7 | 0 |
 
   - Line 1: `two-656`, `two-2821`, `late-bin` and `late-force` end at or below their optimum, seeds 0 to 2, 1 and 8 threads.
-  - Lines 2a and 2b: in none of the 358 that stay wrong did either row take a miss. In 347 the implied-integer rule ignored it (PRE-74). In 11, all `bin2-two`, that rule recorded the miss, and the answer is wrong all the same. T-01a2a5a4-3e73 found one cause: when two columns are left in the row, `doubletonEq` replaces one by the other without the row's room ([`two-col.mps`](../exact-side/two-col.mps), -4.51 for -6.76, right with that rule off). It isn't the cause in every such model.
+  - Lines 2a and 2b: in none of the 358 that stay wrong did either row take a miss. In 347 the implied-integer rule ignored it (PRE-74). In 11, all `bin2-two`, that rule recorded the miss, and the answer is wrong all the same. The model that T-01a2a5a4-3e73 reduced from this kind, [`two-col.mps`](../exact-side/two-col.mps), ends at -4.51 for -6.76. There `dominatedColumns` fixes the better of the last two columns at a bound that the row implies, and that bound has no room for the row's known error (PRE-76).
   - Line 4: no answer moves on 256 stored models, at gaps of zero or at default options, on 4,000 of `dec8.py`, or on the families of PRE-64, 65 and 66 (16,500 models at zero, 10,500 at default options). On `gen3.py`, 3 right answers become gains within the tolerance and 13 the other way. In 2a and 2b, 51 become gains and 189 the other way.
   - Line 6: 975 unit cases pass at 1 core, and at 8 only `mip-merged-columns-of-huge-range` fails. The 24 ctests pass. `light`, `wide` and `edge` have no failure. `strays` 28120811 to 28120813 fails once a seed, on the same instance as the base. Each place has unit models that fail without the repair.
 - **Reopen if:** not applicable yet
@@ -975,6 +976,18 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   Another thread reviews the code before the unrun seeds are used.
 
   *The version that runs, `37ffe013d`.* The review found why the three decimal models moved: presolve scales the column just before it converts it, and rounds the coefficient. So other rows of a column just scaled get two roundings, and the row that gave the scale is held against that scale itself (`485cf5025`, T-01a2a5a4-3e73). Sides changed by `roundSidesToMultiples` or by the presolve before a restart count as changed. The three end right again. On top there is only a unit model, number 51.
+
+  *Results of `37ffe013d` against `66031948b`, 2026-12-28.*
+
+  | Unrun seeds | Models | Wrong, base | Wrong, `37ffe013d` | Newly wrong |
+  |---|---|---|---|---|
+  | 2, `var.py` 13 and 14 | 5,200 | 259 | 65 | 0 |
+  | 3, `gen3.py` 91 to 94 | 24,000 | 0 | 0 | 0 |
+
+  - Line 1: `moved-int` ends at -5 and `rounded-side` at -332.500003, seeds 0 to 2, 1 and 8 threads.
+  - Line 2: of the 65 that stay, 59 have a side that presolve has changed, where the rule still allows four roundings of the largest side. In 1 the miss is below one rounding of the side. In 5 the rule records the miss and a later step loses it: `dominatedColumns` in the 3 of `bin2-two` (PRE-76), and a chain of rows in 2, the limit known from PRE-69. In 6 models a right answer becomes a gain within the tolerance.
+  - Line 4, `dec8.py` 28000 to 35999: no answer moves, and 51, 115 and 848 stay right.
+  - Line 5, the rest: no answer moves on the families of PRE-64, 65 and 66 (16,500 models at gaps of zero, 10,500 at default options) or on 259 stored models at default options. At gaps of zero three stored must-solve models end on different sides of the 5 s limit in one run. With more time each has the same status, bound, nodes and LP iterations on both builds. 975 unit cases pass at 1 core, and at 8 only `mip-merged-columns-of-huge-range` fails. The 24 ctests pass, and `light`, `wide` and `edge` have no failure. `moved-int` is a unit model that ends at 0 without the change. `strays` 28120821 to 28120823 fails once a seed, on the same instance as the base. The paths are open.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), PRE-69, PRE-73
 
@@ -995,3 +1008,26 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   It runs after the full run, behind CUT-82's jobs. If a line is missed, the evidence goes to the coordinator and no line moves.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2aa32-beb4-77e7-b84a-c8ad08d2e9e9), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-11, PRE-74, LP-104
+
+### PRE-76 · A bound from a row leaves out the row's known error for a continuous column · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing `two-col.mps`, a model of T-01a2a5a4-3e73
+- **Cross-examined by:** T-01a2a5a4-3e73 reviewed `2b6e92fa9` and found no model that it makes wrong
+- **Mechanism:** `computeColBounds` gives the bound that a row implies for a column once another column is at a bound. For an integer column it moves the bound out by the row's known error, and for a continuous one it doesn't. `dominatedColumns` then fixes the better of two columns at that bound, and the worse one takes up the error of the row. In a MIP, the change moves the implied bound of a continuous column out by the row's known error too. Worst-case bounds stay as they are. Closest entries: PRE-73, the same loss in a forcing row and simple probing; PRE-74, on which it stands.
+- **Evidence:** [`two-col`](../exact-side/two-col.mps) ends "Optimal" at -4.509732 on `37ffe013d` with presolve on, and the exact optimum is -6.764598. 1.16.1 ends at 0 with presolve on and at -6.763148 without, seeds 0 to 2, 1 and 8 threads. The stack shows that `dominatedColumns` does the fixing. With that one fixing skipped in a debugger, `two-col`, [`bin2-186`](../exact-side/bin2-186.mps), [`bin2-31`](../exact-side/bin2-31.mps) and [`bin2-183`](../exact-side/bin2-183.mps) no longer end above their exact optimum. Switching off `doubletonEq` (rule 512) cures `two-col` too, though that rule refuses the row. Then the worse column is fixed at 0 before `dominatedColumns` fixes anything (traced by T-01a2a5a4-3e73). Which rule fixes it is untraced, and the repair leaves rule 512 alone.
+- **Decision:** The coordinator accepted this cause and these lines on 2026-12-28, before any code. It is low priority, behind PRE-74. The base is `37ffe013d`, gaps of zero unless stated:
+  1. `two-col`, `bin2-186`, `bin2-31` and `bin2-183`: no answer or dual bound above the exact optimum of the text and of its numbers as doubles, seeds 0 to 2, 1 and 8 threads.
+  2. A family that draws this structure is written before the repair and tuned on seeds 1 to 9 until `37ffe013d` is wrong on at least 50 of 1,000. On seeds 11 to 14, 1,000 models each: no newly wrong answer, at most a tenth as many wrong in all, and each that stays is traced.
+  3. `gen3.py` seeds 95 to 98, 2,000 each in all three shapes, and `var.py` seeds 15 and 16, 200 of each of its 13 kinds: no newly wrong answer.
+  4. No right answer becomes wrong or ends without an answer: `dec8.py` 36000 to 43999, the stored models, unrun seeds of the families of PRE-64, 65 and 66 (also at default options), and three unrun `strays` seeds. Moves from right to a gain are counted.
+  5. The paths of the 69 permitted files at 1 and 8 threads, by line 5 of PRE-73.
+  6. The units at 1 and 8 cores (except `mip-merged-columns-of-huge-range`), the 24 allowed ctests, `light`, `wide` and `edge` have no failure that the base lacks. A unit model fails without the repair.
+
+  Another thread reviews the code before the build is frozen and the unrun seeds run.
+
+  *The version that runs, `2b6e92fa9`,* moves the bound if its error, times the largest of 1, the column's cost and its largest coefficient, is above 1e-6. On tuning seeds 3 and 5 of [`dom.py`](../exact-side/dom.py) it takes 142 wrong answers of 2,000 to 0. In the review, a build that always moves the bound gave the same verdicts on about 4,600 models. The test's lower branch was rarely reached there, so that says little about the limit itself.
+
+  *Not covered:* `checkForcingRow` looks at the stored slack only. If that is 0, it fixes the columns even where presolve has recorded a miss for the row. [`late-forcing-right`](../exact-side/late-forcing-right.mps) and [`recorded-cost`](../exact-side/recorded-cost.mps) end at 0 for -7.000000132 and -0.0024, the same on `37ffe013d` and 1.16.1 (T-01a2a5a4-3e73).
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-73, PRE-74

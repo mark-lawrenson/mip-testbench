@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 11 | 51 | 80 |
-| [Presolve](#presolve) | 13 | 1 | 20 | 2 | 14 | 24 | 74 |
+| [Presolve](#presolve) | 14 | 1 | 20 | 2 | 14 | 24 | 75 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 53 | 1 | 118 | 14 | 103 | 320 | 609 |
+| All | 54 | 1 | 118 | 14 | 103 | 320 | 610 |
 
 ## Tree size
 
@@ -532,6 +532,7 @@ An entry looks like this:
 | [PRE-73](directions/presolve.md#pre-73--a-row-that-fixes-or-replaces-a-column-weighs-its-small-miss-against-the-columns-cost--active) | A row that fixes or replaces a column weighs its small miss against the column's cost | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing the wrong answers that PRE-69 leaves |
 | [PRE-74](directions/presolve.md#pre-74--an-implied-integer-ignores-a-miss-of-up-to-four-roundings-of-its-side--active) | An implied integer ignores a miss of up to four roundings of its side | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing what PRE-73 leaves; T-01a2a5a4-3e73 found the same cause in its review |
 | [PRE-75](directions/presolve.md#pre-75--a-row-keeps-its-fractions-where-a-column-has-no-bound--active) | A row keeps its fractions where a column has no bound | Active | Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104 |
+| [PRE-76](directions/presolve.md#pre-76--a-bound-from-a-row-leaves-out-the-rows-known-error-for-a-continuous-column--active) | A bound from a row leaves out the row's known error for a continuous column | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing `two-col.mps`, a model of T-01a2a5a4-3e73 |
 
 ## Conflict analysis
 

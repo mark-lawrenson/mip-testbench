@@ -13,8 +13,11 @@
 - `rngc-94.mps`: a miss of 9e-13 times a cost of 1e10, in a row whose other side is -1e5. The exact optimum is 9.991, and `c999e5c54` and the second candidate, `93a8c6311`, end at 10. From T-01a2a5a4-3e73.
 - `two-656.mps`, `two-2821.mps`: a forcing row, and a substitution by a binary column, that don't weigh a small miss against the cost. The exact optima are -0.00992 and -0.4335, and `c999e5c54` and `8087abdce` end at 0.
 - `late-bin.mps`, `late-force.mps`, `hidden-side.mps`, `moved-int.mps`: models of PRE-73 and PRE-74. All but the last are from T-01a2a5a4-3e73.
-- `two-col.mps`: two columns share a known miss, and presolve gives it to the wrong one. The exact optimum is -6.764598, and presolve ends at -4.509732. From T-01a2a5a4-3e73.
+- `two-col.mps`: two columns share a known miss, and presolve gives it to the wrong one, because `dominatedColumns` fixes the better one at a bound without room for the row's error (PRE-76). The exact optimum is -6.764598, and presolve ends at -4.509732. From T-01a2a5a4-3e73.
+- `bin2-186.mps`, `bin2-31.mps`, `bin2-183.mps`: the same fault in models of `var.py`. The first line of each has the exact optimum of the text and of its numbers as doubles.
 - `costmiss.py`, `var.py`: draw models in which a row gives a column its value but for a small miss, and the column's cost is large or comes later. `var.py` is from T-01a2a5a4-3e73.
+- `late-forcing-right.mps`, `recorded-cost.mps`: a forcing row whose stored slack is 0, although presolve has recorded a miss for it. The exact optima are -7.000000132 and -0.0024, and 1.16.1, `37ffe013d` and `2b6e92fa9` end at 0. From T-01a2a5a4-3e73.
+- `dom.py`: draws models like `two-col.mps`. It needs `var.py`, `exactopt.py` and `exactlp.py`.
 - `rngc.py`, `hidc.py`, `hid.py`: draw models in which a large side, or a large fixed term that leaves the row, could hide a miss. From T-01a2a5a4-3e73. `both2.py` runs them on builds by tag and judges against the optimum of the text and that of its numbers as doubles.
 - `dec8.py`: draws such models. `exactopt.py` and `exactlp.py` give the exact optimum. From T-01a2a5a4-3e73. `dec8run.py` runs them on builds by tag, and takes an answer as right between the optimum of the text and that of its numbers stored as doubles.
 - `singleton/`: a free column with one entry is substituted out of a rounded row (PRE-69, place 6).

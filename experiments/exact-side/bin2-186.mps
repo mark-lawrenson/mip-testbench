@@ -1,0 +1,35 @@
+* exact [-28.176464, -28.176464000000003] ['WRONG', 'WRONG'] ['-15.088232', '-15.088232']
+NAME a
+ROWS
+ N obj
+ E r0
+ E d
+COLUMNS
+ z0 obj -4
+ z0 r0 0.0000001
+ M 'MARKER' 'INTORG'
+ a d 2
+ M 'MARKER' 'INTEND'
+ v0 obj -8
+ v0 r0 0.0000001
+ M 'MARKER' 'INTORG'
+ b obj -2
+ b d -1
+ M 'MARKER' 'INTEND'
+ y r0 363562
+ y d -1
+RHS
+ RHS r0 363562
+ RHS d 0.0000000000009
+BOUNDS
+ LO BND z0 0
+ UP BND z0 23
+ LO BND a 0
+ UP BND a 1
+ LO BND v0 0
+ UP BND v0 37
+ LO BND b 0
+ UP BND b 1
+ LO BND y 0
+ UP BND y 1
+ENDATA
