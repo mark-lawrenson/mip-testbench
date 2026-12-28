@@ -1394,3 +1394,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Five lines met, one missed. It cures the cause it was built for and costs nothing on the 69 files, but `strays` still ends "Unknown" often. Whether it lands is the coordinator's call. A first version was dropped, because it took an exchange that lost a proof.
 - **Reopen if:** The LP of a node with all integer columns fixed gets a result at values of 1e16 and more. Then run line 4 again.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), rule [`RULE-exchange.md`](../small-pivot-proof/RULE-exchange.md), design [`DESIGN-2.md`](../small-pivot-proof/DESIGN-2.md)
+
+### LP-121 · A ray of an infeasible root LP without a second solve · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't
+- **Cross-examined by:** the coordinator, on the lines
+- **Mechanism:** Two solves are thrown away on the way to "Infeasible". (1) After a search that ends "Infeasible", the MIP was solved again without presolve if presolve had left a side whose rounding error can matter. `5d6b2c3e8` and `2f484ae35` have repaired that since, so the check has nothing left to catch. (2) Presolve of the LP leaves no dual ray, and a node is closed only by a proof, so an infeasible root LP was solved again from scratch. Now postsolve gives the basis back, and simplex goes on from it. Also called: `infeasibleInDoubt`, "which is in doubt", `setBasisOfInfeasiblePresolvedLp`.
+- **Evidence:** Exploratory: 1.975 times the LP iterations of 1.16.1 on 47 models with an infeasible root LP, and 1.019 with both. The counted runs follow the lines in the ledger row.
+- **Decision:** open
+- **Reopen if:** an LP that its own presolve finds infeasible is slow. There is no basis to go on from then, and it is still solved from scratch. So is one that IPM finds infeasible after the hand-off, before the basis is kept.
+- **Links:** [ledger](../README.md), `01cfe8465`, `d2d78a74c`, [thread](https://ampcode.com/threads/T-01a2bc23-c8e5-747e-a156-93909f4ad95b)

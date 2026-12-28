@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 60 | 88 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
+| [LP kernel](#lp-kernel) | 14 | 0 | 20 | 3 | 18 | 63 | 118 |
 | [Cuts](#cuts) | 3 | 0 | 14 | 2 | 12 | 53 | 84 |
 | [Presolve](#presolve) | 14 | 1 | 21 | 2 | 14 | 25 | 77 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 8 | 1 | 4 | 2 | 16 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 53 | 1 | 124 | 15 | 104 | 325 | 622 |
+| All | 54 | 1 | 124 | 15 | 104 | 325 | 623 |
 
 ## Tree size
 
@@ -371,6 +371,7 @@ An entry looks like this:
 | [LP-118](directions/lp-kernel.md#lp-118--charge-a-learned-proof-for-the-rounding-of-columns-without-a-bound--active) | Charge a learned proof for the rounding of columns without a bound | Active | Opus 5.6 (Path A thread), from four false "Infeasible" answers that were left in its review of LP-104 |
 | [LP-119](directions/lp-kernel.md#lp-119--the-feasibility-pump-ends-at-its-lp-iteration-limit--active) | The feasibility pump ends at its LP iteration limit | Active | Opus 5.6 (T-01a2a528), from a count of where LP time goes on the long files |
 | [LP-120](directions/lp-kernel.md#lp-120--exchange-on-a-tiny-pivot-when-a-dual-proof-would-be-lost--active) | Exchange on a tiny pivot when a dual proof would be lost | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of "Unknown" answers that the battery `strays` found on the final head |
+| [LP-121](directions/lp-kernel.md#lp-121--a-ray-of-an-infeasible-root-lp-without-a-second-solve--active) | A ray of an infeasible root LP without a second solve | Active | Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't |
 
 ## Cuts
 
