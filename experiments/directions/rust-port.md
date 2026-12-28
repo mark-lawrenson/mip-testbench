@@ -67,3 +67,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Rejected without timing, because both are under the 1% bar. The hyper-sparse solve loses its time in loops that read only indices, so moving the values does not help. The remaining excess is under 1% per function.
 - **Reopen if:** A profile shows one function that carries several percent of the gap.
 - **Links:** [ledger L244](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L244), [hillclimb](https://ampcode.com/threads/T-01a287f9-abc4-76e7-af15-0b97b86514f1)
+
+### RUST-07 · Node LP kernel in Blood · Parked
+
+- **Theme:** Rust port
+- **Proposed by:** the owner; Opus 5.6 did it
+- **Cross-examined by:** none recorded
+- **Mechanism:** The node LP kernel (`HighsNodeLu.h`, `HighsNodeLp.h`) of t53a `ed9be6525`, written natively in Blood 0.0.25 in safe code, so that the compiler refuses whole classes of mistakes: effects for the clock, moved costs, random numbers, logging and factor storage; scoped tolerances and cutoffs; linear work vectors, auxiliary bounds and snapshot states; sealed tickets for logged bounds and kept snapshots; types for indices and units; a package without capabilities. Not linked into HiGHS. Also called BLOOD-01.
+- **Evidence:** Same bits as C++ (answer, basis, duals, weights, clock, pivots) on 36,800 generated and 51,684 recorded requests from 63 recordings of permitted corpus files (570,682 pivots). Time over C++ (g++ 14.2 -O3 x86-64-v3) on the 59 recordings of 5 ms or more, 1 thread, 3 rounds: pilot 1.266 (1.231 to 1.300), second version 1.274 (1.236 to 1.308), second over pilot 1.006 (0.998 to 1.014). Of 38 planted mistakes the compiler refuses 26, a trap stops 2, the comparison with C++ finds 7, the tests 2 and a text audit 1; the pilot's compiler refused 8 of 16. Exploratory.
+- **Decision:** Works, and the guards cost no measurable time. A full port waits: Blood is pre-1.0, silently evaluates `h(p, g(mut p))` in the wrong order, and the kernel takes 27% longer than C++.
+- **Reopen if:** Blood fixes that evaluation order and promises a stable language, or the kernel gets within 10% of C++.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2b9fa-ae7f-72c4-85ca-b96ac4f118c2), `blood-port.bundle` (`main` 50e6623, sha256 2e5e2748fa0b53a1…) with `final2.txt`, `final2.json`, `plant-native.txt` and `oracle/` in that thread's `.amp/in/orb-backup/blood-port/`

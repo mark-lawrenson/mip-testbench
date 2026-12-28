@@ -66,8 +66,8 @@ An entry looks like this:
 | [Primal/LNS](#primallns) | 7 | 0 | 16 | 2 | 7 | 39 | 71 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
-| [Rust port](#rust-port) | 0 | 0 | 2 | 0 | 3 | 1 | 6 |
-| All | 37 | 1 | 112 | 14 | 99 | 318 | 581 |
+| [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
+| All | 37 | 1 | 113 | 14 | 99 | 318 | 582 |
 
 ## Tree size
 
@@ -704,5 +704,6 @@ An entry looks like this:
 | [RUST-04](directions/rust-port.md#rust-04--opportunistic-parallel-search-in-rust--landed) | Opportunistic parallel search in Rust | Landed | Opus 5.5 (Rust lead), porting the C++ option |
 | [RUST-05](directions/rust-port.md#rust-05--cheaper-rust-builds-and-inner-loops-same-path--landed) | Cheaper Rust builds and inner loops, same path | Landed | Opus 5.5 (Rust speed hillclimb worker) |
 | [RUST-06](directions/rust-port.md#rust-06--interleaved-factor-rows-and-a-faster-floor-in-rust--killed) | Interleaved factor rows and a faster floor in Rust | Killed | Opus 5.5 (Rust speed hillclimb worker) |
+| [RUST-07](directions/rust-port.md#rust-07--node-lp-kernel-in-blood--parked) | Node LP kernel in Blood | Parked | the owner; Opus 5.6 did it |
 
 <!-- index end -->
