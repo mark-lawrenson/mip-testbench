@@ -1005,8 +1005,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   4. *Same path.* The 69 permitted files, seed 0, 1 and 8 threads: the same status, bounds, nodes and LP iterations, compared at the last common point if a run stops at its limit.
   5. *Checks.* The unit cases with one new case that fails on the parent, the 24 allowed ctests, and `light`, `wide`, `edge`, `strays`, `tree`, `light-t8` and `wide-t8`: no failure that the parent doesn't share, and `looser` empty.
 
-  It runs after the full run, behind CUT-82's jobs. If a line is missed, the evidence goes to the coordinator and no line moves.
-- **Reopen if:** not applicable yet
+  If a line is missed, the evidence goes to the coordinator and no line moves.
+  *Results,* `dc60ff3d8` on `bad1b6ca2`, whose tree is that of `master` `aeb7cf3a5`. **All five lines are met.**
+  1. 160 solves of the four texts: all "Infeasible" on the parent, none with the repair. `four-columns` ends "Optimal" 0 in all 40, `free162` stops at the limit, `free64` and `free287` end "Unknown".
+  2. 2,000 texts from seeds 10000 to 12153, with presolve and without. No answer is wrong that is right on the parent, and no right "Optimal" is lost. Without presolve wrong ends fall from 37 to 25, with presolve from 930 to 925. With the exception gone the rest has other causes. With presolve 914 of the 925 end "Infeasible".
+  3. 3,019 models, 12,076 solves: no other status and no other "Optimal" value. 117 solves differ, all stopped by the time limit on both builds, and the exception acts in none of them. It acts in 8 solves of 4 models, `495638e996`, `60f532e199`, `73f95c3e45` and `ee7ac0fe2c`, which end the same.
+  4. 69 of 69 files keep their path at 1 and at 8 threads, instructions x1.0000.
+  5. The new unit case fails without the repair and passes with it. 977 of 977 unit cases and the 24 ctests pass, and the 258 crash models end cleanly. `light`, `wide`, `edge`, `tree`, `light-t8` and `wide-t8` have no failure, and `looser` is empty. `strays` has 24 `incomplete.must-solve`, 16 stored and 8 that it drew, and the parent fails all 24 on replay.
+
+  *For the landing* it is `206e3cfce` on `master` `393cd0b82`, the same change. The integration suite, units and paths on that commit are queued.
+- **Reopen if:** On a text that doubles hold exactly, `runSetup()` rounds a row past a feasible point, or the objective's scale, which keeps the exception, gives a wrong answer.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2aa32-beb4-77e7-b84a-c8ad08d2e9e9), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-11, PRE-74, LP-104
 
 ### PRE-76 · A bound from a row leaves out the row's known error for a continuous column · Active
