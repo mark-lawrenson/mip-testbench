@@ -920,3 +920,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** All four lines are met. `2460c101b` on `ed9be6525` waits for the coordinator to land it. No wrong answer came from the fault and no speed is claimed: the option is off by default. **Exception:** from five workers on, the parallel search ends rounds early by default and the simulation doesn't, so at 8 threads with the defaults the two still differ (bell5: 1,171 and 1,158 nodes). A simulated worker would have to wait for others that haven't started. The option text of `mip_search_early_round_end` says so.
 - **Reopen if:** The simulated and the parallel search differ at up to four workers, or at more with `mip_search_early_round_end` off.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [Rust port](https://ampcode.com/threads/T-01a2b9dd-def2-7560-a712-a09f18615975), rule [`RULE-sim.md`](../simulated-lanes/RULE-sim.md), bundle b1 `~/handout/simulated-lanes-7fa1.bundle` (sha256 `4bc149e0…`)
+
+### PAR-83 · Idle threads sleep after 20 µs instead of 5 ms · Parked
+
+- **Theme:** Parallel search
+- **Proposed by:** Opus 5.6 (the Rust port thread, T-01a2b9dd), which saw the idle threads of C++ spin
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the reading; nobody has repeated the run
+- **Mechanism:** A thread of the scheduler that finds no work looks for some for 5 ms before it sleeps. With `kMicroSecsBeforeSleep` at 20 instead of 5000 it gives its core back sooner. Nothing else changes. Also called: cpp-sleep, nospin.
+- **Evidence:** Exploratory, no line set. c1 alone, `ed9be6525` with and without the change, 20 permitted files (12 of the corpus, 8 of `corpus/long`), same end, nodes, LP iterations and bounds on every pair. *8 threads, 320 pairs:* wall 1.000 (0.991 to 1.013), processor time 0.894 (0.853 to 0.930). neos22 read 1.11 in wall time. *1 thread, 395 pairs:* wall 1.001 (1.000 to 1.002). On an orb with 2 cores the wall time was 0.879 at 4 threads and 0.757 at 8. There spinning threads probably took cores that working ones needed; that wasn't tested.
+- **Decision:** Parked on 2026-12-28. It saves about 11% of the processor time and no solve time where every thread has a hardware thread of its own. The timing planned on a Ryzen 7 7700 is dropped. c1 is a virtual machine, so this is a first look only.
+- **Reopen if:** Solves share a machine or run with more threads than cores, or processor time matters for its own sake. Then time neos22 again first.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2b9dd-def2-7560-a712-a09f18615975), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), c1 `~/reports/T-01a2b9dd-rust-c1-20261228T1136Z.jsonl` (sha256 `85667cdb…`) and `.md`

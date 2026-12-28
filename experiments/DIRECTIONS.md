@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 59 | 87 |
-| [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
+| [Parallel search](#parallel-search) | 4 | 0 | 17 | 1 | 11 | 49 | 82 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 11 | 51 | 80 |
 | [Presolve](#presolve) | 14 | 1 | 20 | 2 | 14 | 24 | 75 |
@@ -66,8 +66,8 @@ An entry looks like this:
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
-| [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 54 | 1 | 118 | 14 | 103 | 320 | 610 |
+| [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
+| All | 54 | 1 | 120 | 14 | 103 | 320 | 612 |
 
 ## Tree size
 
@@ -246,6 +246,7 @@ An entry looks like this:
 | [PAR-80](directions/parallel-search.md#par-80--count-highss-simplex-at-the-root-by-its-own-work-where-that-is-less-than-its-rows--parked) | Count HiGHS's simplex at the root by its own work where that is less than its rows | Parked | Opus 5.6 (new adaptive mechanisms thread), from logs of slow roots |
 | [PAR-81](directions/parallel-search.md#par-81--random-numbers-of-its-own-for-each-start-row-of-the-path-separator-so-that-idle-threads-can-take-the-rows--killed) | Random numbers of its own for each start row of the path separator, so that idle threads can take the rows | Killed | Opus 5.6 (thread on the serial share at 8 threads), as the first condition in PAR-77's "Reopen if" |
 | [PAR-82](directions/parallel-search.md#par-82--lanes-run-in-the-simulated-parallel-search-too--active) | Lanes run in the simulated parallel search too | Active | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found that a unit test never set the option; the repair is by Opus 5.6 (T-01a29aa5) |
+| [PAR-83](directions/parallel-search.md#par-83--idle-threads-sleep-after-20-µs-instead-of-5-ms--parked) | Idle threads sleep after 20 µs instead of 5 ms | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd), which saw the idle threads of C++ spin |
 
 ## LP kernel
 
@@ -733,5 +734,6 @@ An entry looks like this:
 | [RUST-05](directions/rust-port.md#rust-05--cheaper-rust-builds-and-inner-loops-same-path--landed) | Cheaper Rust builds and inner loops, same path | Landed | Opus 5.5 (Rust speed hillclimb worker) |
 | [RUST-06](directions/rust-port.md#rust-06--interleaved-factor-rows-and-a-faster-floor-in-rust--killed) | Interleaved factor rows and a faster floor in Rust | Killed | Opus 5.5 (Rust speed hillclimb worker) |
 | [RUST-07](directions/rust-port.md#rust-07--node-lp-kernel-in-blood--parked) | Node LP kernel in Blood | Parked | the owner; Opus 5.6 did it |
+| [RUST-08](directions/rust-port.md#rust-08--the-rust-port-brought-up-to-t53a-with-isolated-unsafe-against-gcc-c--parked) | The Rust port brought up to t53a, with isolated `unsafe`, against GCC C++ | Parked | the owner; Opus 5.6 did it |
 
 <!-- index end -->
