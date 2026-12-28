@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 59 | 87 |
 | [Parallel search](#parallel-search) | 4 | 0 | 17 | 1 | 11 | 49 | 82 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
-| [Cuts](#cuts) | 4 | 0 | 13 | 1 | 11 | 51 | 80 |
+| [Cuts](#cuts) | 4 | 0 | 14 | 1 | 11 | 51 | 81 |
 | [Presolve](#presolve) | 14 | 1 | 20 | 2 | 14 | 24 | 75 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 54 | 1 | 120 | 14 | 103 | 320 | 612 |
+| All | 54 | 1 | 121 | 14 | 103 | 320 | 613 |
 
 ## Tree size
 
@@ -454,6 +454,7 @@ An entry looks like this:
 | [CUT-80](directions/cuts.md#cut-80--give-up-a-separator-row-that-is-certain-to-be-too-long-before-adding-it-up-same-path--active) | Give up a separator row that is certain to be too long before adding it up, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile of the roots of ds, ivu52 and minutedispatchstrategy |
 | [CUT-81](directions/cuts.md#cut-81--cut-selection-compares-a-candidate-only-with-chosen-cuts-that-share-a-column-same-path--active) | Cut selection compares a candidate only with chosen cuts that share a column, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from PRE-61's table of stretches in which a solve reads no clock |
 | [CUT-82](directions/cuts.md#cut-82--a-cmir-cut-pays-for-a-coefficient-that-it-rounds-up--active) | A cMIR cut pays for a coefficient that it rounds up | Active | Opus 5.6 (Path A thread), from the trace of `bank/open/wrong-false-infeasible-19f51bab` (b382), which T-01a2a528-d01a found |
+| [CUT-83](directions/cuts.md#cut-83--the-solver-finds-a-structure-of-its-own-parity-rounding-lattice-and-derives-its-rows--parked) | The solver finds a structure of its own (parity, rounding, lattice) and derives its rows | Parked | Opus 5.6 (first-principles hunt), the general version of bet 1 of the artifact "New doors for MIP" |
 
 ## Presolve
 
