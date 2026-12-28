@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 4 | 0 | 12 | 3 | 6 | 59 | 84 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
-| [LP kernel](#lp-kernel) | 9 | 0 | 17 | 4 | 18 | 61 | 109 |
+| [LP kernel](#lp-kernel) | 10 | 0 | 17 | 3 | 18 | 61 | 109 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
 | [Presolve](#presolve) | 8 | 1 | 18 | 3 | 11 | 24 | 65 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 39 | 1 | 113 | 16 | 99 | 318 | 586 |
+| All | 40 | 1 | 113 | 15 | 99 | 318 | 586 |
 
 ## Tree size
 
@@ -353,7 +353,7 @@ An entry looks like this:
 | [LP-106](directions/lp-kernel.md#lp-106--an-optimal-lp-misses-a-row-by-far-more-than-highs-reports--unexplored) | An "Optimal" LP misses a row by far more than HiGHS reports | Unexplored | Opus 5.6 (T-01a2a1b4), from the review of the rebased LP-65, on a question of the coordinator |
 | [LP-107](directions/lp-kernel.md#lp-107--cheaper-ratio-tests-refactorisations-and-scaling-in-the-node-lp-kernel-on-the-same-path--active) | Cheaper ratio tests, refactorisations and scaling in the node LP kernel, on the same path | Active | Opus 5.6 (next-wave node LP kernel thread), after a profile of the kernel by source line |
 | [LP-109](directions/lp-kernel.md#lp-109--keep-the-edge-weights-of-a-large-basis-when-cut-rows-come-and-go--parked) | Keep the edge weights of a large basis when cut rows come and go | Parked | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: in 14 runs without a node before 1,800 s, LP iterations don't explain 26,009 of the 32,153 seconds of cut rounds |
-| [LP-110](directions/lp-kernel.md#lp-110--the-primal-clean-up-ends-when-only-rounding-is-left-in-the-duals--unexplored) | The primal clean-up ends when only rounding is left in the duals | Unexplored | Opus 5.6 (T-01a2a528), from a stall on cdma that T-01a2b53e found |
+| [LP-110](directions/lp-kernel.md#lp-110--the-primal-clean-up-ends-when-only-rounding-is-left-in-the-duals--active) | The primal clean-up ends when only rounding is left in the duals | Active | Opus 5.6 (T-01a2a528), from a stall on cdma that T-01a2b53e found |
 | [LP-111](directions/lp-kernel.md#lp-111--let-the-node-lp-kernel-go-on-with-a-long-lp-of-a-large-model--parked) | Let the node LP kernel go on with a long LP of a large model | Parked | Opus 5.6 (thread of the memory runs before the freeze), from two roots that stood still after a restart |
 | [LP-112](directions/lp-kernel.md#lp-112--a-more-exact-proof-in-the-search-for-right-answers-that-end-unknown--unexplored) | A more exact proof in the search, for right answers that end "Unknown" | Unexplored | the coordinator (Opus 5.6), on 12 lost answers that Opus 5.6 (T-01a2a1b4-04ec) judged |
 
