@@ -267,3 +267,10 @@ weren't run. In both, HiGHS prints "Failed to solve node with all integer column
 - `8e11fc60`: a maximisation with the optimum 86.01 by 1.16.1. At default options t39 has that point at seeds 0 to 2 and
   ends "Unknown" with a dual bound of 5064.87. With the stored options, presolve off and gaps of zero, it has no answer
   at ten of ten seeds, where 1.16.1 says "optimal" at all ten.
+
+`bank/open/wrong-false-infeasible-223e4ce3` is a wrong answer that 1.16.1 shares, and it waits for LP-118, after LP-104 has landed (the
+coordinator, 2026-12-28). It is `pair` 363 of the hunt in the review of LP-104, with 3 columns and 2 rows. The optimum is
+-19057972493, and no solution is left once the numbers are stored as doubles. 1.16.1 says "Infeasible" at ten of ten seeds, with
+presolve and without, at 1 and 8 threads. The frozen head `ed9be6525` says so at eight of ten. The proof of an infeasible LP is stored
+as a cut for all nodes, without room for the rounding of two columns that have no upper bound, and the cut misses the optimal
+point by 0.0144. With the repair the entry moves to `bank/upstream/`, with a skip that carries `fixed`.
