@@ -977,3 +977,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked, dropped before any code on 2026-12-28. Across all three structures the reach is small (parity about 1 file, lattice about 1 file as PRE-03, rounding being the Gomory and mod-k cuts HiGHS already has), so the five-part structure-cut route would miss part 3's two unseen files from two sources, as CUT-73 did. No detector and no mt-kernel checker were built. The harness CG-step checker was designed (a Chvátal-Gomory step: a nonnegative row combination, integer on integer columns and zero on continuous ones, rounded up, chained for rank and with 1/2 multipliers for mod-2) and kept in the hunt's backup folder, uncommitted; the solver would never call it. Hand-written arguments for a single model stay stopped.
 - **Reopen if:** permitted files from two sources hold GF(2) equality systems that presolve does not already fix, so a structural parity closure would have reach; or a cheap detector exposes the XOR-gadget parity of models like s1234 without model-specific recognition.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [New doors for MIP](https://ampcode.com/artifacts/new-doors-for-mip-484c6fe0-6e9f-4aac-a087-052c812587aa), CUT-73, CUT-32, CUT-75, PRE-03, PRE-35, SYM-04
+
+### CUT-85 · Directed cut-set rows separated before presolve merges the network · Unexplored
+
+- **Theme:** Cuts
+- **Proposed by:** Opus 5.6 (essay-leads worker), from popso v0.24.0
+- **Cross-examined by:** none recorded
+- **Mechanism:** Presolve substitutes network nodes away, and the sets that CUT-05 needs go with them. Run its separator on the model as read, on the LP relaxation, and hand presolve the rows that bind at the end. popso does this in `presolve/dicut_rows.hpp`. Not CUT-38, which asks what more cut-sets can give at the first LP. Also called: `MILP_DICUT`, early dicut rows.
+- **Evidence:** Exploratory, root only. *popso, seeds 1 and 2, on the 24 of 479 permitted files where it keeps such rows:* they close at least 5% of its root gap on 9 of the 13 files that have one, and widen it on 2; the median is 21%. *TurboHiGHS `aeb7cf3a5`, 1 thread, one node, seeds 2 to 6, presolve off against on, 16 network files:* the root gap is 0.70% against 1.62% on g200x740, 0.42% against 1.15% on p500x2988 and 0.48% against 1.07% on dcmulti, each on 5 of 5 seeds. On most other files presolve off is worse, so the rows have to come before presolve and presolve has to stay on. Which part of the three gains is due to the cut-sets was not separated. An earlier form with the cuts as permanent rows (long shot of Pick 1, ledger) closed 37.5% of the gap on g200x740 and still took 1.28 times the time, with as many nodes.
+- **Decision:** Not started; the coordinator put it off on 2026-12-28 because it reaches 24 of 479 files (5%). *Brief, a count without solver code in the search:* (1) On every permitted file where CUT-05's detector finds a network in the model as read, run its separator on the LP relaxation and write the rows that bind at the end into the model file. (2) Solve both texts with the head, 8 threads, deterministic, five seeds; a third arm gets the same rows through the cut pool if that needs no new solver code. (3) Suggested line, to be fixed before any run: LP iterations at most 0.90 over the files that got rows, also without the best one, with gains from at least three model families and no file flagged at 1.25. (4) If it misses, stop. If it meets the line, build a step before presolve whose rows can leave the LP.
+- **Reopen if:** Not applicable while unexplored.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a0a0-4b2d-720d-871c-a71036dc6872), CUT-05, CUT-38, CUT-61
+
+### CUT-86 · Hull cuts of rows with few distinct coefficients · Killed
+
+- **Theme:** Cuts
+- **Proposed by:** Opus 5.6 (essay-leads worker), from popso v0.24.0
+- **Cross-examined by:** none recorded
+- **Mechanism:** A row whose integer columns have at most six distinct coefficients speaks only about as many sums. List its minimal points and separate their convex hull with a small LP. A cMIR cut rounds with one divisor and misses some of these facets. Also called: `MILP_ROW_HULL`, row hull.
+- **Evidence:** Exploratory. popso finds such cuts on 38 of 479 permitted files and keeps some in the last LP on 18. Its root gap with and without them, 1 thread, one node, seed 1, 36 readable files: median change 0, the same within 0.5% on 26. On three fresh seeds no file with an effect kept 5%: the best is gus-sch with 3% on average, and blp-ir98 and p0201 are worse.
+- **Decision:** Killed at the count. popso's author reports 0.44 of the work on one benchmark file, and nothing like it shows on permitted files. HiGHS was not tested with these cuts.
+- **Reopen if:** Permitted files from two sources turn up where the hull of single rows closes 5% of HiGHS's root gap.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a0a0-4b2d-720d-871c-a71036dc6872), CUT-19
+
+### CUT-87 · Row sums in which the continuous columns cancel, as source rows for rounding · Killed
+
+- **Theme:** Cuts
+- **Proposed by:** Opus 5.6 (essay-leads worker), from popso v0.24.0
+- **Cross-examined by:** none recorded
+- **Mechanism:** Add up rows with the multipliers that cancel every continuous column they share. What is left is a knapsack over integer columns for cMIR and cover cuts. Row aggregation along paths adds a few rows only. Also called: `MILP_CANCEL_AGG`.
+- **Evidence:** Exploratory. popso finds such cuts on 31 of 479 permitted files and keeps some in the last LP on 17. Its root gap with and without them, 1 thread, one node, seed 1, 26 readable files: median change 0, the same within 0.5% on 21. On three fresh seeds aflow40b gains 6% on average, maxgasflow 6%, and aflow30a loses 9%.
+- **Decision:** Killed at the count: two files with a small gain, one with a loss. HiGHS was not tested with these cuts.
+- **Reopen if:** Permitted lot-sizing or production-planning files turn up, from two sources, where these sums close 10% of HiGHS's root gap.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a0a0-4b2d-720d-871c-a71036dc6872), CUT-19, CUT-44

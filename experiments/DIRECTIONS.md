@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 60 | 88 |
 | [Parallel search](#parallel-search) | 4 | 0 | 17 | 1 | 11 | 49 | 82 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
-| [Cuts](#cuts) | 3 | 0 | 14 | 1 | 12 | 51 | 81 |
+| [Cuts](#cuts) | 3 | 0 | 14 | 2 | 12 | 53 | 84 |
 | [Presolve](#presolve) | 14 | 1 | 21 | 2 | 14 | 25 | 77 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 8 | 1 | 4 | 2 | 16 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 53 | 1 | 123 | 14 | 104 | 323 | 618 |
+| All | 53 | 1 | 123 | 15 | 104 | 325 | 621 |
 
 ## Tree size
 
@@ -456,6 +456,9 @@ An entry looks like this:
 | [CUT-81](directions/cuts.md#cut-81--cut-selection-compares-a-candidate-only-with-chosen-cuts-that-share-a-column-same-path--active) | Cut selection compares a candidate only with chosen cuts that share a column, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from PRE-61's table of stretches in which a solve reads no clock |
 | [CUT-82](directions/cuts.md#cut-82--a-cmir-cut-pays-for-a-coefficient-that-it-rounds-up--landed) | A cMIR cut pays for a coefficient that it rounds up | Landed | Opus 5.6 (Path A thread), from the trace of `bank/open/wrong-false-infeasible-19f51bab` (b382), which T-01a2a528-d01a found |
 | [CUT-83](directions/cuts.md#cut-83--the-solver-finds-a-structure-of-its-own-parity-rounding-lattice-and-derives-its-rows--parked) | The solver finds a structure of its own (parity, rounding, lattice) and derives its rows | Parked | Opus 5.6 (first-principles hunt), the general version of bet 1 of the artifact "New doors for MIP" |
+| [CUT-85](directions/cuts.md#cut-85--directed-cut-set-rows-separated-before-presolve-merges-the-network--unexplored) | Directed cut-set rows separated before presolve merges the network | Unexplored | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
+| [CUT-86](directions/cuts.md#cut-86--hull-cuts-of-rows-with-few-distinct-coefficients--killed) | Hull cuts of rows with few distinct coefficients | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
+| [CUT-87](directions/cuts.md#cut-87--row-sums-in-which-the-continuous-columns-cancel-as-source-rows-for-rounding--killed) | Row sums in which the continuous columns cancel, as source rows for rounding | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 
 ## Presolve
 
