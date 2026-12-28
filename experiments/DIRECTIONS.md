@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 12 | 3 | 6 | 62 | 91 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 18 | 0 | 22 | 3 | 19 | 63 | 125 |
+| [LP kernel](#lp-kernel) | 17 | 0 | 22 | 3 | 20 | 63 | 125 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
 | [Presolve](#presolve) | 14 | 2 | 22 | 2 | 15 | 24 | 79 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 61 | 2 | 127 | 15 | 106 | 326 | 637 |
+| All | 60 | 2 | 127 | 15 | 107 | 326 | 637 |
 
 ## Tree size
 
@@ -375,7 +375,7 @@ An entry looks like this:
 | [LP-119](directions/lp-kernel.md#lp-119--the-feasibility-pump-ends-at-its-lp-iteration-limit--active) | The feasibility pump ends at its LP iteration limit | Active | Opus 5.6 (T-01a2a528), from a count of where LP time goes on the long files |
 | [LP-120](directions/lp-kernel.md#lp-120--exchange-on-a-tiny-pivot-when-a-dual-proof-would-be-lost--active) | Exchange on a tiny pivot when a dual proof would be lost | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of "Unknown" answers that the battery `strays` found on the final head |
 | [LP-129](directions/lp-kernel.md#lp-129--keep-the-proof-of-an-lp-that-ends-at-a-huge-corner--parked) | Keep the proof of an LP that ends at a huge corner | Parked | Opus 5.6 (T-01a29aa5-7fa1), from the `strays` texts that LP-120 leaves "Unknown" |
-| [LP-130](directions/lp-kernel.md#lp-130--compare-objective-values-without-subtracting-a-large-offset--active) | Compare objective values without subtracting a large offset | Active | Opus 5.6 (T-01a29aa5-7fa1), from two `strays` texts whose answer is right and whose dual bound is off |
+| [LP-130](directions/lp-kernel.md#lp-130--compare-objective-values-without-subtracting-a-large-offset--landed) | Compare objective values without subtracting a large offset | Landed | Opus 5.6 (T-01a29aa5-7fa1), from two `strays` texts whose answer is right and whose dual bound is off |
 | [LP-121](directions/lp-kernel.md#lp-121--a-ray-of-an-infeasible-root-lp-without-a-second-solve--active) | A ray of an infeasible root LP without a second solve | Active | Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't |
 | [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--landed) | Two memory faults of the dual simplex | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
 | [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--active) | Start from yesterday's basis when an LP comes back with moved data | Active | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
