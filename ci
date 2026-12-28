@@ -257,6 +257,18 @@ EOF
     MT_CANDIDATE="$d/best/highs-shim" expect 2 target/release/mip-torture speedup "$d/sample.toml" --jobs 1
     grep -q "profile best-test and the baseline with portable" "$d/errors"
 
+    # This is the worker of the toolchain with another compiler's name in it. Neither has a second line in `profile`.
+    step "workers of two compilers are named, and not compared by speedup"
+    mkdir "$d/clang-named"
+    printf 'Debian clang version 19.1.7\0' >"$d/comment"
+    objcopy --update-section ".comment=$d/comment" "$d/base/worker" "$d/clang-named/highs-shim"
+    MT_CANDIDATE="$d/clang-named/highs-shim" expect 0 "${bench[@]}" --jobs 1 --sample 1
+    jq -e 'select(.event == "bench") | .compilers | .candidate == "Debian clang version 19.1.7" and (.baseline | startswith("GCC: "))' "$d/report"
+    MT_CANDIDATE="$d/clang-named/highs-shim" expect 2 target/release/mip-torture speedup "$d/sample.toml" --jobs 1
+    grep -q "the candidate is compiled by Debian clang version 19.1.7 and the baseline by GCC: " "$d/errors"
+    MT_BASELINE="$d/clang-named/highs-shim" expect 2 target/release/mip-torture speedup "$d/sample.toml" --jobs 1
+    grep -q "and the baseline by Debian clang version 19.1.7: build both" "$d/errors"
+
     # Two of one profile would pass the check above.
     step "a build from ccache is run, and never timed or asked for a stored point"
     mkdir "$d/cached"

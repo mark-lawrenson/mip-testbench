@@ -119,6 +119,20 @@ impl Context {
         (candidate == baseline).then_some(()).ok_or_else(refused)
     }
 
+    /// The compilers that the candidate and the baseline name themselves: each writes its name into
+    /// what it compiles, so a build from before `toolchain/build.sh` recorded one has it too.
+    fn compilers(&self) -> Result<[String; 2], String> {
+        let named = |worker: &Path| {
+            let told = Command::new("readelf").args(["-p", ".comment"]).arg(worker).output();
+            let told = told.map_err(|error| format!("readelf, of binutils: {error}"))?;
+            let text = String::from_utf8_lossy(&told.stdout);
+            let names = text.lines().filter_map(|line| Some(line.trim_start().strip_prefix('[')?.split_once(']')?.1.trim()));
+            let names: Vec<&str> = names.collect::<BTreeSet<_>>().into_iter().collect();
+            Ok::<_, String>(if names.is_empty() { "unknown".into() } else { names.join(" and ") })
+        };
+        Ok([named(&self.candidate)?, named(&self.baseline)?])
+    }
+
     fn number(&self, flag: &str) -> Result<Option<u64>, String> {
         self.flags.get(flag).map(|text| text.parse().map_err(|_| format!("--{flag} needs a number"))).transpose()
     }
@@ -1164,6 +1178,7 @@ fn benchmark(
                 corpus["sampled"] = json!(true);
                 args.extend(["--sample".to_string(), count.to_string()]);
             }
+            let [candidate, baseline] = context.compilers()?;
             let (held, _locks) = processors(jobs, each)?;
             // The jobs take the files of a corpus from one queue: see `engine::Queue`.
             let queue = std::env::temp_dir().join(format!("mip-torture-queue-{}-{seed:016x}", std::process::id()));
@@ -1186,6 +1201,7 @@ fn benchmark(
                       "seconds": (started.elapsed().as_secs_f64() * 10.0).round() / 10.0, "time_limit": battery.time_limit,
                       "size": battery.size, "corpus": corpus, "candidate": context.candidate, "baseline": context.baseline,
                       "profiles": {"candidate": context.profiles[0], "baseline": context.profiles[1]},
+                      "compilers": {"candidate": candidate, "baseline": baseline},
                       "sandboxed": context.sandbox.enabled, "guard_mb": pool::guard()?,
                       "held_on": held, "processors_per_job": each});
             (timings, line)
@@ -1346,6 +1362,12 @@ fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), St
         }
     }
     context.one_profile()?;
+    let [candidate, baseline] = context.compilers()?;
+    if candidate != baseline {
+        return Err(format!(
+            "the candidate is compiled by {candidate} and the baseline by {baseline}: build both with one compiler"
+        ));
+    }
     let panel = context.flags.contains_key("panel").then(Panel::load).transpose()?;
     let seed = seed(context, Some(mix(0, [fingerprint(&context.candidate.to_string_lossy())?, 0, 0])))?;
     if seed == Panel::load()?.seed {

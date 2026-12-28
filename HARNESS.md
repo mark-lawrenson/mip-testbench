@@ -269,7 +269,9 @@ eval "$(MT_BUILD_PROFILE=v3 CANDIDATE_SRC=~/src/highs-fork toolchain/build.sh ca
 Upstream stays the portable shim there, which is what its users have.
 
 `toolchain/build.sh` compiles every build with GCC, also where clang is installed, which HiGHS's CMake would
-take. The second line of the `profile` file beside a worker names the compiler and its release.
+take. The second line of the `profile` file beside a worker names the compiler and its release. The
+harness reads the compiler from the worker itself, so it knows the one of older builds too: `bench`
+names both, and `speedup` exits 2 when they differ.
 
 ### Builds that are only edited and checked (`MT_CCACHE=1`)
 
