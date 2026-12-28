@@ -1276,20 +1276,32 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** LP-104 counts the rounding at the sizes that the columns can have. Untested: with the reader's marks of exact coefficients from PRE-66, a column needs no size if its coefficients in the rows with a multiplier are all exact. In the five models the rounded coefficients seem to be in rows whose multiplier is zero.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [`small-pivot.mps`](../planted-small/small-pivot.mps), LP-104, LP-112
 
-### LP-117 · After a refused proof of infeasibility, solve the LP for the moves from the last point · Active
+### LP-117 · After a refused proof of infeasibility, solve the LP for the moves from the last point · Killed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2ad30), from lost answers of `run merged`
-- **Cross-examined by:** nobody yet
-- **Mechanism:** If the proof that an LP is infeasible doesn't hold, the LP is solved again with the other simplex algorithm (LP-66). With terms of 1e10 both can fail for the same reason: a double can't tell a miss of 1e-6 from the rounding of the row. The third solve has the moves of the columns from the last point as its columns. Its sides are what that point leaves of the sides, computed in extended precision, so its numbers are small. Its point and duals count only if they meet the tolerances of the LP itself in extended precision. It can end as "Optimal" and never as "Infeasible". Also called: refinement after a refusal, moves LP, `solveAfterRefusedInfeasibility`.
-- **Evidence:** `e74a25fb` and `f808d9c4`, two LPs of three and two columns, end "Unknown" without presolve on `ed9be6525`. In exact arithmetic the doubles that HiGHS stores have points that miss each row by at most 1.7e-7 and 1.4e-7, which is within the tolerance of 1e-6. 1.16.1 is right on the first and says "Infeasible" on the second.
-- **Decision:** Lines, set on 28 December 2026 before the repair was written:
-  1. Both LPs end "Optimal" at the optimum of the text at ten seeds, at a point that misses no row by more than 1e-6 in exact arithmetic.
-  2. On all stored models no right answer turns wrong or missing.
-  3. An LP without a refused proof takes the same path: equal LP iterations on every stored model where no proof is refused.
-  4. Gates and unit cases as for LP-115.
-- **Reopen if:** Not decided yet.
+- **Cross-examined by:** nobody
+- **Mechanism:** If the proof that an LP is infeasible doesn't hold, the LP is solved again with the other simplex algorithm (LP-66). With terms of 1e10 both can fail. A third solve would have the moves of the columns from the last point as its columns, so that its numbers are small. Also called: refinement after a refusal, moves LP, `solveAfterRefusedInfeasibility`.
+- **Evidence:** `e74a25fb` and `f808d9c4`, two LPs of three and two columns, end "Unknown" without presolve on `ed9be6525`. The idea assumed a tolerance of 1e-6, but HiGHS solves an LP to 1e-7 by default. In exact arithmetic the best point of the stored doubles misses a row by 1.6e-7 and 1.4e-7. So no point meets the tolerance, and a third solve has nothing to find. As written both LPs are feasible, so "Infeasible" would be wrong too. With `primal_feasibility_tolerance` at 1e-6 both end "Optimal" at the right value at three of three seeds, without any change.
+- **Decision:** Killed on 28 December 2026 before any code. "Unknown" is the right answer at the default tolerance.
+- **Reopen if:** An LP ends "Unknown" after a refused proof although its doubles have a point within the tolerance in exact arithmetic.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), LP-66, LP-115
+
+### LP-114 · Repair multipliers with pivots that are small but real · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2ad30), from two lost answers of `strays`
+- **Cross-examined by:** nobody yet
+- **Mechanism:** If a column without a bound has a reduced cost that isn't zero, the multipliers prove nothing. `repairMultipliers` then takes the column into the basis and looks for the variable that has to leave. It skips each pivot entry of at most 1e-14 as a rounding error. A model with matrix values near 1e-15 has real entries of that size, and one of them can be the only variable that stops the column. Now an entry counts as zero only within its own error. That error is known after one step of iterative refinement of the column in extended precision. A wrong pivot can lose a proof and can't make a false one, because the proof is computed afterwards from the multipliers alone. Also called: tiny pivot, `kHighsTiny`, "Failed to solve node with all integer columns fixed".
+- **Evidence:** On `ed9be6525`, solved with the small matrix values, both models end "Unknown" at a point that is optimal. *`b8e621d3`:* column `z28021` has a reduced cost of -1.46e-15 and no upper bound. In exact arithmetic the variables that stop it have entries of 1.46e-15 and -1.46e-15. Both are skipped, nothing is left, and the repair gives up. *`859dfbb0`:* the row `v18211` has an entry of -3.7e-15 and is skipped. Its pivot would give it a multiplier of 5, as in the exact certificate of the harness. The pivot that is taken instead lowers the bound by about 25,000.
+- **Decision:** Lines, set on 28 December 2026 before the repair was written:
+  1. Both models end "Optimal" at the optimum at ten seeds, with stored and with default options.
+  2. On all stored models, with stored and with default options, no right answer turns wrong or missing.
+  3. The 69 permitted files keep their nodes and LP iterations at 1 and 8 threads, or each that doesn't is listed with both counts.
+  4. `light`, `wide`, `edge`, `extremes`, `strays` and `merged` have no failure that the parent doesn't share.
+  5. The unit cases that pass on the parent pass, and a new one fails without the repair.
+- **Reopen if:** Not decided yet.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), LP-103, LP-104, LP-115
 
 ### LP-115 · Report the bound that the search has proven, also if the incumbent has no price · Active
 
