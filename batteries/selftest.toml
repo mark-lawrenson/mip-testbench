@@ -315,6 +315,21 @@ shrink_seconds = 0
 "wrong.*" = "record"
 "disagree.*" = "record"
 
+# HiGHS 1.16.1 itself calls some of these feasible models infeasible, so this fault is a real one too.
+[[trial]]
+name = "last-digits"
+expect = "wrong.false-infeasible"
+[trial.battery]
+solvers = ["faulty-none"]
+families = ["last-digits"]
+runs = [1, 1]
+time_limit = 0.5
+search = 0
+shrink_seconds = 0
+[trial.battery.policy]
+"*" = "record"
+"wrong.false-infeasible" = "fail"
+
 # None of them is held against HiGHS next to itself, and the family it gets right is clean.
 [[trial]]
 name = "control-regressions"

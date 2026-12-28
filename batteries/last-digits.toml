@@ -1,0 +1,25 @@
+# Two columns without a bound whose coefficients are a multiple of each other up to their last digits.
+#
+#   MT_CANDIDATE=<worker of the solver under test> mip-torture run last-digits
+#
+# No gate runs this battery. The fork is wrong on some of these where 1.16.1 isn't, until the repair
+# in PRE-67 lands: presolve drops what is left of a coefficient that cancels, and a term of a column without
+# a bound can have any size. See `last_digits` in family.rs.
+#
+# 1.16.1 calls many of these feasible models infeasible. As in `regressions`, a finding is skipped only
+# if 1.16.1, on the same text and options, earns one that is as bad. A missing answer is only
+# recorded, because without a wrong one there is often none.
+solvers = ["candidate-fast"]
+baseline = "highs-fast"
+regressions = true
+families = ["last-digits"]
+bank = "bank/last-digits"
+runs = [1, 2]
+seconds = 120
+time_limit = 0.2
+cases_per_round = 300
+search = 0
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"

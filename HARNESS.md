@@ -35,6 +35,7 @@ target/release/mip-torture run wide      # 2 min, a few hundred columns
 target/release/mip-torture run extremes  # 2 min, numbers far apart: portable and v3
 target/release/mip-torture run strays    # 2 min, entries of 1e-17 to 1e-11 that a file should not have
 target/release/mip-torture run merged    # 2 min, wide columns that presolve merges and postsolve splits
+target/release/mip-torture run last-digits # 2 min, columns without a bound that differ in their last digits: no gate until PRE-67 lands
 target/release/mip-torture run regressions # 2 min, background/post-freeze: portable and v3
 target/release/mip-torture run cycles    # 2 min, up to 1,200 binaries
 target/release/mip-torture run gate      # 30 min, full reference gate
@@ -209,6 +210,26 @@ A missing answer is only recorded. `t53a` has one on about 1 case in 130. Of 14 
 point and a bound that differ in the last digits of a double, which a gap of zero never accepts. The other 7
 end without a finite bound or without a point, and are answers the fork loses. In 7 of the 14 what
 1.16.1 says instead is a false "infeasible".
+
+### Coefficients that differ in their last digits (`run last-digits`)
+
+**No gate runs this battery until the repair in PRE-67 lands.** `last-digits` draws two columns without a
+bound whose coefficients are a multiple of each other up to the 13th to 17th digit, in two to four rows,
+and up to two ordinary columns. Presolve combines two of the rows, and only those last digits are left.
+`ed9be6525` takes them for a rounding error and drops the term, which can have any size. It then calls a
+feasible model infeasible.
+
+The planted point is 1e8 to 1e13 out, and exactly feasible. Nothing proves that it is the best one, so an
+answer that is too good is not convicted by it.
+
+As in `regressions`, a finding is skipped if 1.16.1 earns one as bad, which it does on most of these:
+it calls them infeasible. `ed9be6525` failed at each of four seeds, one of 60 seconds and three of 120 on
+one core, on one or two models each. With LP-104, LP-114 and PRE-67 (`ad13d08d7`) the same four seeds left one
+failure, a dual bound that is too high without presolve, which `ed9be6525` has too.
+`bank/open/wrong-false-infeasible-5a3a12b9` is a shrunk model of three rows and two columns.
+
+The limit is 0.2 seconds. A wrong answer comes within milliseconds here, and most of the other models
+never end. That is also why a missing answer is only recorded.
 
 ### Optima lost inside the tolerance (`lost.optimum`)
 

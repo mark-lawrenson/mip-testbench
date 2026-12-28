@@ -105,10 +105,11 @@ pub const LP_FAMILIES: [(&str, Family); 4] = [
 /// `multi-knapsack` branches, and is for the tree batteries: the others keep their mix.
 /// `kinds-in-bins` has classes of like columns, which those transforms take apart too.
 /// `wide-range`, `widest-range`, `near-multiple`, `tiny-term`, `probed-link`, `long-chain` and
-/// `product-chain` are for `extremes`, `stray-entries` is for `strays` and `merged-columns` for `merged`:
+/// `product-chain` are for `extremes`, `stray-entries` is for `strays`, `merged-columns` for `merged`
+/// and `last-digits` for the battery of its name:
 /// upstream fails on some of their cases too, and a battery with `regressions` holds a
 /// fork to the rest.
-pub const NAMED_FAMILIES: [(&str, Family); 18] = [
+pub const NAMED_FAMILIES: [(&str, Family); 19] = [
     ("fine-scales", fine_scales),
     ("tolerance-edge", tolerance_edge),
     ("close-costs", close_costs),
@@ -127,6 +128,7 @@ pub const NAMED_FAMILIES: [(&str, Family); 18] = [
     ("product-chain", product_chain),
     ("stray-entries", stray_entries),
     ("merged-columns", merged_columns),
+    ("last-digits", last_digits),
 ];
 
 fn fin(value: Q) -> Ext {
@@ -2222,6 +2224,65 @@ fn merged_columns(draw: &Draw) -> Result<Case, String> {
     priced(draw, "merged-columns", planted, rows, || q(1))
 }
 
+/// Two columns without a bound, whose coefficients are a multiple of each other up to their last
+/// digits, and up to two ordinary columns. Only those digits tell the rows apart, and the planted point
+/// is 1e8 to 1e13 out along the direction that they leave. A solver that takes them for rounding errors and
+/// drops a term loses that point. The generator is the one of T-01a2aa32-beb4, 28 December 2026.
+///
+/// That nothing is better than the planted point is not proven to the kernel.
+fn last_digits(draw: &Draw) -> Result<Case, String> {
+    let height = draw.pick(&[2, 3, 3, 3, 4]);
+    let digits = draw.int(13, 17) as i32;
+    // The multiple is `times * 10^shift`.
+    let (times, shift) =
+        draw.pick(&[(1, 0), (-1, 0), (3, 0), (-3, 0), (5, 0), (-5, 0), (-7, 0), (-5, -1), (-25, -1), (-125, -1)]);
+    let mut rows: Vec<Vec<(usize, Q)>> = Vec::new();
+    for _ in 0..height {
+        let first = draw.int(10i64.pow(digits as u32 - 5), 10i64.pow(digits as u32 - 4) - 1) * draw.pick(&[1, -1]);
+        let power = draw.pick(&[0, 1, 2, 3, 6, 9]) - (digits - 4);
+        let product = first * times;
+        // One unit in the last of the digits that the second coefficient has.
+        let unit = power + shift + product.unsigned_abs().ilog10() as i32 + 1 - digits;
+        rows.push(vec![(0, decimal(first, power)), (1, decimal(product, power + shift) + decimal(draw.int(-9, 9), unit))]);
+    }
+    let size = 10i64.pow(draw.int(7, 11) as u32);
+    // Even, so that half of it is an integer too.
+    let far = draw.int(size / 2, 5 * size) * 2;
+    let near = q(draw.int(-9, 9)) - decimal(far * times, shift);
+    let second = draw.int(0, 4) < 4;
+    let mut cols = Vec::new();
+    for (index, integer) in [(0, !second || draw.flag()), (1, second)] {
+        let cost = q(draw.pick(&[0, 0, 1, -2]));
+        cols.push(Col { name: format!("f{index}"), lower: Ext::NegInf, upper: Ext::PosInf, integer, cost });
+    }
+    let mut point = vec![near, q(far)];
+    for index in 0..draw.pick(&[0, 0, 1, 2]) {
+        let high = draw.pick(&[1, 3, 10]);
+        let (integer, cost) = (draw.int(0, 4) < 3, q(draw.int(-1, 1)));
+        cols.push(Col { name: format!("b{index}"), lower: fin(q(0)), upper: fin(q(high)), integer, cost });
+        point.push(q(draw.int(0, high)));
+        for coefs in &mut rows {
+            let coef = draw.pick(&[q(0), q(0), q(1), q(2), q(-3), ratio(24, 25)]);
+            if !coef.is_zero() {
+                coefs.push((2 + index, coef));
+            }
+        }
+    }
+    let rows = rows.into_iter().enumerate().map(|(index, coefs)| {
+        let value = activity(&coefs, &point);
+        let room = draw.pick(&[q(0), q(0), ratio(1, 100), q(1)]);
+        let (lower, upper) = match draw.int(0, 4) {
+            0 => (fin(value - room), Ext::PosInf),
+            1 => (Ext::NegInf, fin(value + room)),
+            _ => (fin(value.clone()), fin(value)),
+        };
+        row(index, lower, upper, coefs)
+    });
+    let rows = rows.collect();
+    let certificates = Certificates { point: Some(point), ..Certificates::default() };
+    Case::certify("last-digits", instance(Sense::Min, q(0), cols, rows), certificates)
+}
+
 /// A chain of three or four equations through which a continuous column is up to 1e11 times an integer
 /// one, beside terms of 1e6 to 1e9 in one equation, and a row that is a multiple of that equation but for
 /// a residue. Presolve works the chain into the equation, so the coefficient that arrives there is a
@@ -2448,7 +2509,7 @@ mod tests {
             "farkas-infeasible" | "cycle-cutoff" => assert_eq!(lower, &Ext::PosInf),
             "planted-ray" => assert_eq!(upper, &Ext::NegInf),
             "planted-witness" | "knapsack" | "multi-knapsack" | "big-m" | "set-cover" | "close-costs" | "repeated-blocks"
-            | "one-machine" | "tours" | "kinds-in-bins" | "probed-link" | "long-chain" | "product-chain" => {
+            | "one-machine" | "tours" | "kinds-in-bins" | "probed-link" | "long-chain" | "product-chain" | "last-digits" => {
                 assert!(upper.finite().is_some())
             }
             "variable-bounds" => {
