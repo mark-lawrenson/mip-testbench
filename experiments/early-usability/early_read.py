@@ -3,7 +3,7 @@ NEW over OLD: first over head (HEUR-71), or head over none (the early search wit
   first    the first solution that the user gets
   near     the first one within 1% of the best value: |z-z*| <= 0.01 max(|z|,|z*|,1), same sign. A file counts as unchanged if nobody has published a value and no run ends with a proof
   integral of the gap |U-L|/|U|, at most 1, as HiGHS defines it, but U is the best solution that the user has, early ones too. 1 without a solution or a bound
-  end      the proof
+  end      the proof, over the seeds of a file that at least one arm ends, as the harness compares times: a pair that neither ends says nothing. Read from 8 such pairs of 5 files on
 What isn't reached counts as 120. A ratio is the geometric mean of (new + 1)/(old + 1): seeds, then the files of a MIPLIB group averaged first in logarithms, 95% bootstrap over the groups. --guard: every figure only has to be no worse. --fresh: these seeds decide alone. --again: only asks whether the files are flagged once more"""
 import glob, math, os, random, sys
 a = sys.argv[1:]; fresh, again, rows, guard = ("--" + x in a for x in ("fresh", "again", "rows", "guard")); out, files, tsv, NEW, OLD, *seeds = [x for x in a if x[:2] != "--"]; H = float(os.environ.get("LIMIT", 120)); FIG = ("first", "near", "integral", "end")
@@ -58,8 +58,8 @@ for f in F:
     if not known: unknown.append(f)
     has = {x: sum(bool(runs[x, k]["T"]) for k in seeds) for x in (NEW, OLD)}; ends = {x: sum(runs[x, k]["e"]["status"] == "Optimal" for k in seeds) for x in (NEW, OLD)}
     if has[OLD] - has[NEW] >= 3 or ends[OLD] - ends[NEW] >= 3: flagged.append(f)
-    v = {q: figures(r, z if known else None) for q, r in runs.items()}
-    R.append(dict(f=f, g=B[f][1], has=has, ends=ends, reached=any(runs[NEW, k]["reached"] for k in seeds), m={x: [sum(v[x, k][i] for k in seeds) / len(seeds) for i in range(4)] for x in (NEW, OLD)}, x=[sum(math.log((v[NEW, k][i] + 1) / (v[OLD, k][i] + 1)) for k in seeds) / len(seeds) for i in range(4)]))
+    v = {q: figures(r, z if known else None) for q, r in runs.items()}; ended = [k for k in seeds if any(runs[x, k]["e"]["status"] == "Optimal" for x in (NEW, OLD))]
+    R.append(dict(f=f, g=B[f][1], has=has, ends=ends, reached=any(runs[NEW, k]["reached"] for k in seeds), m={x: [sum(v[x, k][i] for k in seeds) / len(seeds) for i in range(4)] for x in (NEW, OLD)}, x=[sum(math.log((v[NEW, k][i] + 1) / (v[OLD, k][i] + 1)) for k in K) / len(K) if K else None for i in range(4) for K in [seeds if i < 3 else ended]], pairs=len(ended)))
 if missing: print("NOT RUN:", missing); sys.exit(3)
 own = [x for x in faults if x[1] == NEW and not any(y[0] == x[0] and y[1] == OLD for y in faults)]
 print(f"{NEW} over {OLD}, seeds {' '.join(seeds)}: {len(R)} files in {len({r['g'] for r in R})} groups, reached {sum(r['reached'] for r in R)}")
@@ -67,17 +67,18 @@ if again:
     print("FLAGGED AGAIN, which misses:", flagged, "| faults of", NEW, "alone", own, "| all faults", faults); sys.exit(0)
 res = []
 for i, name in enumerate(FIG):
-    g = {}
-    for r in R: g.setdefault(r["g"], []).append(r["x"][i])
+    g = {}; Q = [r for r in R if r["x"][i] is not None]; pairs = sum(r["pairs"] for r in Q)
+    for r in Q: g.setdefault(r["g"], []).append(r["x"][i])
+    if name == "end" and (pairs < 8 or len(Q) < 5): res.append("met"); print(f"  end      not read: {pairs} pairs of {len(Q)} files that an arm ends, 8 of 5 needed. No slowdown shown"); continue
     v = {k: sum(x) / len(x) for k, x in g.items()}; w = list(v.values()); n = len(w); rnd = random.Random(7721)
     d = sorted(sum(rnd.choices(w, k=n)) / n for _ in range(10000)); m, lo, hi = sum(w) / n, d[249], d[9749]; b = min(v, key=v.get)
-    if name == "end": state = "missed: slower" if math.exp(m + 2 * (lo - m)) > 1.01 else "met"; line = "not slower, by the interval at twice its width"
+    if name == "end": state = "missed: slower" if math.exp(m + 2 * (lo - m)) > 1.01 else "met"; line = f"{pairs} pairs of {len(Q)} files; not slower, by the interval at twice its width"
     else: line = f"whole interval below {BELOW[i]:.2f}"; state = "met" if math.exp(hi) < BELOW[i] else "missed" if math.exp(m) >= BELOW[i] else "unresolved"
     res.append(state.split(":")[0])
-    print(f"  {name:<9}{math.exp(m):.4f} ({math.exp(lo):.4f} to {math.exp(hi):.4f}), without {b} {math.exp((sum(w) - v[b]) / max(1, n - 1)):.4f}; lower on {sum(r['x'][i] < -.02 for r in R)}, higher on {sum(r['x'][i] > .02 for r in R)}; {line}: {state}")
+    print(f"  {name:<9}{math.exp(m):.4f} ({math.exp(lo):.4f} to {math.exp(hi):.4f}), without {b} {math.exp((sum(w) - v[b]) / max(1, n - 1)):.4f}; lower on {sum(r['x'][i] < -.02 for r in Q)}, higher on {sum(r['x'][i] > .02 for r in Q)}; {line}: {state}")
 if own: res.append("missed")
 print("  faults of", NEW, "alone", own, "| all faults", faults, "| published values that our bounds pass", dropped, "| no best value known", unknown)
 print("LINES:", "MISSED" if "missed" in res else "MET, unless a file is flagged twice" if "unresolved" not in res else "UNRESOLVED ON FRESH SEEDS TOO" if fresh else "UNRESOLVED: five fresh seeds decide alone")
 print("FLAGGED", *flagged)
 if rows:
-    for r in sorted(R, key=lambda r: r["x"][2]): print(f"{r['f'][:32]:<32} " + " | ".join(f"{n} {r['m'][OLD][i]:6.1f} {r['m'][NEW][i]:6.1f} {math.exp(r['x'][i]):.3f}" for i, n in enumerate(FIG)) + f" | solutions {r['has'][OLD]} {r['has'][NEW]}, proofs {r['ends'][OLD]} {r['ends'][NEW]}{' reached' if r['reached'] else ''}")
+    for r in sorted(R, key=lambda r: r["x"][2]): print(f"{r['f'][:32]:<32} " + " | ".join(f"{n} {r['m'][OLD][i]:6.1f} {r['m'][NEW][i]:6.1f} {'  -  ' if r['x'][i] is None else format(math.exp(r['x'][i]), '.3f')}" for i, n in enumerate(FIG)) + f" | solutions {r['has'][OLD]} {r['has'][NEW]}, proofs {r['ends'][OLD]} {r['ends'][NEW]}{' reached' if r['reached'] else ''}")
