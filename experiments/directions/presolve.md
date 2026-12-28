@@ -1029,6 +1029,13 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   *The version that runs, `2b6e92fa9`,* moves the bound if its error, times the largest of 1, the column's cost and its largest coefficient, is above 1e-6. On tuning seeds 3 and 5 of [`dom.py`](../exact-side/dom.py) it takes 142 wrong answers of 2,000 to 0. In the review, a build that always moves the bound gave the same verdicts on about 4,600 models. The test's lower branch was rarely reached there, so that says little about the limit itself.
 
   *Not covered:* `checkForcingRow` looks at the stored slack only. If that is 0, it fixes the columns even where presolve has recorded a miss for the row. [`late-forcing-right`](../exact-side/late-forcing-right.mps) and [`recorded-cost`](../exact-side/recorded-cost.mps) end at 0 for -7.000000132 and -0.0024, the same on `37ffe013d` and 1.16.1 (PRE-77).
+  *Results, 2026-12-28, frozen build `2b6e92fa9` against `37ffe013d`:*
+  - Line 1: met. All four models end at their exact optimum.
+  - Line 2: met. On 4,000 models 298 wrong answers become 0, and none is new.
+  - Line 3: met. `gen3.py`: no answer moves on 24,000 models. The same model is wrong on both builds in each of seeds 95 and 96 (shape 0) and 97 and 98 (shape 1). `var.py`: none newly wrong, 87 wrong become 74, and 5 right answers become gains.
+  - Line 4: met. `strays` 28120831 to 28120833 fails once a seed, on the same instance as the base, with presolve off. No answer moves on `dec8.py` (6,915 right, 1,085 gains) or on the families, except one that goes from "Unknown" to a gain. Three stored must-solve models ended on different sides of the 5 s limit. With more time each has the same status, bounds, nodes and LP iterations on both builds. Four models of the families have a false "infeasible or unbounded" or "Unbounded" at gaps of zero, and three a wrong answer at default options, the same on both builds.
+  - Line 5: open.
+  - Line 6: met. 975 unit cases pass at 1 core, and at 8 only `mip-merged-columns-of-huge-range` fails. The 24 ctests pass. `light`, `wide` and `edge` have no failure.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-73, PRE-74
 
