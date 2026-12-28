@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 18 | 0 | 22 | 3 | 19 | 63 | 125 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
-| [Presolve](#presolve) | 15 | 2 | 21 | 2 | 15 | 24 | 79 |
+| [Presolve](#presolve) | 14 | 2 | 22 | 2 | 15 | 24 | 79 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 62 | 2 | 126 | 15 | 106 | 326 | 637 |
+| All | 61 | 2 | 127 | 15 | 106 | 326 | 637 |
 
 ## Tree size
 
@@ -547,7 +547,7 @@ An entry looks like this:
 | [PRE-67](directions/presolve.md#pre-67--keep-a-cancelled-coefficient-if-its-column-has-no-bound--parked) | Keep a cancelled coefficient if its column has no bound | Parked | Opus 5.6 (T-01a2ad30), from wrong answers of `ed9be6525` on T-01a2aa32-beb4's feasible texts |
 | [PRE-70](directions/presolve.md#pre-70--a-row-step-may-not-round-away-the-digits-of-a-small-coefficient-of-a-column-without-a-bound--active) | A row step may not round away the digits of a small coefficient of a column without a bound | Active | Opus 5.6 (T-01a2ad30), from the trace of a model that `run last-digits` shrank |
 | [PRE-71](directions/presolve.md#pre-71--column-stuffing-on-a-side-that-is-only-rounding-error--active) | Column stuffing on a side that is only rounding error | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of a group of wrong optima that its hunt found on the final head |
-| [PRE-72](directions/presolve.md#pre-72--a-stored-side-can-be-off-by-enough-to-move-a-column--active) | A stored side can be off by enough to move a column | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of big 901362456, which its hunt found on the final head |
+| [PRE-72](directions/presolve.md#pre-72--a-stored-side-can-be-off-by-enough-to-move-a-column--parked) | A stored side can be off by enough to move a column | Parked | Opus 5.6 (T-01a29aa5-7fa1), as the repair of big 901362456, which its hunt found on the final head |
 | [PRE-73](directions/presolve.md#pre-73--a-row-that-fixes-or-replaces-a-column-weighs-its-small-miss-against-the-columns-cost--active) | A row that fixes or replaces a column weighs its small miss against the column's cost | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing the wrong answers that PRE-69 leaves |
 | [PRE-74](directions/presolve.md#pre-74--an-implied-integer-ignores-a-miss-of-up-to-four-roundings-of-its-side--active) | An implied integer ignores a miss of up to four roundings of its side | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing what PRE-73 leaves; T-01a2a5a4-3e73 found the same cause in its review |
 | [PRE-75](directions/presolve.md#pre-75--a-row-keeps-its-fractions-where-a-column-has-no-bound--landed) | A row keeps its fractions where a column has no bound | Landed | Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104 |
