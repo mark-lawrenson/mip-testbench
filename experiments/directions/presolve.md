@@ -346,7 +346,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Proposed by:** Opus 5.6 (presolve thread)
 - **Cross-examined by:** none
 - **Mechanism:** When many rows share the same part, define one new column equal to it and use the column in each row, which removes nonzeros.
-- **Evidence:** Worker's figures. 53 of 162 permitted files could lose 10% or more of their nonzeros. CPU of node LPs on 36 affected files: 0.929 (0.820 to 1.044), and 0.962 without bppc6-06. One of these files, n9-3, has been banned since 2026-12-25: it is in version 1 of the MIPLIB 2017 benchmark set. Without it 52 of 161 files have the reach, and CPU reads 0.928 (0.816 to 1.054).
+- **Evidence:** Worker's figures. 53 of 162 permitted files could lose 10% or more of their nonzeros. CPU of node LPs on 36 affected files: 0.929 (0.820 to 1.044), and 0.962 without bppc6-06. One of these files, n9-3, has been banned since 2026-12-25: it is in version 1 of the MIPLIB 2017 benchmark set. Without it 52 of 161 files have the reach, and CPU reads 0.928 (0.816 to 1.054). *Looked at again on 28 December 2026, exploratory* ([thread](https://ampcode.com/threads/T-01a2ba27-2a2b-7580-851a-ee4878a97f50)): shared parts were moved into new columns in the presolved texts of 14 other permitted files, 1 thread, seed 0. The 11 that end with both texts read 1.031 (0.664 to 1.647) of the path, from 0.22 on acc-tight4 to 4.92 on aligninq, and 16 generated models of 6 kinds with large shared parts read 0.990 (0.835 to 1.164). Of 421 permitted files, 100 could lose a quarter of their nonzeros or more.
 - **Decision:** Parked: no saving is shown, and one file carries most of the mean.
 - **Reopen if:** A model class turns up where the shared part is large and node LPs dominate the time.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a085-c940-77e7-8a82-450a195845cc)
@@ -1131,3 +1131,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   - The second took a tenth of the tolerance as the limit. The coordinator turned that down as a chosen size.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a528-d01a-7113-92e6-6b02f7941490), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-64, PRE-73, PRE-74
+
+### PRE-90 · A row that only bounds one of its columns becomes a bound · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (gap assessment thread)
+- **Cross-examined by:** nobody yet
+- **Mechanism:** Take a row `x ≥ l·y + b` whose column x needs no other bound of its own. Put `x = l·y + b + w` with a new column `w ≥ 0` into the other rows and the cost, and the row is gone. The model keeps its LP bound and its number of columns. Least lot sizes, least output levels and the pieces of piecewise linear costs give such rows. HiGHS substitutes a column only through an equation, so it keeps them. The row is taken only if the number of nonzeros doesn't grow. Also called: row into bound, shifted column, `slack.py`.
+- **Evidence:** Exploratory. Nothing was built in the fork: the change was written into model texts after the fork's presolve, and `ed9be6525` solved both texts at 1 thread with zero gaps. *Reach:* 71 of 631 permitted files have at least three such rows of two entries that make up 2% of their rows. *12 generated models of 4 kinds* (lot sizes, piecewise linear costs, storage, unit commitment), seeds 0 to 2: path 0.782 (0.706 to 0.849), LP iterations 0.770 (0.681 to 0.869), no model above 1.00. *23 permitted files*, 180 s, 1 to 5 seeds: on the 14 that end with both texts the path reads 0.996 (0.899 to 1.118) and the LP iterations 1.183 (0.965 to 1.616), from 0.68 on qiu and 0.80 on gesa2-o to 1.41 on dsbmip and 1.64 on osorio-cta. On the 9 that stop, the final gap reads 1.020 (0.927 to 1.124).
+- **Decision:** Parked. The gain on generated models doesn't carry over to real files, so no rule was written.
+- **Reopen if:** Something that can be read before the solve tells files like qiu and gesa2-o from those like osorio-cta, on files that didn't suggest it.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ba27-2a2b-7580-851a-ee4878a97f50), PRE-31, PRE-91, PRE-92
+
+### PRE-91 · Drop a covering row whose literals include those of another · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (gap assessment thread)
+- **Cross-examined by:** nobody yet
+- **Mechanism:** A row that says "at least one of these literals" follows from another row that says it of fewer of them, so it can go. Clique merging does this for rows of the kind "at most one". For covering rows the code has no such rule. Also called: subsumed covers, row dominance, `cover.py`.
+- **Evidence:** Exploratory. The rows were taken out of model texts after the fork's presolve, and `ed9be6525` solved both texts at 1 thread with zero gaps, 180 s. *Reach before presolve:* 68 of 660 permitted files hold such a row, and in 27 they are at least three rows and 2% of all. *After it:* 14 of the 32 files that were tried still hold some, from 0.2% of the rows to 22% (core2536-691). *12 of these files*, seed 0, two of them at seed 1 as well: the 4 that end with both texts read 0.964 (0.358 to 2.199) of the path, from 0.20 on neos-1224597 to 2.30 on acc-tight5. On 7 that stop, the final gap reads 0.922 (0.799 to 1.022). core2536-691 ends only without the rows.
+- **Decision:** Parked. Four files that end show nothing either way, and the files that stop lean to a gain without showing one.
+- **Reopen if:** Permitted covering files from two more sources keep 5% or more of their rows as implied ones after presolve.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ba27-2a2b-7580-851a-ee4878a97f50), PRE-90, PRE-92
+
+### PRE-92 · What a model's equations say once they are combined · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (gap assessment thread)
+- **Cross-examined by:** nobody yet
+- **Mechanism:** Equations that are added up with factors can fix a column, link two columns, make two rows parallel or one row constant, or show that an equation follows from the others. Presolve reads rows one or two at a time and keeps what takes three or more. HiGHS can find dependent equations by an LU factorisation and switches that off for a MIP. `relations.cpp` finds all of these by elimination modulo a large prime and checks them in fractions, and `apply.py` writes them into the model text. Also called: hidden relations, dependent equations in a MIP, `MT_DEP=1`.
+- **Evidence:** Exploratory, `ed9be6525`, 1 thread, zero gaps. *Reach after the fork's presolve:* 155 of 606 permitted files hold dependent equations. They are 5% or more of the rows in 21 files and 0.3% in the median one. 136 of 664 files hold another such relation: rows that turn out parallel (98 files), linked columns (38), fixed columns (14). In 38 files these touch 2% or more of the rows or columns. *All relations written into the text,* 45 files, seed 0, 60 s: the 26 that end with both texts read 0.965 (0.819 to 1.119) of the path and 1.024 (0.846 to 1.234) of the LP iterations, and the 16 that stop with both 0.985 (0.588 to 1.474) of the final gap. The first 9 files had read 0.722. *Only the check for dependent equations, switched on for the main MIP* (one line in `HPresolve.cpp`), 13 files, seed 0: 10teams takes 14.9 times the path and acc-tight6 2.9 times, while acc-tight4 and disctom end only with it.
+- **Decision:** Parked. No gain shows, and in most files the dependent equations are too few to make the LP cheaper.
+- **Reopen if:** Permitted files from two sources turn up in which combined equations fix or link a tenth of the columns that the tree branches on.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ba27-2a2b-7580-851a-ee4878a97f50), PRE-06, PRE-90, CUT-83
