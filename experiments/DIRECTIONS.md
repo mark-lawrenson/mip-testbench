@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 61 | 89 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 15 | 0 | 20 | 3 | 18 | 63 | 119 |
+| [LP kernel](#lp-kernel) | 16 | 0 | 20 | 3 | 18 | 63 | 120 |
 | [Cuts](#cuts) | 3 | 0 | 14 | 2 | 12 | 53 | 84 |
 | [Presolve](#presolve) | 13 | 1 | 21 | 2 | 15 | 25 | 77 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 55 | 1 | 124 | 15 | 105 | 326 | 626 |
+| All | 56 | 1 | 124 | 15 | 105 | 326 | 627 |
 
 ## Tree size
 
@@ -374,6 +374,7 @@ An entry looks like this:
 | [LP-120](directions/lp-kernel.md#lp-120--exchange-on-a-tiny-pivot-when-a-dual-proof-would-be-lost--active) | Exchange on a tiny pivot when a dual proof would be lost | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of "Unknown" answers that the battery `strays` found on the final head |
 | [LP-121](directions/lp-kernel.md#lp-121--a-ray-of-an-infeasible-root-lp-without-a-second-solve--active) | A ray of an infeasible root LP without a second solve | Active | Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't |
 | [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--active) | Two memory faults of the dual simplex | Active | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
+| [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--active) | Start from yesterday's basis when an LP comes back with moved data | Active | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
 
 ## Cuts
 

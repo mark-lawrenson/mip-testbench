@@ -1415,3 +1415,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** All lines are met, and it waits for the coordinator to land it. No wrong answer came from either fault, and no speed is claimed. The check ran on `ed9be6525`. Both commits merge into `master` `206e3cfce` without a conflict, and `master` hasn't changed the four files since; the merged build hasn't been tested. `light-t8`, `wide-t8`, `gate` and `corpus` weren't run. *Seen and not patched, only with PAMI (`simplex_strategy` 2):* `multi_chooseAgain` is read unset in phase 1 (`HEkkDualMulti.cpp`), and PAMI loops on some warm starts.
 - **Reopen if:** AddressSanitizer reports either place again, or PAMI is to be used by default.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2b9dd-def2-7560-a712-a09f18615975), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), branch `simplex-memory-faults`, b2 `~/reports/T-01a2b9dd-20261228T1844Z.md` (sha256 `a89b9ed5…`) and `result.tgz` (`492e1211…`), both also in the thread's `.amp/in/orb-backup/`
+
+### LP-126 · Start from yesterday's basis when an LP comes back with moved data · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the lines before any timed solve
+- **Mechanism:** Many users solve the same LP again each day with new costs and sides. HiGHS starts from nothing unless the caller hands it a basis. How much of a solve does the old optimal basis save when every cost, every side or both have moved by up to 1%? If only one kind moves, the old basis stays feasible on one side, and one simplex method can go on from it. If both move it is feasible on neither. A second arm then goes in two steps: the new sides by dual simplex with the old costs, and from there the new costs by primal simplex. Also called: direction 2, old basis, `warm.cpp`.
+- **Evidence:** None yet. An earlier probe with stock 1.16.1 made 4 of its 8 LPs infeasible by the move itself, so it says nothing.
+- **Decision:** Waits for its run. The lines are in the [ledger](../README.md).
+- **Reopen if:** It is open.
+- **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-02, LP-46, `hunt/warm/` in the hunt thread's backup
