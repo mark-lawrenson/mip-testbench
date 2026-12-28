@@ -128,7 +128,8 @@ One case in four is a twin that has a solution, often hardly more than one. A bu
 the tree too easily fails on those. The kernel has a proof of every infeasible case but those of `short-day`.
 
 `run infeasible` asks for correct answers, and for one wherever upstream has one in a tenth of the time.
-`work` asks what the proofs cost in LP iterations over 1.16.1. With `infeasible = true` an experiment
+`work` asks what the proofs cost in LP iterations over the baseline, which is the parent of the change in
+`MT_BASELINE`, or 1.16.1 without it. With `infeasible = true` an experiment
 reads only the models that no side found a solution of. The others are judged as ever. A model whose proof
 a side lost to the limit is still read, and stops the arm.
 

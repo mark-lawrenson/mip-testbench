@@ -1,6 +1,8 @@
-# How much work a proof of infeasibility takes: LP iterations against upstream, a few minutes on four cores.
+# How much work a proof of infeasibility takes: LP iterations against the baseline, a few minutes on four cores.
 #
-#   MT_CANDIDATE=<worker of the solver under test> mip-torture work batteries/infeasible-work.toml --rows rows.jsonl
+#   MT_CANDIDATE=<worker of the change> MT_BASELINE=<worker of its parent> mip-torture work batteries/infeasible-work.toml --rows rows.jsonl
+#
+# Without MT_BASELINE the baseline is upstream. For a landing copy this file and give `draw` a fresh number.
 #
 # The other batteries hardly ask. On 2026-12-28 none of the 1,258 infeasible models that `light`, `gate`
 # and `wide` drew in 7,000 needed more than one node, and `tree` drew none in 300. Of these, a third do.
@@ -20,6 +22,6 @@ seeds = [0, 1, 2]
 time_limit = 60
 line = { ratio = 1.05, below = 1.10, flag = 20 }
 [base]
-solver = "highs"
+solver = "baseline"
 [arm.candidate]
 solver = "candidate"

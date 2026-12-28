@@ -90,6 +90,12 @@ After a gate that passes, read `no_answer` in the summaries of `light`, `wide`, 
 A missing answer fails the first three where upstream has one in a tenth of the time limit
 (`incomplete.must-solve`), and `wide-t8`, which takes ten minutes, only counts it.
 
+A change to presolve, node LPs, pruning, cuts or restarts lands only if it passes `run infeasible` and its
+proofs cost no more than its parent's (the coordinator, 2026-12-28). Set `MT_BASELINE` to a build of the parent
+and `draw` in a copy of `batteries/infeasible-work.toml` to a number that nobody has used. `work` on that copy has
+to read at most 1.05 times the parent's LP iterations, with the upper end below 1.10. This protects proofs of
+infeasibility, which no other gate counts, and ends when a battery of `speedup` times them.
+
 Run `./ci quick` before calling any change done. A change to `crates/kernel`,
 `batteries/selftest.toml` or `faulty.rs` also needs the full `./ci`.
 
@@ -114,7 +120,7 @@ target/release/mip-torture run merged     # presolve or postsolve changed: 2 min
 target/release/mip-torture run last-digits # no gate until PRE-67 lands: columns without a bound whose coefficients differ in their last digits
 target/release/mip-torture run strays     # every change: 2 minutes, matrix entries of 1e-17 to 1e-11; nothing is skipped
 target/release/mip-torture run infeasible # presolve, node LPs, pruning, cuts or restarts changed: 2 minutes, does it still prove that there is no solution?
-                                          # and for what it costs: `work batteries/infeasible-work.toml --rows FILE`, some minutes, one thread
+                                          # and what a proof costs over the parent: `work batteries/infeasible-work.toml`, see the rule above
 target/release/mip-torture run regressions # background/post-freeze: 2 minutes, wrong where upstream is right?
                                           # portable and v3 builds (see "Two builds" in HARNESS.md);
                                           # `extremes` blocks a landing from the one that brings the repairs of
@@ -180,7 +186,7 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   `tree` and `tree-t8` draw models that branch, for a change to node LPs, node selection,
   restarts or pruning, at one and eight threads;
   `infeasible` draws models without a solution that take a proof, and `infeasible-work` counts the
-  LP iterations of those proofs over upstream's: the other gates draw none that need a second node;
+  LP iterations of those proofs over the baseline's: the other gates draw none that need a second node;
   `extremes` and `regressions` draw numbers far apart, for every change: the fork gets all of the
   first right and nothing is skipped there, and the second skips what upstream gets as wrong;
   `extremes-heavy` draws both larger and `hunts` runs the stored models of the fault hunts;
