@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 15 | 0 | 20 | 3 | 18 | 63 | 119 |
 | [Cuts](#cuts) | 3 | 0 | 14 | 2 | 12 | 53 | 84 |
-| [Presolve](#presolve) | 14 | 1 | 21 | 2 | 14 | 25 | 77 |
+| [Presolve](#presolve) | 13 | 1 | 21 | 2 | 15 | 25 | 77 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 56 | 1 | 124 | 15 | 104 | 325 | 625 |
+| All | 55 | 1 | 124 | 15 | 105 | 325 | 625 |
 
 ## Tree size
 
@@ -540,7 +540,7 @@ An entry looks like this:
 | [PRE-72](directions/presolve.md#pre-72--a-stored-side-can-be-off-by-enough-to-move-a-column--active) | A stored side can be off by enough to move a column | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of big 901362456, which its hunt found on the final head |
 | [PRE-73](directions/presolve.md#pre-73--a-row-that-fixes-or-replaces-a-column-weighs-its-small-miss-against-the-columns-cost--active) | A row that fixes or replaces a column weighs its small miss against the column's cost | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing the wrong answers that PRE-69 leaves |
 | [PRE-74](directions/presolve.md#pre-74--an-implied-integer-ignores-a-miss-of-up-to-four-roundings-of-its-side--active) | An implied integer ignores a miss of up to four roundings of its side | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing what PRE-73 leaves; T-01a2a5a4-3e73 found the same cause in its review |
-| [PRE-75](directions/presolve.md#pre-75--a-row-keeps-its-fractions-where-a-column-has-no-bound--active) | A row keeps its fractions where a column has no bound | Active | Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104 |
+| [PRE-75](directions/presolve.md#pre-75--a-row-keeps-its-fractions-where-a-column-has-no-bound--landed) | A row keeps its fractions where a column has no bound | Landed | Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104 |
 | [PRE-76](directions/presolve.md#pre-76--a-bound-from-a-row-leaves-out-the-rows-known-error-for-a-continuous-column--active) | A bound from a row leaves out the row's known error for a continuous column | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing `two-col.mps`, a model of T-01a2a5a4-3e73 |
 | [PRE-77](directions/presolve.md#pre-77--presolve-weighs-a-rows-recorded-miss-against-the-cost--active) | Presolve weighs a row's recorded miss against the cost | Active | T-01a2a5a4-3e73, which found it in its review of PRE-76; Opus 5.6 (T-01a2a1b4-04ec) traced it |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |

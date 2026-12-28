@@ -1,0 +1,78 @@
+NAME p
+ROWS
+ N obj
+ L r0
+ E r1
+ E r2
+ E r3
+COLUMNS
+ Mx0a 'MARKER' 'INTORG'
+ x0 obj 0
+ x0 r0 -3915
+ x0 r1 -3915
+ x0 r2 -3915
+ x0 r3 783
+ Mx0b 'MARKER' 'INTEND'
+ My0a 'MARKER' 'INTORG'
+ y0 obj 0
+ y0 r0 -1030
+ y0 r1 -1030
+ y0 r2 -1030
+ y0 r3 206
+ My0b 'MARKER' 'INTEND'
+ Mx1a 'MARKER' 'INTORG'
+ x1 obj -2
+ x1 r0 2
+ x1 r1 6
+ x1 r2 6
+ x1 r3 4
+ Mx1b 'MARKER' 'INTEND'
+ My1a 'MARKER' 'INTORG'
+ y1 obj 2
+ y1 r0 -2
+ y1 r1 -6
+ y1 r2 -6
+ y1 r3 -4
+ My1b 'MARKER' 'INTEND'
+ Mx2a 'MARKER' 'INTORG'
+ x2 obj 6
+ x2 r0 -6
+ x2 r1 42
+ x2 r2 42
+ Mx2b 'MARKER' 'INTEND'
+ My2a 'MARKER' 'INTORG'
+ y2 obj -847
+ y2 r0 847
+ y2 r1 -5929
+ y2 r2 -5929
+ My2b 'MARKER' 'INTEND'
+ Mb0a 'MARKER' 'INTORG'
+ b0 obj -1
+ b0 r0 -111.5
+ b0 r2 258
+ Mb0b 'MARKER' 'INTEND'
+ Mb1a 'MARKER' 'INTORG'
+ b1 obj -4
+ b1 r1 629
+ b1 r3 -141
+ Mb1b 'MARKER' 'INTEND'
+RHS
+ RHS r0 1860.75
+ RHS r1 22316
+ RHS r2 22574
+ RHS r3 -939
+BOUNDS
+ FR BND x0
+ LO BND y0 -78299999993
+ PL BND y0
+ LO BND x1 1993
+ PL BND x1
+ FR BND y1
+ FR BND x2
+ MI BND y2
+ UP BND y2 600000997
+ LO BND b0 0
+ UP BND b0 5
+ LO BND b1 0
+ UP BND b1 1
+ENDATA

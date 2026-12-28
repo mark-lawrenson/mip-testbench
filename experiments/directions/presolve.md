@@ -886,6 +886,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   - **`last-digits` of line 5:** nothing at the seeds 26122803, 12 and 13. Seed 11 has `8271955e`, a wrong bound without presolve, which the parent has at the same seed.
   - **Line 3 in part:** the first 300 texts, presolve on, seed 0, 0.5 s. One changes, 233, from a wrong answer to none.
   - Line 6 in part: the new unit case fails on the parent and passes here. The six gates, the rest of the 1,500 texts, the 69 paths and all units weren't run.
+  - *The same rule on three texts of LP-118 (T-01a2aa32), a trial written before this entry was known there:* a step is declined if it rounds away more than 1e-14 of the smaller term of a column without a bound. On LP-104's head `7004b750f`, [`dropped`](../learned-cut/dropped.mps) then ends at 0 instead of 2, [`parts-d-2`](../learned-cut/parts-d-2.mps) at 146 instead of 150, and `parts-d` at 66 instead of 70, all three the exact optima. `dropped` with `p` and `u` up to 5 stays wrong at 2. On the 69 permitted files, presolve and root at 1 thread, no step is declined.
 - **Reopen if:** Not decided yet.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-67, PRE-50
 
@@ -991,7 +992,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), PRE-69, PRE-73
 
-### PRE-75 · A row keeps its fractions where a column has no bound · Active
+### PRE-75 · A row keeps its fractions where a column has no bound · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104
@@ -1013,7 +1014,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   4. 69 of 69 files keep their path at 1 and at 8 threads, instructions x1.0000.
   5. The new unit case fails without the repair and passes with it. 977 of 977 unit cases and the 24 ctests pass, and the 258 crash models end cleanly. `light`, `wide`, `edge`, `tree`, `light-t8` and `wide-t8` have no failure, and `looser` is empty. `strays` has 24 `incomplete.must-solve`, 16 stored and 8 that it drew, and the parent fails all 24 on replay.
 
-  *For the landing* it is `206e3cfce` on `master` `393cd0b82`, the same change. The integration suite, units and paths on that commit are queued.
+  *Landed* on 28 December 2026 as [`206e3cfce`](https://github.com/mark-lawrenson/TurboHiGHS/commit/206e3cfce) on `393cd0b82`, the same change. On that commit 978 unit cases and the 24 ctests pass, the 258 crash models end cleanly, integration passes 13 of 13 at 1 and at 8 threads, and 69 of 69 files keep their path, instructions x1.0000.
 - **Reopen if:** On a text that doubles hold exactly, `runSetup()` rounds a row past a feasible point, or the objective's scale, which keeps the exception, gives a wrong answer.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2aa32-beb4-77e7-b84a-c8ad08d2e9e9), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-11, PRE-74, LP-104
 

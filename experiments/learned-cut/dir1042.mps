@@ -1,0 +1,46 @@
+NAME p
+ROWS
+ N obj
+ E r0
+ L r1
+ L r2
+COLUMNS
+ Mxa 'MARKER' 'INTORG'
+ x obj 0
+ x r1 -36
+ x r2 108
+ Mxb 'MARKER' 'INTEND'
+ Mya 'MARKER' 'INTORG'
+ y obj 0
+ y r1 6
+ y r2 -18
+ Myb 'MARKER' 'INTEND'
+ Mb0a 'MARKER' 'INTORG'
+ b0 obj 2
+ b0 r0 60.22
+ b0 r2 -87.63
+ Mb0b 'MARKER' 'INTEND'
+ Mb1a 'MARKER' 'INTORG'
+ b1 obj -1
+ b1 r1 54.10
+ Mb1b 'MARKER' 'INTEND'
+ Mb2a 'MARKER' 'INTORG'
+ b2 obj 2
+ b2 r2 58.83
+ Mb2b 'MARKER' 'INTEND'
+RHS
+ RHS r0 60.22
+ RHS r1 330.00
+ RHS r2 -1077.63
+BOUNDS
+ LO BND x 599999999990
+ PL BND x
+ LO BND y 3599999999999
+ PL BND y
+ LO BND b0 0
+ UP BND b0 1
+ LO BND b1 0
+ UP BND b1 1
+ LO BND b2 0
+ UP BND b2 2
+ENDATA
