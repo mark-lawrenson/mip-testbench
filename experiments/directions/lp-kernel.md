@@ -1275,3 +1275,33 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked behind LP-104, with `579d50667` and `66f175cbe` (2026-12-28).
 - **Reopen if:** LP-104 counts the rounding at the sizes that the columns can have. Untested: with the reader's marks of exact coefficients from PRE-66, a column needs no size if its coefficients in the rows with a multiplier are all exact. In the five models the rounded coefficients seem to be in rows whose multiplier is zero.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [`small-pivot.mps`](../planted-small/small-pivot.mps), LP-104, LP-112
+
+### LP-117 · After a refused proof of infeasibility, solve the LP for the moves from the last point · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2ad30), from lost answers of `run merged`
+- **Cross-examined by:** nobody yet
+- **Mechanism:** If the proof that an LP is infeasible doesn't hold, the LP is solved again with the other simplex algorithm (LP-66). With terms of 1e10 both can fail for the same reason: a double can't tell a miss of 1e-6 from the rounding of the row. The third solve has the moves of the columns from the last point as its columns. Its sides are what that point leaves of the sides, computed in extended precision, so its numbers are small. Its point and duals count only if they meet the tolerances of the LP itself in extended precision. It can end as "Optimal" and never as "Infeasible". Also called: refinement after a refusal, moves LP, `solveAfterRefusedInfeasibility`.
+- **Evidence:** `e74a25fb` and `f808d9c4`, two LPs of three and two columns, end "Unknown" without presolve on `ed9be6525`. In exact arithmetic the doubles that HiGHS stores have points that miss each row by at most 1.7e-7 and 1.4e-7, which is within the tolerance of 1e-6. 1.16.1 is right on the first and says "Infeasible" on the second.
+- **Decision:** Lines, set on 28 December 2026 before the repair was written:
+  1. Both LPs end "Optimal" at the optimum of the text at ten seeds, at a point that misses no row by more than 1e-6 in exact arithmetic.
+  2. On all stored models no right answer turns wrong or missing.
+  3. An LP without a refused proof takes the same path: equal LP iterations on every stored model where no proof is refused.
+  4. Gates and unit cases as for LP-115.
+- **Reopen if:** Not decided yet.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), LP-66, LP-115
+
+### LP-115 · Report the bound that the search has proven, also if the incumbent has no price · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2ad30), from lost answers of `run merged`
+- **Cross-examined by:** nobody yet
+- **Mechanism:** A solution that misses a row by the rounding errors of its large terms has a price: what it costs to meet all rows with the same integers (`5fa517aa3`). If no such point exists the price is infinite. `cleanupSolve` tests whether the gap is closed by lowering the dual bound to the objective minus the price, and then returns that lowered bound. So a search that has closed every node with a proof ends with a bound of minus infinity. The test keeps its lowered bound, and the bound that is returned is the proven one. The status stays "Unknown". Also called: lost dual bound, `roomPrice`, unpriced incumbent.
+- **Evidence:** Five models of `merged-columns` on `ed9be6525`: `7ba2b3bb`, `b01aab24`, `ac628133`, `512bbae1` and `85b78178`. On each, the LP of the model itself settles every leaf that is given up: its point attains the bound that the multipliers prove. All five have an optimum as written. With each number replaced by the double that HiGHS stores for it, all five are proven infeasible. Both texts give a solver the same doubles, so "Unknown" is the only status that is right for both. The bound is right for both.
+- **Decision:** Lines, set on 28 December 2026 before the repair was written:
+  1. The five models end "Unknown" with a finite dual bound at ten seeds. It is not beyond the optimum of the text by more than the tolerance of the kernel, and within 1e-6 of it, relatively.
+  2. On all stored models, with presolve as stored, on and off, no status and no objective changes. No dual bound that changes is wrong for the harness.
+  3. `light`, `wide`, `edge`, `extremes`, `strays` and `merged` have no failure that the parent doesn't share.
+  4. The unit cases that pass on the parent pass, and a new one fails without the repair.
+- **Reopen if:** A bound that this returns is wrong.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), [author of the price](https://ampcode.com/threads/T-01a2a528-d01a-7113-92e6-6b02f7941490), LP-104, ledger rows of 2026-12-26 on the price of the rounding room
