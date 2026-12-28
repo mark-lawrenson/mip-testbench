@@ -1,5 +1,7 @@
 # Do idle lanes find a first solution sooner? The lines, written before any run on a server
 
+**Replaced on 28 December 2026 by `experiments/early-usability/RULE-early-1.md`, before any run on the files that count.** Line 1 below and the list `first-order.files` are still used.
+
 HEUR-71, thread T-01a2ab16, 27 December 2026. The coordinator (T-01a29a57) asked for this trial, for after the freeze or a free slot. This rule ends with its reading.
 
 **The change.** Lanes are the threads that have no work of the tree search. Today they sleep until there is a solution, and then search boxes around it. With the new option `mip_heuristic_run_first_lanes`, off by default, they look for a first one. A lane fixes the integer columns of the presolved model one after another and propagates. Where propagation refutes a value, it excludes that value and goes back as far as it has to. After 10 to 320 refuted values it begins again, and favours columns in the rows that have refuted the most. What a dive leaves free is searched like a box. LP points of the root and the workers guide two of three dives.
