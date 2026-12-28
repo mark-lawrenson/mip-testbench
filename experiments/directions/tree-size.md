@@ -956,3 +956,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   5. The unit cases that pass on the parent pass, and a new one fails without the repair.
 - **Reopen if:** Not decided yet.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), LP-103, LP-115
+
+### TREE-90 · Start the root again from the original model when one objective value is left · Active
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2a528-d01a), from the trace of pigeon-11
+- **Cross-examined by:** none recorded
+- **Mechanism:** Root restarts presolve the model that is left, not the original one. If they happen before the optimum is found, the model has kept rows and columns that a root with the optimum would have removed. When a later solution leaves a single objective value to exclude, the root starts again from the original model with that solution. For the "Reopen if" of TREE-28: a restart costs as much as before, but the rule fires at most once a solve, with no count, because a better solution would close the gap.
+- **Evidence:** pigeon-11 at 8 threads: 1.16.1 ends 5 of 16 seeds and ours none. With the optimum as a start ours ends 6 of 6 seeds in 4 to 7 s. The first restart then leaves 209 rows and 176 columns; found late, it leaves 187 columns with three times as many continuous ones. Not built yet.
+- **Decision:** Registered on 2026-12-28 with four lines, in `experiments/README.md`.
+- **Reopen if:** Not decided yet.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a528-d01a-7113-92e6-6b02f7941490), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-28, TREE-75
