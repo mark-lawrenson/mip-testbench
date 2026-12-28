@@ -94,7 +94,8 @@ struct Context {
     /// What a benchmark times the candidate against: `$MT_BASELINE`, or upstream.
     baseline: PathBuf,
     /// The build profile of each, from the `profile` file `toolchain/build.sh` writes
-    /// beside a worker: `portable`, or `best-<id>`. A worker without one is portable.
+    /// beside a worker: `portable`, `v3` or `best-<id>`, with `-ccache` behind it for a build
+    /// with MT_CCACHE=1. A worker without one is portable.
     profiles: [String; 2],
     /// Where `{corpus}` in a battery points: `$MT_CORPUS`. No worker can see it.
     corpus: PathBuf,
@@ -413,6 +414,17 @@ fn command(args: &[String]) -> Result<bool, String> {
         file.and_then(|file| std::fs::read_to_string(file).ok()).map_or("portable".to_string(), |text| text.trim().to_string())
     };
     let profiles = [profile(&candidate), profile(&baseline)];
+    // A build from ccache is to edit and check. No figure and no stored point comes from one.
+    if matches!(args[0].as_str(), "bench" | "speedup" | "certify") {
+        if let Some((worker, profile)) =
+            ["candidate", "baseline"].iter().zip(&profiles).find(|(_, profile)| profile.ends_with("-ccache"))
+        {
+            return Err(format!(
+                "{} takes no build from ccache, and the {worker} has profile {profile}: build it without MT_CCACHE",
+                args[0]
+            ));
+        }
+    }
     // The one verdict the long-wide models are kept for is a reason to read them, and is logged.
     if args[0] == "speedup" && positional == ["wide"] {
         flags.entry("look".to_string()).or_insert("the verdict of speedup wide".to_string());

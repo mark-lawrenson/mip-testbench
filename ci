@@ -256,6 +256,20 @@ EOF
     jq -e 'select(.event == "bench") | .profiles == {"candidate": "best-test", "baseline": "portable"}' "$d/report"
     MT_CANDIDATE="$d/best/highs-shim" expect 2 target/release/mip-torture speedup "$d/sample.toml" --jobs 1
     grep -q "profile best-test and the baseline with portable" "$d/errors"
+
+    # Two of one profile would pass the check above.
+    step "a build from ccache is run, and never timed or asked for a stored point"
+    mkdir "$d/cached"
+    cp "$d/base/worker" "$d/cached/highs-shim"
+    echo portable-ccache >"$d/cached/profile"
+    for refused in "bench $d/sample.toml" "speedup $d/sample.toml --rounds 2" "certify $d/sample.toml"; do
+        read -ra refused <<<"$refused"
+        MT_CANDIDATE="$d/cached/highs-shim" MT_BASELINE="$d/cached/highs-shim" expect 2 target/release/mip-torture "${refused[@]}" --jobs 1
+        grep -q "${refused[0]} takes no build from ccache, and the candidate has profile portable-ccache" "$d/errors"
+        MT_BASELINE="$d/cached/highs-shim" expect 2 target/release/mip-torture "${refused[@]}" --jobs 1
+        grep -q "${refused[0]} takes no build from ccache, and the baseline has profile portable-ccache" "$d/errors"
+    done
+    MT_CANDIDATE="$d/cached/highs-shim" expect 0 target/release/mip-torture run "$d/same.toml" --jobs 1
     rm -rf "$d"
 )
 

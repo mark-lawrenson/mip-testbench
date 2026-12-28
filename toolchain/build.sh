@@ -72,7 +72,7 @@ log() { printf '\n== %s\n' "$*" >&2; }
 PROFILE=${MT_BUILD_PROFILE:-portable}
 case $PROFILE in portable | v3 | best) ;; *) echo "MT_BUILD_PROFILE is portable, v3 or best, not $PROFILE" >&2; exit 2 ;; esac
 # What is gated or timed is built clean. A build with ccache gets a directory and a profile of its
-# own, so no clean build is taken from it and `speedup` refuses it against one.
+# own, so no clean build is taken from it, and `bench`, `speedup` and `certify` refuse it.
 CCACHE=${MT_CCACHE:-0}
 case $CCACHE-$PROFILE in 0-* | 1-portable | 1-v3) ;; *) echo "MT_CCACHE is 0 or 1, and 1 isn't for MT_BUILD_PROFILE=best" >&2; exit 2 ;; esac
 [ "$CCACHE" = 0 ] || command -v ccache >/dev/null || { echo 'install ccache for MT_CCACHE=1' >&2; exit 2; }
