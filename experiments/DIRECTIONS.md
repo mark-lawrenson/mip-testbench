@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 9 | 1 | 19 | 3 | 11 | 24 | 67 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 7 | 0 | 16 | 2 | 7 | 39 | 71 |
+| [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 44 | 1 | 117 | 15 | 99 | 320 | 596 |
+| All | 45 | 1 | 117 | 15 | 99 | 320 | 597 |
 
 ## Tree size
 
@@ -658,6 +658,7 @@ An entry looks like this:
 | [HEUR-70](directions/primal-lns.md#heur-70--repair-chains-on-the-original-model-chosen-where-they-gain-more-than-dives--active) | Repair chains on the original model, chosen where they gain more than dives | Active | Opus 5.6 (local search review), after Blaise, Artigues and Benoist (2020); the switch by the owner |
 | [HEUR-71](directions/primal-lns.md#heur-71--lanes-dive-for-a-first-solution-while-there-is-none--active) | Lanes dive for a first solution while there is none | Active | Opus 5.6 (thread "good solutions fast") |
 | [HEUR-72](directions/primal-lns.md#heur-72--drop-the-costs-and-look-for-any-point-at-the-dual-bound--killed) | Drop the costs and look for any point at the dual bound | Killed | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: 42 of 182 solved runs end with a solution, after the bound had already reached the optimum |
+| [HEUR-73](directions/primal-lns.md#heur-73--sub-mips-on-idle-threads-beside-the-roots-cut-rounds--active) | Sub-MIPs on idle threads beside the root's cut rounds | Active | Opus 5.6 (thread T-01a29aa5-7fa1), from the coordinator's question about early good solutions |
 
 ## Structural
 
