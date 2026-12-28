@@ -847,3 +847,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** All five lines are met. `35a37e71f` on `ed9be6525` waits for the coordinator to land it. It is a repair, and no speedup is claimed. The rounding error of the side stays: the repair only stops one rule from relying on it.
 - **Reopen if:** Another rule fixes a column because a row passes its side by less than that side's error.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), rule [`RULE-stuff.md`](../stuffing-side-error/RULE-stuff.md), bundle b1 `~/handout/row-noise-7fa1.bundle` (sha256 `54f3b1a2…`)
+
+### PRE-72 · A stored side can be off by enough to move a column · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a29aa5-7fa1), as the repair of big 901362456, which its hunt found on the final head
+- **Cross-examined by:** the coordinator (Opus 5.6) asked for one change at the cause and accepted the lines before any code
+- **Mechanism:** A double holds the side -9863999999999999 only as -9864000000000000. `rowErrorFits` took the numbers of a row that presolve hasn't changed as exact, unless the column has a cost. So a column that was already fixed at 1 was substituted by that row, which made it 0, and presolve ended a feasible MIP as infeasible. Count the reading error against the column's other rows too. `505778fdf` made the fault visible, because it stopped calling a coefficient of 1 tiny next to 5480000.
+- **Evidence:** No registered result yet. The frozen head `ed9be6525` says "Infeasible" with presolve on, and is optimal at -97.4 with it off. 1.16.1 is the other way round.
+- **Decision:** The lines are registered. The risk is that the test refuses substitutions on ordinary models, and line 2, the 69 paths, decides that.
+- **Reopen if:** Not closed.
+- **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), rule [`RULE-side-reading.md`](../side-reading/RULE-side-reading.md)
