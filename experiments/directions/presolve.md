@@ -753,3 +753,20 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** All five lines are met. The coordinator counts line 4 as met without `long-bench-t8` (2026-12-28). `ad406a91f` on `ed9be6525` lands after the full run. It is a repair, and no speedup is claimed. Known limits: it doesn't cure `knap900880275`, which has another cause (PRE-64). `long-bench-t8` can be empty on b1 for a head this fast, because few or none of the drawn neighbours are solved there in 20 s or more. Then it doesn't guard long models. That is a matter of the harness, not of this repair.
 - **Reopen if:** A clique or implication cuts off a point that misses a dropped row by no more than the tolerance.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-64
+
+### PRE-67 · Keep a cancelled coefficient if its column has no bound · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2ad30), from wrong answers of `ed9be6525` on T-01a2aa32-beb4's feasible texts
+- **Cross-examined by:** nobody yet
+- **Mechanism:** Adding a multiple of one row to another can cancel a coefficient down to its rounding error. Presolve then deletes it (`isCancelled`), and `relaxRowForTerm` gives the row room for the lost term. If the column has no bound the term can have any size, and that function returns without giving any room. The row then says something that the model doesn't. Sparsify and the aggregator both do this. Such a coefficient has to stay, or the row must not be combined. Also called: `relaxRowForTerm`, `isCancelled`, dropped term, free column.
+- **Evidence:** 15 texts whose coefficients differ in their last digits only, presolve on, 1 thread, gaps of zero. Each has an exact solution. `ed9be6525` ends "Infeasible" on 14 and "Optimal" at 0.0093 on text 724, whose optimum is 0. On 144, 217, 244, 722, 724, 849, 874 and 1119 the stored doubles have a solution too, so storing the numbers is no excuse. A build that prints the deletions shows such a term on each of these eight. **A trial written before these lines,** which keeps the term in `isCancelled`, takes the wrong answer away on 11 of the 15 at one seed: 144, 217, 244, 448, 722, 724, 797, 835, 874, 1031 and 1119. They then end without an answer. 849, 286, 316 and 1288 stay "Infeasible", so they have a second cause. 1.16.1 has no right answer on 14 of the 15, and "infeasible or unbounded" on 722, which is unbounded.
+- **Decision:** Lines, set on 28 December 2026 after that trial and before the repair:
+  1. None of the 11 texts has a wrong answer at ten seeds, with default gaps and gaps of zero.
+  2. On all stored models, with stored and with default options, no right answer turns wrong or missing. Each changed answer is listed.
+  3. On the 1,500 feasible texts, with presolve on and off, no solve is wrong that is right on the parent, and fewer are wrong in all.
+  4. The 69 permitted files keep their nodes and LP iterations at 1 and 8 threads, or each that doesn't is listed with both counts.
+  5. `light`, `wide`, `edge`, `extremes`, `strays` and `merged` have no failure that the parent doesn't share.
+  6. The unit cases that pass on the parent pass, and a new one fails without the repair.
+- **Reopen if:** Not decided yet.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ad30-256c-7519-b509-d188474f8d9e), [texts](https://ampcode.com/threads/T-01a2aa32-beb4-77e7-b84a-c8ad08d2e9e9), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66, LP-104
