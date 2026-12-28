@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 11 | 51 | 80 |
-| [Presolve](#presolve) | 16 | 1 | 20 | 2 | 11 | 24 | 74 |
+| [Presolve](#presolve) | 13 | 1 | 20 | 2 | 14 | 24 | 74 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 56 | 1 | 118 | 14 | 100 | 320 | 609 |
+| All | 53 | 1 | 118 | 14 | 103 | 320 | 609 |
 
 ## Tree size
 
@@ -520,11 +520,11 @@ An entry looks like this:
 | [PRE-61](directions/presolve.md#pre-61--a-solve-reads-no-clock-for-long-stretches--active) | A solve reads no clock for long stretches | Active | Opus 5.6 (oracle thread), after neos-5018451-chiese ran past its limit. The dive of (4) was found twice, as TREE-72 and by T-01a2a5a4-3e73 on strayfree2340 |
 | [PRE-62](directions/presolve.md#pre-62--a-changed-column-is-walked-only-if-it-may-be-in-a-checked-equation-same-path--active) | A changed column is walked only if it may be in a checked equation, same path | Active | Franz Wesselmann, upstream pull request 3860, merged after 1.16.1; ported by Opus 5.6 (thread on last ideas for models that time out) |
 | [PRE-63](directions/presolve.md#pre-63--find-the-cliques-on-the-edge-of-a-set-of-two-by-that-edge-same-path--active) | Find the cliques on the edge of a set of two by that edge, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile of the presolve of neos-5129192-manaia |
-| [PRE-64](directions/presolve.md#pre-64--column-stuffing-allows-for-the-rounding-error-of-the-side--active) | Column stuffing allows for the rounding error of the side | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong optimum on `knap900880275`, which T-01a29aa5-7fa1 found |
-| [PRE-65](directions/presolve.md#pre-65--the-small-cost-of-a-mip-column-without-a-bound-isnt-zero--active) | The small cost of a MIP column without a bound isn't zero | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong "Optimal" on `tinyu1900037887`, which T-01a29aa5-7fa1 found |
+| [PRE-64](directions/presolve.md#pre-64--column-stuffing-allows-for-the-rounding-error-of-the-side--landed) | Column stuffing allows for the rounding error of the side | Landed | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong optimum on `knap900880275`, which T-01a29aa5-7fa1 found |
+| [PRE-65](directions/presolve.md#pre-65--the-small-cost-of-a-mip-column-without-a-bound-isnt-zero--landed) | The small cost of a MIP column without a bound isn't zero | Landed | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong "Optimal" on `tinyu1900037887`, which T-01a29aa5-7fa1 found |
 | [PRE-66](directions/presolve.md#pre-66--no-room-for-the-rounding-of-a-side-that-no-rounding-has-touched--parked) | No room for the rounding of a side that no rounding has touched | Parked | Opus 5.6 (T-01a2a1b4-04ec), from the trace of three lost answers at the coordinator's request |
 | [PRE-69](directions/presolve.md#pre-69--presolve-counts-its-small-errors-against-the-rows-and-the-cost-they-reach--active) | Presolve counts its small errors against the rows and the cost they reach | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing wrong values on the planted families of PRE-66; T-01a2a5a4-3e73 wrote two of the repairs |
-| [PRE-68](directions/presolve.md#pre-68--cliques-and-probing-allow-for-every-miss-within-the-tolerance--active) | Cliques and probing allow for every miss within the tolerance | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of two wrong optima that its hunt found on the final head |
+| [PRE-68](directions/presolve.md#pre-68--cliques-and-probing-allow-for-every-miss-within-the-tolerance--landed) | Cliques and probing allow for every miss within the tolerance | Landed | Opus 5.6 (T-01a29aa5-7fa1), as the repair of two wrong optima that its hunt found on the final head |
 | [PRE-67](directions/presolve.md#pre-67--keep-a-cancelled-coefficient-if-its-column-has-no-bound--parked) | Keep a cancelled coefficient if its column has no bound | Parked | Opus 5.6 (T-01a2ad30), from wrong answers of `ed9be6525` on T-01a2aa32-beb4's feasible texts |
 | [PRE-70](directions/presolve.md#pre-70--a-row-step-may-not-round-away-the-digits-of-a-small-coefficient-of-a-column-without-a-bound--active) | A row step may not round away the digits of a small coefficient of a column without a bound | Active | Opus 5.6 (T-01a2ad30), from the trace of a model that `run last-digits` shrank |
 | [PRE-71](directions/presolve.md#pre-71--column-stuffing-on-a-side-that-is-only-rounding-error--active) | Column stuffing on a side that is only rounding error | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of a group of wrong optima that its hunt found on the final head |
