@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 6 | 0 | 12 | 3 | 6 | 59 | 86 |
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
 | [LP kernel](#lp-kernel) | 11 | 0 | 20 | 3 | 18 | 63 | 115 |
-| [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
+| [Cuts](#cuts) | 5 | 0 | 13 | 1 | 10 | 51 | 80 |
 | [Presolve](#presolve) | 10 | 1 | 20 | 3 | 11 | 24 | 69 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 46 | 1 | 118 | 15 | 99 | 320 | 599 |
+| All | 47 | 1 | 118 | 15 | 99 | 320 | 600 |
 
 ## Tree size
 
@@ -448,6 +448,7 @@ An entry looks like this:
 | [CUT-79](directions/cuts.md#cut-79--subtour-rows-over-sets-of-places-from-order-times-with-big-m--active) | Subtour rows over sets of places, from order times with big-M | Active | Opus 5.6 (hard-model thread), from kind 1 of CUT-73 |
 | [CUT-80](directions/cuts.md#cut-80--give-up-a-separator-row-that-is-certain-to-be-too-long-before-adding-it-up-same-path--active) | Give up a separator row that is certain to be too long before adding it up, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile of the roots of ds, ivu52 and minutedispatchstrategy |
 | [CUT-81](directions/cuts.md#cut-81--cut-selection-compares-a-candidate-only-with-chosen-cuts-that-share-a-column-same-path--active) | Cut selection compares a candidate only with chosen cuts that share a column, same path | Active | Opus 5.6 (thread on last ideas for models that time out), from PRE-61's table of stretches in which a solve reads no clock |
+| [CUT-82](directions/cuts.md#cut-82--a-cmir-cut-pays-for-a-coefficient-that-it-rounds-up--active) | A cMIR cut pays for a coefficient that it rounds up | Active | Opus 5.6 (Path A thread), from the trace of `experiments/learned-cut/b382.mps`, which T-01a2a528-d01a found |
 
 ## Presolve
 
