@@ -765,12 +765,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing wrong values on the planted families of PRE-66; T-01a2a5a4-3e73 wrote two of the repairs
 - **Cross-examined by:** nobody yet; T-01a2a5a4-3e73 is to review the whole
 - **Mechanism:** Presolve knows an error of 1e-12 or so, or loses a small term, and then multiplies it by a large coefficient or cost without a check. The room for a row's rounding error hides this only if the row happens to have a large side. Six places, one repair each:
-  1. A continuous column taken as an implied integer can miss it. Its rows get room for that miss (`10454d935`, T-01a2a5a4-3e73).
+  1. A continuous column taken as an implied integer can miss it. Its rows get room for that miss (`10454d935`, T-01a2a5a4-3e73). That commit uses parts of the rule of PRE-66, so it is rewritten for this base: only a miss larger than a storage error is recorded, in `rowMagnitude`.
   2. The same miss times the column's cost: such a column isn't taken as an integer (`417db2b5c`).
   3. Dual fixing on a single equation compares two rounded doubles and loses a small term (`e22016f98`, T-01a2a5a4-3e73).
   4. The residual sums behind worst-case bounds are rounded to a double and lose one too (`8295463c5`).
   5. `singletonRow` sets a bound from a row with a known error, and doesn't weigh that against the column's cost. No code yet.
   6. `singletonCol` substitutes a free column with one entry out of a row, without the test of the row's error (`rowErrorFits`) that the aggregator and `doubletonEq` make. No code yet, but for the trial below.
+
+  With them goes a repair of the file readers, `318a94055` (T-01a2a5a4-3e73): the LP reader didn't mark every sum of two terms that is rounded to an integer, nor the MPS reader every side that adding a range rounds.
 
   Also called: `recordImpliedIntegerMiss`, `costBearsMiss`, free column substitution, singleton column.
 - **Evidence:** Three models of T-01a2a5a4-3e73 are wrong on `c999e5c54`: [`small3-144`](../exact-side/small3-144.mps), [`small3-234`](../exact-side/small3-234.mps) and [`small3-243`](../exact-side/small3-243.mps). With small sides (`SMALLX=1`), [`gen3.py`](../exact-side/gen3.py) finds 29 wrong answers of `c999e5c54` in 3,000 models (seeds 1 and 2), and 948 of 1.16.1. With large sides it finds none of `c999e5c54` in 16,000. For place 6, six models of `gen2.py` ([`singleton`](../exact-side/singleton)) end further from the exact optimum than row misses explain. **A trial written before these lines,** `707c6239d`, adds the test for MIPs there. It ends five of the six "Unknown" and loses no right answer in 700 drawn models. Repairs 1 to 4 were written for PRE-66, before these lines, and have run on top of its rule only.
@@ -781,6 +783,9 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   4. No right answer is lost at default options and with gaps of zero: on the stored models, on fresh `strays` seeds, and on fresh seeds of the families of PRE-64, PRE-65 and PRE-66. Each changed answer is listed.
   5. The 69 permitted files at 1 and 8 threads: each changed path is listed with both counts. Count line for the changed files: LP iterations at 8 threads over five seeds a side, geometric mean over these files at most 1.05. A file above 1.10 whose own 95% interval lies above 1 runs again on ten fresh seeds a side, and fails the line if they alone flag it again.
   6. The units pass at 1 and 8 threads, except `mip-merged-columns-of-huge-range` (`d672e6570` repairs the test), or fail in the same way on `c999e5c54`. Each repair has a case that fails without it. The 24 allowed ctests pass, and `light`, `wide`, `edge` and `strays` have no failure that `c999e5c54` doesn't share.
+  7. The readers, added the same day at T-01a2a5a4-3e73's request and also before any code: the unit case `rounded-integers` marks the sum of `4000000000 x` and `-2e-7 x` in both orders, and an MPS side of 1 with a range of 4503599627370497, and fails without the repair. `sum.lp` and `sum-swapped.lp` stay "Optimal" at 23.
+
+  T-01a2a5a4-3e73 reviews the result before the build is frozen and the paths are run.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66
 
