@@ -5,3 +5,4 @@
 - `false-ray-11-2628.mps`: `4576b70e1` called it "infeasible or unbounded" (PRE-65). The optimum is 347.065.
 - `false-ray-13-911.mps`: `ed9be6525` and 1.16.1 call it "infeasible or unbounded" with presolve. The optimum is -166919.16.
 - `small-pivot.mps`: ends "Unknown" without presolve on `4576b70e1`, because the refinement of the multipliers stops too early (LP-113). The optimum is 0.
+- `lost/`: five models that `c999e5c54` ends "Unknown" with the right point (PRE-65, LP-112). The numbers are the seed and the index of the model.

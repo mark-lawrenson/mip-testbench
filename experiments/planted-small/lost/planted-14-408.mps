@@ -1,0 +1,82 @@
+NAME f
+ROWS
+ N o
+ E r0
+ L r1
+ L r2
+ G r3
+ G r4
+ L r5
+ E r6
+ L r7
+COLUMNS
+ M0a 'MARKER' 'INTORG'
+ c0 o 27
+ c0 r3 7
+ c0 r5 1
+ c0 r6 2
+ M0b 'MARKER' 'INTEND'
+ c1 o -9
+ c1 r0 2
+ c1 r1 7
+ c1 r4 7
+ c2 o -3
+ c2 r0 1
+ c3 o -5
+ c3 r0 1
+ c3 r3 -1
+ c3 r7 -3
+ c4 o -5
+ c4 r6 -1
+ c5 o -3
+ c5 r0 1
+ c5 r7 1
+ c6 o 0
+ c6 r4 -0.00000000000066
+ c7 o 5
+ c7 r4 -0.000000000000056
+ c7 r5 1
+ c7 r6 1
+ c8 o 1
+ c8 r1 -1
+ c8 r2 7
+ c8 r4 2
+ c9 o -2
+ c9 r4 1
+ c10 o 35.0000000000000027
+ c10 r1 -0.0000000000000027
+ c10 r2 0.00000000000000099
+ c10 r6 7
+ c10 r7 2
+ c11 o 2
+ c11 r2 -3
+ c11 r3 1
+ c11 r4 7
+ c12 o 0
+RHS
+ RHS r0 -879570.16
+ RHS r1 -60154.909999999999839242
+ RHS r2 416822.9799999999999410554
+ RHS r3 149.24
+ RHS r4 -983280909.530531496046893
+ RHS r5 9491000002
+ RHS r6 9490999649.1
+ RHS r7 -34101.38
+BOUNDS
+ LO BND c0 2
+ UP BND c0 3
+ LO BND c1 -82.13
+ UP BND c1 -81.13
+ FR BND c2
+ FR BND c3
+ FR BND c4
+ FR BND c5
+ FR BND c6
+ FR BND c7
+ FR BND c8
+ LO BND c9 -983400009
+ UP BND c9 -983400000
+ FR BND c10
+ FR BND c11
+ FR BND c12
+ENDATA
