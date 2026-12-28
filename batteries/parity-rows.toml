@@ -1,0 +1,22 @@
+# Equations that bind their columns only modulo 2, such as `x + y + z - 2 w = 1`: see
+# `parity_rows` in family.rs. For a change to the presolve rule that eliminates them
+# (`HPresolve::parityRows`).
+#
+#   MT_CANDIDATE=<worker of the solver under test> mip-torture run parity-rows
+#
+# In a third of the blocks an equation says nothing modulo 2, or not what its rounded numbers
+# say, and the rule must leave it alone: a coefficient is 1e-9 off an integer or 6/5, or a
+# column is continuous. Enumeration proves the answer of every case without a continuous
+# column, also where there is no point. The point of the others is optimal, so one run is
+# judged without another run, the search or the reference.
+solvers = ["candidate-fast"]
+baseline = "highs-fast"
+families = ["parity-rows"]
+runs = [1, 1]
+seconds = 120
+cases_per_round = 300
+search = 0
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"

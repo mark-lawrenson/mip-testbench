@@ -1,0 +1,21 @@
+# Lights out on grids and drawn graphs: see `lights_out` in family.rs. This is the structure of
+# `HPresolve::parityRows`, which the allowed files hardly hold. For counts at eight threads:
+#
+#   mip-torture bench lights-out --diagnostics --seed N --cases 20
+#
+# It is no part of `speedup`: a gain on one structure is not a speedup.
+solvers = ["baseline-t8", "candidate-t8"]
+processors = 8
+memory_mb = 16384
+families = ["lights-out"]
+# Without `flip-signs`, for the reason given in tours.toml.
+transforms = ["permute", "scale-rows", "flip-sense"]
+size = 3
+time_limit = 120
+seconds = 3600
+cases_per_round = 10
+search = 0
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"

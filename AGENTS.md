@@ -183,6 +183,8 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   the presolve rule that puts the binary in their place;
   `tours` draws vehicles that visit customers, ordered by times with a big-M, for a change to the
   subtour rows, and is apart because `flip-signs` hides the structure;
+  `parity-rows` draws equations that bind their columns only modulo 2, and `lights-out` puzzles
+  made of them, for a change to the presolve rule that eliminates them;
   `tree` and `tree-t8` draw models that branch, for a change to node LPs, node selection,
   restarts or pruning, at one and eight threads;
   `infeasible` draws models without a solution that take a proof, and `infeasible-work` counts the

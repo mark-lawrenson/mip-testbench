@@ -102,6 +102,7 @@ pub const LP_FAMILIES: [(&str, Family); 4] = [
 /// `one-machine` is hard at a dozen jobs: drawn with the rest, it left `gate` a sixth of its cases.
 /// `tours` is for the subtour rows of the root, and as hard.
 /// `variable-bounds` is for one presolve rule; drawn with the rest it would move every seed of every gate.
+/// `parity-rows` and `lights-out` are for another, and the allowed files hardly hold their structure.
 /// `multi-knapsack` branches, and is for the tree batteries: the others keep their mix.
 /// `kinds-in-bins` has classes of like columns, which those transforms take apart too.
 /// `wide-range`, `widest-range`, `near-multiple`, `tiny-term`, `probed-link`, `long-chain` and
@@ -112,7 +113,7 @@ pub const LP_FAMILIES: [(&str, Family); 4] = [
 /// `out-of-reach`, `far-sides`, `no-split`, `narrow-cut` and `short-day` are infeasible in three cases of
 /// four, and presolve does not show it. They are for the `infeasible` batteries: `FAMILIES` keeps the
 /// draws of the gates.
-pub const NAMED_FAMILIES: [(&str, Family); 24] = [
+pub const NAMED_FAMILIES: [(&str, Family); 26] = [
     ("fine-scales", fine_scales),
     ("tolerance-edge", tolerance_edge),
     ("close-costs", close_costs),
@@ -120,6 +121,8 @@ pub const NAMED_FAMILIES: [(&str, Family); 24] = [
     ("one-machine", one_machine::<false>),
     ("tours", tours),
     ("variable-bounds", variable_bounds),
+    ("parity-rows", parity_rows),
+    ("lights-out", lights_out),
     ("multi-knapsack", multi_knapsack),
     ("kinds-in-bins", kinds_in_bins),
     ("wide-range", wide_range::<false>),
@@ -1464,6 +1467,161 @@ fn variable_bounds(draw: &Draw) -> Result<Case, String> {
     Ok(case)
 }
 
+/// Equations with an even coefficient, which bind the columns with an odd one only modulo 2.
+/// The LP relaxation doesn't see that, and presolve may fix a column whose parity follows from
+/// several of them (`HPresolve::parityRows`), or put one column in the place of another.
+///
+/// Columns have up to three values, and the odd coefficients differ, so that a rule which
+/// takes a parity for a value is wrong. A side that is off by one can leave no point at all.
+/// In a third of the blocks the first equation says nothing modulo 2, or not what its rounded
+/// coefficients say: one is 1e-9 off an integer, or is 6/5 on a column that takes the value 5,
+/// or the column with the even one is continuous, with a planted value between two integers.
+/// These blocks have few columns and more equations, so that a rule which takes the equation
+/// all the same often draws a wrong conclusion from it.
+///
+/// Each block is solved by enumeration, and the rows between blocks are met by the best points.
+/// A continuous column is enumerated in steps of one over its coefficient, the only values
+/// that its equation leaves it. That proves the point optimal here, but not to the kernel.
+fn parity_rows(draw: &Draw) -> Result<Case, String> {
+    let (mut cols, mut rows, mut best): (Vec<Col>, Vec<Row>, Option<Vec<Q>>) = (Vec::new(), Vec::new(), Some(Vec::new()));
+    let off = draw.int(0, 7) == 7;
+    for _ in 0..draw.count(1, 3) {
+        let first = cols.len();
+        let form = draw.int(0, 5);
+        let (width, count) = if form < 4 { (draw.int(1, 5), draw.int(1, 3)) } else { (draw.int(1, 2), draw.int(2, 3)) };
+        let (width, count) = (width as usize, count as usize);
+        let (nearly, continuous) = (form == 4, form == 5 && !off);
+        let fifths = nearly && draw.flag();
+        let mut part = Vec::new();
+        let mut plant = Vec::new();
+        for index in 0..width + count {
+            let (mut low, mut range) = (draw.pick(&[0, 0, 0, -1, 1]), draw.pick(&[1, 1, 2]));
+            let mut value = low + draw.int(0, range);
+            if index < width && width > 3 {
+                (range, value) = (1, value.min(low + 1));
+            }
+            if fifths && index == 0 {
+                (low, range, value) = (0, 5, 5 * draw.int(0, 1));
+            }
+            plant.push(q(value));
+            let name = format!("x{}", first + index);
+            part.push(Col { name, lower: fin(q(low)), upper: fin(q(low + range)), integer: true, cost: q(draw.int(-9, 9)) });
+        }
+        let mut part_rows = Vec::new();
+        for index in 0..count {
+            let mut coefs: Vec<(usize, Q)> = (0..width).map(|col| (col, q(draw.pick(&[1, 0, 1, -1, 3, 2])))).collect();
+            let even = draw.pick(&[-2, -2, 2, 4]);
+            coefs.push((width + index, q(even)));
+            if continuous && index == 0 {
+                // Down from the planted integer, or up from it where that is the low end.
+                let share = ratio(draw.int(0, even.abs() - 1), even.abs());
+                let lowest = part[width].lower == fin(plant[width].clone());
+                plant[width] += if lowest { share } else { -share };
+            }
+            if nearly && index == 0 {
+                coefs[0].1 = q(1) + ratio(1, if fifths { 5 } else { 1_000_000_000 });
+            }
+            coefs.retain(|(_, coef)| !coef.is_zero());
+            let side = fin(activity(&coefs, &plant) + q(i64::from(off && index == 0)));
+            part_rows.push(row(rows.len() + part_rows.len(), side.clone(), side, coefs));
+        }
+        // The continuous column times this is an integer.
+        let step = if continuous { part_rows[0].coefs.last().map_or(q(1), |(_, coef)| coef.abs()) } else { q(1) };
+        let (mut alone, mut alone_rows) = (part.clone(), part_rows.clone());
+        let column = &mut alone[width];
+        (column.lower, column.upper) = (column.lower.affine(&step, &q(0)), column.upper.affine(&step, &q(0)));
+        column.cost = &column.cost / &step;
+        if let Some((_, coef)) = alone_rows[0].coefs.last_mut() {
+            *coef = &*coef / &step;
+        }
+        best = match enumerate(&instance(Sense::Max, q(0), alone, alone_rows), BLOCK_LIMIT) {
+            Some(Enumerated::Optimal { mut point, .. }) => {
+                point[width] = &point[width] / &step;
+                best.map(|best| [best, point].concat())
+            }
+            Some(Enumerated::Infeasible) => None,
+            None => return Err("a block is too large to enumerate".into()),
+        };
+        part[width].integer = !continuous;
+        cols.extend(part);
+        for mut row in part_rows {
+            row.coefs.iter_mut().for_each(|(col, _)| *col += first);
+            rows.push(row);
+        }
+    }
+    let mut relaxed = vec![false; rows.len()];
+    if let Some(best) = &best {
+        for _ in 0..draw.count(0, 2) {
+            let coefs = coefficients(draw, cols.len());
+            let (lower, upper) = sides(draw, &activity(&coefs, best));
+            rows.push(row(rows.len(), lower, upper, coefs));
+            relaxed.push(true);
+        }
+    }
+    let whole = cols.iter().all(|col| col.integer);
+    let instance = instance(Sense::Max, q(draw.int(-5, 5)), cols, rows);
+    let certificates = Certificates { point: best, relaxed: whole.then_some(relaxed), ..Certificates::default() };
+    let case = Case::certify("parity-rows", instance, certificates)?;
+    let settled =
+        if case.certificates.point.is_some() { case.facts.lower == case.facts.upper } else { case.facts.lower == Ext::PosInf };
+    if whole && !settled {
+        return Err("the blocks do not prove their optimum".into());
+    }
+    Ok(case)
+}
+
+/// Lights out on a grid or on a drawn graph: pressing a field switches it and its neighbours,
+/// and the least cost of presses that switch every light off is asked for. The equations
+/// leave few points modulo 2, often one, and a tree finds that only by trying the presses.
+/// The point is planted, and nothing proves that no other is better.
+fn lights_out(draw: &Draw) -> Result<Case, String> {
+    let side = draw.count(3, 2).max(3);
+    let fields = side * side;
+    let grid = draw.flag();
+    let mut near: Vec<Vec<usize>> = (0..fields).map(|field| vec![field]).collect();
+    let mut join = |a: usize, b: usize| {
+        if a != b && !near[a].contains(&b) {
+            near[a].push(b);
+            near[b].push(a);
+        }
+    };
+    for field in 0..fields {
+        if !grid {
+            (0..2).for_each(|_| join(field, draw.int(0, fields as i64 - 1) as usize));
+            continue;
+        }
+        if field % side + 1 < side {
+            join(field, field + 1);
+        }
+        if field + side < fields {
+            join(field, field + side);
+        }
+    }
+    let binary = |index: usize, high: usize, cost: i64| Col {
+        name: format!("x{index}"),
+        lower: fin(q(0)),
+        upper: fin(q(high as i64)),
+        integer: true,
+        cost: q(cost),
+    };
+    let mut cols: Vec<Col> = (0..fields).map(|field| binary(field, 1, draw.int(1, 20))).collect();
+    let presses: Vec<i64> = (0..fields).map(|_| draw.int(0, 1)).collect();
+    let mut point = presses.clone();
+    let mut rows = Vec::new();
+    for (field, near) in near.iter_mut().enumerate() {
+        near.sort_unstable();
+        let switched: i64 = near.iter().map(|other| presses[*other]).sum();
+        cols.push(binary(fields + field, near.len() / 2, 0));
+        point.push(switched / 2);
+        let mut coefs: Vec<(usize, Q)> = near.iter().map(|other| (*other, q(1))).collect();
+        coefs.push((fields + field, q(-2)));
+        rows.push(row(field, fin(q(switched % 2)), fin(q(switched % 2)), coefs));
+    }
+    let point = point.into_iter().map(q).collect();
+    let certificates = Certificates { point: Some(point), ..Certificates::default() };
+    Case::certify("lights-out", instance(Sense::Min, q(0), cols, rows), certificates)
+}
+
 /// Fixed-charge supply with big-M links: `x <= M * open`, with M up to 1e8.
 fn big_m(draw: &Draw) -> Result<Case, String> {
     let count = draw.count(1, 4);
@@ -2734,8 +2892,12 @@ mod tests {
             "short-day" => {}
             "planted-ray" => assert_eq!(upper, &Ext::NegInf),
             "planted-witness" | "knapsack" | "multi-knapsack" | "big-m" | "set-cover" | "close-costs" | "repeated-blocks"
-            | "one-machine" | "tours" | "kinds-in-bins" | "probed-link" | "long-chain" | "product-chain" | "last-digits" => {
+            | "one-machine" | "tours" | "lights-out" | "kinds-in-bins" | "probed-link" | "long-chain" | "product-chain"
+            | "last-digits" => {
                 assert!(upper.finite().is_some())
+            }
+            "parity-rows" => {
+                assert!(lower == upper || upper.finite().is_some() && case.instance.cols.iter().any(|col| !col.integer))
             }
             "variable-bounds" => {
                 assert!(upper.finite().is_some() && (lower == upper || case.instance.cols.iter().any(|col| !col.integer)))
