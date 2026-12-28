@@ -860,6 +860,24 @@ build with HiPO. The other two are for when they help:
 
 It solves nothing and logs no look. Only names are checked, as everywhere here.
 
+### Shuffled copies of a corpus (`toolchain/mitt-copies.sh`)
+
+Mittelmann doesn't give solvers the files of MIPLIB as they are: SCIP permutes the rows and columns and does a
+quick presolve. This command makes such copies of the `.mps` files of a directory, which stay where they are:
+
+```sh
+toolchain/mitt-copies.sh "$MT_CORPUS/long" 7                    # $MT_CORPUS/long/shuffled-7: permuted only
+toolchain/mitt-copies.sh --scip-presolve "$MT_CORPUS/long" 7    # .../scip-presolved-7: the same order, then presolved
+```
+
+- A shuffled copy is the same model in another order, so its optimum and its difficulty on paper are the same.
+- **`--scip-presolve` is only for estimating what Mittelmann's tables will show.** No timing battery and no line on
+  counts may use these copies: SCIP has then done a part of our own presolve, and what we gain there doesn't show.
+- One corpus, seed and option give the same bytes on every machine. `SHA256SUMS` in the directory has their
+  hashes, those of the sources, and the models without a copy because SCIP's presolve solves them or `import`
+  refuses them.
+- Sealed models are refused. A copy keeps the name of its model, so later checks of names see it too.
+
 ### Counting a structure before building for it (`toolchain/census.py`)
 
 A change that acts on one structure needs files that hold it after presolve. This

@@ -236,6 +236,56 @@ step "distributed correctness"
     grep -q "no run may use satellites-fixed-charge" "$d/errors"
     cmp experiments/looks.jsonl "$d/looks"
 
+    # `easy` is solved by any presolve, so it has a shuffled copy and none after SCIP's. The optimum
+    # of `fixed-charge` is 20 + 30 to open the two cheapest, 40 * 2 and 10.5 * 3.
+    step "a seed gives the same shuffled copies twice, another seed others, and SCIP's presolve is only on request"
+    copies() { rm -rf "$d/copied/$1-$2" && expect 0 toolchain/mitt-copies.sh "${@:3}" "$d/copied" "$2" && test "$(cat "$d/report")" = "$PWD/$d/copied/$1-$2"; }
+    texts() { (cd "$d/copied/$1" && sha256sum -- *.mps); }
+    mkdir "$d/copied"
+    cp batteries/selftest-corpus/fixed-charge.mps "$d/copied"
+    printf 'NAME easy\nROWS\n N cost\n L row\nCOLUMNS\n x cost -1 row 1\n y cost 1 row 1\nRHS\n rhs row 4\nENDATA\n' >"$d/copied/easy.mps"
+    # SCIP makes a parity constraint of this row unless told not to, and leaves it out of the copy. The
+    # optimum is then -9, not 1 + 2 + 3 - 9.
+    cat >"$d/copied/odd.mps" <<'EOF'
+NAME odd
+ROWS
+ N cost
+ E row
+COLUMNS
+ M MARKER 'MARKER' 'INTORG'
+ x cost 1 row 1
+ y cost 2 row 1
+ z cost 3 row 1
+ w cost -9 row -2
+ M MARKER 'MARKER' 'INTEND'
+RHS
+ rhs row 1
+BOUNDS
+ UP b x 1
+ UP b y 1
+ UP b z 1
+ UP b w 1
+ENDATA
+EOF
+    copies shuffled 1
+    texts shuffled-1 >"$d/first"
+    copies shuffled 1
+    texts shuffled-1 | cmp - "$d/first"
+    copies shuffled 2
+    texts shuffled-2 | sort - "$d/first" | uniq -d | wc -l | grep -qx 0
+    copies scip-presolved 1 --scip-presolve
+    grep -qx "# no copy of easy: the presolve solves it" "$d/errors"
+    for copy in shuffled-1 shuffled-2 scip-presolved-1; do
+        for known in fixed-charge:323/2 odd:-3; do
+            echo "solve 1 $PWD/$d/copied/$copy/${known%:*}.mps time_limit=60" >"$d/request"
+            (cd "$d" && "$worker" worker scip-exact "$scip" <request) | grep "^done 1 status=optimal objective=${known#*:} "
+        done
+    done
+    expect 2 toolchain/mitt-copies.sh batteries/selftest-banned 1
+    grep -q "no run may use satellites-fixed-charge" "$d/errors"
+    echo >>"$d/copied/shuffled-1/easy.mps"
+    expect 2 toolchain/mitt-copies.sh "$d/copied" 1
+
     step "worker input isolation"
     mkdir "$d/base" "$d/base/bank"
     cat >"$d/candidate" <<'EOF'
