@@ -1426,3 +1426,26 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Waits for its run. The lines are in the [ledger](../README.md).
 - **Reopen if:** It is open.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-02, LP-46, `hunt/warm/` in the hunt thread's backup
+
+### LP-127 · A node LP that ends "Unknown" off its rows is solved again, and its point is no solution · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2aaec-3ce1), from `m5` (`bank/open/incomplete-no-answer-8a1b7d4d`), a search without an end that T-01a2a528-d01a found
+- **Cross-examined by:** the coordinator (Opus 5.6) set the place of the repair, accepted eight lines before any repair code and parked it by line 3. No review of the diff
+- **Mechanism:** `HighsLpRelaxation::run()` takes an LP that ends "Unknown" like one with a solution, even if its point misses a row by 151,491. The search then splits at the values of that point, one integer at a time. The repair solves such an LP a second time, from scratch, without scaling and presolve. If it is "Infeasible" there, that result counts. If it ends "Unknown" off its rows again, the duals keep their bound and the point is no solution: `branch()` goes on as after an LP without a result. The test is the feasibility tolerance, no new number. LP-65 has the same second solve for the LP that repairs a point. Also called: m5 repair, point in doubt, `pointInDoubt()`, `M5UNK`.
+- **Evidence:** `7e124a656` against its parent `d473858a5`, looks and no count. *Cured:* `m5` and four boxes of it end in 160 of 160 solves at default gaps, in at most 0.25 s. Of the class texts 0 to 59 (`experiments/unknown-lp/lastbits.py`, presolve off, gaps of zero, 1 s), 1, 3 and 3 stop at the limit at 1, 2 and 8 threads, where the parent has 11, 12 and 16. No answer there is false by the drawn point. *Lost:* two right optima among 447 solves of the 2,762 stored models, those that had such an LP at 1 thread and seed 0. The other solves weren't run on the commit, nor the set at 8 threads. Presolve off, gaps of zero:
+
+  | Model (optimum) | Threads | Seeds | Parent right | Repair right |
+  | --- | --- | --- | --- | --- |
+  | `832156805e` (-764.1) | 1 | 10 to 29 | 20 of 20 | 9 of 20 |
+  | | 1 | 30 to 69 | 40 of 40 | 18 of 40 |
+  | | 2 | 10 to 29 | 11 of 20 | 7 of 20 |
+  | | 8 | 10 to 29 | 20 of 20 | 20 of 20 |
+  | `15c291fcd2` (-777.1) | 1 | 10 to 29 | 13 of 20 | 7 of 20 |
+  | | 1 | 30 to 69 | 27 of 40 | 12 of 40 |
+  | | 2 and 8 | 10 to 29 | 20 of 20 each | 20 of 20 each |
+
+  Both optima come from z3 and hold in the stored doubles, with a miss of at most 8.2e-11. The other answers, such as -780.987, are points that only the tolerance allows. *Cause:* taking the point for no solution. With that switched off, 1 thread and seeds 10 to 29 give the parent's counts on both models; leaving the second solve's iterations out of the count doesn't. No step that was traced is false: on `832156805e` the LP of the model itself closes such a node with a proof. The search then takes another path and meets a point that only the tolerance allows. **Correction:** the message with the lines said that no right answer was lost. That came from seed 0 alone, and the form it described loses `832156805e` too, on 9 of 20 seeds.
+- **Decision:** Parked as built on 28 December 2026, before any count: line 3, no right answer lost, is missed (the coordinator). The line isn't changed after a result. The hang of `m5` stays a **named fault** of the shipping head `ed9be6525`. The class texts 60 to 359 are unseen and stay so. Not run: units beyond 23 related cases at 1 processor, gates, the 69 files on the commit.
+- **Reopen if:** A form ends `m5` and its boxes, and loses no right answer at 1, 2 and 8 threads on `832156805e` and `15c291fcd2`, seeds 10 to 69. It starts over, with lines registered before any look, on the class texts 60 to 359. The place to work on is what the search does with a point in doubt.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2aaec-3ce1-75b4-9116-5db9e2d67da8), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-65, LP-104, LP-117, branch `fix/unknown-node-lp`, c2 `~/reports/T-01a2aaec-3ce1-lp104/`: `m5-pack.tgz` (sha256 `cfc9eb01…`, the count package with the commit as `m5.bundle`; it lacks a harness copy, its checksums and a fresh draw), `m5-line3.tgz` (`12431c9f…`), `m5-trace.tgz` (`a3fc6bbc…`)

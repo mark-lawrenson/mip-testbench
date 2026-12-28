@@ -287,7 +287,7 @@ The drawn text `plane` 30037 is of this kind too. Its exact point misses a row b
 
 `bank/open/incomplete-no-answer-8a1b7d4d` (called `m5`) and `bank/open/incomplete-no-answer-642c08ba` are searches that
 never end. The first is a named known fault of the shipping head `ed9be6525`, as `dup308` was (the coordinator,
-2026-12-28). A repair is being worked out on `87d38687c` and lands after the stack of LP-104.
+2026-12-28). A repair cures it and costs right answers on two stored models, so it is parked (LP-127).
 
 - `m5` has two integer columns without bounds, four rows and no cost. T-01a2a528-d01a found it. As written it has one whole
   point, (282869192542, 40409884648). In the doubles that HiGHS stores no point is within 1e-6, so a missing answer is no
@@ -306,7 +306,8 @@ never end. The first is a named known fault of the shipping head `ed9be6525`, as
   of the coefficients give. [`lastbits.py`](../../experiments/unknown-lp/lastbits.py) draws them. This one also holds in
   doubles. Its optimum is -3, at `f1` near -1.8e13, as written and in doubles. With presolve off and gaps of zero
   `ed9be6525` runs into the limit with the point 0 and the right bound of -3. 1.16.1 says "Optimal" at 0, which is wrong.
-  With default presolve both say so, at default gaps too, at 1 and 8 threads. That is a second fault, not traced.
+  With default presolve both say so, at default gaps too, at 1 and 8 threads. That is a second fault: presolve drops a
+  coefficient of 1.56e-13 on a column without a bound, which is PRE-67 (traced by T-01a2bc23-c8e5).
 - Of the texts 0 to 59, with presolve off, gaps of zero and one second, `ed9be6525` runs into the limit on 29 at 1 thread
   and on 29 at 2, and 1.16.1 on 1 and 1. Seven of the 60 hold in doubles. 1.16.1 says "Infeasible" on 35, which is wrong
   for every text, and `ed9be6525` on 7. The other answers were only held against the drawn point, not against the optimum.
