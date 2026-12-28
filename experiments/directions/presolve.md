@@ -910,3 +910,26 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** The lines are registered. The risk is that the test refuses substitutions on ordinary models, and line 2, the 69 paths, decides that.
 - **Reopen if:** Not closed.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), rule [`RULE-side-reading.md`](../side-reading/RULE-side-reading.md)
+
+### PRE-73 · A row that fixes or replaces a column weighs its small miss against the column's cost · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from tracing the wrong answers that PRE-69 leaves
+- **Cross-examined by:** none recorded
+- **Mechanism:** A row can give a column its value but for a small miss. Presolve takes the value and either ignores the miss or passes it on to the column's other rows. It doesn't ask what the miss does to the objective. After an earlier substitution, the column can have a cost of 1e11, and a miss of 1e-14 then moves the objective by 1e-3. The two places known are one fault:
+  - A forcing row takes a slack of up to 1e-14 (`kHighsTiny`) as rounding and fixes its columns at their bounds.
+  - `rowPresolve` finds an equation in which a binary column decides all others ("simple probing"), and replaces them by their bounds. The miss goes to their other rows by `passOnError`.
+
+  One repair for both: a row may fix or replace a continuous column only if the column's cost can bear the miss, by the test that PRE-69 has for implied integers (`costBearsMiss`). Otherwise the row stays. An integer column can't move by such a miss. Closest entries: PRE-69, its repair 2, which asks this for implied integers only; PRE-71 and PRE-72, on sides that are off by a rounding error. Also called: `checkForcingRow`, forcing constraint, simple probing on a single equation.
+- **Evidence:** With presolve on, [`two-656`](../exact-side/two-656.mps) and [`two-2821`](../exact-side/two-2821.mps) end "Optimal" at 0 on 1.16.1, `c999e5c54` and `8087abdce`, at seeds 0 to 2, 1 and 8 threads, gaps of zero. The exact optima are -0.00992 and -0.4335. With presolve off none of the three ends above them. They are 2 of 36,000 models of `gen3.py`, a family aimed at small misses, so this is rare. With the forcing row switched off, the first solve of `two-656` ends in "Solve error" and the second, without presolve, gives the answer. The repair can lead there too.
+- **Decision:** The coordinator opened this on 2026-12-28 as one repair at the shared cause. It stands on `8087abdce` and lands after the full run, behind the landings that wait for it. Lines, registered at 2026-12-28T10:50Z, before any code:
+  1. `two-656` and `two-2821`: "Optimal", with no answer or dual bound above the exact optimum, at seeds 0 to 2, 1 and 8 threads, gaps of zero.
+  2. A family that draws both structures is written before the repair, with the exact optimum from `exactopt.py`, and tuned on seeds 1 to 9 until `8087abdce` is wrong on at least 50 models of each kind. On its seeds 11 to 14, 1,000 models each, the repair leaves no wrong answer that comes from either place, and adds none. Every one that stays is traced.
+  3. `gen3.py`, 3,000 models on each of the unrun seeds 81 to 84, in all three shapes: no wrong answer where `8087abdce` has none.
+  4. No right answer is lost, at gaps of zero and at default options: the stored models, unrun seeds of the families of PRE-64, 65 and 66, `dec8.py` 24000 to 27999, and three unrun `strays` seeds. A right answer that becomes a gain within the tolerance isn't lost, as ruled for PRE-69, and is counted. One that becomes "Unknown" or "Solve error" is lost.
+  5. The 69 permitted files at 1 and 8 threads: each changed path is listed with both counts. For the changed files, LP iterations at 8 threads over five seeds a side have a geometric mean of at most 1.05. A file above 1.10 whose own 95% interval lies above 1 runs again on ten fresh seeds a side, and fails the line if they alone flag it again.
+  6. The units pass at 1 and 8 cores, except `mip-merged-columns-of-huge-range`. Each of the two places has a unit model that fails without the repair. The 24 allowed ctests pass, and `light`, `wide`, `edge` and `strays` have no failure that `8087abdce` doesn't share.
+
+  Another thread reviews the code before the build is frozen and the unrun seeds are used.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-69

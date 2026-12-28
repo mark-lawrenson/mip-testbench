@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 16 | 1 | 11 | 49 | 81 |
 | [LP kernel](#lp-kernel) | 13 | 0 | 20 | 3 | 18 | 63 | 117 |
 | [Cuts](#cuts) | 5 | 0 | 13 | 1 | 10 | 51 | 80 |
-| [Presolve](#presolve) | 13 | 1 | 20 | 2 | 11 | 24 | 71 |
+| [Presolve](#presolve) | 14 | 1 | 20 | 2 | 11 | 24 | 72 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 39 | 72 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 53 | 1 | 118 | 14 | 99 | 320 | 605 |
+| All | 54 | 1 | 118 | 14 | 99 | 320 | 606 |
 
 ## Tree size
 
@@ -528,6 +528,7 @@ An entry looks like this:
 | [PRE-70](directions/presolve.md#pre-70--a-row-step-may-not-round-away-the-digits-of-a-small-coefficient-of-a-column-without-a-bound--active) | A row step may not round away the digits of a small coefficient of a column without a bound | Active | Opus 5.6 (T-01a2ad30), from the trace of a model that `run last-digits` shrank |
 | [PRE-71](directions/presolve.md#pre-71--column-stuffing-on-a-side-that-is-only-rounding-error--active) | Column stuffing on a side that is only rounding error | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of a group of wrong optima that its hunt found on the final head |
 | [PRE-72](directions/presolve.md#pre-72--a-stored-side-can-be-off-by-enough-to-move-a-column--active) | A stored side can be off by enough to move a column | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of big 901362456, which its hunt found on the final head |
+| [PRE-73](directions/presolve.md#pre-73--a-row-that-fixes-or-replaces-a-column-weighs-its-small-miss-against-the-columns-cost--active) | A row that fixes or replaces a column weighs its small miss against the column's cost | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing the wrong answers that PRE-69 leaves |
 
 ## Conflict analysis
 
