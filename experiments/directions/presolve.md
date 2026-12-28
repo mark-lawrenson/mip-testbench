@@ -1065,3 +1065,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   Another thread reviews the code before the build is frozen and the unrun seeds run.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-73, PRE-76
+
+### PRE-80 · Charge a presolve bound error only at the endpoint the LP proof uses · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120
+- **Cross-examined by:** Research coordination asked for a proof that the recorded errors cover every presolve step before any code was written.
+- **Mechanism:** On `925eee0e` all bounds are finite. `passOnBoundError` puts an upper bound error of 0.02225 into a row that the dual proof prices at 32. The charge is 0.0712, above 0.00078866. The reduced cost is positive, so the proof uses the exact lower bound of zero. The proposal was to expand each end by its own error and pay the row's remaining error in full.
+- **Evidence:** LP-120 (`21dc55fc5`) solved 17 of 18 runs of nine stored texts at 1 and 8 threads within 5 s, up from 3 on `bad1b6ca2`. Only `925eee0e` at 8 threads missed. Given 60 s it proved the same optimum of −788.66 in 22.16 s. **Counterexample to the proposed error bound:** for h = 2⁻²⁰, (256+h)(256−h) rounds to 65536. Adding −65536+h leaves h instead of h−2⁻⁴⁰. `errorOfSum` treats the short values as exact and records 1e−14 × h. The loss is 47.7 million times the `isInexact` threshold. `rowMagnitudeWithTerms` skips the term. This disproves the general bound, not the answer on this text.
+- **Decision:** Parked before code. The trace includes substitutions, cancellations and a singleton bound. The stored estimates cannot certify that history, so the proposed proof must decline here. The only remaining miss was at the time limit.
+- **Reopen if:** presolve keeps a certified error history
+- **Links:** [Ledger](../README.md), [audit thread](https://ampcode.com/threads/T-01a2bcba-fd6f-768f-904b-199edc116ca5) (`.amp/in/orb-backup/proof-replay/PROVENANCE.md` and `summary`), [coordination](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-120, PRE-67, PRE-77
