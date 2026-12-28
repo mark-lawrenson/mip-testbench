@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 3 | 0 | 16 | 1 | 11 | 49 | 80 |
 | [LP kernel](#lp-kernel) | 10 | 0 | 18 | 3 | 18 | 61 | 110 |
 | [Cuts](#cuts) | 4 | 0 | 13 | 1 | 10 | 51 | 79 |
-| [Presolve](#presolve) | 8 | 1 | 18 | 3 | 11 | 24 | 65 |
+| [Presolve](#presolve) | 9 | 1 | 18 | 3 | 11 | 24 | 66 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 16 | 2 | 7 | 39 | 71 |
 | [Structural](#structural) | 1 | 0 | 7 | 1 | 4 | 2 | 15 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 3 | 0 | 3 | 1 | 7 |
-| All | 40 | 1 | 114 | 15 | 99 | 318 | 587 |
+| All | 41 | 1 | 114 | 15 | 99 | 318 | 588 |
 
 ## Tree size
 
@@ -511,6 +511,7 @@ An entry looks like this:
 | [PRE-64](directions/presolve.md#pre-64--column-stuffing-allows-for-the-rounding-error-of-the-side--active) | Column stuffing allows for the rounding error of the side | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong optimum on `knap900880275`, which T-01a29aa5-7fa1 found |
 | [PRE-65](directions/presolve.md#pre-65--the-small-cost-of-a-mip-column-without-a-bound-isnt-zero--active) | The small cost of a MIP column without a bound isn't zero | Active | Opus 5.6 (T-01a2a1b4-04ec), as the repair of the wrong "Optimal" on `tinyu1900037887`, which T-01a29aa5-7fa1 found |
 | [PRE-66](directions/presolve.md#pre-66--no-room-for-the-rounding-of-a-side-that-no-rounding-has-touched--unexplored) | No room for the rounding of a side that no rounding has touched | Unexplored | Opus 5.6 (T-01a2a1b4-04ec), from the trace of three lost answers at the coordinator's request |
+| [PRE-68](directions/presolve.md#pre-68--cliques-and-probing-allow-for-every-miss-within-the-tolerance--active) | Cliques and probing allow for every miss within the tolerance | Active | Opus 5.6 (T-01a29aa5-7fa1), as the repair of two wrong optima that its hunt found on the final head |
 
 ## Conflict analysis
 
