@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 7 | 0 | 12 | 3 | 6 | 61 | 89 |
+| [Tree size](#tree-size) | 8 | 0 | 12 | 3 | 6 | 62 | 91 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 16 | 0 | 22 | 3 | 19 | 63 | 123 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 59 | 2 | 126 | 15 | 106 | 325 | 633 |
+| All | 60 | 2 | 126 | 15 | 106 | 326 | 635 |
 
 ## Tree size
 
@@ -161,7 +161,9 @@ An entry looks like this:
 | [TREE-90](directions/tree-size.md#tree-90--start-the-root-again-from-the-original-model-when-one-objective-value-is-left--active) | Start the root again from the original model when one objective value is left | Active | Opus 5.6 (T-01a2a528-d01a), from the trace of pigeon-11 |
 | [TREE-91](directions/tree-size.md#tree-91--the-strip-test-trusts-only-an-exact-ratio-in-every-row--active) | The strip test trusts only an exact ratio in every row | Active | Opus 5.6 (T-01a2aaec-3ce1), from a false "Infeasible" found while repairing the rays of LP-104 |
 | [TREE-92](directions/tree-size.md#tree-92--a-branched-column-dual-correction-of-the-parents-multipliers-to-skip-a-node-lp--killed) | A branched-column dual correction of the parent's multipliers, to skip a node LP | Killed | Opus 5.6 (first-principles hunt), the one guess-then-prove candidate from FTLC's work-cost ladder |
+| [TREE-93](directions/tree-size.md#tree-93--reuse-the-last-solves-cuts-solution-and-tree-when-the-model-changes-a-little--killed) | Reuse the last solve's cuts, solution and tree when the model changes a little | Killed | Opus 5.6 (thread on the lessons from FTLC), for the owner's question of 2026-12-28 how to open a door in MIP that seems shut |
 | [TREE-94](directions/tree-size.md#tree-94--finish-a-small-subtree-inside-one-dense-tableau-that-its-nodes-share--killed) | Finish a small subtree inside one dense tableau that its nodes share | Killed | Opus 5.6 (first-principles hunt), direction 1 of its slate |
+| [TREE-95](directions/tree-size.md#tree-95--let-the-roots-cut-rounds-end-before-a-restart-when-the-solve-begins-with-a-solution--active) | Let the root's cut rounds end before a restart when the solve begins with a solution | Active | Opus 5.6 (thread on the lessons from FTLC), from a start solution that made solves slower while TREE-93 was measured |
 
 ## Parallel search
 
