@@ -472,7 +472,7 @@ impl<'a> Bench<'a> {
         for key in ["nodes", "lp_iterations", "discarded_nodes", DROPPED, SERIAL, "root_iterations", "instructions"] {
             row[key] = json!(get(&fields, key).and_then(|text| text.parse::<u64>().ok()));
         }
-        for key in ["objective", "first_bound", "root_bound"] {
+        for key in ["objective", "dual_bound", "first_bound", "root_bound"] {
             row[key] = json!(get(&fields, key).and_then(|text| text.parse::<f64>().ok()));
         }
         row["incumbents"] = json!(get(&fields, "incumbents"));
