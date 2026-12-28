@@ -817,6 +817,12 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   - [`two-2821`](../exact-side/two-2821.mps): `rowPresolve` substitutes the columns of an equation that a binary column decides. It gives their rows room for the miss of 2.6e-12, but doesn't weigh it against a cost of 3.5e11.
 
   The last two are places where the cost isn't asked, as repair 2 does for implied integers. They have no code, and this candidate doesn't claim them. The four of `hid.py` that stay (1026, 1095, 1122 and 1146) belong to the other known limit: the rounding of a large side can hide a real miss from the room (T-01a2a5a4-3e73). `8ba1b3a3e`, which doesn't make that comparison, isn't wrong on them.
+
+  *The other lines of `8087abdce`,* against `c999e5c54`. All that is still open is line 5, the paths.
+  - Lines 1, 8 and `rngc-94.mps`: met at seeds 0 to 2, 1 and 8 threads.
+  - Line 4: no answer moves on 253 stored models, nor on fresh seeds of the families of PRE-64, 65 and 66, at gaps of zero (28,500 models) or at default options (16,500 models).
+  - Line 6: at 1 core all 975 unit cases that ran pass, without the three of `highs-callback-mip-user-*solution`. At 8 cores only `mip-merged-columns-of-huge-range` fails. The 24 ctests pass, and `light`, `wide` and `edge` have no failure. `strays` with seeds 28120801 to 28120803 fails once a seed with `incomplete.must-solve`, on the same instance as the base. Each presolve repair has a unit model that fails without it, and `rounded-integers` fails without the readers' repair, at the MPS side.
+  - Line 7: `sum.lp` and `sum-swapped.lp` end "Optimal" at 23.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-66
 
