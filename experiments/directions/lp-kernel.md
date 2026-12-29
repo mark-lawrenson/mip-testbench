@@ -2195,3 +2195,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Lines registered in the [ledger](../README.md). Waits for time on a timing server.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [LP gap analysis](https://ampcode.com/artifacts/lp-gap-analysis-07904424-a9bb-4daf-9b97-a445f163cc0c), [push order](https://ampcode.com/threads/T-01a2c6b3-e328-7344-9ec3-0b94d59fb4e4), SYM-17, PRE-35
+
+### LP-148 · Release the basis and bound changes when a node is pruned · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2be4a), from long MIP solves
+- **Cross-examined by:** GPT-6.3 Astra (T-01a2bfc8), with the other memory changes
+- **Mechanism:** The queue marked a pruned slot free but kept its basis and bound changes until reuse. Release both at pruning. No search reads a free slot.
+- **Evidence:** Exploratory, sp97ic at eight threads in an orb: 9,005 pruned slots held 651 MB against 188 MB for 3,294 open nodes. The full solve took the same path and peaked at 4,771 MB against 4,920 MB. Upstream 1.16.1 retains these slots too.
+- **Decision:** Waiting for the landing queue.
+- **Reopen if:** A wave of pruning leaves memory tied to closed nodes.
+- **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), `65e7e4f07` on `294d22820`
+
+### LP-149 · Join adjacent free spaces in the conflict and cut pools · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2be4a), from long MIP solves
+- **Cross-examined by:** GPT-6.3 Astra (T-01a2bfc8), with the other memory changes
+- **Mechanism:** Both pools split free spaces when inserting rows. Join adjoining spaces on deletion so longer rows can use them too. A row's position in storage has no part in the search.
+- **Evidence:** Exploratory, sp97ic at eight threads in an orb: the pools near the end took about 959 MB against 1,152 MB. The conflict pool had 1,427 holes against 320,153. Upstream 1.16.1 fragments the pools too.
+- **Decision:** Waiting for the landing queue. Only the pools' own saving is attributed to joining free spaces.
+- **Reopen if:** Allocated pool space grows while live row sizes stay level.
+- **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), `c84a18b56` on `65e7e4f07`
+
+### LP-144 · Keep one copy of each distinct bound change in the queue · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2be4a), from long MIP solves
+- **Cross-examined by:** GPT-6.3 Astra (T-01a2bfc8), against LP-149
+- **Mechanism:** Store four-byte indices in each open node. Try the last live index for the column and bound type before hashing. Compare bound values bit for bit, reclaim the index at its last use and restore changes in order when a node leaves.
+- **Evidence:** Exploratory, neos-1112782: 11,928 open nodes held 14.7 million 16-byte changes, only 190,404 distinct. At eight threads peak RSS fell from 2,459 to 1,416 MiB against LP-149 on the same path. The queue test caught merged signed zeros, failure to erase a key and reuse of a freed guess. At one thread to 200,000 nodes the previous hash-only version added 0.8764% user instructions on its parent. The revised version adds 0.6550% on its rebased parent, mainly in `SharedChanges::add` and `link_domchgs`. On pb-gfrd-pnc to 1,500 nodes it adds 0.0147%. Against `e99ea47d1` the five changes kept all 69 paths at both one and eight threads, all optimal. At one thread the pooled instruction ratio was 1.00052, highest file 1.0051.
+- **Decision:** Waiting for the landing queue. The cost in time on large queues remains open.
+- **Reopen if:** Most changes are unique and the index costs more than it saves.
+- **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), `cc31536e7` on `c84a18b56`

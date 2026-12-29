@@ -448,6 +448,9 @@ An entry looks like this:
 | [LP-197](directions/lp-kernel.md#lp-197--presolve-calls-feasible-lps-infeasible-by-what-it-has-lost-itself--active) | Presolve calls feasible LPs infeasible by what it has lost itself | Active | Opus 5.6 (T-01a2c575-833a), from three planted LPs of LP-190's draws |
 | [LP-199](directions/lp-kernel.md#lp-199--simplex-takes-rounding-for-a-proof-that-an-lp-is-infeasible--active) | Simplex takes rounding for a proof that an LP is infeasible | Active | the coordinator (T-01a2c35b), from planted LPs that simplex calls infeasible after LP-197 |
 | [LP-176](directions/lp-kernel.md#lp-176--fold-an-lp-whose-rows-and-columns-fall-into-few-classes--active) | Fold an LP whose rows and columns fall into few classes | Active | Opus 5.6 (T-01a2c6d5), from dimension reduction by colour refinement (Grohe, Kersting, Mladenov and Selman, paper) |
+| [LP-148](directions/lp-kernel.md#lp-148--release-the-basis-and-bound-changes-when-a-node-is-pruned--active) | Release the basis and bound changes when a node is pruned | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
+| [LP-149](directions/lp-kernel.md#lp-149--join-adjacent-free-spaces-in-the-conflict-and-cut-pools--active) | Join adjacent free spaces in the conflict and cut pools | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
+| [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--active) | Keep one copy of each distinct bound change in the queue | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
 
 ## Cuts
 
