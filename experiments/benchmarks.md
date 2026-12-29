@@ -11,6 +11,28 @@ entries are related PyPSA variants, so a win across them counts as one family.
 | `mip-energy` | 26 | Energy MIPs including unit commitment and gas networks (reprice only). |
 | `mip-holdout` | 7 | Reserved for frozen builds (both satellite variants stay together). |
 
+## Large LP development set
+
+Separately, `toolchain/lp-large.sh` installs 31 continuous relaxations from
+MIPLIB 2017. Build `target/release/mip-torture` first. The installer checks every
+source name with `permitted` before downloading, makes implicit bounds explicit
+with `import`, then removes the integer markers. `toolchain/lp-large.sha256`
+pins the compressed source and installed MPS, in that order.
+
+The exploratory screen used upstream HiGHS 1.16.1 with one thread and presolve
+on. Of 71 imports, 60 had at least 20 priced columns. The default solver reached
+optimality on 39, then IPM without crossover did so on 35 of those. We kept all
+31 with at least 2,000 default LP iterations and 15 IPM iterations. The screen
+capped simplex at 90,000 iterations and IPM at 125, with a separate watchdog.
+All five native energy LPs hit a default solve limit. This set therefore measures
+neighbours of relaxations that upstream could solve, not native energy models
+or the full range of hard LPs.
+
+On a dedicated timing host, use `lp-large` and `lp-large-t8` for the default
+method, or `lp-large-ipm` and `lp-large-ipm-t8` for IPM without crossover.
+Use one job and the same seed for all four to compare the same repriced,
+permuted inputs. See [the harness](../HARNESS.md) for build and phase reporting.
+
 ## Running a screen
 
 Build the pinned toolchain first. `toolchain/lp-corpus.sh` installs Netlib sets;
