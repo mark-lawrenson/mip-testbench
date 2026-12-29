@@ -5,11 +5,19 @@
 
 ```sh
 tar xzf real-point-kit.tgz
-python3 -I real-point/real_point.py --master MASTER_BIN --candidate CANDIDATE_BIN --jobs 8 --no-new --named NAMED --out OUT
+sh real-point/build-api.sh MASTER_SOURCE MASTER_BUILD MASTER_API
+sh real-point/build-api.sh CANDIDATE_SOURCE CANDIDATE_BUILD CANDIDATE_API
+python3 -I real-point/real_point.py --master MASTER_BIN --candidate CANDIDATE_BIN \
+  --master-api MASTER_API --candidate-api CANDIDATE_API --jobs 8 --no-new --named NAMED --out OUT
 ```
 
-`MASTER_BIN` and `CANDIDATE_BIN` are `highs` command-line binaries. Python's standard library is enough. Two builds took 68 s at 2 jobs on
-2 processors, and 4 to 6 minutes when the candidate lost 194 answers, because lost searches run to the limit.
+`build-api.sh` links `api.cpp` with a HiGHS that is built already, from its source folder and its cmake build tree. The
+program solves a model as a caller does that passes doubles with `passModel`, so HiGHS doesn't know which numbers a
+reader rounded. **A landing needs this step**, so `--no-new` refuses to start without the two programs. A run without
+`--no-new` is only a look, and its last line says "API NOT RUN" if they are missing.
+
+`MASTER_BIN` and `CANDIDATE_BIN` are `highs` command-line binaries. Python's standard library is enough. Two builds took
+2 to 5 minutes at 2 jobs on 2 processors; lost searches run to the limit and take most of that.
 
 ## The rule
 
@@ -22,31 +30,36 @@ An answer is **wrong** in two cases, both decided in exact arithmetic from the t
   within 1e-6.
 - It is "Infeasible", and a point exists that meets the model exactly.
 
-A right answer is **lost** if master has it and the candidate ends "Unknown", at the time limit, with an error, without a
-point or at a worse value. A solve that stops at 3 s is run again with 10 s, on a quarter of the jobs, before it
+A right answer is **lost** if master has it and the candidate ends "Unknown", at the time limit, with an error, without
+a point or at a worse value. A solve that stops at 3 s is run again with 10 s, on a quarter of the jobs, before it
 counts.
 
 `NAMED` is a file of lost answers that are accepted, one line a model: its name, then the cause. A line without a cause
-is refused. Leave the option out if nothing is lost. `OUT/lost.txt` lists what isn't named yet.
+is refused. A model lost through the API is named apart, as `api-` and its name. Leave the option out if nothing is
+lost. `OUT/lost.txt` lists what isn't named yet.
 
-Exit code 0 is a pass and 1 a fail. 2 means that master crashed or printed no status, so nothing was decided. What the
-candidate loses against upstream is listed and doesn't fail, because master has lost some of that already.
+Exit code 0 is a pass and 1 a fail. 2 means that nothing was decided: master crashed or printed no status, or a program
+is missing. What the candidate loses against upstream is listed and doesn't fail, because master has lost some of that
+already.
 
 ## The sets and the bar
 
-| | upstream 1.16.1 | frozen head `ed9be6525` | master `ed279abda` |
+| | upstream 1.16.1 | frozen head `ed9be6525` | master `842d795c1` |
 | --- | --- | --- | --- |
 | aimed: wrong "Optimal" | 55 | 107 | 116 |
 | aimed: false "Infeasible" | 91 | 60 | 60 |
 | **aimed: wrong, total** | **146** | **167** | **176** |
 | aimed: right | 3,077 | 3,037 | 3,102 |
-| planted: wrong, total | 261 | 17 | 18 |
+| planted: wrong, total | 261 | 18 | 19 |
 | planted: right | 911 | 1,160 | 1,162 |
+| **API: wrong, total** | **261** | **18** | **19** |
+| API: right | 911 | 1,160 | 1,162 |
 
-`dec-60244` takes master about 3 s, so its wrong answer there is sometimes missing from the count.
+`dec-60244` takes master about 3 s, so its wrong answer there is sometimes missing from the count, and 18 and 19 become
+17 and 18.
 
 The bar for wrong answers on the aimed set is 167, the frozen head, and 146, upstream. Upstream's answers are stored in
-`upstream.tsv`. The planted set came later and has no bar of its own.
+`upstream.tsv`. The planted set came later. Its bars, from files and through the API, are the counts in the table.
 
 - **Aimed**, 3,300 models: `near` (2,200, sides next to an activity), `late` (600, an upper bound that comes from other
   rows) and `wide` (500, a second integer column with a long range). Doubles hold every number of these texts. The
@@ -54,6 +67,8 @@ The bar for wrong answers on the aimed set is 167, the frozen head, and 146, ups
 - **Planted**, 1,200 models of `rand.py`: `short`, `dec` and `mix`, 400 each, seeds 60000 to 60399, drawn around a point
   that meets the text exactly. Most texts have a number that no double holds. The optimum isn't proven: `truth.tsv` has
   the best value known, so a build that finds a better real point is right as well.
+- **API**, the same 1,200 planted models passed as doubles. Their names start with `api-`. The answers are judged against
+  the text, as those from files are.
 
 ## What it covers
 
@@ -61,7 +76,8 @@ The bar for wrong answers on the aimed set is 167, the frozen head, and 146, ups
 ones by an equation, and presolve has to round a coefficient when it substitutes them.
 
 A pass says nothing about models without integer columns, rounding elsewhere (cuts, node LPs), large models, more than
-one thread, presolve off or default gaps. Each model is solved once, at one thread and zero gaps. It isn't a timing.
+one thread, presolve off, default gaps, or a model that is changed after it was passed. Each model is solved once, at
+one thread and zero gaps. It isn't a timing.
 
 ## The held-back set
 
