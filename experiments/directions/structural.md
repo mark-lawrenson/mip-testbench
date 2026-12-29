@@ -188,3 +188,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Open. The lines are in the ledger row of 2026-12-28. The code is `df9224bca` on `master` `206e3cfce`, whose last commit only adds log lines. The option is there for the count and doesn't land: `43cb50437` is the form without it. An added step has no work limit of its own, since that would be a chosen number: ab16 saw rounds that held a solution back for up to 125 s.
 - **Reopen if:** Open until the count is read.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2aa21-9b99-75a8-8c5f-469d863796d8), [files](../again-after-success/files.txt), the logs in c1 `~/handout/rank/`, STR-11, STR-15, STR-16, HEUR-15, HEUR-16, HEUR-64, HEUR-66, HEUR-71, PAR-25
+
+### STR-18 · Solve an objective in levels one level at a time · Killed
+
+- **Theme:** Structural
+- **Proposed by:** Opus 5.6 (first-principles hunt)
+- **Cross-examined by:** none
+- **Mechanism:** Some objectives hold two goals: one unit of the first costs more than the second can ever add. Then the first can be minimised alone and held at its optimum while the second is minimised. Both steps have a proof, and their sum is the optimum of the whole. Each step has a simpler objective, so its cutoff should close more nodes. Also called: lexicographic solve, `levels.py`.
+- **Evidence:** Exploratory. *Reach:* the greatest common divisor of the upper costs has to be above the most that the lower ones can add. **It is on 6 of 570 permitted files, from 4 sources:** msc98-ip, neos-953928, neos-954925, neos-956971, neos-957143 and adult-max5features. *Worth:* two of them on `842d795c1`, 1 thread, zero gaps, seed 0, processor time, a loaded orb. neos-953928 takes 5.86 s level by level and 3.72 s as it is. neos-956971 doesn't end within 40 s either way: the first level takes 5.6 s, and the second stalls as the whole does.
+- **Decision:** Killed by its author, without a line: few files have it, and it wins nothing on the two tried.
+- **Reopen if:** Users bring models with penalties that dwarf the rest of the cost, and one of them gets faster level by level.
+- **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), `hunt/levels/` in the hunt thread's backup

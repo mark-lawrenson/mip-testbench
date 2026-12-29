@@ -1542,3 +1542,39 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Waits for its lines on c1, then for the landing queue.
 - **Reopen if:** The stores of the kernels are again far above what `heldBytes` counts.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), `1d07e1de4` on `ed279abda`
+
+### LP-138 · Sifting: solve a wide LP over a few of its columns at a time · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (first-principles hunt), direction 4 of its slate
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the line before the run. Nobody else has read the code
+- **Mechanism:** An LP with many more columns than rows uses few of them in its optimum. So solve it over a few columns a row, price the others with the row multipliers of that LP, let the wanted ones in and the unwanted ones out, and end when no column is wanted. The first round is solved by IPX without crossover, because its multipliers lie in the middle of the optimal ones. The other rounds use primal simplex from the last basis. Also called: direction 4, column generation on a given LP, `floor.cpp`, `sift.cpp`.
+- **Evidence:** Head `ed9be6525`, the LP relaxation after HiGHS's presolve, 1 thread, processor time, an orb. *The most it could win, exploratory:* the LP over the two columns a row with the smallest reduced costs takes a third or less of the better of dual simplex and IPX on 16 of the 17 wide files that take 0.5 s or more. But that set is known only at the end. *The loop on those 17 files, nine settings:* 3 files at a third or less at best.
+  *Eight fresh files, one setting frozen (`-rough -ipx 1 -keep 3`), 200 s a solve:*
+
+  | File | Rows x columns | Dual simplex | IPX | Sifting | Rounds | Sifting over the better one |
+  | --- | --- | ---: | ---: | ---: | ---: | ---: |
+  | core2586-950 | 2,453 x 13,035 | 7.74 s | 1.43 s | 7.15 s | 8 | 4.99 |
+  | core2536-691 | 2,462 x 15,275 | 3.39 s | 1.40 s | 2.56 s | 7 | 1.83 |
+  | core4284-1064 | 4,131 x 21,686 | 21.56 s | 3.35 s | 19.67 s | 9 | 5.86 |
+  | ds | 656 x 67,732 | 3.68 s | 13.46 s | 2.64 s | 35 | 0.72 |
+  | ds-big | 1,042 x 173,454 | not in 200 s | not in 200 s | 105.7 s | 86 | 0.53 or less |
+  | rail03 | 123,855 x 561,255 | not in 200 s | not in 200 s | not in 200 s | 2 | none ends |
+  | scpl4 | 2,000 x 200,000 | 47.60 s | 9.26 s | 1.43 s | 2 | **0.155** |
+  | scpn2 | 5,000 x 1,000,000 | not in 200 s | 134.29 s | 133.99 s | 3 | 1.00 |
+
+  Where two arms end, their optima agree to 1e-7. *Where it helps:* on random set covering, where the first set of columns already holds the optimum. *Where it doesn't:* the multipliers of the small LP are far off for the columns left out, so round after round brings in columns that leave again.
+- **Decision:** Killed by its line, sent before the run: met at a third or less of the better of dual simplex and IPX on 3 of the 8 files from 3 sources, killed with fewer. It is one file, scpl4.
+- **Reopen if:** Something keeps the multipliers from swinging between rounds. Two ways were tried on the 17 files: IPX for up to eight rounds, and the same mixed half and half with the best multipliers so far. Neither got more files to a third than IPX for the first round alone. Test the next one on core2586-950 first, where it has to end within 1.4 s.
+- **Links:** ledger row of 2026-12-29, [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-51, LP-52, `hunt/sift/` in the hunt thread's backup
+
+### LP-139 · Give a pure network LP to a flow algorithm · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (first-principles hunt)
+- **Cross-examined by:** none
+- **Mechanism:** If every column has at most one +1 and one -1 in the rows, the LP is a flow in a network. A flow algorithm solves it without a basis to factor. HiGHS solves it like any other LP. Also called: network simplex, cost scaling, `net.py`, `count.py`.
+- **Evidence:** Exploratory. *Speed:* six generated networks with 6,010 to 89,625 arcs (transport, grids, an assignment, production over 50 periods), one seed each, 1 thread, processor time, a loaded orb. The flow code of OR-tools takes 0.10 to 0.31 of the best of stock 1.16.1's dual simplex, primal simplex and IPX. *Reach:* 570 permitted models as they are, rows scaled and flipped, network rows picked greedily. Of 562 with a row of two entries or more **one is a network all through, h80x6320, and its LP has 11 rows after presolve.** 9 have 90% of their rows in a network and 48 have half.
+- **Decision:** Killed by its author, without a line. It wins three to ten times on a kind of LP that is hardly in the files.
+- **Reopen if:** Users bring large LPs that are networks all through, or somebody has a simplex that keeps the network rows as a tree and factors only the others. The 48 files are where to count what that could win.
+- **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), LP-51, `hunt/network/` in the hunt thread's backup

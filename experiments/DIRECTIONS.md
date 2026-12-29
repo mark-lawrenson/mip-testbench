@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 13 | 3 | 6 | 62 | 92 |
+| [Tree size](#tree-size) | 9 | 0 | 13 | 3 | 6 | 62 | 93 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 16 | 0 | 23 | 3 | 20 | 63 | 125 |
+| [LP kernel](#lp-kernel) | 16 | 0 | 23 | 3 | 20 | 65 | 127 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
 | [Presolve](#presolve) | 15 | 1 | 22 | 2 | 15 | 25 | 80 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 16 | 3 | 7 | 40 | 75 |
-| [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
+| [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 61 | 1 | 129 | 16 | 108 | 327 | 642 |
+| All | 62 | 1 | 129 | 16 | 108 | 330 | 646 |
 
 ## Tree size
 
@@ -165,6 +165,7 @@ An entry looks like this:
 | [TREE-94](directions/tree-size.md#tree-94--finish-a-small-subtree-inside-one-dense-tableau-that-its-nodes-share--killed) | Finish a small subtree inside one dense tableau that its nodes share | Killed | Opus 5.6 (first-principles hunt), direction 1 of its slate |
 | [TREE-95](directions/tree-size.md#tree-95--let-the-roots-cut-rounds-end-before-a-restart-when-the-solve-begins-with-a-solution--active) | Let the root's cut rounds end before a restart when the solve begins with a solution | Active | Opus 5.6 (thread on the lessons from FTLC), from a start solution that made solves slower while TREE-93 was measured |
 | [TREE-96](directions/tree-size.md#tree-96--keep-the-old-tree-while-one-side-of-a-model-is-tightened-step-by-step--parked) | Keep the old tree while one side of a model is tightened step by step | Parked | Opus 5.6 (first-principles hunt), direction 5 of its slate, from the last sentence under TREE-93's "Reopen if" |
+| [TREE-97](directions/tree-size.md#tree-97--close-a-small-mip-in-one-dense-tableau-before-the-root-node--active) | Close a small MIP in one dense tableau before the root node | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 
 ## Parallel search
 
@@ -383,6 +384,8 @@ An entry looks like this:
 | [LP-127](directions/lp-kernel.md#lp-127--a-node-lp-that-ends-unknown-off-its-rows-is-solved-again-and-its-point-is-no-solution--parked) | A node LP that ends "Unknown" off its rows is solved again, and its point is no solution | Parked | Opus 5.6 (T-01a2aaec-3ce1), from `m5` (`bank/open/incomplete-no-answer-8a1b7d4d`), a search without an end that T-01a2a528-d01a found |
 | [LP-128](directions/lp-kernel.md#lp-128--open-nodes-with-the-same-cut-rows-share-one-list-of-them--active) | Open nodes with the same cut rows share one list of them | Active | Opus 5.6 (T-01a2be4a), while it looked for what grows on long runs |
 | [LP-133](directions/lp-kernel.md#lp-133--a-stored-kernel-factor-keeps-only-the-entries-it-has--active) | A stored kernel factor keeps only the entries it has | Active | Opus 5.6 (T-01a2be4a), from heap profiles of long runs that don't end |
+| [LP-138](directions/lp-kernel.md#lp-138--sifting-solve-a-wide-lp-over-a-few-of-its-columns-at-a-time--killed) | Sifting: solve a wide LP over a few of its columns at a time | Killed | Opus 5.6 (first-principles hunt), direction 4 of its slate |
+| [LP-139](directions/lp-kernel.md#lp-139--give-a-pure-network-lp-to-a-flow-algorithm--killed) | Give a pure network LP to a flow algorithm | Killed | Opus 5.6 (first-principles hunt) |
 
 ## Cuts
 
@@ -722,6 +725,7 @@ An entry looks like this:
 | [STR-15](directions/structural.md#str-15--let-a-sub-mip-that-is-finding-solutions-go-on--parked) | Let a sub-MIP that is finding solutions go on | Parked | Opus 5.6 (search control thread), from the logs of STR-13 and STR-14 |
 | [STR-16](directions/structural.md#str-16--hold-back-a-kind-of-work-whose-last-calls-brought-nothing--parked) | Hold back a kind of work whose last calls brought nothing | Parked | Opus 5.6 (search control thread), as a ranking of the decisions of STR-11's layer |
 | [STR-17](directions/structural.md#str-17--one-more-heuristic-step-straight-after-one-that-paid--active) | One more heuristic step straight after one that paid | Active | Opus 5.6 (search control thread), from the logs of STR-16, after Mark asked for policies that switch extra work on where it pays |
+| [STR-18](directions/structural.md#str-18--solve-an-objective-in-levels-one-level-at-a-time--killed) | Solve an objective in levels one level at a time | Killed | Opus 5.6 (first-principles hunt) |
 
 ## Measurement
 

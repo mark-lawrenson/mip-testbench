@@ -1056,3 +1056,22 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked by its author on 29 December 2026; the last step had no line. The idea holds where a leaf's own multipliers are its whole proof, as in a plain tree. In HiGHS they aren't. On generated models with cuts it saves half of the head's time in the mean, and the hunt looks for nine tenths.
 - **Reopen if:** A solve stores a proof for each bound that it deduces, and one that doesn't use its own cutoff. Test that first and move nothing: at least half of the leaves have to prove the cutoff of their own step from what is stored.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-93, TREE-36, TREE-37, TREE-38, `hunt/sweep/` in the hunt thread's backup
+
+### TREE-97 · Close a small MIP in one dense tableau before the root node · Active
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (first-principles hunt), from a profile of small MIPs
+- **Cross-examined by:** none
+- **Mechanism:** A small MIP costs HiGHS a start heuristic, a root LP and a node LP engine, however few nodes it needs. So a small branch and bound comes first, with a limit on its work. It holds the whole model in one dense tableau, starts dual feasible from the row activities, branches on what the first pivot gains, and gives a child a copy without the fixed columns and the rows that can't bind. It believes no status of the tableau. A node is closed only by multipliers that prove it on the model, with all rounding errors paid, and a solution counts only if it keeps every row but for rounding. If the limit is reached or a proof fails, HiGHS goes on as if nothing had happened. TREE-94 did this for subtrees of large models and lost in the number of nodes. Here the whole model is small. Also called: small tree, `HighsSmallTree.h`.
+- **Evidence:** Exploratory. A prototype, beside HiGHS with the jump repair (HEUR-77), zero gaps, 1 thread, one seed, the least processor time of three runs, on texts that it was built on. The figures are added up from parts that were timed one by one, with 15 µs for what follows the tree. "Over 1.1" is the share of models that get more than a tenth slower.
+
+  | Texts | Number | Presolve ends | Tree before presolve: mean, sum, over 1.1 | Tree behind presolve: mean, sum, over 1.1 | It closes, of those left |
+  | --- | ---: | ---: | --- | --- | ---: |
+  | `bench` | 993 | 57% | 0.306, 0.305, 19% | 0.647, **0.347**, 0% | 97% |
+  | `light` | 2,617 | 72% | 0.277, 0.066, 6% | 0.669, **0.228**, 0% | 100% |
+  | `wide` | 551 | 65% | 0.730, 1.018, 35% | 0.849, **0.802**, 1% | 78% |
+
+  *Behind presolve it needs no sign that tells when to try it,* because giving up costs little beside what HiGHS does next. Before presolve it saves more on tiny models and loses on `wide`. No status and no optimum differs. On 14 small files of MIPLIB, tried before presolve, it closes gr4x6 only, so this is for users who solve many small models.
+- **Decision:** Active. Next it goes behind presolve in the solver itself. Then come the real-point kit with the tree on, a line, fresh seeds and the gates.
+- **Reopen if:** Not applicable while active.
+- **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-94, HEUR-77, `hunt/tiny/` in the hunt thread's backup
