@@ -1078,6 +1078,93 @@ and a change that takes another path and saves nothing goes on once in five time
   20 seconds to more than 15 minutes a solve, and none is in the set yet. A change that is worth a count must
   still prove itself on `corpus/long` and on large files.
 
+### Judging a change on many families (`mip-torture suite`)
+
+A change that is tuned on a few files gains there and little elsewhere: seven changes that multiply to 0.53 on their own
+files multiply to 0.88 on others. `suite` solves a change, and the build without it, on models drawn from every family
+of applications in `batteries/families.toml`, and counts each family once. It lands nothing yet. `speedup` decides
+until both have judged 20 changes and the owner has seen how they compare.
+
+**No landing may rest on this rule** until a stage of it that meets a time line has landed: stage 1 missed its own, see "How long it takes" below.
+
+```sh
+target/release/mip-torture suite families --rows lp99.jsonl --reuse pool.jsonl              # MT_CANDIDATE over MT_BASELINE
+target/release/mip-torture suite families --rows pre99.jsonl --options mip_new_option=true --for bin-packing
+target/release/mip-torture suite families --rows head.jsonl --read 24                       # says what a build does, and judges nothing
+target/release/mip-torture pool families --rows pool.jsonl                                  # which models are in, once for everyone
+target/release/mip-torture model families lot-sizing-3 > model.mps                          # one of the first eight, to look into
+```
+
+The change and the baseline are given as for `screen`, and it runs in the same place: with instructions on b1, by LP iterations on
+an orb. LP iterations hide what each of them costs, so an orb says `unresolved` where b1 could say `lands`. Every solve is a row in
+`--rows`, so the same command goes on after an interruption. `--for` names up to three families that the change was written for.
+Each verdict adds a line to `experiments/suites.jsonl`: commit it with the ledger row.
+
+**The models.** Model 17 of a family follows from the suite file alone. The first eight of each family are there to look
+into and to tune on, and no change is judged on them. Which others a change gets, and in what order, follows from its bytes
+and options, so nobody picks them, and asking again gives the same answer. A model is in if the baseline or 1.16.1 solves it in
+60 seconds and one of them needs 1,000 LP iterations. Another `draw` in the suite file makes every model new.
+
+**The rule.**
+
+1. A glance: two models a family, one seed. If every path stays the same, instructions of at most 0.999 with the whole interval below 1
+   land the change. If the families together surely take more than 1.02, without the three that did best, it is stopped.
+2. All families: six models of each, two seeds. The change lands if they take at most 0.97 together, the interval is
+   below 1 and no family surely takes more than 1.10.
+3. Or a few families: up to three that surely take less than 0.95 on 24 fresh models each, or on 96 where 24 leave it open. The
+   others must then surely take less than 1.02 together, and none of them more than 1.03. Where the path is the same,
+   their instructions may be 1.005 at most. This is how a cut for one structure lands: it may gain nothing elsewhere, and may harm nothing.
+
+A family that stands out, for better or worse, is read on fresh models, and those alone decide. Of thirty families
+one always looks good. A family without a clear answer leaves the change `unresolved`, which is neither a pass nor a fail.
+
+Wrong answers stop a change before all else: one that the baseline doesn't give on the same model, or more optima without a
+real point than the baseline has. An optimum has a real point if its integers, taken as whole numbers, leave values for the other
+columns that keep every row and bound within 1e-6. The [real-point check](experiments/real-point/README.md) asks the same of small models with awkward numbers.
+
+**What it prints.** A line for each family: on how many models the path moved, the cost with its interval, LP iterations, the cost of
+one of them, and the reading on fresh models. The JSON line also splits each family by its named choices, such as `ties` or
+`room`, which shows where a gain comes from. A split has few models, so it is a hint and no finding.
+
+**How often it errs.** Measured where every path moves: 12 models of each of the 29 families, solved by `ed9be6525` at eight seeds on b1. A
+change is then the same build at other seeds, times what the table says, and the rule judged 1,000 resamples of it.
+
+| The change, where every path moves | How often it lands |
+| --- | --- |
+| Does nothing | 2.1% |
+| Takes 0.95 everywhere | 57% |
+| Takes 0.92 everywhere | 94% |
+| Takes 0.7 in one family and does nothing in the others | 37% |
+| Takes 0.5 in one family and does nothing in the others | 38% |
+| Takes 1.3 or 1.5 times as much in one family and does nothing in the others | 0.1% or 0.0% |
+| **Takes 0.92 everywhere, but 1.5 times as much in one family** | **10.7%** |
+
+The last row is a hole in the rule: it is there to stop a change that harms one family, and lands this one about every ninth time. Stage 2 starts with closing it.
+
+For a change that keeps the paths of the others there is only a simulation, with the seed noise that was measured for MEAS-27. That simulation was too hopeful where
+the real solves could check it: it had 50% for the 0.7 in one family.
+
+| The change, simulated | How often it lands |
+| --- | --- |
+| Takes 0.7 in one family and leaves the others alone, without `--for` or with it | 91% or 99.9% |
+| Takes 0.8 in one family and leaves the others alone, without `--for` or with it | 67% or 91% |
+| Takes 0.7 in one family, and 1.2, 1.3 or 1.5 times as much in another | 28%, 6% or 0.3% |
+| Moves every path, helps some families by about 5% and harms as many by as much | 8% |
+
+So name the family that a change is for, and keep its hands off the others: noise in the others hides even a large gain in one.
+A gain of 5% everywhere lands little more than every second time. Put a smaller one into a batch.
+
+**How long it takes.** On four processors of b1, `ed9be6525` over 1.16.1 on one family took 153 s for `covering`, 22 s for `fixed-charge-network` and
+672 s for `lot-sizing`, whose first six models left it open. The line was ten minutes, so it is not met.
+
+**What it can't judge.** A gain that comes from the parallel search, since each solve has one thread: use `speedup t8`. Time saved by
+waiting less or by touching less memory, since no count shows it. Models that run for an hour.
+
+**A family** is one file in `crates/mip-torture/src/application/`, a line in `APPLICATIONS` and a size in `families.toml`. It draws how a
+model is written as well as its numbers, by named choices, and gives a feasible point that a simple rule of the trade finds. A fork that
+serves other users copies `families.toml` and keeps the families it needs. There it can narrow a choice, as in `only = {room = ["none"]}`, and add
+its users' own models as a family with `files = "path/to/models"`. `suite` takes the path of that copy in place of the name `families`.
+
 ### Known answers inside the search (`run checked`)
 
 A wrong cut often leaves the right answer standing, because a heuristic had found it before. HiGHS has a check for this that no

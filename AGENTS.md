@@ -80,6 +80,10 @@ target/release/mip-torture work <experiment.toml> --rows FILE [--reuse FILE,...]
 target/release/mip-torture screen <idea> --rows FILE [--options KEY=VALUE,...] [--env KEY=VALUE,...] [--line NAME=SHARE [--threads 8]]
                                    # ten minutes on b1 or b2: "stop" or "worth a registered count", see HARNESS.md.
                                    # One thread can't see a gain that comes from the parallel search
+target/release/mip-torture suite families --rows FILE [--reuse POOL] [--options KEY=VALUE,...] [--for FAMILY,...] [--read N]
+                                   # a change on models of every family of applications, each family counted once: see HARNESS.md.
+                                   # No gate uses it yet. `pool families` finds out which models are in, and
+                                   # `model families lot-sizing-3` prints one to look into
 target/release/mip-torture judge <file.mps> [--options KEY=VALUE,...] [--bank DIR]   # one model from anywhere
 target/release/mip-torture certify <battery>      # store an exact point next to each file of its corpus
 target/release/mip-torture import <file.mps>      # a file from the wild, restated in the strict subset
@@ -156,17 +160,19 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   dependency beyond `num-*`.
 - `crates/mip-torture`: everything else, none of it trusted.
   - `family.rs` (generators), `transform.rs` (metamorphic rewrites), `case.rs`.
+  - `application/`: families of models that people solve, one file each, for `suite` and the battery `checked`.
   - `neighbour.rs`: drawn changes that make another instance out of a corpus file.
   - `engine.rs` (the randomised test loop and the timing loop), `pool.rs` (sandboxed workers),
     `protocol.rs`, `cliworker.rs` (HiGHS and SCIP command-line adapters).
   - `exact.rs`: an exact rational simplex and branch and bound that looks for
     certificates on cases their own certificates leave open.
   - `bench.rs` (the comparison and its interval), `import.rs` (MPS files from the wild).
-  - `work.rs` (experiments on LP iterations), `screen.rs` (the first look at an idea).
+  - `work.rs` (experiments on LP iterations), `screen.rs` (the first look at an idea), `suite.rs` (a change on many
+    families), `real.rs` (does an optimum stand for a point that exists?).
   - `faulty.rs`, `bank.rs`, `main.rs`.
 - `workers/highs-shim/shim.cpp`: the persistent HiGHS worker. It uses only
   `highs_c_api.h`, so it builds against upstream, a fork or a sanitizer build.
-- `batteries/*.toml`: `solvers.toml` names the solvers; each other file is a battery.
+- `batteries/*.toml`: `solvers.toml` names the solvers, `families.toml` the families of `suite`; each other file is a battery.
   `light`, `wide` and `gate` gate a candidate, `bench` times it, `smoke` and `selftest` check
   the harness, `history` runs old HiGHS releases, `scip` runs floating-point SCIP,
   `bench-selftest` checks the benchmark and `speedup-selftest` the verdict on a
