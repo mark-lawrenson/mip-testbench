@@ -670,3 +670,16 @@ files 7380 and 7594 of `far2.py`, drawn by T-01a2c025, who found their exact poi
   improves without end along the rows, so it leaves all three wrong.
 - Doubting every such "Optimal" (`627736f43`, the first version of TREE-125) ends all three at a limit. On 600 other
   draws it gave up 34 of 404 "Optimal" at 500 nodes, 30 of them on models like these, where the objective is flat.
+
+`bank/open/wrong-false-optimal-a060a7b4`, `585f8d7e`, `4da01b72` and `0308c49a` are twins: texts whose numbers are stored
+as the same doubles as those of another text with a worse optimum. They are `r1085`, `r1086`, `r1205` and `r1564` of
+[`lp104-twins`](../../experiments/lp104-twins), and upstream shares the fault (the coordinator, 2026-12-29).
+
+- `x` and `y` are integers without an upper bound. In decimals the rows go slack as they grow, and in doubles they don't, or
+  not at once. So each text has an exact point far out, at an `x` between 1.5e18 and 1.3e19: -79, -209, -178 and -35.
+- `master` `24da371a8` and 1.16.1 say "Optimal" at -39, -113, -34 and -18, with presolve and without, at 1 thread, gaps of
+  zero and seeds 0 to 2. Those are the optima of the other texts. The decimals of a file count (the coordinator, 2026-12-29),
+  so each text has its own right answer. Only what the reader rounded away tells the two apart.
+- `master` `f042eb3c4` still says so in all 40 solves (seeds 0 to 4, presolve on and off). LP-104 with LP-118 (`5effbbed3`) gives
+  the same wrong ones with presolve. Without it, `4da01b72` and `0308c49a` get no answer, and `a060a7b4` and `585f8d7e` are
+  still wrong at 3 and 4 of 5 seeds. LP-104 doesn't claim the cure.

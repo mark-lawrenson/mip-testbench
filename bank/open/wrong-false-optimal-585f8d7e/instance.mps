@@ -1,0 +1,131 @@
+NAME m
+OBJSENSE
+    MIN
+ROWS
+ N obj
+ E r0
+ L r1
+ L r2
+ L r3
+ L r4
+ L r5
+ L r6
+ L r7
+ L r8
+COLUMNS
+ MARKER 'MARKER' 'INTORG'
+ c0 r0 35
+ c0 r1 0.1599999999999999897304370222173
+ c0 r3 0.1599999999999999897304370222173
+ c0 r5 0.0015999999999999999704229647346
+ c0 r6 0.1599999999999999897304370222173
+ c0 r8 0.0015999999999999999704229647346
+ c1 r0 -21
+ c1 r1 -0.09600000000000000879851747015437
+ c1 r3 -0.09600000000000000879851747015437
+ c1 r5 -0.00096000000000000007744672958498
+ c1 r6 -0.09600000000000000879851747015437
+ c1 r8 -0.00096000000000000007744672958498
+ c2 r0 5
+ c3 obj -57
+ c3 r1 6
+ c3 r2 9
+ c3 r3 6
+ c3 r4 9
+ c3 r5 0.06
+ c3 r6 6
+ c3 r7 9
+ c3 r8 0.06
+ c4 obj -45
+ c4 r1 9
+ c4 r2 5
+ c4 r3 9
+ c4 r4 5
+ c4 r5 0.09
+ c4 r6 9
+ c4 r7 5
+ c4 r8 0.09
+ c5 obj -32
+ c5 r1 4
+ c5 r2 1
+ c5 r3 4
+ c5 r4 1
+ c5 r5 0.04
+ c5 r6 4
+ c5 r7 1
+ c5 r8 0.04
+ c6 obj -59
+ c6 r1 11
+ c6 r2 6
+ c6 r3 11
+ c6 r4 6
+ c6 r5 0.11
+ c6 r6 11
+ c6 r7 6
+ c6 r8 0.11
+ c7 obj -30
+ c7 r1 3
+ c7 r2 2
+ c7 r3 3
+ c7 r4 2
+ c7 r5 0.03
+ c7 r6 3
+ c7 r7 2
+ c7 r8 0.03
+ c8 obj -43
+ c8 r1 20
+ c8 r2 8
+ c8 r3 20
+ c8 r4 8
+ c8 r5 0.2
+ c8 r6 20
+ c8 r7 8
+ c8 r8 0.2
+ MARKER 'MARKER' 'INTEND'
+ c9 obj 1
+ c9 r1 -1
+ c9 r2 2
+ c10 obj 1
+ c10 r3 -1
+ c10 r4 2
+ c10 r5 -0.01
+ c11 obj 1
+ c11 r6 -1
+ c11 r7 2
+ c11 r8 -0.01
+RHS
+ RHS r0 0
+ RHS r1 11
+ RHS r2 22
+ RHS r3 12
+ RHS r4 22
+ RHS r5 0.11
+ RHS r6 12
+ RHS r7 22
+ RHS r8 0.11
+BOUNDS
+ LO BND c0 0
+ PL BND c0
+ LO BND c1 0
+ PL BND c1
+ LO BND c2 0
+ UP BND c2 1
+ LO BND c3 0
+ UP BND c3 1
+ LO BND c4 0
+ UP BND c4 1
+ LO BND c5 0
+ UP BND c5 1
+ LO BND c6 0
+ UP BND c6 1
+ LO BND c7 0
+ UP BND c7 1
+ LO BND c8 0
+ UP BND c8 1
+ LO BND c9 0
+ UP BND c9 100
+ LO BND c10 0
+ UP BND c10 100
+ LO BND c11 0
+ UP BND c11 100
+ENDATA
