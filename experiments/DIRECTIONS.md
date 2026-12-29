@@ -65,9 +65,9 @@ An entry looks like this:
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 3 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
-| [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
+| [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 64 | 1 | 140 | 16 | 110 | 331 | 662 |
+| All | 66 | 1 | 141 | 16 | 110 | 331 | 665 |
 
 ## Tree size
 
@@ -772,6 +772,9 @@ An entry looks like this:
 | [MEAS-24](directions/measurement.md#meas-24--gates-for-numbers-far-apart-and-why-the-faults-of-december-got-through--landed) | Gates for numbers far apart, and why the faults of December got through | Landed | the owner, through the HiGHS Research Space; Opus 5.6 (harness gaps) built it on the generators and models of the fault hunts |
 | [MEAS-25](directions/measurement.md#meas-25--what-long-solves-hold-in-memory--landed) | What long solves hold in memory | Landed | the pre-freeze review, as its action 3; Opus 5.6 (thread of the memory runs) did it |
 | [MEAS-26](directions/measurement.md#meas-26--real-point-check-no-wrong-answer-added-and-no-right-one-lost--landed) | Real-point check: no wrong answer added and no right one lost | Landed | Opus 5.6 (thread of the presolve repairs); the coordinator made it a rule for every landing, and the Space asked for the count of lost answers |
+| [MEAS-27](directions/measurement.md#meas-27--generated-families-that-predict-published-files--active) | Generated families that predict published files | Active | the owner, through the HiGHS Research Space; Opus 5.6 (testbench uplift) designed and ran it |
+| [MEAS-28](directions/measurement.md#meas-28--highss-check-against-a-known-solution-as-a-gate--active) | HiGHS's check against a known solution as a gate | Active | Opus 5.6 (testbench uplift), and the architecture thread for plug-ins |
+| [MEAS-29](directions/measurement.md#meas-29--a-solver-looks-for-the-point-that-a-cut-removes--parked) | A solver looks for the point that a cut removes | Parked | the architecture thread for plug-ins (proof of each cut); Opus 5.6 (testbench uplift) tried it on HiGHS's own cuts |
 
 ## Rust port
 

@@ -284,3 +284,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Every landing that touches presolve, the price of a point or MIP acceptance runs the kit with `--no-new`, from files and through the API: no model newly wrong against master, and no right answer lost unless a file names it with its cause. The bar on the aimed set is 167, the frozen head, and 146, upstream. A landing tuned on the public set also runs once on a held-back set that only the thread has.
 - **Reopen if:** A landing passes and still adds wrong answers or loses right ones of this kind. Or faults turn up in another structure: the check covers whole-number columns behind rounded coefficients only, at one thread, zero gaps and default presolve.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [kit](../real-point/README.md); closest entries MEAS-10, MEAS-14, MEAS-24
+
+### MEAS-27 · Generated families that predict published files · Active
+
+- **Theme:** Measurement
+- **Proposed by:** the owner, through the HiGHS Research Space; Opus 5.6 (testbench uplift) designed and ran it
+- **Cross-examined by:** none recorded
+- **Mechanism:** Judge a change on many generated families, each counted once, instead of on a few files, and let every verdict write down beforehand what it expects on models made from other people's data. A family draws its shape as well as its numbers from named choices. Ten families stay closed until a frozen build is judged on them. Also called: testbench uplift, family coverage, transfer check.
+- **Evidence:** 36 of 63 families from industry and the literature have nothing in the development set. `ed9be6525` over 1.16.1 in LP iterations, one thread, two seeds, with the code and the reading fixed by hash beforehand: facility location 0.945 (0.867 to 1.029) on 24 generated models and 0.975 (0.872 to 1.091) on 19 published ones, so it predicts; unit commitment 0.773 (0.606 to 0.984) on 24 and 0.976 (0.875 to 1.089) on 18, so it is unresolved, at 1.264 (0.973 to 1.640). The 0.793 of the development files is off by 1.23 in both. On the real seed noise of 29 families the rule of `suite` lands a change that does nothing in 2.1% of 1,000 resamples, a gain of 5% everywhere in 57%, 0.7 in one family in 37%, and 0.92 everywhere with one family 1.5 times slower in 10.7%. PRE-35 lands by its own family at 0.219 (0.168 to 0.284), the others together at 0.998. One family of three took 672 s from draw to verdict, against a line of 600.
+- **Decision:** Stage 1 of the plan changes no gate: `mip-torture suite` judges a change on 29 families. It missed its time line, so no landing may rest on the rule until a stage that meets one has landed. Stage 2 starts with the 10.7% and a shorter second look, tested on newly drawn families. `speedup` stays the verdict until stage 3 has judged 20 changes both ways.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bccf-d02a-729d-bd89-ff88154413b4), [plan](https://ampcode.com/artifacts/testbench-uplift-plan-2dd2737a-8064-4798-8940-baeddd848581), [family list](https://ampcode.com/artifacts/model-family-list-383b5c2e-69af-422b-95de-f45d27a98fc1); closest entries MEAS-13, MEAS-18, CUT-69
+
+### MEAS-28 · HiGHS's check against a known solution as a gate · Active
+
+- **Theme:** Measurement
+- **Proposed by:** Opus 5.6 (testbench uplift), and the architecture thread for plug-ins
+- **Cross-examined by:** none recorded
+- **Mechanism:** Build with `HIGHS_DEBUGSOL` and hand the solver a best point that is known: it stops at the first cut, clique, bound change, conflict or pruned node that removes the point, and names it. The harness has such a point for every small model. The checks are asserts, so a release build has to keep them, and the point is only compared again after presolve if that assert is kept too. Also called: `mip_debug_solution_file`, planted-solution build.
+- **Evidence:** 588 small drawn models with a known optimum, one thread, faults planted in 1.16.1. It stops 46 solves whose final answer looks right, from cMIR rounding, a conflict target and reduced-cost rounding, and misses 17 whose answer is wrong. For 13 of those presolve ended the solve with a clique fault, before the check starts. Of eight real bugs put back it sees one, `536a59595`, on a drawn commitment model. With presolve on it stops the unchanged build on 4 models, because presolve may drop one of several optima.
+- **Decision:** `run checked` runs it beside the answer gates on every family at small sizes, held against 1.16.1 built the same way, as skips are. No gate uses it. Presolve rules need a test of their own.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bccf-d02a-729d-bd89-ff88154413b4), [family list](https://ampcode.com/artifacts/model-family-list-383b5c2e-69af-422b-95de-f45d27a98fc1); closest entries MEAS-14, MEAS-24
+
+### MEAS-29 · A solver looks for the point that a cut removes · Parked
+
+- **Theme:** Measurement
+- **Proposed by:** the architecture thread for plug-ins (proof of each cut); Opus 5.6 (testbench uplift) tried it on HiGHS's own cuts
+- **Cross-examined by:** none recorded
+- **Mechanism:** Log every cut in the model's own units, with the cutoff that held when it was made. Ask whether it removes the known best point. If not, let an ordinary solver maximise its left side over the model and the cutoff, fix the integers of the point it returns, solve the rest exactly and let the kernel audit the result: a point past the side by more than 1e-6 convicts the cut. No point is no proof. Up to 30 columns the exact search can prove it. Also called: cut separation check, `exactcut`, `cutlog`.
+- **Evidence:** On 25,474 lot-sizing cuts it convicts all 4,037 wrong ones that the best point misses and none of the 13,298 proven ones, at 21 to 29 ms each. On HiGHS's own cuts with four planted faults, 172 small models had a wrong cut: the best point showed 150, the solver's point the other 22, and 13 of those had a right answer. Unchanged 1.16.1 had none, on 112,374 cuts by the best point and 8,281 by the solver. The exact search alone settled 171 of 179 cuts up to 30 columns and 41 of 145 from 31 to 60, at 3 s a cut. 34 wrong answers had no wrong cut in the log, so it doesn't replace the answer check. MIP presolve rescales continuous columns by powers of two even with presolve off; before the log undid that, three right cuts looked wrong.
+- **Decision:** Waits for the plug-in design's stage 1.
+- **Reopen if:** A plug-in for cuts is built, or a fault in cuts, cliques, implied bounds or conflicts is hunted.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bccf-d02a-729d-bd89-ff88154413b4), [plug-in design](https://ampcode.com/artifacts/modular-turbohighs-design-cc47a558-d7c7-4e56-bd73-93b8ddc2c8c9); closest entries MEAS-28, MEAS-14, STR-06
