@@ -314,13 +314,23 @@ fn dyadic(digit: i64, power: i64) -> Q {
     }
 }
 
+/// Whether a double holds the value exactly.
+fn exact(value: &Q) -> bool {
+    from_f64(approx(value)).as_ref() == Some(value)
+}
+
+/// Whether a double holds every finite side of the rows exactly.
+fn exact_sides(instance: &Instance) -> bool {
+    instance.rows.iter().flat_map(|row| [&row.lower, &row.upper]).all(|side| side.finite().is_none_or(exact))
+}
+
 /// Whether a double holds every number of the instance exactly.
 fn exact_in_doubles(instance: &Instance) -> bool {
-    let exact = |value: &Q| from_f64(approx(value)).as_ref() == Some(value);
-    let side = |bound: &Ext| bound.finite().is_none_or(exact);
+    let bound = |bound: &Ext| bound.finite().is_none_or(exact);
     exact(&instance.offset)
-        && instance.cols.iter().all(|col| exact(&col.cost) && side(&col.lower) && side(&col.upper))
-        && instance.rows.iter().all(|row| side(&row.lower) && side(&row.upper) && row.coefs.iter().all(|(_, coef)| exact(coef)))
+        && exact_sides(instance)
+        && instance.cols.iter().all(|col| exact(&col.cost) && bound(&col.lower) && bound(&col.upper))
+        && instance.rows.iter().all(|row| row.coefs.iter().all(|(_, coef)| exact(coef)))
 }
 
 /// A planted optimum whose numbers are far apart, for what presolve calls equal to zero
@@ -2555,7 +2565,19 @@ fn scatter(coefs: &mut Vec<(usize, Q)>, col: usize, coef: Q) -> bool {
 ///
 /// Presolve merges columns only if their costs are the same multiple of each other. A column of a
 /// group therefore gets no reduced cost, wherever its value is: its limits are stated as infinite.
+///
+/// A case with a side that no double holds is drawn again. From 2^51 on doubles are half a unit or more
+/// apart, so a solver that reads -2399999999999999.25 gets another equation, which can have no solution.
 fn merged_columns(draw: &Draw) -> Result<Case, String> {
+    loop {
+        let case = like_columns(draw)?;
+        if exact_sides(&case.instance) {
+            return Ok(case);
+        }
+    }
+}
+
+fn like_columns(draw: &Draw) -> Result<Case, String> {
     let ordinary = draw.count(0, 3);
     let mut planted = small_columns(draw, ordinary);
     let height = draw.count(1, 4);
@@ -2871,6 +2893,21 @@ mod tests {
         let text = mps::write(&scramble(mapped, &draw).instance).unwrap();
         for number in text.split_whitespace().filter_map(|word| Some((word, parse_decimal(word)?))) {
             assert_eq!(from_f64(number.0.parse().unwrap()), Some(number.1), "{}", number.0);
+        }
+    }
+
+    /// On the text: a side is what RHS and RANGES say, and a solver reads it as the nearest double.
+    #[hegel::test(test_cases = 300)]
+    fn a_solver_reads_every_side_of_merged_columns_exactly(tc: TestCase) {
+        let draw = Draw::seeded(&tc, 2, Draw::sized(&tc, 1).int(0, i64::MAX) as u64);
+        let mut mapped = Mapped::identity(merged_columns(&draw).unwrap().instance);
+        for (_, transform) in TRANSFORMS {
+            mapped = transform(mapped, &draw);
+        }
+        let text = mps::write(&scramble(mapped, &draw).instance).unwrap();
+        let lines = text.lines().skip_while(|line| *line != "RHS").take_while(|line| *line != "BOUNDS");
+        for number in lines.filter_map(|line| line.split_whitespace().nth(2)) {
+            assert_eq!(from_f64(number.parse().unwrap()), parse_decimal(number), "{number}");
         }
     }
 
