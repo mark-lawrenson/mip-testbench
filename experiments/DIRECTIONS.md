@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 17 | 0 | 24 | 3 | 21 | 66 | 131 |
 | [Cuts](#cuts) | 4 | 0 | 17 | 2 | 12 | 53 | 88 |
-| [Presolve](#presolve) | 18 | 1 | 24 | 2 | 17 | 25 | 87 |
+| [Presolve](#presolve) | 18 | 1 | 24 | 2 | 18 | 25 | 88 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 3 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 70 | 1 | 141 | 16 | 111 | 331 | 670 |
+| All | 70 | 1 | 141 | 16 | 112 | 331 | 671 |
 
 ## Tree size
 
@@ -578,7 +578,8 @@ An entry looks like this:
 | [PRE-91](directions/presolve.md#pre-91--drop-a-covering-row-whose-literals-include-those-of-another--parked) | Drop a covering row whose literals include those of another | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-92](directions/presolve.md#pre-92--what-a-models-equations-say-once-they-are-combined--parked) | What a model's equations say once they are combined | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-93](directions/presolve.md#pre-93--presolve-doesnt-walk-long-lists-once-for-each-column-that-asks--landed) | Presolve doesn't walk long lists once for each column that asks | Landed | Opus 5.6 (afd4), from a scan of presolve times on 715 permitted files against 1.16.1 |
-| [PRE-98](directions/presolve.md#pre-98--presolve-stops-soon-after-its-limit-once-clique-merging-has-stopped--active) | Presolve stops soon after its limit once clique merging has stopped | Active | the coordinator (Opus 5.6), from the runs for PRE-04 |
+| [PRE-98](directions/presolve.md#pre-98--presolve-stops-soon-after-its-limit-once-clique-merging-has-stopped--landed) | Presolve stops soon after its limit once clique merging has stopped | Landed | the coordinator (Opus 5.6), from the runs for PRE-04 |
+| [PRE-99](directions/presolve.md#pre-99--the-clean-up-of-fixed-columns-in-the-clique-table-is-slow-and-reads-no-clock--active) | The clean-up of fixed columns in the clique table is slow and reads no clock | Active | Opus 5.6 (landing checks of PRE-98), from stacks taken after the limit |
 | [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--active) | Bounds that cross by their known error are compared as a difference | Active | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
 
 ## Conflict analysis

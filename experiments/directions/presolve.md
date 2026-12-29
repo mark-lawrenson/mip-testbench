@@ -1195,16 +1195,27 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A file shows presolve much slower than on 1.16.1. ns1158817 still spends about 35 s in `dualFixing`, which nobody has traced.
 - **Links:** [landing checks](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), PRE-61
 
-### PRE-98 · Presolve stops soon after its limit once clique merging has stopped · Active
+### PRE-98 · Presolve stops soon after its limit once clique merging has stopped · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** the coordinator (Opus 5.6), from the runs for PRE-04
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the lines, and the correction of line 1 after its first reading
+- **Mechanism:** Clique merging ends at the time limit since PRE-04, but presolve still removed the columns that the round had fixed and rebuilt the clique table for the smaller model. `54d411555` stops right after the merging, while the model is unchanged, and leaves the table empty once the limit is reached, because the solve ends without a look at it. If the limit falls into merging, the fixings found in that round are no longer in the presolved model; a limit in the enumeration or in probing already left them out. Before the limit nothing changes.
+- **Evidence:** ns1663818, whole solve at 1 thread, the limit inside merging, parent and commit side by side on b1. Limits of 200, 300 and 400 s: 5.4, 4.2 and 4.3 s late against 0.9, 0.9 and 1.3 s. Limits of 250, 350 and 450 s: 4.4, 16.3 and 11.3 s against 0.8, 1.0 and 1.2 s. One run each. Why the parent took 16.3 and 11.3 s was not traced. 69 of 69 paths are the same at 1 and 8 threads.
+- **Decision:** Landed on 29 December 2026. There is no unit case, because a model large enough to show this would probably reach its limit before merging.
+- **Reopen if:** A solve works on for seconds after its limit in presolve, in a place other than the clean-up of fixed columns (PRE-99).
+- **Links:** [landing checks](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-04, PRE-61, PRE-99
+
+### PRE-99 · The clean-up of fixed columns in the clique table is slow and reads no clock · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 ([landing checks of PRE-98](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe)), from stacks taken after the limit
 - **Cross-examined by:** none recorded
-- **Mechanism:** Clique merging ends at the time limit since PRE-04, but presolve still works on for a while before it returns. Where that time goes has not been traced yet. Find the place, and read the clock there.
-- **Evidence:** ns1663818, 1 thread: with a limit of 500 s merging ended at 500.0 s and presolve returned after 533 s. With 300 s merging stopped at 301.8 s and presolve returned after 317 s. Single runs on a busy machine.
-- **Decision:** Open. The next repair of this thread.
+- **Mechanism:** Before merging, `cleanupFixed` takes the fixed columns out of the cliques. For each one `markChangedClique` walks every clique that holds it, to mark the unfixed member that is in the fewest cliques. Only the fork does this, since `ccf0ad97f`. Any unfixed member is a valid mark, so look at the first 100 only, and read the clock before each fixed column.
+- **Evidence:** Exploratory, ns1663818, one pair of runs each on a busy machine. With the limit inside the clean-up the solve ended 5.5 s late, and 1.9 s late with the clock. All 22 stacks in the clean-up were in `markChangedClique`. Over a solve with a limit of 600 s it had 108 stacks, one each 0.2 s, and 4 with the cap. Whether merging then searches more is not settled.
+- **Decision:** Open. The code is `03906797c`, not pushed.
 - **Reopen if:** Doesn't apply while it is active.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-04, PRE-61
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-61, PRE-98
 
 ### PRE-95 · Bounds that cross by their known error are compared as a difference · Active
 
