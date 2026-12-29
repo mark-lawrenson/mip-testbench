@@ -1478,15 +1478,24 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** AddressSanitizer reports either place again, or PAMI is to be used by default.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2b9dd-def2-7560-a712-a09f18615975), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), branch `simplex-memory-faults`, b2 `~/reports/T-01a2b9dd-20261228T1844Z.md` (sha256 `a89b9ed5…`) and `result.tgz` (`492e1211…`), both also in the thread's `.amp/in/orb-backup/`; landing check: b2 `~/T-01a2b9dd/smf-land/out/report`
 
-### LP-126 · Start from yesterday's basis when an LP comes back with moved data · Active
+### LP-126 · Start from yesterday's basis when an LP comes back with moved data · Parked
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions
-- **Cross-examined by:** the coordinator (Opus 5.6) accepted the lines before any timed solve
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the lines before any timed solve, and set the status
 - **Mechanism:** Many users solve the same LP again each day with new costs and sides. HiGHS starts from nothing unless the caller hands it a basis. How much of a solve does the old optimal basis save when every cost, every side or both have moved by up to 1%? If only one kind moves, the old basis stays feasible on one side, and one simplex method can go on from it. If both move it is feasible on neither. A second arm then goes in two steps: the new sides by dual simplex with the old costs, and from there the new costs by primal simplex. Also called: direction 2, old basis, `warm.cpp`.
-- **Evidence:** None yet. An earlier probe with stock 1.16.1 made 4 of its 8 LPs infeasible by the move itself, so it says nothing.
-- **Decision:** Waits for its run. The lines are in the [ledger](../README.md).
-- **Reopen if:** It is open.
+- **Evidence:** Head `ed9be6525`, 1 thread, processor time, in an orb, one draw of the moves for each file. LP relaxations of 29 permitted files from 29 sources, warm over cold, geometric mean with a bootstrap over files:
+
+  | What moved by up to 1% | Warm over cold | Files at 0.10 or less | Files at 1 or more |
+  | --- | --- | --- | --- |
+  | costs and sides | 0.361 (0.225 to 0.575) | 3 | 5 |
+  | costs alone | 0.129 (0.059 to 0.272) | 12 | 3 |
+  | sides alone | 0.185 (0.116 to 0.292) | 8 | 1 |
+
+  *Two steps instead of one,* sides first and costs after, take 1.451 (1.110 to 1.971) of plain warm. The old basis can also cost time: with both moved neos-885086 takes 7.9 times its cold solve, 30_70_45_05_100 2.9 times and square23 2.7 times. Taking up a basis when nothing has moved costs 0.017 of a cold solve.
+  *Left out,* as the line asks: adult-regularized, the 30th file. Its cold and warm answers for the sides differ by 1.2e-6, more than the kernel allows at 0.078.
+- **Decision:** Parked. Its line for costs and sides together is unresolved: 0.10 was asked, and the interval reaches across 0.33. The two steps don't count, since they are slower. With one kind moved the old basis saves about five to eight times, but today's options already give that to a caller who keeps the `Highs` object or passes the basis, so there is nothing to build.
+- **Reopen if:** Somebody can tell before the solve that the old basis will hurt, as on the five files at 1 or more. The least of warm and cold on each file is what such a test could win.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-02, LP-46, `hunt/warm/` in the hunt thread's backup
 
 ### LP-127 · A node LP that ends "Unknown" off its rows is solved again, and its point is no solution · Parked

@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 12 | 3 | 6 | 62 | 91 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 17 | 0 | 22 | 3 | 20 | 63 | 125 |
+| [LP kernel](#lp-kernel) | 16 | 0 | 23 | 3 | 20 | 63 | 125 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
-| [Presolve](#presolve) | 15 | 2 | 22 | 2 | 15 | 24 | 80 |
+| [Presolve](#presolve) | 15 | 1 | 22 | 2 | 15 | 25 | 80 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 3 | 7 | 40 | 74 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 61 | 2 | 127 | 16 | 108 | 326 | 640 |
+| All | 60 | 1 | 128 | 16 | 108 | 327 | 640 |
 
 ## Tree size
 
@@ -378,7 +378,7 @@ An entry looks like this:
 | [LP-130](directions/lp-kernel.md#lp-130--compare-objective-values-without-subtracting-a-large-offset--landed) | Compare objective values without subtracting a large offset | Landed | Opus 5.6 (T-01a29aa5-7fa1), from two `strays` texts whose answer is right and whose dual bound is off |
 | [LP-121](directions/lp-kernel.md#lp-121--a-ray-of-an-infeasible-root-lp-without-a-second-solve--active) | A ray of an infeasible root LP without a second solve | Active | Opus 5.6 (T-01a2bc23), from a protected file that 1.16.1 proves infeasible and the frozen head doesn't |
 | [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--landed) | Two memory faults of the dual simplex | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
-| [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--active) | Start from yesterday's basis when an LP comes back with moved data | Active | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
+| [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--parked) | Start from yesterday's basis when an LP comes back with moved data | Parked | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
 | [LP-127](directions/lp-kernel.md#lp-127--a-node-lp-that-ends-unknown-off-its-rows-is-solved-again-and-its-point-is-no-solution--parked) | A node LP that ends "Unknown" off its rows is solved again, and its point is no solution | Parked | Opus 5.6 (T-01a2aaec-3ce1), from `m5` (`bank/open/incomplete-no-answer-8a1b7d4d`), a search without an end that T-01a2a528-d01a found |
 | [LP-128](directions/lp-kernel.md#lp-128--open-nodes-with-the-same-cut-rows-share-one-list-of-them--active) | Open nodes with the same cut rows share one list of them | Active | Opus 5.6 (T-01a2be4a), while it looked for what grows on long runs |
 | [LP-133](directions/lp-kernel.md#lp-133--a-stored-kernel-factor-keeps-only-the-entries-it-has--active) | A stored kernel factor keeps only the entries it has | Active | Opus 5.6 (T-01a2be4a), from heap profiles of long runs that don't end |
@@ -522,7 +522,7 @@ An entry looks like this:
 | [PRE-44](directions/presolve.md#pre-44--keep-a-literals-clique-neighbours-between-queries--parked) | Keep a literal's clique neighbours between queries | Parked | Opus 5.6 (thread on the time outside the node LP), from its profile of clique merging |
 | [PRE-45](directions/presolve.md#pre-45--clique-merging-forks-and-joins-all-threads-for-every-few-candidates--landed) | Clique merging forks and joins all threads for every few candidates | Landed | Opus 5.6 (8-thread coordinator thread), an observation from the count of PAR-75; Opus 5.6 (presolve thread) found the repair |
 | [PRE-46](directions/presolve.md#pre-46--probe-a-few-nonbasic-columns-with-lps-at-tree-nodes-picked-by-reduced-cost--killed) | Probe a few nonbasic columns with LPs at tree nodes, picked by reduced cost | Killed | the coordinator (Opus 5.6) asked for a few probes a node picked by one signal; Opus 5.6 (thread on multi-column splits) chose the signal |
-| [PRE-47](directions/presolve.md#pre-47--independent-parts-below-the-root-counted-with-scips-components-handler--reopened) | Independent parts below the root, counted with SCIP's components handler | Reopened | Fable 5.2 (5x gap thread), for the Space's request of 2026-12-24; reopened by Opus 5.6 (first-principles hunt) |
+| [PRE-47](directions/presolve.md#pre-47--independent-parts-below-the-root-counted-with-scips-components-handler--killed) | Independent parts below the root, counted with SCIP's components handler | Killed | Fable 5.2 (5x gap thread), for the Space's request of 2026-12-24; reopened by Opus 5.6 (first-principles hunt) |
 | [PRE-48](directions/presolve.md#pre-48--row-propagation-in-presolve-that-uses-what-a-binary-implies-for-the-other-columns--parked) | Row propagation in presolve that uses what a binary implies for the other columns | Parked | Opus 5.6 (thread on ideas outside the node LP kernel), for the Space's request of 2026-12-24 |
 | [PRE-49](directions/presolve.md#pre-49--clique-probing-set-each-member-of-a-clique-to-1-in-turn-and-keep-what-all-cases-imply--killed) | Clique probing: set each member of a clique to 1 in turn and keep what all cases imply | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), for the Space's request of 2026-12-24 |
 | [PRE-50](directions/presolve.md#pre-50--presolve-in-double-double-arithmetic--unexplored) | Presolve in double-double arithmetic | Unexplored | Opus 5.6 (thread on simplex outside the node LP kernel), from the audit of the repair set of 2026-12-25 |
