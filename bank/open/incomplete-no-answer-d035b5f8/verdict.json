@@ -1,0 +1,35 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": [
+      "200739600981",
+      "401479201954",
+      "3"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 3,
+  "detail": "the solver stopped without a conclusion",
+  "family": "judge:EEEGL-1-1007",
+  "harness": "0.1.0",
+  "id": "incomplete-no-answer-d035b5f8",
+  "kind": "incomplete.no-answer",
+  "options": {
+    "abs_gap": "0",
+    "presolve": "off",
+    "rel_gap": "0",
+    "seed": "0",
+    "threads": "1",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/incomplete-no-answer-d035b5f8",
+  "rows": 4,
+  "solver": "candidate",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

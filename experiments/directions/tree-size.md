@@ -1087,6 +1087,39 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** CUT-91 is taken up, or a user's model comes in that has to be solved again quickly after an outage or an absence.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bede-7429-7336-9860-ae232e3b3270), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [Re-solve directions](https://ampcode.com/artifacts/re-solve-directions-211fc8c0-8244-4c40-84b8-3d67d93de66a), TREE-93, TREE-95, CUT-91, HEUR-78
 
+### TREE-101 · Count a long walk of strong branching as nodes · Active
+
+- **Theme:** Tree size
+- **Proposed by:** T-01a2c025 (Opus 5.6), who traced a solve that no node limit ended, and T-01a2c02b (Opus 5.6), who repaired it
+- **Cross-examined by:** none recorded
+- **Mechanism:** Strong branching can close one side of an integer column. The loop at the top of `HighsSearch::branch()` then goes on at the other side and starts again, at the same node. On a column with a range of 1e9 and more it can walk through the values one by one. These steps were not counted as nodes, and the limit check inside the loop left out the nodes of the search itself, so `mip_max_nodes` never ended the walk. Each step also keeps an entry on the node stack, which is where the memory goes. Now each step after the 100th at one node counts as a node, and the check sees them. 100 is the number from which `stripEmpty()` already took such a run for unusual. Also called: endless node, uncounted loop, `kUsualClosed`.
+- **Evidence:** A repair, not a speedup. HiGHS 1.16.1 has the same loop: on EEEGL-1 text 1045 without presolve it stayed at 3 nodes under a limit of 2,000 and ran 13.6 s at a time limit of 5 s. A counter in the loop shows the walk on the four texts that hang on the fork's master (1007, 1029, 1033, 1045). They end at 2,001 nodes within 0.4 s with the repair. So does text 1031, which walks only on the exact-sums head `439d7cd3e`. Nodes, LP iterations, status and value are the same as on `dc788582d` on 97 permitted real files and 4,161 generated texts, 1 thread, limit of 300 nodes. Of the real files 69 branch, with 18,123 nodes in all, but only 6 of the generated texts do. `light`, `wide`, `tree` and `infeasible` pass at seed 77192101, and so do 992 unit tests, one of them new, which fails without the repair. *Not repaired here:* without a limit the walk still goes on, for hours on such a range (TREE-103), and a long walk overran the time limit (TREE-102).
+- **Decision:** Active. Commit `9160d75d5` on `dc788582d` waits for the coordinator.
+- **Reopen if:** Not applicable while active.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c02b-817e-70d8-bcba-46fc0b8f9da7), [trace](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [the four texts](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f)
+
+### TREE-102 · Take a column back to its global bound in one change · Active
+
+- **Theme:** Tree size
+- **Proposed by:** T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101
+- **Cross-examined by:** none recorded
+- **Mechanism:** `HighsDomain::backtrackToGlobal()` undid each bound change of the stack alone, and each step goes through the rows, cuts and watched conflicts of the column. After a walk that tightened one column many thousand times, this took longer than the time limit allowed. Now the last change of a column's side goes straight to the global bound, along the chain of earlier positions, and the earlier changes have nothing left to undo. Changes made after the domain became infeasible never reached the activities and are still undone alone. Also called: stashing overrun, step-by-step undo.
+- **Evidence:** A repair, not a speedup. EEEGL-1 text 1031 on the exact-sums head `439d7cd3e` with TREE-101 and a time limit of 20 s ends after 20.1 s in both runs, and after 30.3 and 31.3 s without this repair (exploratory, on a shared machine; the overrun is far larger than its noise). Nodes, LP iterations, status and value are the same as on `dc788582d` on 97 permitted real files and 4,161 generated texts, 1 thread, limit of 300 nodes, of which 69 and 6 branch. The new unit case tightens one column 2,000 times and another once, and reads the work clock on the way back: 3 bound changes with the repair, about 2,000 without it. 992 unit tests pass. `light`, `wide`, `tree` and `infeasible` pass at seed 77192211. *Not changed:* `HighsDomain::backtrack()`, which goes back to the last branching, still undoes each change alone. No overrun was traced to it.
+- **Decision:** Active. Commit `5e54bebd4` on `dc788582d` waits for the coordinator.
+- **Reopen if:** Not applicable while active. A time overrun inside `backtrack()` would be a reason to do the same there.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c02b-817e-70d8-bcba-46fc0b8f9da7), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-101
+
+### TREE-103 · End a walk between two sides that are far apart · Parked
+
+- **Theme:** Tree size
+- **Proposed by:** T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own
+- **Cross-examined by:** none recorded
+- **Mechanism:** Without a node or time limit, `HighsSearch::branch()` can close one side of an integer column after the other at one node for hours. TREE-56 has a test for this, `stripEmpty()`, which prunes the node when two proofs leave no whole point. It takes only integer columns without a bound on at least one side. The columns of these texts have both bounds, 1.7e9 to 8e11 on each side, so the test never starts. The idea is to let columns with far bounds in. Also called: endless strong branching, `0a738a13`, `EEEGL-1`.
+- **Evidence:** EEEGL-1 texts 1007, 1029, 1033 and 1045 walk on `dc788582d` with gaps of zero, with presolve and without. Text 1031 is "Optimal" there and walks only on the exact-sums heads. Exact elimination shows that 1007, 1029, 1031 and 1033 each have one whole point, which is the optimum. **So pruning these nodes would be wrong for the text.** 1.16.1 does say "Infeasible" at 1007, 1029 and 1033 with presolve on and off, and at 1031 with presolve on. In the doubles that HiGHS stores each of these points misses a row by 3e-5 to 8e-4 (1029: 9e-6), more than the tolerance. TREE-56 met the same walk on `0a738a13`, whose columns also have both bounds. `bank/open/incomplete-no-answer-d035b5f8` is text 1007.
+- **Decision:** Parked, no code. This covers 1007, 1029, 1033 and 1045, which `dc788582d` doesn't answer either. By the rule for texts whose point doubles don't hold, the missing answer is no repair target there, only the search without an end. Texts that `master` answers and the heads of PRE-83 lose in this loop (EEEGL-1 1031, 1945, 1084, 1741 on `d44a7bc5f`) count as lost right answers of PRE-83, and are being tested with TREE-101 merged in. TREE-101 ends that at a node limit, and the time limit already did. The test would also have to trust ratios of coefficients over a range of 1e11, where the errors that TREE-91 repaired gave false "Infeasible".
+- **Reopen if:** One of those four still loops with TREE-101, a real model walks like this, or a text does whose whole point holds in doubles.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c02b-817e-70d8-bcba-46fc0b8f9da7), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [trace](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), TREE-56, TREE-91, TREE-101, LP-127
+
 ### TREE-104 · Finish a column after eight strong branching tests finish none · Parked
 
 - **Theme:** Tree size

@@ -426,3 +426,14 @@ is in `HighsOptions.h` (both constructors), `HighsInfo.h` and `HighsRunData.h` o
 `HighsOptions`, 153 from `HighsInfo` and 2 from `HighsRunData`. The last 2, of 8 bytes each, come from
 `available_core_count()` in `HighsTaskExecutor.cpp`; their cause wasn't looked at. No answer was wrong in that run. The
 leak isn't repaired. Until it is, judge such a run by its cases, or set `detect_leaks=0`.
+
+`bank/open/incomplete-no-answer-d035b5f8` is EEEGL-1 text 1007, a search that never ends, as `8a1b7d4d` above is. It has
+two integer columns with bounds of 4e11 and 8e11 on each side, a small one, and four rows. T-01a2c025 traced it.
+
+- As written it has one whole point, (200739600981, 401479201954, 3), found by exact elimination, so the optimum is -3. In
+  the doubles that HiGHS stores this point misses `r2` by 8.4e-4 and `r3` by 8.7e-5. So the missing answer is no repair
+  target, only the search without an end. 1.16.1 says "Infeasible" with presolve on and off, which is wrong for the text.
+- *Cause:* strong branching closes one side of an integer column, and `HighsSearch::branch()` goes on at the other side of
+  the same node, one integer at a time. `stripEmpty()` ends such walks only for columns that lack a bound.
+- `dc788582d` stays at 2 nodes until the time limit, with the right bound of -3. With TREE-101 the steps count as nodes, so
+  a node limit ends it too. Without a limit it still runs. TREE-103 is parked and says when to take it up.
