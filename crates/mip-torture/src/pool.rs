@@ -177,6 +177,30 @@ fn out_of_memory(scope: &str) -> io::Result<(bool, Option<u64>)> {
     Ok((false, None))
 }
 
+/// Kills a worker's process, its children first. The child of a bubblewrap that is killed while
+/// it starts waits for it for good, ignores SIGTERM and keeps every file it inherited open.
+/// While bubblewrap is stopped it can't start that child behind our back.
+fn kill(child: &mut Child) {
+    // The number of a process that has been waited for can belong to another one.
+    if matches!(child.try_wait(), Ok(None)) {
+        let signal = |name: &str, pid: &str| Command::new("kill").args([name, pid]).stderr(Stdio::null()).status();
+        let pid = child.id().to_string();
+        let _ = signal("-STOP", &pid);
+        let runs = || {
+            let stat = fs::read_to_string(format!("/proc/{pid}/stat")).unwrap_or_default();
+            stat.rsplit_once(") ").is_some_and(|(_, state)| !state.starts_with(['T', 'Z']))
+        };
+        while runs() {
+            std::thread::sleep(Duration::from_micros(100));
+        }
+        for inner in fs::read_to_string(format!("/proc/{pid}/task/{pid}/children")).unwrap_or_default().split_whitespace() {
+            let _ = signal("-KILL", inner);
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 impl Worker {
     pub fn spawn(command: &[String], sandbox: &Sandbox) -> io::Result<Worker> {
         let root = if Path::new("/dev/shm").is_dir() { PathBuf::from("/dev/shm") } else { std::env::temp_dir() };
@@ -225,15 +249,13 @@ impl Worker {
         }
     }
 
-    /// Kills the process and, in a guarded run, everything in its cgroup, which it returns: a
-    /// bubblewrap that is killed while it starts can leave its child behind for good.
+    /// Kills the process and, in a guarded run, everything in its cgroup, which it returns.
     fn end(&mut self) -> Option<PathBuf> {
         let cgroup = self.place.take().or_else(|| self.cgroup());
         if let Some(cgroup) = &cgroup {
             let _ = fs::write(cgroup.join("cgroup.kill"), "1");
         }
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        kill(&mut self.child);
         cgroup
     }
 
@@ -317,8 +339,7 @@ impl Worker {
                         // A guarded run stops solves as a matter of course: no limit on these restarts.
                         self.restart();
                     } else {
-                        let _ = self.child.kill();
-                        let _ = self.child.wait();
+                        kill(&mut self.child);
                         self.dead = true;
                     }
                     return Ok(Raw::Hung { seconds });
@@ -374,5 +395,27 @@ mod tests {
         assert!(matches!(solve("crash").unwrap(), Raw::Died { code: Some(101), .. }));
         assert!(solve("ok").is_err());
         assert_eq!(worker.respawns, 16);
+    }
+
+    #[test]
+    fn a_worker_ended_while_it_starts_leaves_no_process() {
+        let sandbox = Sandbox { enabled: true, read_only: vec![], memory_mb: 256, sanitized: None };
+        let mut scratches = vec![];
+        for step in 0..100 {
+            let worker = Worker::spawn(&["cat".into()], &sandbox).unwrap();
+            std::thread::sleep(Duration::from_micros(100 * step));
+            // The process names it in its arguments until it has become `cat`.
+            scratches.push(worker.scratch.to_string_lossy().into_owned());
+        }
+        let left = || {
+            let lines = fs::read_dir("/proc").unwrap().filter_map(|dir| fs::read(dir.unwrap().path().join("cmdline")).ok());
+            let lines = lines.map(|line| String::from_utf8_lossy(&line).into_owned());
+            lines.filter(|line| line.split('\0').any(|word| scratches.iter().any(|path| path == word))).count()
+        };
+        let waited = Instant::now();
+        while left() > 0 && waited.elapsed() < Duration::from_secs(10) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert_eq!(left(), 0);
     }
 }
