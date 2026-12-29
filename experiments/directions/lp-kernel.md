@@ -1616,3 +1616,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Lines, set by the coordinator on 29 December 2026 before any code of the repair: no right "Optimal" lost, which is the line of 28 December, so naming a loss doesn't count; no new wrong answers; the source with presolve traced (done, see above).
 - **Reopen if:** Active.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf9a-45d3-7269-9ff3-9898acda7e11), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-104, LP-118
+
+### LP-143 · Primal simplex distinguishes bound flips from cycling · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2a085-bf9c)
+- **Cross-examined by:** T-01a2a1b4-04ec on singular bases and backtracking; GPT-6.3 Astra on rebase evidence
+- **Mechanism:** The same basic columns can represent a different point after a bound flip. Counting the basis alone as a return could make the only improving pivot taboo and end the solve with status unknown. Primal simplex now records which nonbasic variables are at their upper bound too. Dual simplex and the singular basis check still use the basis alone. Also called: `primal-visited-state`, `taboo`.
+- **Evidence:** All 11 stored faults cleared on `791a2165d` and a true cycle still stopped. The eight gates had 0 failures; all 69 paths matched at 1 and 8 threads, pooled instructions 0.99999. The rebase `57b8b237d` kept the paths on 32 LPs and 50 MIPs, lost no kit 4 answers and left proof work unchanged. The HiPO units and eight stored cases were checked only on the original head.
+- **Decision:** Landed on 29 December 2026 as `e99ea47d1` on `c546e475d`, with 990 unit cases passing. The fork must answer 0c879166, af78ca0c, 26aff4dd and 36fd040b even where upstream cannot.
+- **Reopen if:** A bound flip still makes the only improving pivot taboo, or a true cycle escapes the check.
+- **Links:** [lines](../visited-state/RULE.md), [thread](https://ampcode.com/threads/T-01a2a085-bf9c-76ca-aeff-e38ce5664ab7), [recheck](https://ampcode.com/threads/T-01a2bfc6-f4a7-76de-88eb-4b5e2150ee5e), [repair](https://github.com/mark-lawrenson/TurboHiGHS/commit/e99ea47d1)

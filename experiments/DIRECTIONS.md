@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 13 | 3 | 6 | 62 | 93 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 17 | 0 | 23 | 3 | 20 | 66 | 129 |
+| [LP kernel](#lp-kernel) | 17 | 0 | 23 | 3 | 21 | 66 | 130 |
 | [Cuts](#cuts) | 4 | 0 | 16 | 2 | 12 | 53 | 87 |
 | [Presolve](#presolve) | 16 | 1 | 25 | 2 | 15 | 25 | 84 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 64 | 1 | 134 | 16 | 108 | 331 | 654 |
+| All | 64 | 1 | 134 | 16 | 109 | 331 | 655 |
 
 ## Tree size
 
@@ -388,6 +388,7 @@ An entry looks like this:
 | [LP-139](directions/lp-kernel.md#lp-139--give-a-pure-network-lp-to-a-flow-algorithm--killed) | Give a pure network LP to a flow algorithm | Killed | Opus 5.6 (first-principles hunt) |
 | [LP-141](directions/lp-kernel.md#lp-141--solve-the-dual-of-a-tall-root-relaxation-without-equations--killed) | Solve the dual of a tall root relaxation without equations | Killed | Opus 5.6 (first-principles hunt), with the selection rule by Astra 6.3 |
 | [LP-142](directions/lp-kernel.md#lp-142--charge-the-bound-of-a-node-lp-for-columns-without-a-bound--active) | Charge the bound of a node LP for columns without a bound | Active | Opus 5.6 (T-01a2bf9a-45d3), from the trace of a false global fixing in LP-118 |
+| [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 
 ## Cuts
 
