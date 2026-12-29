@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 11 | 0 | 16 | 3 | 6 | 62 | 98 |
+| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 7 | 62 | 98 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 19 | 0 | 24 | 3 | 21 | 66 | 133 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 13 | 53 | 88 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 71 | 1 | 141 | 16 | 113 | 331 | 673 |
+| All | 70 | 1 | 141 | 16 | 114 | 331 | 673 |
 
 ## Tree size
 
@@ -167,7 +167,7 @@ An entry looks like this:
 | [TREE-96](directions/tree-size.md#tree-96--keep-the-old-tree-while-one-side-of-a-model-is-tightened-step-by-step--parked) | Keep the old tree while one side of a model is tightened step by step | Parked | Opus 5.6 (first-principles hunt), direction 5 of its slate, from the last sentence under TREE-93's "Reopen if" |
 | [TREE-97](directions/tree-size.md#tree-97--close-a-small-mip-in-one-dense-tableau-before-the-root-node--active) | Close a small MIP in one dense tableau before the root node | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [TREE-100](directions/tree-size.md#tree-100--keep-yesterdays-cuts-when-something-breaks--parked) | Keep yesterday's cuts when something breaks | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
-| [TREE-101](directions/tree-size.md#tree-101--count-a-long-walk-of-strong-branching-as-nodes--active) | Count a long walk of strong branching as nodes | Active | T-01a2c025 (Opus 5.6), who traced a solve that no node limit ended, and T-01a2c02b (Opus 5.6), who repaired it |
+| [TREE-101](directions/tree-size.md#tree-101--count-a-long-walk-of-strong-branching-as-nodes--landed) | Count a long walk of strong branching as nodes | Landed | T-01a2c025 (Opus 5.6), who traced a solve that no node limit ended, and T-01a2c02b (Opus 5.6), who repaired it |
 | [TREE-102](directions/tree-size.md#tree-102--take-a-column-back-to-its-global-bound-in-one-change--active) | Take a column back to its global bound in one change | Active | T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101 |
 | [TREE-103](directions/tree-size.md#tree-103--end-a-walk-between-two-sides-that-are-far-apart--parked) | End a walk between two sides that are far apart | Parked | T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own |
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |

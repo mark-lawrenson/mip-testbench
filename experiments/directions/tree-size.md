@@ -1087,15 +1087,15 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** CUT-91 is taken up, or a user's model comes in that has to be solved again quickly after an outage or an absence.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bede-7429-7336-9860-ae232e3b3270), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [Re-solve directions](https://ampcode.com/artifacts/re-solve-directions-211fc8c0-8244-4c40-84b8-3d67d93de66a), TREE-93, TREE-95, CUT-91, HEUR-78
 
-### TREE-101 · Count a long walk of strong branching as nodes · Active
+### TREE-101 · Count a long walk of strong branching as nodes · Landed
 
 - **Theme:** Tree size
 - **Proposed by:** T-01a2c025 (Opus 5.6), who traced a solve that no node limit ended, and T-01a2c02b (Opus 5.6), who repaired it
 - **Cross-examined by:** none recorded
 - **Mechanism:** Strong branching can close one side of an integer column. The loop at the top of `HighsSearch::branch()` then goes on at the other side and starts again, at the same node. On a column with a range of 1e9 and more it can walk through the values one by one. These steps were not counted as nodes, and the limit check inside the loop left out the nodes of the search itself, so `mip_max_nodes` never ended the walk. Each step also keeps an entry on the node stack, which is where the memory goes. Now each step after the 100th at one node counts as a node, and the check sees them. 100 is the number from which `stripEmpty()` already took such a run for unusual. Also called: endless node, uncounted loop, `kUsualClosed`.
 - **Evidence:** A repair, not a speedup. HiGHS 1.16.1 has the same loop: on EEEGL-1 text 1045 without presolve it stayed at 3 nodes under a limit of 2,000 and ran 13.6 s at a time limit of 5 s. A counter in the loop shows the walk on the four texts that hang on the fork's master (1007, 1029, 1033, 1045). They end at 2,001 nodes within 0.4 s with the repair. So does text 1031, which walks only on the exact-sums head `439d7cd3e`. Nodes, LP iterations, status and value are the same as on `dc788582d` on 97 permitted real files and 4,161 generated texts, 1 thread, limit of 300 nodes. Of the real files 69 branch, with 18,123 nodes in all, but only 6 of the generated texts do. `light`, `wide`, `tree` and `infeasible` pass at seed 77192101, and so do 992 unit tests, one of them new, which fails without the repair. *Not repaired here:* without a limit the walk still goes on, for hours on such a range (TREE-103), and a long walk overran the time limit (TREE-102).
-- **Decision:** Active. Commit `9160d75d5` on `dc788582d` waits for the coordinator.
-- **Reopen if:** Not applicable while active.
+- **Decision:** Landed on 29 December 2026 as [`ba19e6b05`](https://github.com/mark-lawrenson/TurboHiGHS/commit/ba19e6b05ab227f2093295253ce11d76b9e3fd2e) on `6b962a71a`. The full landing checks passed for `9160d75d5` on `dc788582d` (b2 job 4912), and build, units, ctests and the 69 paths again after the last rebase.
+- **Reopen if:** A solve goes on past its node limit inside `HighsSearch::branch()`, or a model that needs more than 100 such steps at one node loses its answer to a node limit.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c02b-817e-70d8-bcba-46fc0b8f9da7), [trace](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [the four texts](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f)
 
 ### TREE-102 · Take a column back to its global bound in one change · Active
