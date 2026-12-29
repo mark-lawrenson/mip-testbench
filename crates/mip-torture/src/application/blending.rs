@@ -1,4 +1,4 @@
-use super::Plan;
+use super::{careless, Plan};
 use crate::case::Case;
 use crate::family::{fin, Draw};
 use mt_kernel::num::{q, ratio, Ext, Q};
@@ -27,7 +27,7 @@ pub fn blending(draw: &Draw) -> Result<Case, String> {
     let recipe = draw.choose("recipe", &["each period", "each period", "one for all"]);
     let quality_rows = draw.choose("quality_rows", &["ratio", "total"]);
     let stock_rows = draw.choose("stock_rows", &["balance", "sum so far"]);
-    let careless = draw.choose("big_m", &["batch", "careless"]) == "careless";
+    let loose = draw.choose("big_m", &["batch", "careless"]) == "careless";
     // The least share of an ingredient that is used, in percent, and the most ingredients of a mix.
     let least = draw.choose("least", &[5, 10, 10]);
     let most = draw.choose("ingredients_used", &["any", "4", "6"]);
@@ -72,7 +72,7 @@ pub fn blending(draw: &Draw) -> Result<Case, String> {
 
     let mut plan = Plan::default();
     let all: i64 = demand.iter().flatten().sum();
-    let tie = |most: i64| if careless { 10i64.pow((all + 150).ilog10() + 1) } else { most };
+    let tie = |most: i64| if loose { careless(all) } else { most };
     // What each period takes of each ingredient.
     let mut taken: Vec<Vec<Vec<(usize, Q)>>> = vec![vec![Vec::new(); periods]; ingredients];
     // The premix takes a number of steps of each of its ingredients: a binary for each number.

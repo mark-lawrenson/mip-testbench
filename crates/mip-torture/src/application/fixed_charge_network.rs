@@ -1,5 +1,5 @@
 use super::map::{far, network, places, way, Place};
-use super::Plan;
+use super::{careless, Plan};
 use crate::case::Case;
 use crate::family::{fin, Draw};
 use mt_kernel::num::{q, Ext, Q};
@@ -155,7 +155,7 @@ pub fn fixed_charge_network(draw: &Draw) -> Result<Case, String> {
         // An arc that ends at a customer never carries more than he needs.
         let most = if layered && demand[arcs[place].1] > 0 { demand[arcs[place].1] } else { total };
         let tie = match big_m {
-            "careless" => 10i64.pow(total.ilog10() + 2),
+            "careless" => careless(total),
             "least" => held[place].min(most),
             _ => held[place],
         };

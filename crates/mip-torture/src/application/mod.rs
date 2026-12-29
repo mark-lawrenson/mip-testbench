@@ -13,31 +13,52 @@ use crate::family::{fin, instance, row, Family};
 use mt_kernel::model::{Col, Row, Sense};
 use mt_kernel::num::{q, Ext, Q};
 use num_traits::Zero;
+use std::ops::Range;
 
+mod batch_process;
 mod blending;
+mod course_timetable;
+mod cutting_stock;
 mod facility_location;
 mod fixed_charge_network;
 mod generator_maintenance;
+mod job_shop;
+mod kidney_exchange;
+mod lot_sizing;
 mod map;
 mod median_sites;
 mod multicommodity;
 mod open_pit;
+mod parallel_machines;
+mod periodic_timetable;
+mod project_scheduling;
 mod steiner_tree;
 mod storage_dispatch;
+mod time_indexed;
 mod unit_commitment;
 mod vehicle_routing;
 
-pub const APPLICATIONS: [(&str, Family); 11] = [
-    ("facility-location", facility_location::facility_location),
-    ("unit-commitment", unit_commitment::unit_commitment),
-    ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
-    ("multicommodity", multicommodity::multicommodity),
-    ("median-sites", median_sites::median_sites),
+pub const APPLICATIONS: [(&str, Family); 21] = [
+    ("batch-process", batch_process::batch_process),
     ("blending", blending::blending),
-    ("storage-dispatch", storage_dispatch::storage_dispatch),
-    ("open-pit", open_pit::open_pit),
+    ("course-timetable", course_timetable::course_timetable),
+    ("cutting-stock", cutting_stock::cutting_stock),
+    ("facility-location", facility_location::facility_location),
+    ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
     ("generator-maintenance", generator_maintenance::generator_maintenance),
+    ("job-shop", job_shop::job_shop),
+    ("kidney-exchange", kidney_exchange::kidney_exchange),
+    ("lot-sizing", lot_sizing::lot_sizing),
+    ("median-sites", median_sites::median_sites),
+    ("multicommodity", multicommodity::multicommodity),
+    ("open-pit", open_pit::open_pit),
+    ("parallel-machines", parallel_machines::parallel_machines),
+    ("periodic-timetable", periodic_timetable::periodic_timetable),
+    ("project-scheduling", project_scheduling::project_scheduling),
     ("steiner-tree", steiner_tree::steiner_tree),
+    ("storage-dispatch", storage_dispatch::storage_dispatch),
+    ("time-indexed", time_indexed::time_indexed),
+    ("unit-commitment", unit_commitment::unit_commitment),
     ("vehicle-routing", vehicle_routing::vehicle_routing),
 ];
 
@@ -61,9 +82,17 @@ impl Plan {
         self.col(true, fin(q(1)), q(cost), q(i64::from(value)))
     }
 
+    /// A column that is named more than once gets the sum of its coefficients.
     pub fn row(&mut self, lower: Ext, upper: Ext, mut coefs: Vec<(usize, Q)>) {
-        coefs.retain(|(_, coef)| !coef.is_zero());
         coefs.sort_by_key(|(col, _)| *col);
+        coefs.dedup_by(|next, kept| {
+            let same = next.0 == kept.0;
+            if same {
+                kept.1 += &next.1;
+            }
+            same
+        });
+        coefs.retain(|(_, coef)| !coef.is_zero());
         self.rows.push(row(self.rows.len(), lower, upper, coefs));
     }
 
@@ -79,9 +108,62 @@ impl Plan {
         self.row(fin(q(side)), fin(q(side)), coefs);
     }
 
+    /// Adds a sum of columns to the objective, `times` over.
+    pub fn charge(&mut self, times: Q, coefs: &[(usize, Q)]) {
+        coefs.iter().for_each(|(col, coef)| self.cols[*col].cost += coef * &times);
+    }
+
     pub fn case(self, family: &str) -> Result<Case, String> {
         let instance = instance(Sense::Min, q(0), self.cols, self.rows);
         Case::certify(family, instance, Certificates { point: Some(self.x), ..Certificates::default() })
+    }
+}
+
+/// The round number that people take for a large one when they don't work out how large it has to be.
+pub fn careless(most: i64) -> i64 {
+    10_i64.pow((5 * most.max(1)).ilog10() + 1)
+}
+
+/// A task on a grid of periods, with a binary for each. It is set where the task starts (a pulse), from there
+/// on (a step), or wherever the task is worked on.
+pub struct Timed {
+    first: i64,
+    cols: Vec<usize>,
+    step: bool,
+}
+
+impl Timed {
+    /// Binaries for the periods `first` to `last`, which are set in the point during `set`.
+    pub fn new(plan: &mut Plan, step: bool, first: i64, last: i64, set: Range<i64>) -> Timed {
+        let cols: Vec<usize> = (first..=last).map(|period| plan.binary(0, set.contains(&period))).collect();
+        for pair in cols.windows(2).filter(|_| step) {
+            plan.at_most(0, vec![(pair[0], q(1)), (pair[1], q(-1))]);
+        }
+        Timed { first, cols, step }
+    }
+
+    pub fn periods(&self) -> Range<i64> {
+        self.first..self.first + self.cols.len() as i64
+    }
+
+    /// How often the task starts, or is worked on, in the periods `from` to `to`.
+    pub fn within(&self, from: i64, to: i64) -> Vec<(usize, Q)> {
+        let (from, to) = ((from - self.first).max(0), (to - self.first).min(self.cols.len() as i64 - 1));
+        if to < from {
+            return Vec::new();
+        }
+        let (from, to) = (from as usize, to as usize);
+        if self.step {
+            let before = (from > 0).then(|| (self.cols[from - 1], q(-1)));
+            return before.into_iter().chain([(self.cols[to], q(1))]).collect();
+        }
+        self.cols[from..=to].iter().map(|col| (*col, q(1))).collect()
+    }
+
+    /// `weight` of the periods where the task starts or is worked on.
+    pub fn weighed(&self, weight: impl Fn(i64) -> i64) -> Vec<(usize, Q)> {
+        let part = |period| self.within(period, period).into_iter().map(move |(col, coef)| (col, coef, period));
+        self.periods().flat_map(part).map(|(col, coef, period)| (col, coef * q(weight(period)))).collect()
     }
 }
 
