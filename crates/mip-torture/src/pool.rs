@@ -112,6 +112,8 @@ pub struct Worker {
     place: Option<PathBuf>,
     /// The most memory the process has held since it started, as of its last request.
     pub peak_mb: Option<u64>,
+    /// Bounded excerpt of this request's HiGHS log for LP diagnostics only.
+    pub lp_log: Vec<String>,
 }
 
 // Per worker, including shrinking. A solver can answer some requests between crashes.
@@ -222,6 +224,7 @@ impl Worker {
             scope,
             place: None,
             peak_mb: None,
+            lp_log: Vec::new(),
         })
     }
 
@@ -313,6 +316,8 @@ impl Worker {
         fs::write(self.scratch.join(MODEL_FILE), mps)?;
         self.serial += 1;
         let id = self.serial.to_string();
+        self.lp_log.clear();
+        let logging = crate::protocol::get(options, "log_file") == Some("/dev/stdout");
         let request = Request { id: id.clone(), path: MODEL_FILE.into(), options: options.clone() };
         let started = Instant::now();
         // A worker that already died shows up as a closed stream below.
@@ -329,6 +334,27 @@ impl Worker {
                             self.restart();
                         }
                         return Ok(Raw::Reply { fields: reply.fields, seconds });
+                    }
+                    _ if logging && self.lp_log.len() < 128 && line.len() <= 1024 => {
+                        let text = line.trim_start();
+                        if [
+                            "Time ",
+                            "For LP ",
+                            "Solving ",
+                            "Using ",
+                            "Postsolve ",
+                            "Presolve reductions:",
+                            "IPX ",
+                            "HiPO ",
+                            "Model status",
+                            "HiGHS run time",
+                            "Nonzeros ",
+                        ]
+                        .iter()
+                        .any(|prefix| text.starts_with(prefix))
+                        {
+                            self.lp_log.push(line);
+                        }
                     }
                     _ => continue,
                 },

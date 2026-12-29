@@ -254,6 +254,9 @@ pub fn line(battery: &Battery, case: &Measured) -> Value {
         line["lp_iterations"] = case.runs.iter().map(|run| json!(run.lp_iterations)).collect();
         line["ipm_iterations"] = case.runs.iter().map(|run| json!(run.ipm_iterations)).collect();
         line["crossover_iterations"] = case.runs.iter().map(|run| json!(run.crossover_iterations)).collect();
+        if battery.lp_only {
+            line["lp_log"] = case.runs.iter().map(|run| json!(run.lp_log)).collect();
+        }
         for (index, key) in crate::engine::DISCARDED.into_iter().enumerate() {
             line[key] = case.runs.iter().map(|run| json!(run.discarded[index])).collect();
         }

@@ -91,6 +91,9 @@ pub struct Battery {
     pub sample: Option<(u64, u64)>,
     /// Regression bank for generated models. LP methods must not replay MIPs as relaxations.
     pub bank: Option<String>,
+    /// Standalone LPs only, even when solver=choose could solve a MIP instead.
+    #[serde(default)]
+    pub lp_only: bool,
     /// The exact solver consulted when the certificates of a case leave its optimum open.
     pub reference: Option<String>,
     /// The solver that says what must be solved: when a run stops without a
@@ -151,6 +154,8 @@ pub struct Battery {
     /// With or without it, a pair that neither solver concluded on is not compared.
     #[serde(default)]
     pub at_least: f64,
+    /// Seconds added to each time before taking ratios, unless --shift overrides it.
+    pub shift: Option<f64>,
     /// The processors each job of a benchmark is held on. One by default: both solvers
     /// of every pair run on the processor of their job. A battery that times solvers
     /// with several threads gives each job as many processors as they use, one thread of
@@ -457,6 +462,8 @@ pub struct Timed {
     pub lp_iterations: Option<u64>,
     pub ipm_iterations: Option<u64>,
     pub crossover_iterations: Option<u64>,
+    /// Untrusted phase reports, never used to score a solve.
+    pub lp_log: Vec<String>,
     /// The counts of `DISCARDED`, in its order.
     pub discarded: [Option<u64>; 4],
     /// With `--track`: the primal-dual integral HiGHS reports, its final relative gap,
@@ -500,6 +507,7 @@ impl Timed {
             lp_iterations: count("lp_iterations"),
             ipm_iterations: count("ipm_iterations"),
             crossover_iterations: count("crossover_iterations"),
+            lp_log: Vec::new(),
             discarded: DISCARDED.map(count),
             integral: number("integral"),
             gap: number("gap"),
@@ -1489,13 +1497,27 @@ impl Engine {
         let order: Vec<usize> = (0..count).map(|turn| (turn + start) % count).collect();
         let runs: Vec<Run> = order
             .iter()
-            .map(|solver| Run {
-                solver: *solver,
-                options: self.options(*solver, None),
-                instance: first.instance.clone(),
-                text: first.text.clone(),
-                certificates: first.certificates.clone(),
-                links: first.links.clone(),
+            .map(|solver| {
+                let mut options = self.options(*solver, None);
+                if self.battery.lp_only && self.battery.diagnostics {
+                    // A separate log stream closes before the reply. Console output can
+                    // instead be buffered across requests or interleave with the reply.
+                    options.extend([
+                        field("log_to_console", "false"),
+                        field("log_file", "/dev/stdout"),
+                        field("log_dev_level", 1),
+                        field("highs_analysis_level", 2),
+                        field("output_flag", "true"),
+                    ]);
+                }
+                Run {
+                    solver: *solver,
+                    options,
+                    instance: first.instance.clone(),
+                    text: first.text.clone(),
+                    certificates: first.certificates.clone(),
+                    links: first.links.clone(),
+                }
             })
             .collect();
         let depth = draw.int(0, 99);
@@ -1838,7 +1860,8 @@ impl Engine {
 
     /// Sends one run to its worker. Process-level failures are findings; a claim is returned for the kernel.
     fn ask(&mut self, run: &Run) -> Result<(Vec<Finding>, Option<Claim>), String> {
-        if matches!(get(&run.options, "solver"), Some("simplex" | "hipo" | "ipx")) && run.instance.cols.iter().any(|c| c.integer)
+        if (self.battery.lp_only || matches!(get(&run.options, "solver"), Some("simplex" | "hipo" | "ipx" | "ipm")))
+            && run.instance.cols.iter().any(|c| c.integer)
         {
             return Err("a forced LP solver cannot check an integer model".into());
         }
@@ -1868,6 +1891,7 @@ impl Engine {
             }
             let raw = worker.solve(&run.text, &run.options, deadline).map_err(failed)?;
             let peak_mb = worker.peak_mb;
+            let lp_log = std::mem::take(&mut worker.lp_log);
             // A worker that ended or was started again gets ready now, not beside the next solve.
             // The answer stands if that fails, and the line above tries again.
             if guarded {
@@ -1886,7 +1910,9 @@ impl Engine {
                 };
                 Timed { seconds, concluded: true, ..Timed::default() }
             });
-            self.clock.last_mut().expect("pushed above").peak_mb = peak_mb;
+            let timed = self.clock.last_mut().expect("pushed above");
+            timed.peak_mb = peak_mb;
+            timed.lp_log = lp_log;
             outcome = match raw {
                 Raw::Hung { seconds } if guarded => {
                     self.clock.last_mut().expect("pushed above").stopped = Some(seconds);

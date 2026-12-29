@@ -599,7 +599,7 @@ rules. What keeps the answer from being fitted to:
   `leaning` what half the width shows. A difference under 1% is not called one: a
   verdict asked for after every change must not be won by asking often. Run it on a
   quiet machine; the default is half the cores.
-- Both times of a pair get `--shift` seconds added (default 0.001), so that noise far
+- Both times of a pair get `--shift` seconds added (the battery's `shift`, otherwise 0.001), so that noise far
   below it does not count. Most generated instances solve in a millisecond or two, so
   a difference shows there at about four fifths of its size: a solver that answers a
   fifth sooner measured 0.84 on them and 0.83 on the corpus. Identical solvers still
@@ -1211,6 +1211,23 @@ The 15 `lp-corpus` Netlib LPs have no stored proofs. Reserve `lp-holdout` and
 `hipo-holdout` (9 separate Netlib families) for frozen finalists and log every
 look in [experiments/README.md](experiments/README.md).
 
+`lp-large` and `lp-large-t8` leave the LP method to HiGHS, with presolve and
+crossover on. `lp-large-ipm` and `lp-large-ipm-t8` use `solver=ipm` with presolve
+on and crossover off. Each uses a 600 s solve limit and a 10 s shift. The
+`lp_only` setting rejects integer inputs even for `solver=choose`. Build with
+`MT_BUILD_PROFILE=best` on both sides: `toolchain/build.sh upstream` exports
+`MT_BASELINE` and `MT_UPSTREAM` for the same pinned worker. The `highs-lp` and
+`highs-ipm` entries (also `-t8`) use `MT_UPSTREAM`, or the ordinary upstream
+shim if unset, independently of a later change to `MT_BASELINE`.
+
+For `bench --diagnostics` only, these batteries also put the two HiGHS phase
+reports in `timing.lp_log`, in solver order. These are excerpts of the worker's
+own log, rounded to hundredths of a second, not the wall clock used for scoring.
+`Time OriginalLP` is clean-up when HiGHS returns to the original problem after
+postsolve, but the main solve when it never reduced the problem. IPX's phase times
+are **inside** the LP solve time. Do not add them to it or infer a missing timer
+by subtracting from wall time. Keep diagnostics out of `speedup`.
+
 ### Sampling additional suites (`--sample`)
 
 The [additional suites](experiments/benchmarks.md) add 74 LP, energy MIP, and
@@ -1229,7 +1246,8 @@ target/release/mip-torture bench lp-energy --sample 3 --jobs 1 --diagnostics
 `batteries/banned.txt` names the MIPLIB 2017 benchmark and infeasible sets, every
 model in Mittelmann's MILP and LP tables, the holdouts, and the files that left
 `long-wide.txt` because they were opened;
-`batteries/holdout-stems.txt` adds whole holdout families by prefix.
+`batteries/holdout-stems.txt` adds whole holdout families by prefix, and
+`batteries/lp-large-sealed.txt` reserves the drawn energy LPs by exact stem.
 `toolchain/build.sh` refuses to list one and moves any it finds to `retired/`.
 `batteries/long-wide.txt` lists the 40 `long-wide` models, which may be installed
 but stay unseen until a frozen stack is judged on them. `run`, `bench`, `speedup`,

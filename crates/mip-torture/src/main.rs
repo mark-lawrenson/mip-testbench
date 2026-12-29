@@ -365,6 +365,11 @@ fn command(args: &[String]) -> Result<bool, String> {
     let mut solvers: BTreeMap<String, SolverSpec> = parse(Path::new("batteries/solvers.toml"))?;
     // Mount executables, not their parents: a worker may sit beside seeds or a bank.
     let mut read_only = vec![exe.clone(), candidate.clone(), baseline.clone()];
+    // The pinned worker remains available when a control replaces MT_BASELINE.
+    let upstream = if std::env::var_os("MT_UPSTREAM").is_some() { given("MT_UPSTREAM", "upstream")? } else { shim.clone() };
+    if upstream.is_file() {
+        read_only.push(upstream.clone());
+    }
     for path in [&candidate, &baseline] {
         if !path.is_file() {
             return Err(format!("expected a worker file: {}", path.display()));
@@ -391,6 +396,7 @@ fn command(args: &[String]) -> Result<bool, String> {
         *part = part
             .replace("{toolchain}", &toolchain.to_string_lossy())
             .replace("{self}", &exe.to_string_lossy())
+            .replace("{upstream}", &upstream.to_string_lossy())
             .replace("{candidate}", &candidate.to_string_lossy())
             .replace("{baseline}", &baseline.to_string_lossy());
     }
@@ -1203,9 +1209,12 @@ fn benchmark(
         return Err("a benchmark needs at least one job".into());
     }
     let shift = match context.flags.get("shift") {
-        Some(text) => text.parse::<f64>().ok().filter(|shift| *shift >= 0.0).ok_or("--shift needs seconds")?,
-        None => 0.001,
+        Some(text) => text.parse::<f64>().map_err(|_| "--shift needs seconds")?,
+        None => battery.shift.unwrap_or(0.001),
     };
+    if !shift.is_finite() || shift < 0.0 {
+        return Err("shift needs a finite, nonnegative number of seconds".into());
+    }
     if battery.solvers.len() < 2 {
         return Err("a benchmark compares the solvers of its battery with the first, so it needs at least two".into());
     }
@@ -1889,7 +1898,15 @@ mod tests {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
         let bench = [("baseline", "baseline-t8"), ("candidate", "candidate-t8")];
         let gate = [("highs-fast", "highs-t8"), ("candidate-fast", "candidate-t8")];
-        let pairs = [("bench", bench), ("corpus-bench", bench), ("long-bench", bench), ("light", gate), ("wide", gate)];
+        let pairs = [
+            ("bench", bench),
+            ("corpus-bench", bench),
+            ("long-bench", bench),
+            ("light", gate),
+            ("wide", gate),
+            ("lp-large", [("baseline-lp", "baseline-lp-t8"), ("candidate-lp", "candidate-lp-t8")]),
+            ("lp-large-ipm", [("baseline-ipm", "baseline-ipm-t8"), ("candidate-ipm", "candidate-ipm-t8")]),
+        ];
         for (name, names) in pairs {
             let mut one: toml::Table = parse(&dir.join(format!("{name}.toml"))).unwrap();
             let mut eight: toml::Table = parse(&dir.join(format!("{name}-t8.toml"))).unwrap();
@@ -1908,7 +1925,10 @@ mod tests {
             } else {
                 // A benchmark: every job on eight processors, with room for eight threads.
                 assert_eq!(eight.remove("processors"), Some(8.into()), "{name}");
-                assert_eq!(eight.remove("memory_mb"), Some(16384.into()), "{name}");
+                assert_eq!(eight["memory_mb"], 16384.into(), "{name}");
+                if !one.contains_key("memory_mb") {
+                    eight.remove("memory_mb");
+                }
             }
             if name == "long-bench" {
                 assert_eq!((one.remove("at_least"), eight.remove("at_least")), (Some(30.into()), Some(20.into())));
@@ -1926,6 +1946,26 @@ mod tests {
         }
         for eight in ["candidate-t8", "baseline-t8", "highs-t8"] {
             assert_eq!(solvers[eight]["options"]["threads"], toml::Value::Array(vec!["8".into()]));
+        }
+    }
+
+    #[test]
+    fn standalone_lp_benchmarks_change_method_and_threads_identically_for_all_builds() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
+        let specs: BTreeMap<String, SolverSpec> = parse(&dir.join("solvers.toml")).unwrap();
+        for (suffix, method, crossover) in [("lp", "choose", "on"), ("ipm", "ipm", "off")] {
+            for (tag, threads) in [("", "1"), ("-t8", "8")] {
+                for (name, worker) in [("highs", "{upstream}"), ("candidate", "{candidate}"), ("baseline", "{baseline}")] {
+                    let spec = &specs[&format!("{name}-{suffix}{tag}")];
+                    assert_eq!(spec.command, [worker]);
+                    assert_eq!(
+                        json!(spec.options),
+                        json!({
+                            "solver": [method], "presolve": ["on"], "run_crossover": [crossover], "threads": [threads]
+                        })
+                    );
+                }
+            }
         }
     }
 
