@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 12 | 3 | 6 | 62 | 91 |
+| [Tree size](#tree-size) | 8 | 0 | 13 | 3 | 6 | 62 | 92 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 16 | 0 | 23 | 3 | 20 | 63 | 125 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 60 | 1 | 128 | 16 | 108 | 327 | 640 |
+| All | 60 | 1 | 129 | 16 | 108 | 327 | 641 |
 
 ## Tree size
 
@@ -164,6 +164,7 @@ An entry looks like this:
 | [TREE-93](directions/tree-size.md#tree-93--reuse-the-last-solves-cuts-solution-and-tree-when-the-model-changes-a-little--killed) | Reuse the last solve's cuts, solution and tree when the model changes a little | Killed | Opus 5.6 (thread on the lessons from FTLC), for the owner's question of 2026-12-28 how to open a door in MIP that seems shut |
 | [TREE-94](directions/tree-size.md#tree-94--finish-a-small-subtree-inside-one-dense-tableau-that-its-nodes-share--killed) | Finish a small subtree inside one dense tableau that its nodes share | Killed | Opus 5.6 (first-principles hunt), direction 1 of its slate |
 | [TREE-95](directions/tree-size.md#tree-95--let-the-roots-cut-rounds-end-before-a-restart-when-the-solve-begins-with-a-solution--active) | Let the root's cut rounds end before a restart when the solve begins with a solution | Active | Opus 5.6 (thread on the lessons from FTLC), from a start solution that made solves slower while TREE-93 was measured |
+| [TREE-96](directions/tree-size.md#tree-96--keep-the-old-tree-while-one-side-of-a-model-is-tightened-step-by-step--parked) | Keep the old tree while one side of a model is tightened step by step | Parked | Opus 5.6 (first-principles hunt), direction 5 of its slate, from the last sentence under TREE-93's "Reopen if" |
 
 ## Parallel search
 
