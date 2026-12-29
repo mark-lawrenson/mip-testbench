@@ -1,0 +1,60 @@
+{
+  "battery": "strays",
+  "certificates": {
+    "dual": [
+      "0",
+      "0",
+      "-3",
+      "3",
+      "5",
+      "0"
+    ],
+    "farkas": null,
+    "point": [
+      "24",
+      "106/5",
+      "-564/25",
+      "1",
+      "833/100",
+      "3",
+      "-1011/50",
+      "0",
+      "0",
+      "147/5",
+      "664/25",
+      "-122/25",
+      "-1",
+      "3743/100"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 14,
+  "detail": "no conclusion in 5 s, but highs-fast concluded \"optimal\" in 0.001 s with a limit of 0.5 s",
+  "family": "stray-entries",
+  "harness": "0.1.0",
+  "id": "incomplete-must-solve-5bcf0a51",
+  "job": 7,
+  "kind": "incomplete.must-solve",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "off",
+    "rel_gap": "0",
+    "seed": "0",
+    "threads": "1",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/incomplete-must-solve-5bcf0a51",
+  "round": 3,
+  "rows": 6,
+  "sandboxed": true,
+  "seed": 181337139,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

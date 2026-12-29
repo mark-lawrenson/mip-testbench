@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 17 | 0 | 23 | 3 | 20 | 66 | 129 |
 | [Cuts](#cuts) | 4 | 0 | 16 | 2 | 12 | 53 | 87 |
-| [Presolve](#presolve) | 15 | 1 | 25 | 2 | 15 | 25 | 83 |
+| [Presolve](#presolve) | 16 | 1 | 25 | 2 | 15 | 25 | 84 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 16 | 3 | 7 | 40 | 75 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 63 | 1 | 134 | 16 | 108 | 331 | 653 |
+| All | 64 | 1 | 134 | 16 | 108 | 331 | 654 |
 
 ## Tree size
 
@@ -561,6 +561,7 @@ An entry looks like this:
 | [PRE-75](directions/presolve.md#pre-75--a-row-keeps-its-fractions-where-a-column-has-no-bound--landed) | A row keeps its fractions where a column has no bound | Landed | Opus 5.6 (Path A thread), from three false "Infeasible" answers left in its review of LP-104 |
 | [PRE-76](directions/presolve.md#pre-76--a-bound-from-a-row-leaves-out-the-rows-known-error-for-a-continuous-column--active) | A bound from a row leaves out the row's known error for a continuous column | Active | Opus 5.6 (T-01a2a1b4-04ec), from tracing `two-col.mps`, a model of T-01a2a5a4-3e73 |
 | [PRE-77](directions/presolve.md#pre-77--presolve-weighs-a-rows-recorded-miss-against-the-cost--active) | Presolve weighs a row's recorded miss against the cost | Active | T-01a2a5a4-3e73, which found it in its review of PRE-76; Opus 5.6 (T-01a2a1b4-04ec) traced it |
+| [PRE-78](directions/presolve.md#pre-78--presolve-eliminates-equations-of-integer-columns-modulo-2--active) | Presolve eliminates equations of integer columns modulo 2 | Active | Opus 5.6 (T-01a2ab25-e7f3), from asking on which files SCIP beats HiGHS and why |
 | [PRE-79](directions/presolve.md#pre-79--a-forcing-column-whose-rows-have-no-side-left-comes-back-as-infinity--active) | A forcing column whose rows have no side left comes back as infinity | Active | Opus 5.6 (T-01a29aa5-7fa1), from five `strays` texts that end with an objective of -nan |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
 | [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--active) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Active | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |

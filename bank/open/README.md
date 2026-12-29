@@ -4,6 +4,14 @@ Notes on single models of this folder, and on a few drawn models like them: what
 and what was decided. These faults are repaired in the background. "Numbers far apart" in
 [`HARNESS.md`](../../HARNESS.md) says when one blocks a freeze.
 
+`wrong-false-infeasible-1b8f28cf` and `wrong-false-infeasible-9e172930` came from `merged` on both sides of
+PRE-78 (`ed279abda` and `acefc33eb`). Each stored point satisfies the exact decimal text. In the first model,
+rounding the sides of f54242 and c75944 to doubles changes each by 0.25 and makes the equations inconsistent.
+In the second, g9879 changes by 1 and u10895 by 4. PRE-58 checked both rounded texts with `judge`: both are
+infeasible. For a file the original decimals define the model, so “Infeasible” remains wrong. The reader's
+`has_rounded_integer_` flags a fraction read as an integer. It misses integers rounded to other integers,
+as in the second model. A repair could start there. Keep the original draws.
+
 `bank/open/wrong-false-infeasible-e6039a87` was written by hand while the repair `bb2bc9c82` was reviewed.
 Its side 1000.00000000000005 is stored as 1000, and the next row multiplies the lost 5e-14 by 1e8. The
 repair takes an error of up to 1e-12 for none where every number of a row is an integer, so it says

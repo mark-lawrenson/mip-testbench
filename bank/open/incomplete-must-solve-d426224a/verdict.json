@@ -1,0 +1,64 @@
+{
+  "battery": "strays",
+  "certificates": {
+    "dual": [
+      "-5",
+      "0",
+      "0",
+      "2",
+      "4",
+      "-5",
+      "-1",
+      "0"
+    ],
+    "farkas": null,
+    "point": [
+      "0",
+      "1",
+      "18",
+      "6",
+      "0",
+      "-7",
+      "-13",
+      "833/50",
+      "2451/100",
+      "728/25",
+      "2439/50",
+      "1983/100",
+      "2579/100",
+      "2129/100",
+      "2393/50",
+      "309/20"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 16,
+  "detail": "no conclusion in 5 s, but highs-fast concluded \"optimal\" in 0.001 s with a limit of 0.5 s",
+  "family": "stray-entries",
+  "harness": "0.1.0",
+  "id": "incomplete-must-solve-d426224a",
+  "job": 2,
+  "kind": "incomplete.must-solve",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "off",
+    "rel_gap": "0",
+    "seed": "3",
+    "threads": "1",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/incomplete-must-solve-d426224a",
+  "round": 5,
+  "rows": 8,
+  "sandboxed": true,
+  "seed": 181337139,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

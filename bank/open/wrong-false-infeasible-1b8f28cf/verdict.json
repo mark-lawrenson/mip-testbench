@@ -1,0 +1,48 @@
+{
+  "battery": "merged",
+  "certificates": {
+    "dual": [
+      "4",
+      "3",
+      "-5",
+      "-5"
+    ],
+    "farkas": null,
+    "point": [
+      "-159999999997/4",
+      "-2",
+      "-699999999991",
+      "5"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 4,
+  "detail": "claims z* >= +inf, but a proven feasible point has objective -3501759999954642",
+  "family": "merged-columns",
+  "harness": "0.1.0",
+  "id": "wrong-false-infeasible-1b8f28cf",
+  "job": 6,
+  "kind": "wrong.false-infeasible",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "true",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "0",
+    "threads": "1",
+    "time_limit": "2"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-false-infeasible-1b8f28cf",
+  "round": 7,
+  "rows": 4,
+  "sandboxed": true,
+  "seed": 181337139,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}
