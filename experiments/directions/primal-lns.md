@@ -842,6 +842,19 @@ A run at seed 2026122391 was stopped before it finished and is not counted. It h
 - **Reopen if:** nothing for the trust-without-proof form. For guess-then-prove, the prize is the proof tail that FTLC's ladder sizes; see HEUR-44, HEUR-04, HEUR-17.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [New doors for MIP](https://ampcode.com/artifacts/new-doors-for-mip-484c6fe0-6e9f-4aac-a087-052c812587aa), CUT-83, PRE-51, HEUR-44, HEUR-04, HEUR-17
 
+### HEUR-77 · Feasibility Jump is asked about its budget at least once in a budget · Active
+
+- **Theme:** Primal/LNS
+- **Proposed by:** Opus 5.6 (first-principles hunt), from a profile of small MIPs
+- **Cross-examined by:** the real-point kit (MEAS-26) refused the first version. The coordinator (Opus 5.6) ruled on the lines, and T-01a2a5a4-3e73 read its held-back set
+- **Mechanism:** The jump may go on for 256 passes over the nonzeros without a gain, and for 1,024 in all. But HiGHS looks at its count only every 500,000 units of effort, so a model with fewer than 1,953 nonzeros pays for 500,000 whatever its budget is. Two columns and one row took 6.8 ms instead of 0.2 ms. Now HiGHS looks at least once in a budget, and ends the jump there if it has a solution. Without one the jump goes on for 500,000 units as before. A model with 1,953 nonzeros or more changes only through its small sub-MIPs. Also called: the jump repair, `callbackEffort`, `kEffortWithoutSolution`.
+- **Evidence:** *Why:* the jump takes 65 to 95% of the instructions of a small generated MIP. *First version,* `2570cdb6c`, ended the jump at its budget in every case: 6 models of the kit newly wrong and 1 right answer lost. Some small models find their first point late. near-1167 has a budget of 1,024 units and needs 192,187, and without that point HiGHS ended at an integer value that no real point backs.
+  *Second version,* `c68d06a6d` on `842d795c1`: kits 3 and 4 and the held-back set read 0 newly wrong and 0 lost. **`bench` 0.757 (0.751 to 0.762) on 12,166 instances; `corpus-bench` 0.981 (0.948 to 1.027), no difference shown.** The 69 files, 1 thread, seeds 0 to 4: LP iterations 1.006, no file flagged, no answer differs, the same path on 277 of 345 pairs. Seven gates have no failure that master lacks. On 60,430 requests of `strays` given to both builds the status is the same on every one. Two replies of that run came after 10 s, with a limit of 5 s, because its worker asks both builds in turn. Alone each build stops at 5.0 s on both texts. Without presolve neither proves the optimum of these two in time, where 1.16.1 needs milliseconds. Master does the same, so it isn't the repair's fault, and T-01a2a1b4-04ec has the texts.
+  *Rebased* as `5e254da4a` on `24da371a8`, the same patch: kit 4 reads 0 and 0.
+- **Decision:** Active. Parts (a), (b) and (e) of its line are met. It lands after the tail check on b1 and after `speedup long` and `speedup t8` on t1, neither of which may say "slower". Only `bench` shows a gain. On models of ordinary size none is claimed.
+- **Reopen if:** Not applicable while active. A small model for which the jump finds nothing still pays 500,000 units, and a cheaper rule for those has to keep near-1167.
+- **Links:** ledger row of 2026-12-29, [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [real-point check](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), HEUR-02, HEUR-07, HEUR-10, HEUR-27, MEAS-26
+
 ### HEUR-76 · Give the feasibility pump a limit on its propagation work · Unexplored
 
 - **Theme:** Primal/LNS

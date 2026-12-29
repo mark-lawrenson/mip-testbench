@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 15 | 1 | 22 | 2 | 15 | 25 | 80 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 8 | 0 | 16 | 3 | 7 | 40 | 74 |
+| [Primal/LNS](#primallns) | 9 | 0 | 16 | 3 | 7 | 40 | 75 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 60 | 1 | 129 | 16 | 108 | 327 | 641 |
+| All | 61 | 1 | 129 | 16 | 108 | 327 | 642 |
 
 ## Tree size
 
@@ -698,6 +698,7 @@ An entry looks like this:
 | [HEUR-72](directions/primal-lns.md#heur-72--drop-the-costs-and-look-for-any-point-at-the-dual-bound--killed) | Drop the costs and look for any point at the dual bound | Killed | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: 42 of 182 solved runs end with a solution, after the bound had already reached the optimum |
 | [HEUR-73](directions/primal-lns.md#heur-73--sub-mips-on-idle-threads-beside-the-roots-cut-rounds--active) | Sub-MIPs on idle threads beside the root's cut rounds | Active | Opus 5.6 (thread T-01a29aa5-7fa1), from the coordinator's question about early good solutions |
 | [HEUR-74](directions/primal-lns.md#heur-74--trust-the-fix-all-integral-rens-restricted-optimum-as-the-global-one-without-a-proof--killed) | Trust the fix-all-integral (RENS) restricted optimum as the global one, without a proof | Killed | Opus 5.6 (first-principles hunt), as candidate 1 of the testbench-policed bold work-skips |
+| [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--active) | Feasibility Jump is asked about its budget at least once in a budget | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--unexplored) | Give the feasibility pump a limit on its propagation work | Unexplored | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
 
 ## Structural
