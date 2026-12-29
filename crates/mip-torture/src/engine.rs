@@ -946,7 +946,12 @@ impl Engine {
     /// `replay_options` drops every option if the solver doesn't declare one of them. The second
     /// run keeps those that it declares, such as presolve.
     pub fn replays(&self, solver: &str, recorded: &Fields) -> Vec<Fields> {
-        let stored = self.replay_options(solver, recorded);
+        let mut stored = self.replay_options(solver, recorded);
+        // A direct replay needs the original dual request. A battery sharing the
+        // bank (such as hipo-ref) uses its own worker protocol instead.
+        if !self.battery.lp_only {
+            stored.retain(|(key, _)| key != "mt_lp_dual");
+        }
         let declared = self.solvers.iter().find(|(name, _, _)| name == solver).map(|(_, spec, _)| &spec.options);
         let own = declared
             .and_then(|options| options.get("threads"))
