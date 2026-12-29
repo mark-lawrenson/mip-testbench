@@ -1183,3 +1183,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked. No gain shows, and in most files the dependent equations are too few to make the LP cheaper.
 - **Reopen if:** Permitted files from two sources turn up in which combined equations fix or link a tenth of the columns that the tree branches on.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ba27-2a2b-7580-851a-ee4878a97f50), PRE-06, PRE-90, CUT-83
+
+### PRE-93 · Presolve doesn't walk long lists once for each column that asks · Landed
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 ([afd4](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603)), from a scan of presolve times on 715 permitted files against 1.16.1
+- **Cross-examined by:** a second thread (Opus 5.6) read the code and changed the second commit before any test
+- **Mechanism:** Two steps of the fork that 1.16.1 doesn't have were quadratic. (1) `aa878cd96`: the aggregation of variable bounds covers binaries with cliques, and asked for a common clique of each pair. It now returns at once if no two of them share a clique, and asks for all neighbours of a member together. (2) `dc788582d`: before probing, each continuous column that takes its implied bound walked the row that the bound came from for its errors (`e176359f9`). The errors of a row are now kept until the largest value or an implied bound of one of its columns changes. Neither changes a reduction. Also called: `cliqueCover`, `termErrors`, `prepareProbing`, presolve outliers.
+- **Evidence:** Instructions to read and presolve, over `e99ea47d1`: neos-5149806-wieprz 0.393, ns1158817 0.843, with the same reduced sizes. The 69 paths are the same at 1 and 8 threads, 0.99988 of the instructions pooled. On 617 permitted files the reduced model, the errors, the cliques and the variable bounds are equal to the last bit.
+- **Decision:** Landed on 29 December 2026. The gain is on models with thousands of variable bounds on one column, or many continuous columns in one long row.
+- **Reopen if:** A file shows presolve much slower than on 1.16.1. ns1158817 still spends about 35 s in `dualFixing`, which nobody has traced.
+- **Links:** [landing checks](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), PRE-61
