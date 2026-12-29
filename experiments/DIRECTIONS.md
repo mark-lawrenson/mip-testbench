@@ -65,9 +65,9 @@ An entry looks like this:
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
-| [Measurement](#measurement) | 1 | 0 | 2 | 0 | 17 | 4 | 24 |
+| [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 60 | 2 | 127 | 15 | 107 | 326 | 637 |
+| All | 60 | 2 | 127 | 15 | 108 | 326 | 638 |
 
 ## Tree size
 
@@ -747,6 +747,7 @@ An entry looks like this:
 | [MEAS-23](directions/measurement.md#meas-23--the-mipfeas-score-from-our-own-logs--parked) | The MIPFEAS score from our own logs | Parked | Claude (thread "good plans quickly") |
 | [MEAS-24](directions/measurement.md#meas-24--gates-for-numbers-far-apart-and-why-the-faults-of-december-got-through--landed) | Gates for numbers far apart, and why the faults of December got through | Landed | the owner, through the HiGHS Research Space; Opus 5.6 (harness gaps) built it on the generators and models of the fault hunts |
 | [MEAS-25](directions/measurement.md#meas-25--what-long-solves-hold-in-memory--landed) | What long solves hold in memory | Landed | the pre-freeze review, as its action 3; Opus 5.6 (thread of the memory runs) did it |
+| [MEAS-26](directions/measurement.md#meas-26--real-point-check-no-wrong-answer-added-and-no-right-one-lost--landed) | Real-point check: no wrong answer added and no right one lost | Landed | Opus 5.6 (thread of the presolve repairs); the coordinator made it a rule for every landing, and the Space asked for the count of lost answers |
 
 ## Rust port
 

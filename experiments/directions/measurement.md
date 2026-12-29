@@ -273,3 +273,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Nothing was changed for the freeze. A guard that starts fewer workers on large models was offered and isn't needed.
 - **Reopen if:** A big run is stopped by the cap. Then look at open nodes first: 2 bits for a status and 12 bytes for a bound change would take about a third off a node on the same path. That is an estimate from the sizes, not a measurement.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-61, LP-64
+
+### MEAS-26 · Real-point check: no wrong answer added and no right one lost · Landed
+
+- **Theme:** Measurement
+- **Proposed by:** Opus 5.6 (thread of the presolve repairs); the coordinator made it a rule for every landing, and the Space asked for the count of lost answers
+- **Cross-examined by:** the coordinator, who asked for the held-back set and for the limits in the README
+- **Mechanism:** Solve 4,500 small models in which presolve has to round a coefficient, and judge each answer in exact arithmetic. "Optimal" is right only if a real point with the answer's integers keeps every row and bound within 1e-6, and "Infeasible" only if no point meets the model. Compare with master model by model. Also called: real-point kit, `real_point.py`, near, late and wide models, `rand.py`.
+- **Evidence:** On the 3,300 aimed models upstream 1.16.1 is wrong on 146, `ed9be6525` on 167 and master on 176. The first kit counted wrong answers only and passed `bd18acd47`, a presolve repair that lost 172 answers of `rand.py`. This one names 168 of them; on the other four master is wrong.
+- **Decision:** Every landing that touches presolve, the price of a point or MIP acceptance runs the kit with `--no-new`: no model newly wrong against master, and no right answer lost unless a file names it with its cause. The bar on the aimed set is 167, the frozen head, and 146, upstream. A landing tuned on the public set also runs once on a held-back set that only the thread has.
+- **Reopen if:** A landing passes and still adds wrong answers or loses right ones of this kind. Or faults turn up in another structure: the check covers whole-number columns behind rounded coefficients only, at one thread, zero gaps and default presolve.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [kit](../real-point/README.md); closest entries MEAS-10, MEAS-14, MEAS-24
