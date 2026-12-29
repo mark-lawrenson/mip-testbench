@@ -14,11 +14,32 @@ use mt_kernel::model::{Col, Row, Sense};
 use mt_kernel::num::{q, Ext, Q};
 use num_traits::Zero;
 
+mod blending;
 mod facility_location;
+mod fixed_charge_network;
+mod generator_maintenance;
+mod map;
+mod median_sites;
+mod multicommodity;
+mod open_pit;
+mod steiner_tree;
+mod storage_dispatch;
 mod unit_commitment;
+mod vehicle_routing;
 
-pub const APPLICATIONS: [(&str, Family); 2] =
-    [("facility-location", facility_location::facility_location), ("unit-commitment", unit_commitment::unit_commitment)];
+pub const APPLICATIONS: [(&str, Family); 11] = [
+    ("facility-location", facility_location::facility_location),
+    ("unit-commitment", unit_commitment::unit_commitment),
+    ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
+    ("multicommodity", multicommodity::multicommodity),
+    ("median-sites", median_sites::median_sites),
+    ("blending", blending::blending),
+    ("storage-dispatch", storage_dispatch::storage_dispatch),
+    ("open-pit", open_pit::open_pit),
+    ("generator-maintenance", generator_maintenance::generator_maintenance),
+    ("steiner-tree", steiner_tree::steiner_tree),
+    ("vehicle-routing", vehicle_routing::vehicle_routing),
+];
 
 /// A model under construction: its columns, its rows, and the value of each column in a feasible point.
 #[derive(Default)]
