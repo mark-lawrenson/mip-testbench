@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 7 | 62 | 98 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 20 | 0 | 24 | 3 | 21 | 66 | 134 |
+| [LP kernel](#lp-kernel) | 20 | 0 | 25 | 3 | 21 | 66 | 135 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 13 | 53 | 88 |
 | [Presolve](#presolve) | 18 | 1 | 24 | 2 | 18 | 25 | 88 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 70 | 1 | 141 | 16 | 115 | 331 | 674 |
+| All | 70 | 1 | 142 | 16 | 115 | 331 | 675 |
 
 ## Tree size
 
@@ -397,6 +397,7 @@ An entry looks like this:
 | [LP-141](directions/lp-kernel.md#lp-141--solve-the-dual-of-a-tall-root-relaxation-without-equations--killed) | Solve the dual of a tall root relaxation without equations | Killed | Opus 5.6 (first-principles hunt), with the selection rule by Astra 6.3 |
 | [LP-142](directions/lp-kernel.md#lp-142--charge-the-bound-of-a-node-lp-for-columns-without-a-bound--active) | Charge the bound of a node LP for columns without a bound | Active | Opus 5.6 (T-01a2bf9a-45d3), from the trace of a false global fixing in LP-118 |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
+| [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--parked) | A bound that needs a pivot on a matrix entry of 1e-13 | Parked | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Cuts

@@ -453,3 +453,5 @@ With presolve off both end "Optimal" at all of them, `dc788582d` at -79792000003
   without a bound then has a reduced cost of about 1e-13, before scaling, where a proof needs zero. `repairMultipliers()` would have to exchange
   the two. That entry of the column is 1e-13 in exact arithmetic, and the solver returns 0, so nothing can leave and the node
   gets no bound. LP-125 doesn't help, since columns without any bound leave no point inside the dual.
+- They need `mip_heuristic_run_feasibility_jump = false`, as stored. With it on, both end "Optimal" with presolve off too.
+- Parked: the duals of the first solve prove the bound on `c0009715` and none on `730f41e3`.

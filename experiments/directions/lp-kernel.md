@@ -1667,6 +1667,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A bound flip still makes the only improving pivot taboo, or a true cycle escapes the check.
 - **Links:** [lines](../visited-state/RULE.md), [thread](https://ampcode.com/threads/T-01a2a085-bf9c-76ca-aeff-e38ce5664ab7), [recheck](https://ampcode.com/threads/T-01a2bfc6-f4a7-76de-88eb-4b5e2150ee5e), [repair](https://github.com/mark-lawrenson/TurboHiGHS/commit/e99ea47d1)
 
+### LP-150 · A bound that needs a pivot on a matrix entry of 1e-13 · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715`
+- **Cross-examined by:** the coordinator (Opus 5.6), who approved one probe and said to park it if that fails
+- **Mechanism:** The first solve leaves out an entry of 1e-13 and ends "Optimal". `master` solves again with the entry, since it can matter. A column without a bound then has a reduced cost of about 1e-13 where a proof needs zero, and `repairMultipliers()` would have to pivot on an entry that is 1e-13 in exact arithmetic. The solver returns 0 for it, so the node gets no bound and the MIP ends "Unknown". The idea tried: take the duals of the first solve as the multipliers of the proof for the full model. Also called: small matrix values, dropped terms, second solve.
+- **Evidence:** *Exploratory, `0e98b2967`, presolve and feasibility jump off, 1 thread, checked in fractions:* the first solve's duals prove the bound 0 on `c0009715`. On `730f41e3` they prove none: they leave the column without a bound a reduced cost of 1e-13. The model without the entry has many optimal duals there, and only one of them proves a bound with it, so the vertex decides. Solver seeds 0 to 5 take the same path, so this is one run a model. With presolve on both end "Optimal". So does presolve off with feasibility jump on.
+- **Decision:** Parked. The duals of the first solve work on one model of two, and with presolve they belong to the reduced model. LP-125 doesn't help, since a column without any bound leaves no point inside the dual. The answers are lost, not wrong.
+- **Reopen if:** A real model ends "Unknown" after "Solving the MIP again with them", or the basis solves return entries this small.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-103, LP-125
+
 ### LP-140 · Carry yesterday's basis through presolve · Parked
 
 - **Theme:** LP kernel
