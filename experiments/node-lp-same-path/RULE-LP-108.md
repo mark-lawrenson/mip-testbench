@@ -24,7 +24,7 @@ Setting: seed 0, both gaps 0, other options at their defaults, portable Release 
 - L2. Path: exit code, status, both bounds, nodes and LP iterations are identical on 69 of 69 files at 1 thread and at 8 threads. One moved path and it doesn't land.
 - L3. Instructions, `perf stat` in user mode at 1 thread. This is the claim, and it is small: 0.999 is expected. So the base runs twice. The pooled ratio over the 19 long files is below 1 by more than three times the distance from 1 of the ratio between the two runs of the base. No file of the 69 is above 1.010.
 - L4. Bits: the check build reports no difference on the 69 files at 1 thread, in the rows read and in the counts of updates. The numbers of comparisons are reported.
-- L5. Every unit case but the three on `sp150x300d` passes at 1, 2, 3, 4, 5, 6 and 8 threads, each read from its log, and the 24 allowed ctests pass.
+- L5. Every unit case but the three on the banned callback fixture passes at 1, 2, 3, 4, 5, 6 and 8 threads, each read from its log, and the 24 allowed ctests pass.
 - L6. `light`, `wide`, `edge`, `light-t8` and `wide-t8`, seed from the hash: no failure that the base doesn't have on the same texts, and `looser` empty.
 - L7. `speedup` against the base, once, alone on its server: no battery says "slower", and every timed answer passes.
 

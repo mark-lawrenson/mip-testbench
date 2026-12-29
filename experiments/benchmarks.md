@@ -45,7 +45,7 @@ Rules for sampled runs:
 - [MIPLIB 2017](https://miplib.zib.de/): `mip-holdout` was screened using
   [published HiGHS times](https://plato.asu.edu/ftp/milp_tables/12threads.res),
   file size, clean import, and at least 20 priced columns, and stays sealed.
-  `mip-extra` (all 28 files benchmark-v2) and `irish-electricity` from
+  `mip-extra` (all 28 files benchmark-v2) and one benchmark file from
   `mip-energy` were removed on 2026-12-20.
 - [Open Energy Benchmark](https://openenergybenchmark.org/dashboard/benchmark-problem-set)
   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): PyPSA (Daniele

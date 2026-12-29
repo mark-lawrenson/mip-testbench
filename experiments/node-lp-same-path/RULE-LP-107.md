@@ -21,7 +21,7 @@ It may change paths, and no saving is claimed.
 
 - R1. d01a and b626 pass `89466b0f9` and `8dad52042`.
 - R2. On both heads, 69 files at 1 and at 8 threads, against the head: every file whose status, bounds, nodes or LP iterations differ is named, with both rows. No file ends with another objective, and none that the head solves stays unsolved. These rows go to the coordinator before those of LP-107.
-- R3. On both heads: every unit case but the three on `sp150x300d`, at the default threads and at one thread, and the 24 allowed ctests pass. Known failure of the head, not counted: `node-lp-kernel-rounded-objective` at one thread on `a517f077c`, whose test aef36ca8f repairs.
+- R3. On both heads: every unit case but the three on the banned callback fixture, at the default threads and at one thread, and the 24 allowed ctests pass. Known failure of the head, not counted: `node-lp-kernel-rounded-objective` at one thread on `a517f077c`, whose test aef36ca8f repairs.
 - R4. On both heads: `light`, `wide`, `edge`, `light-t8` and `wide-t8`, seed from the hash, harness `7cea2dc`: no failure but the named `9b75b68e`, and `looser` empty.
 
 ## LP-107

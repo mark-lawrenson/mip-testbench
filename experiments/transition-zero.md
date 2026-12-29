@@ -42,7 +42,7 @@ warm data, so this does not predict an end-to-end gain.
 | `lp-energy --sample 3` | 2/3 | 5.410 s | 0.473% | 0.205% |
 
 Answer fingerprints and iteration counts matched on solved pairs, as did MIP
-node counts. Both workers timed out on `neos-3381206-awhea` and the PyPSA LP.
+node counts. Both workers timed out on one now-banned model and the PyPSA LP.
 We excluded two batches with broken logging and the `mip-energy --sample 3`
 run that exited 137 without verdicts. The LP, light and wide gates passed
 without skips. Three LPs (`pds-10`, `osa-14`, `cre-b`) account for 70% of the

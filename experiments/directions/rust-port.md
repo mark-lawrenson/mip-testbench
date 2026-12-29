@@ -63,7 +63,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Proposed by:** Opus 5.5 (Rust speed hillclimb worker)
 - **Cross-examined by:** none recorded
 - **Mechanism:** Store each index of L beside its value, and round with a floating-point version of `fast_floor` that gives the same bits as C++.
-- **Evidence:** Instructions at the roots of three models, same path: interleaved rows -0.2%; `fast_floor` -1.3% on pg, -0.3% and -0.2% on the others.
+- **Evidence:** Instructions at the roots of three models, same path: interleaved rows -0.2%; `fast_floor` -1.3% on file A, -0.3% and -0.2% on the others.
 - **Decision:** Rejected without timing, because both are under the 1% bar. The hyper-sparse solve loses its time in loops that read only indices, so moving the values does not help. The remaining excess is under 1% per function.
 - **Reopen if:** A profile shows one function that carries several percent of the gap.
 - **Links:** [ledger L244](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L244), [hillclimb](https://ampcode.com/threads/T-01a287f9-abc4-76e7-af15-0b97b86514f1)

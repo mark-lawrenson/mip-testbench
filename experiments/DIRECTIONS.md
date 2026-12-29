@@ -638,7 +638,7 @@ An entry looks like this:
 | [HEUR-01](directions/primal-lns.md#heur-01--rins-fixes-columns-by-the-tree-nodes-lp--killed) | RINS fixes columns by the tree node's LP | Killed | Neon (Programme A gap hunt) |
 | [HEUR-02](directions/primal-lns.md#heur-02--repaired-feasibility-jump-objective-aware-and-seeded-from-the-root-lp--parked) | Repaired Feasibility Jump, objective-aware and seeded from the root LP | Parked | Neon (Programme A gap hunt) |
 | [HEUR-03](directions/primal-lns.md#heur-03--stop-heuristic-calls-that-do-not-pay--killed) | Stop heuristic calls that do not pay | Killed | not recorded (coordination assigned the count) |
-| [HEUR-04](directions/primal-lns.md#heur-04--at-most-one-nested-rens-or-rins-inside-a-sub-mip--landed) | At most one nested RENS or RINS inside a sub-MIP | Landed | Opus 5.5 (Track 1 worker), from a trace of nexp-150-20-8-5 |
+| [HEUR-04](directions/primal-lns.md#heur-04--at-most-one-nested-rens-or-rins-inside-a-sub-mip--landed) | At most one nested RENS or RINS inside a sub-MIP | Landed | Opus 5.5 (Track 1 worker), from a trace of file A |
 | [HEUR-05](directions/primal-lns.md#heur-05--smaller-node-and-leaf-limits-for-sub-mips-at-depth-1--killed) | Smaller node and leaf limits for sub-MIPs at depth 1 | Killed | Opus 5.5 (Track 1 worker) |
 | [HEUR-06](directions/primal-lns.md#heur-06--track-1-primal-engine-lp-budgets-for-sub-mips-and-a-bandit-over-neighbourhoods--parked) | Track 1 primal engine: LP budgets for sub-MIPs and a bandit over neighbourhoods | Parked | Fable 5.2 (5x roadmap, track 1) |
 | [HEUR-07](directions/primal-lns.md#heur-07--faster-feasibility-jump-inner-loop-same-path--landed) | Faster Feasibility Jump inner loop, same path | Landed | Opus 5.5 (Profiler worker) |
