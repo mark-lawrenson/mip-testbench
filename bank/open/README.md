@@ -391,6 +391,17 @@ the text exactly. PRE-94 has the repair. It is a model of 12 columns and 4 rows,
 - *Cause:* the sides 800009777777.8 and -64000803555555.2 are stored 4.9e-5 and 3.1e-3 off. In doubles the best whole
   numbers miss `a100016` + 80 `a100014` by 7.8e-4. Shared over both rows and the integer columns, that is still 3.8e-6 each.
 
+`bank/open/wrong-false-infeasible-1467c853` is of the same kind, and 1.16.1 shares it. PRE-94 has the repair. `merged` drew it
+with harness `937091dd5`, before `52be20c`: 7 columns, 5 of them integer, and 1 row.
+
+- In the decimals of the text the model is feasible. SCIP 10.1.0 exact proves the optimum 57600035999999869/8, at a point that
+  meets the row and all bounds exactly, checked apart from SCIP in fractions.
+- With presolve, 1.16.1 and `dc788582d` say "Infeasible" at five of five seeds, at 1 and 8 threads. Without it both end
+  "Optimal" at 7.2000045e15 at all five.
+- *Cause:* the side 2400001499999995.875 is stored as 2400001499999996, 0.125 off. The integer columns of the row have
+  coefficients that are multiples of 3, so the text leaves `p86916` only -1.875, which is its lower bound. The stored side
+  would need -2, so in doubles no point is left.
+
 `bank/open/wrong-infeasible-point-5eca3d17` shows the fault of `33ef0bbc` above, and 1.16.1 shares it. `merged` drew it: 4
 columns and 3 rows. With presolve off, 1.16.1, `e99ea47d1` and `439d7cd3e` end "Optimal" at seed 0 with `a100001` =
 3.8e-6, where row `a100005` says that it is 0. Seeds 1 and 2 are right. With `no_unnecessary_rebuild_refactor` off, 1.16.1
