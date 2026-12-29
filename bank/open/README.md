@@ -683,3 +683,13 @@ as the same doubles as those of another text with a worse optimum. They are `r10
 - `master` `f042eb3c4` still says so in all 40 solves (seeds 0 to 4, presolve on and off). LP-104 with LP-118 (`5effbbed3`) gives
   the same wrong ones with presolve. Without it, `4da01b72` and `0308c49a` get no answer, and `a060a7b4` and `585f8d7e` are
   still wrong at 3 and 4 of 5 seeds. LP-104 doesn't claim the cure.
+
+`bank/open/wrong-false-unbounded-4b51d051` has a ray but no point: one row, two integer columns and a continuous one. Upstream
+shares the fault (the coordinator, 2026-12-29).
+
+- `u` is an integer from -7 to -4, and the row needs 0.2 w = 3.20000000000000000001 + u with `w` an integer. No `u` allows
+  that: `w` always misses an integer by 5e-20. So the model is infeasible. `t` has a cost of -1 and no upper bound.
+- `master` `b8b7f065e` and 1.16.1 say "Unbounded" with presolve off, at 1 thread and seeds 0 to 2. With presolve they say
+  "Primal infeasible or unbounded", which is right.
+- *Cause:* `HighsMipSolver::statusWithRay()` takes a solution that meets the rows up to rounding as proof that the model has a
+  point. The repair planned with PRE-81 covers only rays that the file has and its doubles don't. Here both have it.
