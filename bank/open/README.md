@@ -323,9 +323,13 @@ both. The presolve of a restart leaves an offset of 9.4e14 and -2.7e17, and roun
   of zero. The stored point meets the text exactly and costs 23535.27476. Without presolve both find it, and 1.16.1 finds
   it either way. The node LP kernel plays no part: on or off, the answer is the same.
 - *Cause:* a column that is 27 at the optimum has bounds that differ by 1.9e-9, which is rounding from earlier steps.
-  Dual fixing then replaces it by its upper bound plus the difference times a binary. A row multiplies that by 840, so
-  the optimum misses the row by 1.03e-6 and is cut off. `substituteCol` in `HPresolveDualFixing.cpp` refuses such a
-  column only up to a difference of 1.4e-13 here (`068affe95`); 1.16.1 has the rule without any such test.
+  A binary decides all other columns of an equation, so `HPresolve::rowPresolve` replaces them in one step, each by one
+  of its bounds plus the range times the binary. This equation misses by 7.6e-10, which moves the column by 3.1e-9, as
+  its coefficient there is 0.248. That is more than the range, so the equation can't say at which bound the column
+  lies, and presolve takes the wrong one. A row multiplies the column by 840, so the optimum misses that row by 1.03e-6
+  and is cut off. With this step switched off the answer is right. 1.16.1 has the step without a test of the range.
+  Dual fixing was the first guess; a wider guard there changes nothing. The repair is PRE-88.
 - *Since:* `c39cf3148`, which lets propagation count smaller errors and so opens the way to that step; its parent is
-  right. Reduction 259 is the step (`presolve_reduction_limit` 258 is right, 259 wrong), and without dual fixing
-  (`presolve_rule_off` 131072) the answer is right. The model passed as doubles gives the same wrong answer.
+  right. Reduction 259 is the step (`presolve_reduction_limit` 258 is right, 259 wrong). Without dual fixing
+  (`presolve_rule_off` 131072) presolve never gets there, and the answer is right. The model passed as
+  doubles gives the same wrong answer.

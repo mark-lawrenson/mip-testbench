@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 17 | 0 | 22 | 3 | 20 | 63 | 125 |
 | [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
-| [Presolve](#presolve) | 14 | 2 | 22 | 2 | 15 | 24 | 79 |
+| [Presolve](#presolve) | 15 | 2 | 22 | 2 | 15 | 24 | 80 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 8 | 0 | 16 | 2 | 7 | 40 | 73 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 2 | 17 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 60 | 2 | 127 | 15 | 108 | 326 | 638 |
+| All | 61 | 2 | 127 | 15 | 108 | 326 | 639 |
 
 ## Tree size
 
@@ -556,6 +556,7 @@ An entry looks like this:
 | [PRE-79](directions/presolve.md#pre-79--a-forcing-column-whose-rows-have-no-side-left-comes-back-as-infinity--active) | A forcing column whose rows have no side left comes back as infinity | Active | Opus 5.6 (T-01a29aa5-7fa1), from five `strays` texts that end with an objective of -nan |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
 | [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--active) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Active | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
+| [PRE-88](directions/presolve.md#pre-88--an-equation-places-a-column-at-a-bound-only-if-the-wrong-bound-cant-break-another-row--active) | An equation places a column at a bound only if the wrong bound can't break another row | Active | Opus 5.6 (T-01a2a528-d01a), from `ordinary 9600307042` of the kernel-on test (LP-64) |
 
 ## Conflict analysis
 
