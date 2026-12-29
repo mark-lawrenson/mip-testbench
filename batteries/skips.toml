@@ -638,14 +638,13 @@ kind = "wrong.false-infeasible"
 upstream = "1.16.1"
 entry = "wrong-false-infeasible-7a697918"
 bank = "bank/lp"
-solver = ["highs-hipo", "highs-hipo-ref", "highs-hipo-ref64"]
+solver = ["highs-hipo-ref", "highs-hipo-ref64"]
 fixed = "18689e8e66a48424033fd4a13e49f73aa093a702"
 about = """
 1 column, 28 rows, lp-optimum. "Infeasible" where x = 3/4 is exactly feasible at -12.5 and the
 stored row duals prove -12.5 a lower bound. System choose, presolve off, crossover off.
 Upstream on OpenBLAS and on reference BLAS gives it in a millisecond. The fork at 2090a8e5a
-makes no such claim, but on reference BLAS gives no answer at all
-(bank/lp/incomplete-must-solve-7a697918). Fixed by restarting the augmented system once
+makes no such claim, but on reference BLAS gives no answer at all. Fixed by restarting the augmented system once
 when it stalls at the iterate the normal equations left it."""
 
 [[skip]]
@@ -1206,3 +1205,54 @@ rounding keeps the gap above its tolerance until the scaling of a bound overflow
 it then. System choose, presolve off, crossover on. Upstream on OpenBLAS solves it by chance. The
 fork at d6e716fa3 failed on reference BLAS too, and with the first two repairs on both. Found by
 `run hipo` on the fork."""
+
+# Standalone LP controls, 2026-12-29. The three objective gaps are additional
+# findings on the same texts as the false-optimal entries above.
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-a63cb58e"
+bank = "bank/lp"
+solver = "highs-ipx"
+about = "IPX without presolve or crossover: primal and dual objectives differ by 0.00149."
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-d8816ccb"
+bank = "bank/lp"
+solver = "highs-hipo"
+about = "Augmented system, presolve choose, crossover off: primal and dual objectives differ by 4.31e-6."
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-dc7675ec"
+bank = "bank/lp"
+solver = "highs-hipo"
+about = "Augmented system, presolve and crossover off: primal and dual objectives differ by 0.00206."
+
+[[skip]]
+kind = "wrong.infeasible-point"
+upstream = "1.16.1"
+entry = "wrong-infeasible-point-22cdc20a"
+bank = "bank/lp"
+solver = "highs-ipx"
+about = "On the HiPO regression 37ca3642, IPX without presolve or crossover stops with a point violating a100020 by 3.81e-6."
+
+[[skip]]
+kind = "wrong.false-infeasible"
+upstream = "1.16.1"
+entry = "wrong-false-infeasible-7a697918"
+bank = "bank/lp"
+solver = "highs-hipo"
+fixed = "18689e8e66a48424033fd4a13e49f73aa093a702"
+about = "HiPO without presolve or crossover says infeasible despite x = 3/4. The fork must still pass this fixed regression."
+
+[[skip]]
+kind = "wrong.false-infeasible"
+upstream = "1.16.1"
+entry = "wrong-false-infeasible-8d8959ca"
+bank = "bank/lp"
+solver = "highs-hipo"
+about = "HiPO without presolve or crossover says infeasible despite the certified optimum 0 at x = 11/2."
