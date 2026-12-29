@@ -24,7 +24,8 @@ reader rounded. **A landing needs this step**, so `--no-new` refuses to start wi
 **No model may be newly wrong against master, and no right answer may be lost unless it is named with its cause.** The
 totals don't excuse either. Every landing uses `--no-new`.
 
-An answer is **wrong** in two cases, both decided in exact arithmetic from the text of the model:
+An answer is **wrong** in two cases, both decided in exact arithmetic. In a run from a file, each number means its exact
+decimal value. In a run through the API, the passed doubles are the model, and each means its exact binary value:
 
 - It is "Optimal", and no real point with the answer's integers, rounded to whole numbers, keeps every row and bound
   within 1e-6.
@@ -35,8 +36,9 @@ a point or at a worse value. A solve that stops at 3 s is run again with 10 s, o
 counts.
 
 `NAMED` is a file of lost answers that are accepted, one line a model: its name, then the cause. A line without a cause
-is refused. A model lost through the API is named apart, as `api-` and its name. Leave the option out if nothing is
-lost. `OUT/lost.txt` lists what isn't named yet.
+is refused. A model lost through the API is named apart, as `api-` and its name. That its decimals were rounded before
+they were passed is an accepted cause there. Leave the option out if nothing is lost. `OUT/lost.txt` lists what isn't
+named yet.
 
 Exit code 0 is a pass and 1 a fail. 2 means that nothing was decided: master crashed or printed no status, or a program
 is missing. What the candidate loses against upstream is listed and doesn't fail, because master has lost some of that
@@ -46,20 +48,18 @@ already.
 
 | | upstream 1.16.1 | frozen head `ed9be6525` | master `842d795c1` |
 | --- | --- | --- | --- |
-| aimed: wrong "Optimal" | 55 | 107 | 116 |
-| aimed: false "Infeasible" | 91 | 60 | 60 |
-| **aimed: wrong, total** | **146** | **167** | **176** |
+| **aimed: wrong** | **146** | **167** | **176** |
 | aimed: right | 3,077 | 3,037 | 3,102 |
-| planted: wrong, total | 261 | 18 | 19 |
+| planted: wrong | 261 | 18 | 19 |
 | planted: right | 911 | 1,160 | 1,162 |
-| **API: wrong, total** | **261** | **18** | **19** |
-| API: right | 911 | 1,160 | 1,162 |
+| **API aimed: wrong** | **146** | **167** | **176** |
+| API aimed: right | 3,077 | 3,037 | 3,102 |
+| **API planted: wrong** | **91** | **177** | **179** |
+| API planted: right | 1,079 | 1,001 | 1,002 |
 
-`dec-60244` takes master about 3 s, so its wrong answer there is sometimes missing from the count, and 18 and 19 become
-17 and 18.
-
-The bar for wrong answers on the aimed set is 167, the frozen head, and 146, upstream. Upstream's answers are stored in
-`upstream.tsv`. The planted set came later. Its bars, from files and through the API, are the counts in the table.
+The wrong counts are the bars. On the planted models through the API, the fork is wrong more often than upstream.
+`dec-60244` takes master about 3 s, so its wrong answer from the file is sometimes missing from the count. Upstream's
+answers are stored in `upstream.tsv`.
 
 - **Aimed**, 3,300 models: `near` (2,200, sides next to an activity), `late` (600, an upper bound that comes from other
   rows) and `wide` (500, a second integer column with a long range). Doubles hold every number of these texts. The
@@ -67,8 +67,11 @@ The bar for wrong answers on the aimed set is 167, the frozen head, and 146, ups
 - **Planted**, 1,200 models of `rand.py`: `short`, `dec` and `mix`, 400 each, seeds 60000 to 60399, drawn around a point
   that meets the text exactly. Most texts have a number that no double holds. The optimum isn't proven: `truth.tsv` has
   the best value known, so a build that finds a better real point is right as well.
-- **API**, the same 1,200 planted models passed as doubles. Their names start with `api-`. The answers are judged against
-  the text, as those from files are.
+- **API**, all 4,500 models again, passed as doubles. Their names start with `api-`. The aimed ones are the same models,
+  since doubles hold all their numbers. Rounding changes most planted ones, so they have truths of their own: 514 have a
+  point that meets the doubles exactly, 674 have none (z3 proved it), and 12 are `open`, because neither is known.
+  "Infeasible" on an open model is neither right nor wrong. Where a point meets the doubles only within 1e-6, neither
+  "Optimal" nor "Infeasible" is wrong.
 
 ## What it covers
 
