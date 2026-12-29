@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 7 | 62 | 98 |
-| [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
+| [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 19 | 0 | 24 | 3 | 21 | 66 | 133 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 13 | 53 | 88 |
 | [Presolve](#presolve) | 18 | 1 | 24 | 2 | 18 | 25 | 88 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 70 | 1 | 141 | 16 | 114 | 331 | 673 |
+| All | 69 | 1 | 141 | 16 | 115 | 331 | 673 |
 
 ## Tree size
 
@@ -256,7 +256,7 @@ An entry looks like this:
 | [PAR-79](directions/parallel-search.md#par-79--real-prices-for-the-main-threads-work-at-the-root-so-that-large-models-dont-wait-for-lanes--killed) | Real prices for the main thread's work at the root, so that large models don't wait for lanes | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), after HEUR-59 had failed at its count |
 | [PAR-80](directions/parallel-search.md#par-80--count-highss-simplex-at-the-root-by-its-own-work-where-that-is-less-than-its-rows--parked) | Count HiGHS's simplex at the root by its own work where that is less than its rows | Parked | Opus 5.6 (new adaptive mechanisms thread), from logs of slow roots |
 | [PAR-81](directions/parallel-search.md#par-81--random-numbers-of-its-own-for-each-start-row-of-the-path-separator-so-that-idle-threads-can-take-the-rows--killed) | Random numbers of its own for each start row of the path separator, so that idle threads can take the rows | Killed | Opus 5.6 (thread on the serial share at 8 threads), as the first condition in PAR-77's "Reopen if" |
-| [PAR-82](directions/parallel-search.md#par-82--lanes-run-in-the-simulated-parallel-search-too--active) | Lanes run in the simulated parallel search too | Active | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found that a unit test never set the option; the repair is by Opus 5.6 (T-01a29aa5) |
+| [PAR-82](directions/parallel-search.md#par-82--lanes-run-in-the-simulated-parallel-search-too--landed) | Lanes run in the simulated parallel search too | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found that a unit test never set the option; the repair is by Opus 5.6 (T-01a29aa5) |
 | [PAR-83](directions/parallel-search.md#par-83--idle-threads-sleep-after-20-µs-instead-of-5-ms--parked) | Idle threads sleep after 20 µs instead of 5 ms | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd), which saw the idle threads of C++ spin |
 | [PAR-84](directions/parallel-search.md#par-84--workers-hear-each-others-pseudocosts-and-upper-bound-live-and-nobody-waits--parked) | Workers hear each other's pseudocosts and upper bound live, and nobody waits | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd); the owner asked for the test |
 
