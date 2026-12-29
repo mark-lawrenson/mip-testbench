@@ -1,0 +1,28 @@
+NAME small
+ROWS
+ N obj
+ L r0
+ L r1
+COLUMNS
+ MARKER 'MARKER' 'INTORG'
+ c0 obj -3
+ c0 r0 7
+ c0 r1 -5
+ c1 obj 7
+ c1 r0 8
+ c1 r1 -9
+ MARKER 'MARKER' 'INTEND'
+ c2 obj 6
+ c2 r1 7
+RHS
+ RHS r0 -46
+ RHS r1 79.5
+RANGES
+ RNG r0 2
+ RNG r1 4.5
+BOUNDS
+ LO BND c0 -2
+ PL BND c0
+ MI BND c1
+ UP BND c1 -4
+ENDATA
