@@ -185,9 +185,9 @@ pub const LP_FAMILIES: [(&str, Family); 4] = [
 /// `out-of-reach`, `far-sides`, `no-split`, `narrow-cut` and `short-day` are infeasible in three cases of
 /// four, and presolve does not show it. They are for the `infeasible` batteries: `FAMILIES` keeps the
 /// draws of the gates.
-/// `products` and `planted-products` are for the battery `products`: no other family has a column
-/// held by McCormick rows, and drawn with the rest they would move every seed of every gate.
-pub const NAMED_FAMILIES: [(&str, Family); 28] = [
+/// `products`, `planted-products` and `placements` are for the battery `products`: no other family of a
+/// gate has a column held by McCormick rows, and drawn with the rest they would move every seed of every gate.
+pub const NAMED_FAMILIES: [(&str, Family); 29] = [
     ("fine-scales", fine_scales),
     ("tolerance-edge", tolerance_edge),
     ("close-costs", close_costs),
@@ -216,6 +216,7 @@ pub const NAMED_FAMILIES: [(&str, Family); 28] = [
     ("short-day", one_machine::<true>),
     ("products", products),
     ("planted-products", planted_products),
+    ("placements", placements),
 ];
 
 /// Models that few solvers read, for the battery `sets`: at most one of several columns, or two that are
@@ -1641,6 +1642,62 @@ fn planted_products(draw: &Draw) -> Result<Case, String> {
         return Err("the pieces do not prove their optimum".into());
     }
     Ok(case)
+}
+
+/// Items that each take one of a few places, where two items at two places earn or cost
+/// something together, and that is a product column as above. The row that an item takes one
+/// place also holds times the binary of another item, and most of the gap of these models is
+/// in the rows this gives. At times an item may stay out, or a place has room for so much.
+/// Only a feasible point is known.
+fn placements(draw: &Draw) -> Result<Case, String> {
+    let items = draw.count(2, 3);
+    let places = draw.int(2, 4) as usize;
+    let sense = draw.pick(&[Sense::Max, Sense::Min]);
+    let whole = !draw.flag();
+    let (mixed, stated) = stated(draw);
+    let least = draw.pick(&[-9, 0]);
+    let may_stay_out = draw.int(0, 3) == 3;
+    let mut cols: Vec<Col> = (0..items * places).map(|index| earning(index, true, sense, draw.int(-9, 9))).collect();
+    let mut x = vec![false; cols.len()];
+    let mut rows = Vec::new();
+    for item in 0..items {
+        let choice = (0..places).map(|place| (item * places + place, q(1))).collect();
+        let lower = if may_stay_out { Ext::NegInf } else { fin(q(1)) };
+        rows.push(row(rows.len(), lower, fin(q(1)), choice));
+        if !may_stay_out || draw.flag() {
+            x[item * places + draw.int(0, places as i64 - 1) as usize] = true;
+        }
+    }
+    if draw.int(0, 3) == 3 {
+        let sizes: Vec<i64> = (0..items).map(|_| draw.int(1, 9)).collect();
+        for place in 0..places {
+            let used: i64 = (0..items).filter(|item| x[item * places + place]).map(|item| sizes[item]).sum();
+            let load = (0..items).map(|item| (item * places + place, q(sizes[item]))).collect();
+            rows.push(row(rows.len(), Ext::NegInf, fin(q(used + draw.int(0, 9))), load));
+        }
+    }
+    let binaries: Vec<usize> = (0..cols.len()).collect();
+    let mut pairs = std::collections::BTreeSet::new();
+    for _ in 0..items as i64 * draw.int(1, 4) {
+        let (a, b) = (draw.int(0, items as i64 - 1) as usize, draw.int(0, items as i64 - 1) as usize);
+        if a == b || !pairs.insert((a.min(b), a.max(b))) {
+            continue;
+        }
+        for pair in (0..places * places).map(|at| [a * places + at / places, b * places + at % places]) {
+            // One product in five is missing.
+            if draw.int(0, 4) == 4 {
+                continue;
+            }
+            let product = Product::draw(draw, pair, -draw.int(least, 9), mixed, stated);
+            let y = cols.len();
+            product.rows(&binaries, y, &mut rows);
+            cols.push(earning(y, whole, sense, product.profit));
+            x.push(product.best(&x));
+        }
+    }
+    let point = x.into_iter().map(|x| q(x.into())).collect();
+    let instance = instance(sense, q(0), cols, rows);
+    Case::certify("placements", instance, Certificates { point: Some(point), ..Certificates::default() })
 }
 
 /// Scheduling over periods with cumulative columns: `x[i,t]` says how much of item `i` is
@@ -3317,7 +3374,7 @@ mod tests {
             "planted-ray" => assert_eq!(upper, &Ext::NegInf),
             "planted-witness" | "knapsack" | "multi-knapsack" | "big-m" | "set-cover" | "close-costs" | "repeated-blocks"
             | "one-machine" | "tours" | "lights-out" | "kinds-in-bins" | "probed-link" | "long-chain" | "product-chain"
-            | "last-digits" | "products" => {
+            | "last-digits" | "products" | "placements" => {
                 assert!(upper.finite().is_some())
             }
             "parity-rows" => {

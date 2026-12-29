@@ -371,11 +371,13 @@ LP relaxation scores 25% higher by taking half of every vertex. `light` and
 
 `run products` draws quadratic objectives in binaries, with each product as a
 column held by McCormick rows: sparse and dense graphs, missing products,
-products of three, and models that state only some of the rows. Half of the
-cases (`planted-products`) have a proven optimum at any size; the other half
-(`products`) have a feasible point. `products-t8` is the same at eight threads.
-A triangle cut derived from a row that is not in the model fails here, mostly
-with presolve off, since presolve fixes many columns that lack a row.
+products of three, and models that state only some of the rows. A third of the
+cases (`planted-products`) have a proven optimum at any size; the others
+(`products`, and `placements`, where each item takes one of a few places) have a
+feasible point. `products-t8` is the same at eight threads.
+A triangle cut or a row times a binary that is derived from a row that is not in
+the model fails here, mostly with presolve off, since presolve fixes many columns
+that lack a row.
 
 ### Sanitizer builds (ASan and UBSan)
 

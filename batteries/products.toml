@@ -1,8 +1,8 @@
-# Linearised products of binaries: see `products` and `planted_products` in family.rs.
+# Linearised products of binaries: see `products`, `planted_products` and `placements` in family.rs.
 #
 #   MT_CANDIDATE=<worker of the solver under test> mip-torture run products
 #
-# The gate of a change that reads McCormick rows, such as triangle cuts. No other battery
+# The gate of a change that reads McCormick rows, such as triangle cuts or rows times a binary. No other gate
 # draws a product, and these families are named rather than general so that the seeds of the
 # others keep drawing what they did.
 solvers = ["candidate-fast"]
@@ -10,7 +10,7 @@ solvers = ["candidate-fast"]
 baseline = "highs-fast"
 # How often each of the two gives no answer, side by side in the summary.
 compare_answers = true
-families = ["planted-products", "products"]
+families = ["planted-products", "products", "placements"]
 size = 5
 runs = [2, 3]
 seconds = 120
