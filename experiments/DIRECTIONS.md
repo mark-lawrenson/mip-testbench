@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 11 | 0 | 16 | 3 | 6 | 62 | 98 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 19 | 0 | 24 | 3 | 21 | 66 | 133 |
-| [Cuts](#cuts) | 4 | 0 | 17 | 2 | 12 | 53 | 88 |
+| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 13 | 53 | 88 |
 | [Presolve](#presolve) | 18 | 1 | 24 | 2 | 18 | 25 | 88 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 72 | 1 | 141 | 16 | 112 | 331 | 673 |
+| All | 71 | 1 | 141 | 16 | 113 | 331 | 673 |
 
 ## Tree size
 
@@ -487,7 +487,7 @@ An entry looks like this:
 | [CUT-85](directions/cuts.md#cut-85--directed-cut-set-rows-separated-before-presolve-merges-the-network--unexplored) | Directed cut-set rows separated before presolve merges the network | Unexplored | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-86](directions/cuts.md#cut-86--hull-cuts-of-rows-with-few-distinct-coefficients--killed) | Hull cuts of rows with few distinct coefficients | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-87](directions/cuts.md#cut-87--row-sums-in-which-the-continuous-columns-cancel-as-source-rows-for-rounding--killed) | Row sums in which the continuous columns cancel, as source rows for rounding | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
-| [CUT-88](directions/cuts.md#cut-88--add-up-rows-and-cmir-cuts-several-terms-at-a-time-same-path--active) | Add up rows and cMIR cuts several terms at a time, same path | Active | Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head |
+| [CUT-88](directions/cuts.md#cut-88--add-up-rows-and-cmir-cuts-several-terms-at-a-time-same-path--landed) | Add up rows and cMIR cuts several terms at a time, same path | Landed | Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head |
 | [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--parked) | Ask the model's owner for lazy rows before accepting a solution | Parked | Opus 5.6 (first-principles hunt) |
 | [CUT-91](directions/cuts.md#cut-91--make-yesterdays-cuts-again-from-their-recipes-on-todays-data--parked) | Make yesterday's cuts again from their recipes on today's data | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 

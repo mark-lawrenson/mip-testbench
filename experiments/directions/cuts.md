@@ -1023,16 +1023,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Permitted lot-sizing or production-planning files turn up, from two sources, where these sums close 10% of HiGHS's root gap.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a0a0-4b2d-720d-871c-a71036dc6872), CUT-19, CUT-44
 
-### CUT-88 · Add up rows and cMIR cuts several terms at a time, same path · Active
+### CUT-88 · Add up rows and cMIR cuts several terms at a time, same path · Landed
 
 - **Theme:** Cuts
 - **Proposed by:** Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head
 - **Cross-examined by:** nobody else yet. A check build of the author ran the old code beside the new and found no difference in 43 million calls on the 69 path files, nor on 6,000 generated models
 - **Mechanism:** Four commits. (1) The cMIR search adds up four scales or flips of a row at a time instead of one. (2) The aggregator adds two terms of a row at a time. (3) Activities are summed with one test of the bound for each term, and products of a number and a `HighsCDouble` take fewer operations. (4) `transform()` and `preprocessBaseInequality()` keep the places of their vectors instead of reading them again. Also called: `headsave/four`, `CmirCuts`, `addCmirColumns`.
-- **Evidence:** `3a0d3cdee` on `master` `393cd0b82`: 0.98785 of the instructions pooled over the 19 long files at 1 thread with the node LP kernel on, 0.98651 over all 69, no file above 0.9987. The path is the same on 69 files at 1 and 8 threads. On two earlier bases the long files read 0.98801 and 0.98797. No time was measured. `strays` and `extremes` fail, and `master` fails on the same cases with the same reports. The ledger has the rest.
-- **Decision:** Waits for the coordinator's speed guard. The guard runs on the rebase `675c01563` on `master` [`ed279abda`](https://github.com/mark-lawrenson/TurboHiGHS/commit/ed279abdaf6e18a49850f6ddbcc35b7d4b33c38c), once the paths and `./ci integration` have been repeated on it.
+- **Evidence:** The four patches on `master` `54d411555` (`5500089b7`): 0.98785 of the instructions pooled over the 19 long files at 1 thread with the node LP kernel on, 0.98653 over all 69, no file above 0.9987. The path is the same on 69 files at 1 and 8 threads. On six earlier bases the long files read 0.98785 to 0.98801. Real-point kit 4 finds no newly wrong and no lost right answer, and proofs of infeasibility cost what they did. No time was measured. On `393cd0b82`, `strays` and `extremes` failed, and `master` failed on the same cases with the same reports. The ledger has the rest.
+- **Decision:** Landed on 29 December 2026 as [`6b962a71a`](https://github.com/mark-lawrenson/TurboHiGHS/commit/6b962a71a7889b8097bf09ca06c3d258fcde9e0e), on instruction counts and equal paths. The coordinator landed it before its speed guard, which still has to run: `speedup` of `6b962a71a` against its parent `0e98b2967`, on a timing server after the full run.
 - **Reopen if:** a repair changes how the cMIR search weighs a scale or a flip, or how `transform()` treats a column. CUT-82 changes only the coefficients after that choice, so it needed nothing here.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2a9fa-1b40-74dc-8055-ba4a4dc6430f), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), CUT-76, CUT-78, CUT-82
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a9fa-1b40-74dc-8055-ba4a4dc6430f), [landing checks](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), CUT-76, CUT-78, CUT-82
 
 ### CUT-90 · Ask the model's owner for lazy rows before accepting a solution · Parked
 
