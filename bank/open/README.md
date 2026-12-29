@@ -448,4 +448,8 @@ With presolve off both end "Optimal" at all of them, `dc788582d` at -79792000003
 - With presolve off, `dc788582d` ends "Unknown" at seeds 0 to 4, at 1 and 8 threads. With presolve on it is right, and 1.16.1
   is right with both.
 - The first solve, without that entry, ends "Optimal". `master` then solves the model again with the entry, since it can matter,
-  and that solve ends "Unknown" without a dual bound. Why isn't traced.
+  and that solve ends "Unknown" without a dual bound.
+- *Cause:* at a node with all integer columns fixed, the basis of the LP holds the variable of an equation at zero. A column
+  without a bound then has a reduced cost of about 1e-13, before scaling, where a proof needs zero. `repairMultipliers()` would have to exchange
+  the two. That entry of the column is 1e-13 in exact arithmetic, and the solver returns 0, so nothing can leave and the node
+  gets no bound. LP-125 doesn't help, since columns without any bound leave no point inside the dual.
