@@ -3,6 +3,7 @@
 //! The engine holds no mathematics. It moves instances to workers, hands their
 //! replies to the kernel, and applies the battery's policy to the kernel's findings.
 
+use crate::application::APPLICATIONS;
 use crate::bench::{Finish, Finishes};
 use crate::case::{Case, Certificates};
 use crate::exact::{self, Lp};
@@ -126,7 +127,7 @@ pub struct Battery {
     /// The address space, in megabytes, a worker and its solver may use.
     #[serde(default = "Battery::default_memory_mb")]
     pub memory_mb: u64,
-    /// Empty means every one of `FAMILIES`, or none if the battery has a corpus.
+    /// Empty means every one of `FAMILIES`, or none if the battery has a corpus. `applications` names all of those.
     #[serde(default)]
     pub families: Vec<String>,
     /// A directory of `.mps` files to take instances from as well; `{corpus}` is
@@ -633,6 +634,16 @@ fn named<T: Copy>(wanted: &[String], all: &[(&'static str, T)], what: &str) -> R
     wanted.iter().map(find).collect()
 }
 
+/// The families of a battery, with every one of the applications where it names `applications`, so that a new
+/// application is in without a change to the battery.
+fn written_out(families: &[String]) -> Vec<String> {
+    let each = |name: &String| match name.as_str() {
+        "applications" => APPLICATIONS.iter().map(|(name, _)| name.to_string()).collect(),
+        _ => vec![name.clone()],
+    };
+    families.iter().flat_map(each).collect()
+}
+
 fn finding(kind: &'static str, detail: String) -> Finding {
     Finding { kind, detail }
 }
@@ -738,7 +749,7 @@ impl Engine {
         let families = match (battery.families.is_empty(), corpus.is_empty()) {
             (true, true) => FAMILIES.to_vec(),
             (true, false) => Vec::new(),
-            (false, _) => named(&battery.families, &every(), "family")?,
+            (false, _) => named(&written_out(&battery.families), &every(), "family")?,
         };
         let transforms =
             named(&battery.transforms, &TRANSFORMS, "transform")?.into_iter().map(|(_, transform)| transform).collect();

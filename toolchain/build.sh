@@ -4,7 +4,7 @@
 #   toolchain/build.sh [target...]     targets: deps highs highs-cli scip shim (default: all these),
 #                                               prebuilt, soplex, highs-old, candidate, sanitize, baseline,
 #                                               corpus, corpus-long, corpus-long-wide, corpus-screen, corpus-hunts, candidate-hipo, baseline-hipo,
-#                                               highs-hipo, highs-hipo-ref, upstream
+#                                               highs-hipo, highs-hipo-ref, highs-checked, candidate-checked, upstream
 #
 # MT_BUILD_PROFILE=best builds `upstream`, `candidate` and `baseline` with one flag set
 # (x86-64-v3, LTO, PGO on recorded corpus files) for headline runs; see `best_build`.
@@ -477,6 +477,16 @@ highs_hipo() {
     echo "${HIGHS_TAG#v}" >"$ROOT/shim-hipo/version"
 }
 
+# Upstream with HiGHS's own check against a known solution, which the battery `checked` asks where a
+# candidate built so (`candidate-checked`) stops.
+highs_checked() {
+    fetch ERGO-Code/HiGHS "$HIGHS_TAG" "$HIGHS_SHA" "$SRC/highs"
+    local worker
+    worker=$(candidate MT_UPSTREAM_CHECKED "$SRC/highs" checked)
+    mkdir -p "$ROOT/shim-checked"
+    cp "${worker#export MT_UPSTREAM_CHECKED=}" "$ROOT/shim-checked/highs-shim"
+}
+
 # Upstream with HiPO on Netlib reference BLAS, at 32- and 64-bit HighsInt: what the Rust
 # port computes, whose BLAS is a port of the reference one. The Rust candidate's hipo
 # batteries ask it about a finding, as the others ask highs-hipo.
@@ -570,6 +580,9 @@ candidate() {
         local blas=$OPENBLAS/lib
         cmake_flags=(-DHIPO=ON -DBUILD_SHARED_EXTRAS_LIB=OFF -DBLA_VENDOR=OpenBLAS "-DBLAS_openblas_LIBRARY=$blas/libopenblas.so")
         libs=(-lhighs_extras "-L$blas" "-Wl,-rpath,$blas" -lopenblas -ldl)
+    elif [ "${3:-}" = checked ]; then
+        prefix=$ROOT/checked/$id
+        cmake_flags=(-DDEBUGSOL=ON "-DCMAKE_PROJECT_INCLUDE=$here/toolchain/checked.cmake")
     elif [ "$variable" = MT_SANITIZED ]; then
         prefix=$ROOT/sanitize/$id
         # Instrument both languages and the shim. A diagnostic must end the worker.
@@ -620,6 +633,10 @@ for target in "$@"; do
         highs-old) highs_old ;;
         highs-hipo) highs_hipo ;;
         highs-hipo-ref) highs_hipo_ref ;;
+        highs-checked) highs_checked ;;
+        candidate-checked)
+            highs_checked
+            candidate MT_CANDIDATE "${CANDIDATE_SRC:?set CANDIDATE_SRC to the source tree of the candidate}" checked ;;
         candidate-hipo)
             # The hipo batteries ask upstream's HiPO about each of its known bugs. Without it they
             # exit 2, where before they failed the candidate for every bug it shares with upstream.

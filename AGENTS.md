@@ -128,6 +128,8 @@ target/release/mip-torture run regressions # background/post-freeze: 2 minutes, 
                                           # f5dbdf77, f62e9585, 0e139390 and 7050e4db; `regressions`,
                                           # `extremes-heavy` and `hunts` run in the background and do not
                                           # block a freeze unless a finding could invalidate the full run
+target/release/mip-torture run checked    # cuts, cliques, bounds or conflicts changed: 2 minutes, does a step lose the optimum although
+                                          # the answer is right? Needs `toolchain/build.sh candidate-checked`: see HARNESS.md
 target/release/mip-torture run extremes-heavy # background/post-freeze: the same families larger, 30 minutes
 target/release/mip-torture run hunts      # background/post-freeze: 1,058 models that some build got wrong
 target/release/mip-torture run gate       # before accepting: 30 minutes, reference and must-solve

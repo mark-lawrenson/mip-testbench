@@ -161,6 +161,26 @@ presolve = ["choose", "off"]
 seed = ["0", "1", "2", "3"]
 mip_heuristic_run_feasibility_jump = ["false", "false", "false", "false", "false", "false", "false", "true"]
 
+# Builds with HiGHS's own check against a known solution (`toolchain/build.sh candidate-checked`), for the battery
+# `checked`. The last option is in no other build, so that one is refused there.
+[candidate-checked]
+command = ["{candidate}"]
+[candidate-checked.options]
+threads = ["1"]
+presolve = ["choose", "off"]
+seed = ["0", "1", "2", "3"]
+mip_heuristic_run_feasibility_jump = ["false", "false", "false", "false", "false", "false", "false", "true"]
+mip_debug_solution_file = ["known.sol"]
+
+[highs-checked]
+command = ["{toolchain}/shim-checked/highs-shim"]
+[highs-checked.options]
+threads = ["1"]
+presolve = ["choose", "off"]
+seed = ["0", "1", "2", "3"]
+mip_heuristic_run_feasibility_jump = ["false", "false", "false", "false", "false", "false", "false", "true"]
+mip_debug_solution_file = ["known.sol"]
+
 # The same three at eight threads, for the `-t8` batteries: a gate of the parallel
 # search and its benchmark, whose jobs are each held on eight processors. Only the
 # thread count differs from `candidate`, `baseline` and `highs`.

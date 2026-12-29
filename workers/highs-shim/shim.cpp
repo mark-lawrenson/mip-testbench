@@ -22,6 +22,10 @@
 // - With MT_INSTRUCTIONS=<type>,... it has `instructions=<n>`, the user instructions of the solve on
 //   the processors of these perf types (0 where all are alike), if the kernel lets it count.
 //
+// A build of `toolchain/build.sh candidate-checked` has the option mip_debug_solution_file. A request that names it
+// solves a MIP twice: the file gets the first answer, and the second solve ends the process, by an assertion of
+// HiGHS, at the first bound, cut or dropped node that loses this answer. The reply is that of the first solve.
+//
 // Everything this process prints is unchecked input to the harness.
 #include <cmath>
 #include <cstdio>
@@ -150,6 +154,8 @@ class Instructions {
   std::vector<int> files_;
 };
 
+const char* const kKnownSolution = "mip_debug_solution_file";
+
 bool isMip(void* highs, HighsInt num_col) {
   for (HighsInt col = 0; col < num_col; col++) {
     HighsInt integrality = kHighsVarTypeContinuous;
@@ -174,12 +180,15 @@ std::string solve(const std::string& path, const std::vector<std::pair<std::stri
   }
   if (scheduler_threads != -1 && scheduler_threads != threads) Highs_resetGlobalScheduler(1);
   scheduler_threads = threads;
+  std::string known;
   for (const auto& option : options) {
     if (!setOption(highs, option.first, option.second)) {
       Highs_destroy(highs);
       return "status=error reason=bad-option:" + option.first;
     }
+    if (option.first == kKnownSolution) known = option.second;
   }
+  if (!known.empty()) setOption(highs, kKnownSolution, "");
   if (Highs_readModel(highs, path.c_str()) == kHighsStatusError) {
     Highs_destroy(highs);
     return "status=error reason=read-model";
@@ -300,6 +309,21 @@ std::string solve(const std::string& path, const std::vector<std::pair<std::stri
   if (has_point) {
     out << " x=";
     for (HighsInt col = 0; col < num_col; col++) out << (col ? "," : "") << x[static_cast<size_t>(col)];
+  }
+  if (!known.empty() && status == "optimal" && has_point && isMip(highs, num_col)) {
+    Highs_writeSolution(highs, known.c_str());
+    Highs_clearSolver(highs);
+    setOption(highs, kKnownSolution, known);
+    // The check ends once there is a better point, and symmetry may drop an optimum for its twin.
+    setOption(highs, "mip_heuristic_effort", "0");
+    setOption(highs, "mip_detect_symmetry", "false");
+    // The first solve leaves the second what it didn't use of their time.
+    double limit = 0;
+    Highs_getDoubleOptionValue(highs, "time_limit", &limit);
+    Highs_setDoubleOptionValue(highs, "time_limit", std::fmax(limit - Highs_getRunTime(highs), 0));
+    Highs_run(highs);
+    // HiGHS says on this stream that the check is on, and half a line of that would spoil the reply.
+    std::fflush(stdout);
   }
   Highs_destroy(highs);
   return out.str();

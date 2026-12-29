@@ -1,0 +1,27 @@
+# Does a cut, a clique, a bound, a conflict or a pruned node lose the optimum where the answer still looks right?
+# Every family of applications at small sizes, two minutes.
+#
+#   eval "$(CANDIDATE_SRC=<tree of the solver under test> toolchain/build.sh candidate-checked)"
+#   mip-torture run checked
+#
+# The worker solves each model twice. The second time HiGHS knows its own first answer, and a check that it
+# has for this (`HIGHS_DEBUGSOL`) ends the process at the first step that loses that answer: a finding
+# `crash.signal` that names the check. The first answer is judged as in any battery.
+#
+# The check errs where presolve drops one of several optima, on 4 of 588 models with 1.16.1. So 1.16.1 built the same
+# way is asked about each finding, and what it earns too is skipped.
+solvers = ["candidate-checked"]
+baseline = "highs-checked"
+regressions = true
+families = ["applications", "knapsack", "big-m", "blocks"]
+# At size 1 nothing branches, and at 4 a run gets through a tenth of the models.
+size = 2
+bank = "bank/checked"
+runs = [2, 2]
+seconds = 120
+cases_per_round = 100
+search = 0
+
+[policy]
+"numerical.*" = "record"
+"incomplete.no-answer" = "record"

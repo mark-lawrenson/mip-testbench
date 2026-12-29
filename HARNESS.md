@@ -1078,6 +1078,27 @@ and a change that takes another path and saves nothing goes on once in five time
   20 seconds to more than 15 minutes a solve, and none is in the set yet. A change that is worth a count must
   still prove itself on `corpus/long` and on large files.
 
+### Known answers inside the search (`run checked`)
+
+A wrong cut often leaves the right answer standing, because a heuristic had found it before. HiGHS has a check for this that no
+release build has: it is given a known solution and stops the process at the first cut, clique, bound, conflict or pruned node that
+loses it. `run checked` uses it on every family of applications at small sizes, in two minutes:
+
+```sh
+eval "$(CANDIDATE_SRC=~/src/highs-fork toolchain/build.sh candidate-checked)"   # sets MT_CANDIDATE, and builds 1.16.1 the same way
+target/release/mip-torture run checked
+target/release/mip-torture replay bank/checked/<id> --solver candidate-checked
+```
+
+The worker solves each model twice, and the second solve knows the answer of the first. A stop is a finding `crash.signal` that names the check,
+such as `checkCut`. 1.16.1 is asked about each finding, since the check errs now and then: presolve may drop one of several optima.
+Four faults were planted in 1.16.1, one at a time, and a minute on two threads found each. The check named two: a coefficient of a cut
+that was rounded the wrong way, and a conflict that left out bounds it needed. A clique that was none and a bound from reduced costs
+that was too tight showed by their answers, which are judged as in any battery.
+
+Presolve is not covered: the check begins after it. Run it for a change to cuts, cliques, bounds, conflicts or probing, beside the
+gates and not in place of one.
+
 ### LP and HiPO workflows
 
 `run lp` tests primal/dual simplex and `run hipo` tests interior point and
