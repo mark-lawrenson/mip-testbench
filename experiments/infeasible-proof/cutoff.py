@@ -11,7 +11,7 @@ The optima are the solver's, not proven, so each model is only as infeasible as 
 """
 import os, re, subprocess, sys, tempfile
 
-POWERS = tuple(map(int, os.environ.get("POWERS", "2,4,5").split(",")))
+POWERS = tuple(map(float, os.environ.get("POWERS", "2,4,5").split(",")))
 IP = os.environ.get("IP", "1") == "1"
 MID = tuple(int(p) for p in os.environ.get("MID", "").split(",") if p)
 HARNESS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../target/release/mip-torture")
@@ -79,7 +79,7 @@ def main():
             for power in powers:
                 room = max(1.0, abs(value)) * 10.0**-power
                 side = value + room if sense_max else value - room
-                open(f"{out}/{name}-{kind}{power}.mps", "w").write("\n".join(with_row(lines, sense_max, offset, side)) + "\n")
+                open(f"{out}/{name}-{kind}{power:g}.mps", "w").write("\n".join(with_row(lines, sense_max, offset, side)) + "\n")
         for part in MID if len(found) == 2 else ():
             side = found["lp"] + part / 100 * (found["ip"] - found["lp"])
             open(f"{out}/{name}-mid{part}.mps", "w").write("\n".join(with_row(lines, sense_max, offset, side)) + "\n")
