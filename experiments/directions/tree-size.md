@@ -1086,3 +1086,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked by its author, no solver code written. The cuts pay on unit commitment and not on depots or larger rosters. CUT-91 covers this case as well, since a recipe on today's bounds gives a cut at least as strong.
 - **Reopen if:** CUT-91 is taken up, or a user's model comes in that has to be solved again quickly after an outage or an absence.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bede-7429-7336-9860-ae232e3b3270), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [Re-solve directions](https://ampcode.com/artifacts/re-solve-directions-211fc8c0-8244-4c40-84b8-3d67d93de66a), TREE-93, TREE-95, CUT-91, HEUR-78
+
+### TREE-104 · Finish a column after eight strong branching tests finish none · Parked
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (hard-tail thread)
+- **Cross-examined by:** The coordinator ruled on the replacement draws, early looks and repeats before the final reading.
+- **Mechanism:** TREE-61 can spend the budget testing one side of each column. An untested column gets the average expected gain on both sides and keeps beating the one just started. Without a complete column the stopping rule cannot fire. After eight tests finish none, test the other side of the best partly tested column. Once this happens, give untested sides a tenth of their expected gain when testing stops. Also called `mip_finish_strong_branching`.
+- **Evidence:** `8af7e838f`, on over off, eight threads. The detector acted on 31 of 36 files. The geometric mean ratio of LP iterations or final gaps was 1.083 (95% interval 0.907 to 1.294), with 77 solves finished against 79. On 20 fresh draws of uccase8 it was 0.891 (0.770 to 1.031), nine finished each. No file flagged, no bound contradicted a point.
+- **Decision:** Parked, unresolved. The line required both means below one and no fewer finishes. Neither interval establishes a gain or loss. TREE-61 itself stays unchanged.
+- **Reopen if:** A test can separate the effect of finishing one column from discounting every untested side on later choices.
+- **Links:** [Design and count](https://ampcode.com/threads/T-01a2a9fa-13ac-76ef-9b21-fc0638f6c350), [reading](https://ampcode.com/threads/T-01a2bfc9-154c-74ee-9190-1655c1b788bb), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-61

@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 14 | 3 | 6 | 62 | 94 |
+| [Tree size](#tree-size) | 9 | 0 | 15 | 3 | 6 | 62 | 95 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 17 | 0 | 24 | 3 | 21 | 66 | 131 |
 | [Cuts](#cuts) | 4 | 0 | 17 | 2 | 12 | 53 | 88 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 64 | 1 | 139 | 16 | 110 | 331 | 661 |
+| All | 64 | 1 | 140 | 16 | 110 | 331 | 662 |
 
 ## Tree size
 
@@ -167,6 +167,7 @@ An entry looks like this:
 | [TREE-96](directions/tree-size.md#tree-96--keep-the-old-tree-while-one-side-of-a-model-is-tightened-step-by-step--parked) | Keep the old tree while one side of a model is tightened step by step | Parked | Opus 5.6 (first-principles hunt), direction 5 of its slate, from the last sentence under TREE-93's "Reopen if" |
 | [TREE-97](directions/tree-size.md#tree-97--close-a-small-mip-in-one-dense-tableau-before-the-root-node--active) | Close a small MIP in one dense tableau before the root node | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [TREE-100](directions/tree-size.md#tree-100--keep-yesterdays-cuts-when-something-breaks--parked) | Keep yesterday's cuts when something breaks | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
+| [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
 
 ## Parallel search
 
