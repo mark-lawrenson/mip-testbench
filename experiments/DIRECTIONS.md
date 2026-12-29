@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 17 | 0 | 24 | 3 | 21 | 66 | 131 |
 | [Cuts](#cuts) | 4 | 0 | 17 | 2 | 12 | 53 | 88 |
-| [Presolve](#presolve) | 16 | 1 | 25 | 2 | 16 | 25 | 85 |
+| [Presolve](#presolve) | 17 | 1 | 24 | 2 | 17 | 25 | 86 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 3 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 66 | 1 | 141 | 16 | 110 | 331 | 665 |
+| All | 67 | 1 | 140 | 16 | 111 | 331 | 666 |
 
 ## Tree size
 
@@ -493,7 +493,7 @@ An entry looks like this:
 | [PRE-01](directions/presolve.md#pre-01--skip-rescaling-a-row-that-rounding-leaves-unchanged--parked) | Skip rescaling a row that rounding leaves unchanged | Parked | Opus 5.5 (Presolve worker) |
 | [PRE-02](directions/presolve.md#pre-02--work-budget-for-probing-in-presolve--parked) | Work budget for probing in presolve | Parked | Opus 5.5 (Presolve worker) |
 | [PRE-03](directions/presolve.md#pre-03--lattice-reformulation-for-small-general-integer-models--parked) | Lattice reformulation for small general-integer models | Parked | Fable 5.2 (literature pick 4) |
-| [PRE-04](directions/presolve.md#pre-04--check-the-time-limit-inside-clique-merging--parked) | Check the time limit inside clique merging | Parked | not recorded |
+| [PRE-04](directions/presolve.md#pre-04--check-the-time-limit-inside-clique-merging--landed) | Check the time limit inside clique merging | Landed | not recorded |
 | [PRE-05](directions/presolve.md#pre-05--first-write-undo-log-for-probing-row-activities--parked) | First-write undo log for probing row activities | Parked | a profile-backed list, "Four routes to 2×" (model not recorded) |
 | [PRE-06](directions/presolve.md#pre-06--row-scaling-for-the-dependent-equation-check--parked) | Row scaling for the dependent-equation check | Parked | a profile-backed list, "Four routes to 2×" (model not recorded) |
 | [PRE-07](directions/presolve.md#pre-07--rebuild-the-clique-table-in-bulk--parked) | Rebuild the clique table in bulk | Parked | Opus 5.5 (Presolve worker) |
@@ -575,6 +575,7 @@ An entry looks like this:
 | [PRE-91](directions/presolve.md#pre-91--drop-a-covering-row-whose-literals-include-those-of-another--parked) | Drop a covering row whose literals include those of another | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-92](directions/presolve.md#pre-92--what-a-models-equations-say-once-they-are-combined--parked) | What a model's equations say once they are combined | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-93](directions/presolve.md#pre-93--presolve-doesnt-walk-long-lists-once-for-each-column-that-asks--landed) | Presolve doesn't walk long lists once for each column that asks | Landed | Opus 5.6 (afd4), from a scan of presolve times on 715 permitted files against 1.16.1 |
+| [PRE-98](directions/presolve.md#pre-98--presolve-stops-soon-after-its-limit-once-clique-merging-has-stopped--active) | Presolve stops soon after its limit once clique merging has stopped | Active | the coordinator (Opus 5.6), from the runs for PRE-04 |
 
 ## Conflict analysis
 

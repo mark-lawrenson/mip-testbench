@@ -35,16 +35,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** At least two permitted files that it was never run on need a tree and pass the width test, not only the structure gate. A form that also reduces over equation rows would be a new build with its own line.
 - **Links:** [ledger](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L77), [ledger](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L27), [trigger check](https://ampcode.com/threads/T-01a29dd6-fe09-752c-9466-d875b17ad30d), [Sol 6.1](https://ampcode.com/threads/T-01a294cd-d659-7122-ae81-eec34b2e4e27), [Opus 5.5](https://ampcode.com/threads/T-01a29328-4caf-742f-aba3-61b4238a4df0)
 
-### PRE-04 · Check the time limit inside clique merging · Parked
+### PRE-04 · Check the time limit inside clique merging · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** not recorded
-- **Cross-examined by:** none recorded
-- **Mechanism:** Clique merging and clique partitioning can run long past the time limit. Check the clock between complete merges and between complete neighbourhood queries. Also called: clique-loop fix, `presolve-clique-limit`.
-- **Evidence:** The code exists as `e53c58888`, 8 files, not pushed. No completed identity, gate or guard result was found. How long it can take: on the permitted file neos-5129192-manaia one clique merging ran for 44.9 s without a look at the clock, and for 104.8 s in 1.16.1. Clique partitioning took 35.8 s on rmine21 (PRE-61).
-- **Decision:** Queued as a correctness fix and stopped by a hold on solver work, not by a measurement. A guard result once quoted for it belongs to the probing budget (PRE-02).
-- **Reopen if:** The Presolve owner has time: it needs identity on the allowed files when no limit binds, then the gates and the guard.
-- **Links:** [Presolve successor](https://ampcode.com/threads/T-01a294cd-ca7c-7478-84b4-badaecd568bf), PRE-61
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the four lines before the landing run
+- **Mechanism:** Presolve merges cliques after probing and after the enumeration, and read no clock there. `7b1972210` reads it before each merge and before each literal that a merge adds, and presolve then stops as at any other check. A check between merges alone is not enough: single cliques of ns1663818 take 12,000 to 14,000 more literals, one at a time. Before the limit nothing changes. Also called: clique-loop fix, `presolve-clique-limit`, `runCliqueMerging`, merge clock.
+- **Evidence:** On ns1663818 at 1 thread single merges took 35 to 74 s. With a limit of 500 s merging now ends at 500.0 s, but presolve returns only after 533 s (PRE-98). 1.16.1 with a limit of 900 s was still in presolve when it was stopped after 2,400 s. These are single runs on a busy machine, the one at 500 s with the repair on an earlier base. The new unit case takes 10.8 s and 3.3 s without the repair at a limit of 1 s, and 1.1 s and 1.4 s with it. 69 of 69 paths are the same at 1 and 8 threads.
+- **Decision:** Landed on 29 December 2026. An older patch, `e53c58888`, 8 files, also covered clique partitioning. It was never tested and wasn't used.
+- **Reopen if:** A solve overruns its limit inside clique merging again. Clique partitioning still reads no clock: 35.8 s on rmine21 (PRE-61).
+- **Links:** [landing checks](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [Presolve successor](https://ampcode.com/threads/T-01a294cd-ca7c-7478-84b4-badaecd568bf), PRE-61, PRE-98, `check/TestMipSolver.cpp` case `mip-clique-merging-time-limit`
 
 ### PRE-05 · First-write undo log for probing row activities · Parked
 
@@ -676,7 +676,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   |---|---|---|---|
   | presolve, `enumerateSolutions` | neos-4232544-orira | 79.9 | 211.7 |
   | the same | file A | 18.0 | 26.5 |
-  | clique merging (PRE-04) | neos-5129192-manaia | 44.9 | 104.8 |
+  | clique merging, repaired since (PRE-04) | neos-5129192-manaia | 44.9 | 104.8 |
   | cut selection, `getParallelism` | adult-regularized | 44.0 | 9.7, and 13.6 in a cut round of 32.0 |
   | the same | supportcase1 | 29.8 | 31.2 |
   | clique partition of the objective | rmine21 | 35.8 | 36.9 |
@@ -687,8 +687,8 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
   Before the repairs the open nodes of a dive took 50.3 s on tokyometro (1.16.1: 57.3) and a start of the kernel 7.3 s on opm2-z12-s8. Where the kernel is off, HiGHS's own start (`computeDualSteepestEdgeWeights`) takes 22.4 s there; in 1.16.1 the longest is 11.4 s, on genus-sym-g62-2. The probe doesn't see the interior-point solver, which has a clock of its own. bmocbd3 ended 43.1 s late there and ns2122603 16.0 s, after an LP iteration limit: `setupIpm` passes a time limit only for the first root LP, and 1.16.1 passes none. 26 of 36 large files are not scanned.
 - **Decision:** (1) is slot 12 of the freeze. (2) to (5) met their lines on 2026-12-27 and go to the freeze's joining cut, for the head with the kernel. On the kernel-off head `bb0750ea0` lanes start the kernel too, so it takes the same four (`e82648df4`), which met the coordinator's line for that head on the same day. (6) met its line on both heads that evening and joins too; 1.16.1 has the same solve. The places in the table wait until after the freeze, because 1.16.1 has them too.
-- **Reopen if:** The freeze is out: take the table from the top. The enumeration needs one clock read before each row. PRE-04 has code for clique merging. The 26 large files come first if a new place matters more than these.
-- **Links:** [thread](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [dive](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [orira](https://ampcode.com/threads/T-01a2b53e-2312-7209-8a3a-c2ab6d063023), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-04, PRE-38, PRE-55, TREE-72, LP-64, `check/TestMipSolver.cpp` cases `mip-path-separator-time-limit`, `node-lp-kernel-start-time-limit`, `box-search-time-limit`, `mip-open-nodes-time-limit` and `mip-worker-lp-time-limit`
+- **Reopen if:** The freeze is out: take the table from the top. The enumeration has its clock (7). Clique merging has its clock too (PRE-04), and PRE-98 has what follows it on ns1663818. The 26 large files come first if a new place matters more than these.
+- **Links:** [thread](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [dive](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [orira](https://ampcode.com/threads/T-01a2b53e-2312-7209-8a3a-c2ab6d063023), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-04, PRE-38, PRE-55, PRE-98, TREE-72, LP-64, `check/TestMipSolver.cpp` cases `mip-path-separator-time-limit`, `node-lp-kernel-start-time-limit`, `box-search-time-limit`, `mip-open-nodes-time-limit` and `mip-worker-lp-time-limit`
 
 ### PRE-62 · A changed column is walked only if it may be in a checked equation, same path · Active
 
@@ -1194,3 +1194,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed on 29 December 2026. The gain is on models with thousands of variable bounds on one column, or many continuous columns in one long row.
 - **Reopen if:** A file shows presolve much slower than on 1.16.1. ns1158817 still spends about 35 s in `dualFixing`, which nobody has traced.
 - **Links:** [landing checks](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), PRE-61
+
+### PRE-98 · Presolve stops soon after its limit once clique merging has stopped · Active
+
+- **Theme:** Presolve
+- **Proposed by:** the coordinator (Opus 5.6), from the runs for PRE-04
+- **Cross-examined by:** none recorded
+- **Mechanism:** Clique merging ends at the time limit since PRE-04, but presolve still works on for a while before it returns. Where that time goes has not been traced yet. Find the place, and read the clock there.
+- **Evidence:** ns1663818, 1 thread: with a limit of 500 s merging ended at 500.0 s and presolve returned after 533 s. With 300 s merging stopped at 301.8 s and presolve returned after 317 s. Single runs on a busy machine.
+- **Decision:** Open. The next repair of this thread.
+- **Reopen if:** Doesn't apply while it is active.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-04, PRE-61
