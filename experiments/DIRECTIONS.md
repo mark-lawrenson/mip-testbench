@@ -387,6 +387,7 @@ An entry looks like this:
 | [LP-138](directions/lp-kernel.md#lp-138--sifting-solve-a-wide-lp-over-a-few-of-its-columns-at-a-time--killed) | Sifting: solve a wide LP over a few of its columns at a time | Killed | Opus 5.6 (first-principles hunt), direction 4 of its slate |
 | [LP-139](directions/lp-kernel.md#lp-139--give-a-pure-network-lp-to-a-flow-algorithm--killed) | Give a pure network LP to a flow algorithm | Killed | Opus 5.6 (first-principles hunt) |
 | [LP-141](directions/lp-kernel.md#lp-141--solve-the-dual-of-a-tall-root-relaxation-without-equations--killed) | Solve the dual of a tall root relaxation without equations | Killed | Opus 5.6 (first-principles hunt), with the selection rule by Astra 6.3 |
+| [LP-142](directions/lp-kernel.md#lp-142--charge-the-bound-of-a-node-lp-for-columns-without-a-bound--active) | Charge the bound of a node LP for columns without a bound | Active | Opus 5.6 (T-01a2bf9a-45d3), from the trace of a false global fixing in LP-118 |
 
 ## Cuts
 
