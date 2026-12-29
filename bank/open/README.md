@@ -437,3 +437,15 @@ two integer columns with bounds of 4e11 and 8e11 on each side, a small one, and 
   the same node, one integer at a time. `stripEmpty()` ends such walks only for columns that lack a bound.
 - `dc788582d` stays at 2 nodes until the time limit, with the right bound of -3. With TREE-101 the steps count as nodes, so
   a node limit ends it too. Without a limit it still runs. TREE-103 is parked and says when to take it up.
+
+`bank/open/wrong-false-infeasible-15e326ab` came from `merged` at seed 34912132: 6 columns, 4 of them integer, and 4 rows. It is
+PRE-100, and 1.16.1 shares it. With presolve on, `dc788582d` and 1.16.1 say "Infeasible" at seeds 0 to 4, at 1 and 8 threads.
+With presolve off both end "Optimal" at all of them, `dc788582d` at -797920000034, the value of the stored point. The cause isn't traced.
+
+`bank/open/incomplete-must-solve-730f41e3` and `bank/open/incomplete-must-solve-c0009715` are lost answers, not wrong ones, from
+`strays`. They are LP-150. Each has 6 rows, about a dozen columns and one entry of 1e-13 or -1e-13 in a column without a bound.
+
+- With presolve off, `dc788582d` ends "Unknown" at seeds 0 to 4, at 1 and 8 threads. With presolve on it is right, and 1.16.1
+  is right with both.
+- The first solve, without that entry, ends "Optimal". `master` then solves the model again with the entry, since it can matter,
+  and that solve ends "Unknown" without a dual bound. Why isn't traced.
