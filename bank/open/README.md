@@ -395,3 +395,13 @@ the text exactly. PRE-94 has the repair. It is a model of 12 columns and 4 rows,
 columns and 3 rows. With presolve off, 1.16.1, `e99ea47d1` and `439d7cd3e` end "Optimal" at seed 0 with `a100001` =
 3.8e-6, where row `a100005` says that it is 0. Seeds 1 and 2 are right. With `no_unnecessary_rebuild_refactor` off, 1.16.1
 and `e99ea47d1` are right at all three seeds, so the repair proposed for `33ef0bbc` should cure this one.
+
+A memory leak without an instance here, since it takes a failed allocation: the constructors of `HighsOptions`,
+`HighsInfo` and `HighsRunData` allocate their records one by one and keep plain pointers to them. If an allocation
+fails on the way, the constructor throws, the destructor doesn't run, and the records made so far are lost. The code
+is in `HighsOptions.h` (both constructors), `HighsInfo.h` and `HighsRunData.h` of `master` `c546e475d`. The cases of
+`check/TestOutOfMemory.cpp` show it: under AddressSanitizer the unit cases all pass, and the run then reports 1.2 MB in
+16,050 allocations as leaked and exits with an error. Of the 3,359 traces of a direct leak 3,202 come from
+`HighsOptions`, 153 from `HighsInfo` and 2 from `HighsRunData`. The last 2, of 8 bytes each, come from
+`available_core_count()` in `HighsTaskExecutor.cpp`; their cause wasn't looked at. No answer was wrong in that run. The
+leak isn't repaired. Until it is, judge such a run by its cases, or set `detect_leaks=0`.
