@@ -1627,3 +1627,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed on 29 December 2026 as `e99ea47d1` on `c546e475d`, with 990 unit cases passing. The fork must answer 0c879166, af78ca0c, 26aff4dd and 36fd040b even where upstream cannot.
 - **Reopen if:** A bound flip still makes the only improving pivot taboo, or a true cycle escapes the check.
 - **Links:** [lines](../visited-state/RULE.md), [thread](https://ampcode.com/threads/T-01a2a085-bf9c-76ca-aeff-e38ce5664ab7), [recheck](https://ampcode.com/threads/T-01a2bfc6-f4a7-76de-88eb-4b5e2150ee5e), [repair](https://github.com/mark-lawrenson/TurboHiGHS/commit/e99ea47d1)
+
+### LP-140 · Carry yesterday's basis through presolve · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed
+- **Cross-examined by:** none recorded
+- **Mechanism:** HiGHS skips presolve when it gets a basis. Presolve today's LP, carry the old basis over to the reduced LP by the names of its rows and columns, go on with simplex and postsolve. HiGHS issue 2913 asks for it. Also called: mapped basis, `premap.cpp`.
+- **Evidence:** Exploratory, LP-126's 29 LPs, moves and seeds (every cost and side by up to 1%), `ed279abda`, 1 thread, processor seconds of the solves, geometric means, 95% interval by resampling models, an orb with 2 cores (4 hardware threads) that was overloaded for part of the runs, no line set. Over a solve from nothing: **mapped 0.636, and the old basis on the whole LP without presolve, which a user can have today, 0.370.** The better of the two on each file 0.323, a race of both and a solve from nothing 0.290. Mapped wins big on map06 (0.20 against 0.48) and square23 (0.73 against 3.70), and loses on snp-04-052-052 (2.39 against 0.18) and neos-799711 (2.41 against 0.11): presolve leaves more basic columns than rows there, and the repair starts far away. *Open:* on neos-4292145-piako the mapped basis, 61,210 basic for 59,446 rows, ends the solve with "Solve error" in all three moves. The cause isn't known.
+- **Decision:** Parked. It adds little to what the old basis gives without presolve. A default that tries both is worth more than the mapping.
+- **Reopen if:** Presolve learns to say what became of a row or column that it substitutes, so that the mapped basis isn't a guess; or a user's LPs shrink ten times in presolve, as the weekly dispatch LPs of issue 2913 do.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bede-7429-7336-9860-ae232e3b3270), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [Re-solve directions](https://ampcode.com/artifacts/re-solve-directions-211fc8c0-8244-4c40-84b8-3d67d93de66a), LP-126, LP-02; HiGHS issue 2913

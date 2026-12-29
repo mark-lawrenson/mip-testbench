@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 13 | 3 | 6 | 62 | 93 |
+| [Tree size](#tree-size) | 9 | 0 | 14 | 3 | 6 | 62 | 94 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 17 | 0 | 23 | 3 | 21 | 66 | 130 |
-| [Cuts](#cuts) | 4 | 0 | 16 | 2 | 12 | 53 | 87 |
+| [LP kernel](#lp-kernel) | 17 | 0 | 24 | 3 | 21 | 66 | 131 |
+| [Cuts](#cuts) | 4 | 0 | 17 | 2 | 12 | 53 | 88 |
 | [Presolve](#presolve) | 16 | 1 | 25 | 2 | 15 | 25 | 84 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 9 | 0 | 16 | 3 | 7 | 40 | 75 |
+| [Primal/LNS](#primallns) | 9 | 0 | 17 | 3 | 7 | 40 | 76 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 64 | 1 | 134 | 16 | 109 | 331 | 655 |
+| All | 64 | 1 | 138 | 16 | 109 | 331 | 659 |
 
 ## Tree size
 
@@ -166,6 +166,7 @@ An entry looks like this:
 | [TREE-95](directions/tree-size.md#tree-95--let-the-roots-cut-rounds-end-before-a-restart-when-the-solve-begins-with-a-solution--active) | Let the root's cut rounds end before a restart when the solve begins with a solution | Active | Opus 5.6 (thread on the lessons from FTLC), from a start solution that made solves slower while TREE-93 was measured |
 | [TREE-96](directions/tree-size.md#tree-96--keep-the-old-tree-while-one-side-of-a-model-is-tightened-step-by-step--parked) | Keep the old tree while one side of a model is tightened step by step | Parked | Opus 5.6 (first-principles hunt), direction 5 of its slate, from the last sentence under TREE-93's "Reopen if" |
 | [TREE-97](directions/tree-size.md#tree-97--close-a-small-mip-in-one-dense-tableau-before-the-root-node--active) | Close a small MIP in one dense tableau before the root node | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
+| [TREE-100](directions/tree-size.md#tree-100--keep-yesterdays-cuts-when-something-breaks--parked) | Keep yesterday's cuts when something breaks | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Parallel search
 
@@ -389,6 +390,7 @@ An entry looks like this:
 | [LP-141](directions/lp-kernel.md#lp-141--solve-the-dual-of-a-tall-root-relaxation-without-equations--killed) | Solve the dual of a tall root relaxation without equations | Killed | Opus 5.6 (first-principles hunt), with the selection rule by Astra 6.3 |
 | [LP-142](directions/lp-kernel.md#lp-142--charge-the-bound-of-a-node-lp-for-columns-without-a-bound--active) | Charge the bound of a node LP for columns without a bound | Active | Opus 5.6 (T-01a2bf9a-45d3), from the trace of a false global fixing in LP-118 |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
+| [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Cuts
 
@@ -481,6 +483,7 @@ An entry looks like this:
 | [CUT-87](directions/cuts.md#cut-87--row-sums-in-which-the-continuous-columns-cancel-as-source-rows-for-rounding--killed) | Row sums in which the continuous columns cancel, as source rows for rounding | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-88](directions/cuts.md#cut-88--add-up-rows-and-cmir-cuts-several-terms-at-a-time-same-path--active) | Add up rows and cMIR cuts several terms at a time, same path | Active | Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head |
 | [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--parked) | Ask the model's owner for lazy rows before accepting a solution | Parked | Opus 5.6 (first-principles hunt) |
+| [CUT-91](directions/cuts.md#cut-91--make-yesterdays-cuts-again-from-their-recipes-on-todays-data--parked) | Make yesterday's cuts again from their recipes on today's data | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Presolve
 
@@ -712,6 +715,7 @@ An entry looks like this:
 | [HEUR-74](directions/primal-lns.md#heur-74--trust-the-fix-all-integral-rens-restricted-optimum-as-the-global-one-without-a-proof--killed) | Trust the fix-all-integral (RENS) restricted optimum as the global one, without a proof | Killed | Opus 5.6 (first-principles hunt), as candidate 1 of the testbench-policed bold work-skips |
 | [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--active) | Feasibility Jump is asked about its budget at least once in a budget | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--unexplored) | Give the feasibility pump a limit on its propagation work | Unexplored | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
+| [HEUR-78](directions/primal-lns.md#heur-78--at-a-loose-gap-one-small-solve-after-the-root-cuts-and-the-search-for-a-plan-only-if-that-fails--parked) | At a loose gap, one small solve after the root cuts, and the search for a plan only if that fails | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Structural
 
