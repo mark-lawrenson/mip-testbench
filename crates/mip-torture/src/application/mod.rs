@@ -9,39 +9,52 @@
 //! `batteries/families.toml`. To take one out, delete the three.
 
 use crate::case::{Case, Certificates};
-use crate::family::{fin, instance, row, Family};
+use crate::family::{fin, instance, row, Draw, Family};
 use mt_kernel::model::{Col, Row, Sense};
 use mt_kernel::num::{q, Ext, Q};
 use num_traits::Zero;
 use std::ops::Range;
 
+mod assignment;
 mod batch_process;
+mod bin_packing;
 mod blending;
+mod colouring;
 mod course_timetable;
+mod covering;
 mod cutting_stock;
 mod facility_location;
 mod fixed_charge_network;
 mod generator_maintenance;
+mod graph;
 mod job_shop;
 mod kidney_exchange;
 mod lot_sizing;
 mod map;
+mod market_split;
 mod median_sites;
 mod multicommodity;
 mod open_pit;
 mod parallel_machines;
 mod periodic_timetable;
 mod project_scheduling;
+mod quadratic_assignment;
+mod scenarios;
+mod stable_set;
 mod steiner_tree;
 mod storage_dispatch;
 mod time_indexed;
 mod unit_commitment;
 mod vehicle_routing;
 
-pub const APPLICATIONS: [(&str, Family); 21] = [
+pub const APPLICATIONS: [(&str, Family); 29] = [
+    ("assignment", assignment::assignment),
     ("batch-process", batch_process::batch_process),
+    ("bin-packing", bin_packing::bin_packing),
     ("blending", blending::blending),
+    ("colouring", colouring::colouring),
     ("course-timetable", course_timetable::course_timetable),
+    ("covering", covering::covering),
     ("cutting-stock", cutting_stock::cutting_stock),
     ("facility-location", facility_location::facility_location),
     ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
@@ -49,12 +62,16 @@ pub const APPLICATIONS: [(&str, Family); 21] = [
     ("job-shop", job_shop::job_shop),
     ("kidney-exchange", kidney_exchange::kidney_exchange),
     ("lot-sizing", lot_sizing::lot_sizing),
+    ("market-split", market_split::market_split),
     ("median-sites", median_sites::median_sites),
     ("multicommodity", multicommodity::multicommodity),
     ("open-pit", open_pit::open_pit),
     ("parallel-machines", parallel_machines::parallel_machines),
     ("periodic-timetable", periodic_timetable::periodic_timetable),
     ("project-scheduling", project_scheduling::project_scheduling),
+    ("quadratic-assignment", quadratic_assignment::quadratic_assignment),
+    ("scenarios", scenarios::scenarios),
+    ("stable-set", stable_set::stable_set),
     ("steiner-tree", steiner_tree::steiner_tree),
     ("storage-dispatch", storage_dispatch::storage_dispatch),
     ("time-indexed", time_indexed::time_indexed),
@@ -111,6 +128,37 @@ impl Plan {
     /// Adds a sum of columns to the objective, `times` over.
     pub fn charge(&mut self, times: Q, coefs: &[(usize, Q)]) {
         coefs.iter().for_each(|(col, coef)| self.cols[*col].cost += coef * &times);
+    }
+
+    /// Rows for `count` pairs of items that share a place, or that never do: drawn pairs that the point has so.
+    /// `cols` has the column that puts an item into a place, place by place, if it may go there.
+    pub fn pairs(&mut self, draw: &Draw, count: usize, together: bool, cols: &[Vec<Option<usize>>]) {
+        // Where an item is. One that is counted together with others takes part in no pair.
+        let sits = |item: usize| {
+            let own: Vec<usize> = cols.iter().filter_map(|cols| cols[item]).collect();
+            let alone = own.iter().all(|col| self.cols[*col].upper == fin(q(1)))
+                && own.iter().map(|col| &self.x[*col]).sum::<Q>() == q(1);
+            cols.iter().position(|cols| alone && cols[item].is_some_and(|col| self.x[col] == q(1)))
+        };
+        let placed: Vec<(usize, usize)> = (0..cols[0].len()).filter_map(|item| Some((item, sits(item)?))).collect();
+        let mut pairs = Vec::new();
+        for (at, (one, place)) in placed.iter().enumerate() {
+            pairs.extend(
+                placed[at + 1..].iter().filter(|(_, other)| (place == other) == together).map(|(other, _)| (*one, *other)),
+            );
+        }
+        for _ in 0..count.min(pairs.len()) {
+            let (one, other) = pairs.swap_remove(draw.int(0, pairs.len() as i64 - 1) as usize);
+            for cols in cols {
+                let pair: Vec<usize> = [cols[one], cols[other]].into_iter().flatten().collect();
+                match pair[..] {
+                    [one, other] if together => self.equal(0, vec![(one, q(1)), (other, q(-1))]),
+                    [alone] if together => self.equal(0, vec![(alone, q(1))]),
+                    [one, other] => self.at_most(1, vec![(one, q(1)), (other, q(1))]),
+                    _ => {}
+                }
+            }
+        }
     }
 
     pub fn case(self, family: &str) -> Result<Case, String> {
