@@ -14,8 +14,89 @@ draw = 20261229
 pool = 72
 time_limit = 300
 
+[family.assignment]
+size = 3
+
+[family.batch-process]
+size = 3
+
+[family.bin-packing]
+size = 2
+
+[family.blending]
+size = 2
+
+[family.colouring]
+size = 3
+
+[family.course-timetable]
+size = 2
+
+[family.covering]
+size = 4
+
+[family.cutting-stock]
+size = 3
+
 [family.facility-location]
 size = 40
 
+[family.fixed-charge-network]
+size = 3
+
+[family.generator-maintenance]
+size = 4
+
+[family.job-shop]
+size = 3
+
+[family.kidney-exchange]
+size = 4
+
+[family.lot-sizing]
+size = 2
+
+[family.market-split]
+size = 2
+
+[family.median-sites]
+size = 2
+
+[family.multicommodity]
+size = 4
+
+[family.open-pit]
+size = 2
+
+[family.parallel-machines]
+size = 2
+
+[family.periodic-timetable]
+size = 2
+
+[family.project-scheduling]
+size = 3
+
+[family.quadratic-assignment]
+size = 2
+
+[family.scenarios]
+size = 6
+
+[family.stable-set]
+size = 3
+
+[family.steiner-tree]
+size = 3
+
+[family.storage-dispatch]
+size = 3
+
+[family.time-indexed]
+size = 3
+
 [family.unit-commitment]
 size = 20
+
+[family.vehicle-routing]
+size = 2
