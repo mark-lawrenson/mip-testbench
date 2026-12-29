@@ -1578,3 +1578,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Killed by its author, without a line. It wins three to ten times on a kind of LP that is hardly in the files.
 - **Reopen if:** Users bring large LPs that are networks all through, or somebody has a simplex that keeps the network rows as a tree and factors only the others. The 48 files are where to count what that could win.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), LP-51, `hunt/network/` in the hunt thread's backup
+
+### LP-141 · Solve the dual of a tall root relaxation without equations · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (first-principles hunt), with the selection rule by Astra 6.3
+- **Cross-examined by:** The coordinator accepted the line before the fresh count.
+- **Mechanism:** Run dual simplex on the explicit dual when LP presolve leaves more rows than columns and no equations. The basis is smaller and no equation introduces a free multiplier. At LP-01's work limit either form hands the original relaxation to IPX. This tests the cost of simplex alone, without recovering a basis for the MIP.
+- **Evidence:** Exploratory on 225 seen files: 49 selected, 40 pairs below the limit, 31 wins and 0.378 of summed simplex work on those 40. Zero cost alone applied to 19 seen files and only one fresh file. A simulated equal-share race on all 211 nonempty seen relaxations increased work on the 182 pairs below the limit in both policies (1.105 summed). On the 33 selected from 345 fresh files, the dual won 24, took a third or less on seven and cost 0.701 of summed capped work. All 33 objectives agreed after mapping back and fallback.
+- **Decision:** Killed by its line. The worst pair cost 4.19 times as much. Four handoffs went away but one new one appeared. No timing or whole-MIP result.
+- **Reopen if:** A property of the starting bases can rule out the losses on gen-ip036 and s1234 before solving. A new test needs other unseen files.
+- **Links:** LP-01, ledger row of 2026-12-29, [count and raw rows](https://ampcode.com/threads/T-01a2bfc8-0d49-7278-9362-77cb42425296), [hunt](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd)

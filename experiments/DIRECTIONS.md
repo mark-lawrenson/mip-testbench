@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 13 | 3 | 6 | 62 | 93 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 16 | 0 | 23 | 3 | 20 | 65 | 127 |
+| [LP kernel](#lp-kernel) | 16 | 0 | 23 | 3 | 20 | 66 | 128 |
 | [Cuts](#cuts) | 4 | 0 | 15 | 2 | 12 | 53 | 86 |
 | [Presolve](#presolve) | 15 | 1 | 22 | 2 | 15 | 25 | 80 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 62 | 1 | 130 | 16 | 108 | 330 | 647 |
+| All | 62 | 1 | 130 | 16 | 108 | 331 | 648 |
 
 ## Tree size
 
@@ -386,6 +386,7 @@ An entry looks like this:
 | [LP-133](directions/lp-kernel.md#lp-133--a-stored-kernel-factor-keeps-only-the-entries-it-has--active) | A stored kernel factor keeps only the entries it has | Active | Opus 5.6 (T-01a2be4a), from heap profiles of long runs that don't end |
 | [LP-138](directions/lp-kernel.md#lp-138--sifting-solve-a-wide-lp-over-a-few-of-its-columns-at-a-time--killed) | Sifting: solve a wide LP over a few of its columns at a time | Killed | Opus 5.6 (first-principles hunt), direction 4 of its slate |
 | [LP-139](directions/lp-kernel.md#lp-139--give-a-pure-network-lp-to-a-flow-algorithm--killed) | Give a pure network LP to a flow algorithm | Killed | Opus 5.6 (first-principles hunt) |
+| [LP-141](directions/lp-kernel.md#lp-141--solve-the-dual-of-a-tall-root-relaxation-without-equations--killed) | Solve the dual of a tall root relaxation without equations | Killed | Opus 5.6 (first-principles hunt), with the selection rule by Astra 6.3 |
 
 ## Cuts
 
