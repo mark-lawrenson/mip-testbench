@@ -1,0 +1,50 @@
+{
+  "battery": "merged",
+  "certificates": {
+    "dual": [
+      "0",
+      "0",
+      "0",
+      "-2"
+    ],
+    "farkas": null,
+    "point": [
+      "0",
+      "11",
+      "5599999999957/8",
+      "-358799999997/4",
+      "899999999997",
+      "4800000000005/8"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 6,
+  "detail": "worst at g66916: violation 8.616727941195279e-4 (scaled 3.916541119773765e-5), integrality 0e0",
+  "family": "merged-columns",
+  "harness": "0.1.0",
+  "id": "wrong-infeasible-point-33ef0bbc",
+  "job": 5,
+  "kind": "wrong.infeasible-point",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "off",
+    "rel_gap": "0",
+    "seed": "1",
+    "threads": "1",
+    "time_limit": "2"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-infeasible-point-33ef0bbc",
+  "round": 1,
+  "rows": 4,
+  "sandboxed": true,
+  "seed": 3108095,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

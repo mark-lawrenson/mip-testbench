@@ -333,3 +333,20 @@ both. The presolve of a restart leaves an offset of 9.4e14 and -2.7e17, and roun
   right. Reduction 259 is the step (`presolve_reduction_limit` 258 is right, 259 wrong). Without dual fixing
   (`presolve_rule_off` 131072) presolve never gets there, and the answer is right. The model passed as
   doubles gives the same wrong answer.
+
+`bank/open/wrong-infeasible-point-33ef0bbc` is `merged` seed 3108095: 4 rows, 6 continuous columns. It shows the
+same fault as [A wrong "Optimal" point after a nearly singular basis](../../experiments/README.md#last-solve)
+in the ledger of 23 December.
+
+- With presolve off, 1.16.1 and `master` `c546e475d` return the same "Optimal" point to all 17 digits at seeds
+  0 to 3, at 1 and 8 threads. It misses `g66916`, -3 x0 + 2 x1 = 22, by 8.6e-4: x0 is 0 and x1 is
+  11.00043083639706. HiGHS reports 22 and no infeasibility because it reports the side for a nonbasic row.
+  With presolve on the point meets the row.
+- *Cause:* dual simplex reaches the right basis in 5 iterations. `rebuildRefactor` skips the last refactorisation
+  because a test solve with the updated factor has an error of at most 1e-8. The test lacks the terms of size
+  1e13 whose rounding affects x1 when `computePrimal` uses that factor. Changing only
+  `no_unnecessary_rebuild_refactor` to `false` keeps the basis and gives x1 = 11 in all 16 runs across both builds.
+- *Proposed repair:* before declaring an optimum with an updated factor, check each row at the returned point in
+  the LP's units at twice the precision. If any miss exceeds `primal_feasibility_tolerance`, refactorise and
+  continue. A fresh factor needs no second check. The coordinator accepted the cause and the five lines on
+  29 December 2026, before coding. The repair waits behind LP-120, PRE-85 and PAR-82 because upstream shares the fault.
