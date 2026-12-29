@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 9 | 0 | 13 | 3 | 6 | 62 | 93 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 16 | 0 | 23 | 3 | 20 | 65 | 127 |
-| [Cuts](#cuts) | 4 | 0 | 14 | 2 | 12 | 53 | 85 |
+| [Cuts](#cuts) | 4 | 0 | 15 | 2 | 12 | 53 | 86 |
 | [Presolve](#presolve) | 15 | 1 | 22 | 2 | 15 | 25 | 80 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 1 | 0 | 2 | 0 | 18 | 4 | 25 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 62 | 1 | 129 | 16 | 108 | 330 | 646 |
+| All | 62 | 1 | 130 | 16 | 108 | 330 | 647 |
 
 ## Tree size
 
@@ -476,6 +476,7 @@ An entry looks like this:
 | [CUT-86](directions/cuts.md#cut-86--hull-cuts-of-rows-with-few-distinct-coefficients--killed) | Hull cuts of rows with few distinct coefficients | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-87](directions/cuts.md#cut-87--row-sums-in-which-the-continuous-columns-cancel-as-source-rows-for-rounding--killed) | Row sums in which the continuous columns cancel, as source rows for rounding | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-88](directions/cuts.md#cut-88--add-up-rows-and-cmir-cuts-several-terms-at-a-time-same-path--active) | Add up rows and cMIR cuts several terms at a time, same path | Active | Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head |
+| [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--parked) | Ask the model's owner for lazy rows before accepting a solution | Parked | Opus 5.6 (first-principles hunt) |
 
 ## Presolve
 

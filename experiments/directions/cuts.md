@@ -1021,3 +1021,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Waits for the coordinator's speed guard. The guard runs on the rebase `675c01563` on `master` [`ed279abda`](https://github.com/mark-lawrenson/TurboHiGHS/commit/ed279abdaf6e18a49850f6ddbcc35b7d4b33c38c), once the paths and `./ci integration` have been repeated on it.
 - **Reopen if:** a repair changes how the cMIR search weighs a scale or a flip, or how `transform()` treats a column. CUT-82 changes only the coefficients after that choice, so it needed nothing here.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a9fa-1b40-74dc-8055-ba4a4dc6430f), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), CUT-76, CUT-78, CUT-82
+
+### CUT-90 · Ask the model's owner for lazy rows before accepting a solution · Parked
+
+- **Theme:** Cuts
+- **Proposed by:** Opus 5.6 (first-principles hunt)
+- **Cross-examined by:** none recorded
+- **Mechanism:** Start without the rows too numerous to list. HiGHS declares `kCallbackMipDefineLazyConstraints` (8) but never calls it, so users solve again after adding rows. The prototype asks the owner at an improving integral node LP and before accepting any heuristic incumbent. The owner accepts the point or supplies violated rows for the cut pool and current LP. Search continues at that node. The owner can also supply a better allowed point, as Benders needs.
+- **Evidence:** Exploratory, `ed9be6525`, generated models, one seed each, one thread. Same optimum, 4 to 20 times faster. Processor seconds for one solve versus repeated solves: tours of 60, 100 and 160 cities 0.28/1.19, 1.08/8.56 and 16.96/102.46; routing 15 customers 0.16/1.44; Benders with 10 plants 0.09/1.83; best-of-20 rows with 40 columns 0.69/2.74. Neither finished routing 20 customers (stopped at 25/602).
+- **Decision:** Parked by the owner until the architecture stage that reworks HiGHS for customisation. Presolve, symmetry, restarts, early search and decomposition are off: their dual arguments may fail after new rows arrive. Presolve must preserve validity under future rows and map them through its reductions. The kernel needs the requested rows in the model to check the final proof.
+- **Reopen if:** That stage starts. Repeat the six completed models with presolve on first.
+- **Links:** [Hunt backup](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd): `hunt/sweep/{lazy.py,loops.py,lazy.jsonl}` and `HighsLazyRows.h` in `hunt/tiny/probe-d29ce0e44.patch`.
