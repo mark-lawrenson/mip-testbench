@@ -1220,6 +1220,28 @@ on and crossover off. Each uses a 600 s solve limit and a 10 s shift. The
 `highs-ipm` entries (also `-t8`) use `MT_UPSTREAM`, or the ordinary upstream
 shim if unset, independently of a later change to `MT_BASELINE`.
 
+`./ci quick` and `./ci` exercise the four certified families in `run lp`, reject
+an integer model under `choose`, and try both large LP methods on a small
+relaxation. A faulty worker changes a reduced cost without touching the optimal
+point or its value. Rebuild both shims: `lp_only` (`lp`, `ipx`, `hipo` and the
+four large batteries) now asks for reduced costs and row multipliers with each
+optimal point. In addition to the primal audit, the kernel checks stationarity
+as a row equality at each column, signs against missing sides, and the dual
+objective including the offset against the primal. Scaled-only residuals are
+`numerical.violation`; hard failures are `wrong.lp-dual`. Approximate duals
+never prove a bound. The worker clock includes returning the vectors, not the
+kernel checks. Do not pool timings from before and after that protocol change.
+
+On a dedicated timing host only, build the release harness and both `best`
+workers above, then run `./ci lp SEED` with the seed agreed before measuring.
+It installs and verifies all 31 development relaxations, runs the candidate
+against itself at one and eight threads, then compares it to `MT_UPSTREAM`
+at both widths for both methods. The controls need no difference shown, the
+95% interval inside [0.97, 1.03] and no shifted pair more than 1.10 apart.
+Every pass needs the same 31 texts, distinct physical cores per job, no swap
+activity, sandboxing and clean answers. Keep the `out/lp-*` directory, including
+double non-answers and failed passes. This checks a baseline, not a gain.
+
 For `bench --diagnostics` only, these batteries also put the two HiGHS phase
 reports in `timing.lp_log`, in solver order. These are excerpts of the worker's
 own log, rounded to hundredths of a second, not the wall clock used for scoring.

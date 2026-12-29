@@ -911,7 +911,7 @@ impl Engine {
     /// limit is deterministic only by its count. It is kept for the method that
     /// counted it, and means nothing to another.
     pub fn replay_options(&self, solver: &str, recorded: &Fields) -> Fields {
-        const STANDARD: [&str; 3] = ["time_limit", "rel_gap", "abs_gap"];
+        const STANDARD: [&str; 4] = ["time_limit", "rel_gap", "abs_gap", "mt_lp_dual"];
         const COUNTED: [(&str, &str); 1] = [("simplex_iteration_limit", "simplex")];
         let declared = self.solvers.iter().find(|(name, _, _)| name == solver).map(|(_, spec, _)| &spec.options);
         let known = |key: &String| STANDARD.contains(&key.as_str()) || declared.is_some_and(|options| options.contains_key(key));
@@ -933,6 +933,9 @@ impl Engine {
             if get(&options, key).is_none() {
                 options.push(field(key, value));
             }
+        }
+        if self.battery.lp_only && get(&options, "mt_lp_dual").is_none() {
+            options.push(field("mt_lp_dual", 1));
         }
         options
     }
@@ -1390,6 +1393,9 @@ impl Engine {
     /// the first value of each, which is the one failures shrink toward.
     fn options(&self, solver: usize, draw: Option<&Draw>) -> Fields {
         let mut options = vec![field("time_limit", self.battery.time_limit)];
+        if self.battery.lp_only {
+            options.push(field("mt_lp_dual", 1));
+        }
         for (key, choices) in &self.solvers[solver].1.options {
             options.push(field(key, draw.map_or_else(|| choices[0].clone(), |draw| draw.pick(choices))));
         }
@@ -1860,7 +1866,8 @@ impl Engine {
 
     /// Sends one run to its worker. Process-level failures are findings; a claim is returned for the kernel.
     fn ask(&mut self, run: &Run) -> Result<(Vec<Finding>, Option<Claim>), String> {
-        if (self.battery.lp_only || matches!(get(&run.options, "solver"), Some("simplex" | "hipo" | "ipx" | "ipm")))
+        let lp = self.battery.lp_only || get(&run.options, "mt_lp_dual").is_some();
+        if (lp || matches!(get(&run.options, "solver"), Some("simplex" | "hipo" | "ipx" | "ipm")))
             && run.instance.cols.iter().any(|c| c.integer)
         {
             return Err("a forced LP solver cannot check an integer model".into());
@@ -1943,7 +1950,17 @@ impl Engine {
                         findings.push(finding(TIME_EXCEEDED, format!("answered after {seconds:.1} s; the limit was {limit} s")));
                     }
                     match protocol::claim(&fields) {
-                        Ok(claim) => (findings, Some(claim)),
+                        Ok(claim) => {
+                            if lp && claim.status == Status::Optimal {
+                                let checked = protocol::lp_dual(&fields)
+                                    .map_err(|reason| finding(kind::MALFORMED, reason))
+                                    .and_then(|values| mt_kernel::rules::lp_dual(&run.instance, claim.objective, &values));
+                                if let Err(problem) = checked {
+                                    findings.push(problem);
+                                }
+                            }
+                            (findings, Some(claim))
+                        }
                         Err(reason) => {
                             findings.push(finding(kind::MALFORMED, reason));
                             (findings, None)

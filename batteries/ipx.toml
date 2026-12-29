@@ -1,6 +1,7 @@
 # `hipo` for IPX, the other interior point. HiPO hands its point to IPX for crossover, so a
 # change to either belongs here too. Any candidate build will do.
 solvers = ["candidate-ipx"]
+lp_only = true
 # Upstream's IPX, which is asked about a finding of a kind that skips.toml lists for it.
 baseline = "highs-ipx"
 bank = "bank/lp"

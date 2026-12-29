@@ -6,6 +6,7 @@
 #
 #   ./ci            everything
 #   ./ci quick      skip the smoke run, the gate and the benchmark
+#   ./ci lp SEED    standalone LP baseline on a dedicated timing host
 #   ./ci integration --prefix DIR --revision SHA --out DIR [--tier dev|periodic|release]
 #
 # To gate a candidate, see AGENTS.md: `mip-torture run light`, then `run gate`.
@@ -16,6 +17,10 @@ export PATH="$HOME/.cargo/bin:$PATH"
 if [ "${1:-}" = integration ]; then
     shift
     exec python3 integration/run.py "$@"
+fi
+if [ "${1:-}" = lp ]; then
+    shift
+    exec bash toolchain/lp-gate.sh "$@"
 fi
 
 step() { printf '\n== %s\n' "$*"; }
@@ -106,8 +111,25 @@ step "distributed correctness"
     expect 1 env MT_TOOLCHAIN="$d/tc" CANDIDATE_SRC="$d/no-tree" toolchain/build.sh candidate-hipo
     if grep -q "warning: no upstream HiPO worker" "$d/errors"; then exit 1; fi
 
-    step "sampled corpus queue"
     unset MT_BASELINE
+    step "certified LP generators, then both large LP methods on a small fixture"
+    expect 0 target/release/mip-torture run lp --jobs 1 --seed 46185 --seconds 3
+    jq -e 'select(.event == "summary") | .cases > 0 and .failures == 0' "$d/report"
+    mkdir "$d/lp-large"
+    # Repricing requires at least twenty priced columns. Keep the integer markers
+    # for the negative control, then solve the relaxation of exactly that input.
+    awk '/^RHS$/ {for (i=1; i<=20; i++) print " x" i " cost " i " demand 1"} 1' \
+        batteries/selftest-corpus/fixed-charge.mps >"$d/lp-large/example.mps"
+    MT_CORPUS="$d" expect 2 target/release/mip-torture bench lp-large --jobs 1 --seed 38471
+    grep -q 'cannot check an integer model' "$d/errors"
+    sed -i '/^ MARKER /d' "$d/lp-large/example.mps"
+    for battery in lp-large lp-large-ipm; do
+        MT_CORPUS="$d" expect 0 target/release/mip-torture bench "$battery" --jobs 1 --seed 38471 --diagnostics
+        jq -es 'any(.[]; .event == "timing" and .states == ["solved","solved"] and (.lp_log | length) == 2)
+            and any(.[]; .event == "comparison" and .shift == 10)' "$d/report"
+    done
+
+    step "sampled corpus queue"
     mkdir "$d/models"
     for name in a b c d e; do
         cp batteries/selftest-corpus/fixed-charge.mps "$d/models/$name.mps"

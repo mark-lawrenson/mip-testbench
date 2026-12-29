@@ -13,7 +13,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 30] = [
+pub const MODES: [&str; 31] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -41,6 +41,8 @@ pub const MODES: [&str; 30] = [
     "objective-offset",
     // Reports a dual bound beyond its own optimal point.
     "dual-bound",
+    // Keeps the optimal primal point and bound, but corrupts one reduced cost.
+    "lp-dual",
     // Reports a dual bound beyond the optimum, and no point.
     "dual-bound-no-point",
     // Aborts on models with three or more columns.
@@ -282,6 +284,13 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
             }
             ("undefined-objective", Some(_)) => set(&mut reply.fields, "objective", f64::NAN),
             ("dual-bound", Some(objective)) => set(&mut reply.fields, "dual_bound", beyond(objective, &model)),
+            ("lp-dual", Some(_)) => {
+                if let Some(dual) = get(&reply.fields, "lp_dual") {
+                    let mut values: Vec<f64> = dual.split(',').map(|v| v.parse().unwrap()).collect();
+                    values[0] += 1.0;
+                    set(&mut reply.fields, "lp_dual", values.iter().map(f64::to_string).collect::<Vec<_>>().join(","));
+                }
+            }
             ("dual-bound-no-point", Some(objective)) => {
                 reply.fields = vec![field("status", "limit"), field("dual_bound", beyond(objective, &model))];
             }

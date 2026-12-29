@@ -1,5 +1,6 @@
 # Only continuous models with an exact proof. Exercise primal and dual simplex.
 solvers = ["candidate-simplex"]
+lp_only = true
 # Upstream's simplex, which is asked about a finding of a kind that skips.toml lists for it.
 baseline = "highs-simplex"
 bank = "bank/lp"

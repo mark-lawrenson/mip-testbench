@@ -427,6 +427,14 @@ solvers = ["faulty-objective-offset"]
 families = ["planted-optimum"]
 
 [[trial]]
+name = "lp-dual"
+expect = "wrong.lp-dual"
+[trial.battery]
+solvers = ["faulty-lp-dual"]
+lp_only = true
+families = ["lp-optimum"]
+
+[[trial]]
 name = "dual-bound"
 expect = "wrong.dual-bound"
 [trial.battery]

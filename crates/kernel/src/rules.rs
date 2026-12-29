@@ -15,6 +15,7 @@ use num_traits::{Signed, Zero};
 /// The kinds of finding the kernel can emit.
 pub mod kind {
     pub const INFEASIBLE_POINT: &str = "wrong.infeasible-point";
+    pub const LP_DUAL: &str = "wrong.lp-dual";
     pub const OBJECTIVE: &str = "wrong.objective";
     pub const FALSE_INFEASIBLE: &str = "wrong.false-infeasible";
     pub const FALSE_OPTIMAL: &str = "wrong.false-optimal";
@@ -32,8 +33,9 @@ pub mod kind {
     pub const ERROR_STATUS: &str = "crash.error-status";
     pub const CONTRADICTION: &str = "harness.contradiction";
 
-    pub const ALL: [&str; 17] = [
+    pub const ALL: [&str; 18] = [
         INFEASIBLE_POINT,
+        LP_DUAL,
         OBJECTIVE,
         FALSE_INFEASIBLE,
         FALSE_OPTIMAL,
@@ -148,6 +150,66 @@ pub fn exceeds(a: &Ext, b: &Ext) -> bool {
         (Ext::Finite(a), Ext::Finite(b)) => a - b > tol::objective(a, b),
         _ => a > b,
     }
+}
+
+/// Check the reduced costs and row multipliers of an optimal LP in the original
+/// sense. A dual within tolerance is a consistency check, never a proof for Facts.
+pub fn lp_dual(instance: &Instance, objective: Option<f64>, values: &[f64]) -> Result<(), Finding> {
+    let malformed =
+        || finding(kind::MALFORMED, "optimal LP needs a finite objective and one finite dual per column and row".into());
+    let primal = objective.and_then(from_f64).ok_or_else(malformed)?;
+    if values.len() != instance.cols.len() + instance.rows.len() {
+        return Err(malformed());
+    }
+    let (costs, multipliers) = values.split_at(instance.cols.len());
+    let tolerance = tol::feasibility();
+    let mut dual = instance.offset.clone();
+    // Min-form positive weights need a lower side, negative weights an upper.
+    // An absent side permits only a zero weight, up to feasibility tolerance.
+    let mut add = |name: &str, lower: &Ext, upper: &Ext, weight: &Q| {
+        let side = if instance.min_form(weight).is_positive() { lower } else { upper };
+        if let Ext::Finite(value) = side {
+            dual += weight * value;
+        } else if weight.abs() > &tolerance + tol::rounding(&weight.abs()) {
+            return Err(finding(kind::LP_DUAL, format!("dual {:e} on an infinite side of {name}", approx(weight))));
+        }
+        Ok(())
+    };
+    let mut residual: Vec<_> = instance.cols.iter().map(|col| (col.cost.clone(), col.cost.abs())).collect();
+    for (row, value) in instance.rows.iter().zip(multipliers) {
+        let y = from_f64(*value).ok_or_else(malformed)?;
+        if y.is_zero() {
+            continue;
+        }
+        add(&row.name, &row.lower, &row.upper, &y)?;
+        for (j, a) in &row.coefs {
+            let term = a * &y;
+            let (left, scale) = &mut residual[*j];
+            *left -= &term;
+            if term.abs() > *scale {
+                *scale = term.abs();
+            }
+        }
+    }
+    let mut soft = None;
+    for ((col, value), (left, scale)) in instance.cols.iter().zip(costs).zip(residual) {
+        let reduced = from_f64(*value).ok_or_else(malformed)?;
+        let error = (left - &reduced).abs();
+        // Treat stationarity like a primal equality, including its largest term.
+        let scale = scale.max(reduced.abs()).max(q(1));
+        if error > &tolerance + tol::rounding(&scale) {
+            let detail = format!("{}: |cost - A'y - reduced cost| = {:e}, scale {:e}", col.name, approx(&error), approx(&scale));
+            if error > (&tolerance + tol::rounding(&q(1))) * scale {
+                return Err(finding(kind::LP_DUAL, detail));
+            }
+            soft = Some(finding(kind::VIOLATION, detail));
+        }
+        add(&col.name, &col.lower, &col.upper, &reduced)?;
+    }
+    if (&primal - &dual).abs() > tol::objective(&primal, &dual) {
+        return Err(finding(kind::LP_DUAL, format!("primal objective {:e}, dual {:e}", approx(&primal), approx(&dual))));
+    }
+    soft.map_or(Ok(()), Err)
 }
 
 /// Audits `claim` against the instance the solver was given.
@@ -427,6 +489,32 @@ mod tests {
     fn verdict(claim: &Claim) -> Vec<&'static str> {
         let facts = Facts { lower: Ext::Finite(ratio(3, 2)), upper: Ext::Finite(ratio(3, 2)), ..Facts::default() };
         kinds(&super::verdict(&facts, &assess(&instance(), claim, &Gap::zero())))
+    }
+
+    #[test]
+    fn optimal_lp_needs_stationarity_finite_sides_and_a_closed_gap() {
+        // min 6x + y + 7, 2x + y >= 5, x free, 0 <= y <= 2.
+        // At (1.5, 2) the row price is 3 and the upper-bound price is -2.
+        let mut lp = mps::parse("NAME a\nROWS\n N obj\n G r\nCOLUMNS\n x obj 6\n x r 2\n y obj 1\n y r 1\nRHS\n RHS obj -7\n RHS r 5\nBOUNDS\n FR b x\n UP b y 2\nENDATA\n").unwrap();
+        let check = |v: &[f64]| lp_dual(&lp, Some(18.), v).err().map(|f| f.kind);
+        assert_eq!(check(&[0., -2., 3.]), None);
+        assert_eq!(check(&[0., -2., 3., 0.]), Some(kind::MALFORMED));
+        assert_eq!(check(&[0., -2.]), Some(kind::MALFORMED));
+        assert_eq!(check(&[0., -2., f64::NAN]), Some(kind::MALFORMED));
+        assert_eq!(check(&[f64::INFINITY, -2., 3.]), Some(kind::MALFORMED));
+        assert_eq!(check(&[0., -2.0000009, 3.]), None);
+        assert_eq!(check(&[0., -2.0000011, 3.]), Some(kind::VIOLATION));
+        assert_eq!(check(&[0., -2.0000031, 3.]), Some(kind::LP_DUAL));
+        assert_eq!(lp_dual(&lp, Some(19.), &[0., -2.0000011, 3.]).unwrap_err().kind, kind::LP_DUAL);
+        assert_eq!(lp_dual(&lp, Some(19.), &[0., -2., 3.]).unwrap_err().kind, kind::LP_DUAL);
+        lp.sense = Sense::Max;
+        lp.cols[0].cost = q(-6);
+        lp.cols[1].cost = q(-1);
+        assert!(lp_dual(&lp, Some(-4.), &[0., 2., -3.]).is_ok());
+        // Stationarity holds, but the multiplier needs an absent lower side.
+        lp.rows[0].lower = Ext::NegInf;
+        lp.rows[0].upper = Ext::Finite(q(5));
+        assert_eq!(lp_dual(&lp, Some(11.), &[0., 2., -3.]).unwrap_err().kind, kind::LP_DUAL);
     }
 
     #[test]

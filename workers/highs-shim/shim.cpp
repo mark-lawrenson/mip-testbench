@@ -181,7 +181,12 @@ std::string solve(const std::string& path, const std::vector<std::pair<std::stri
   if (scheduler_threads != -1 && scheduler_threads != threads) Highs_resetGlobalScheduler(1);
   scheduler_threads = threads;
   std::string known;
+  bool lp_dual = false;
   for (const auto& option : options) {
+    if (option.first == "mt_lp_dual") {
+      lp_dual = true;
+      continue;
+    }
     if (!setOption(highs, option.first, option.second)) {
       Highs_destroy(highs);
       return "status=error reason=bad-option:" + option.first;
@@ -309,6 +314,18 @@ std::string solve(const std::string& path, const std::vector<std::pair<std::stri
   if (has_point) {
     out << " x=";
     for (HighsInt col = 0; col < num_col; col++) out << (col ? "," : "") << x[static_cast<size_t>(col)];
+    // An objective repeated as a bound is no check of an optimal LP's dual solution.
+    if (lp_dual && status == "optimal") {
+      HighsInt dual_status = kHighsSolutionStatusNone;
+      Highs_getIntInfoValue(highs, "dual_solution_status", &dual_status);
+      const size_t cols = x.size();
+      std::vector<double> dual(cols + static_cast<size_t>(Highs_getNumRow(highs)));
+      if (dual_status == kHighsSolutionStatusFeasible &&
+          Highs_getSolution(highs, nullptr, dual.data(), nullptr, dual.data() + cols) == kHighsStatusOk) {
+        out << " lp_dual=";
+        for (size_t i = 0; i < dual.size(); ++i) out << (i ? "," : "") << dual[i];
+      }
+    }
   }
   if (!known.empty() && status == "optimal" && has_point && isMip(highs, num_col)) {
     Highs_writeSolution(highs, known.c_str());

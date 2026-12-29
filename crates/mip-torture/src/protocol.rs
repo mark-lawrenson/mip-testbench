@@ -9,7 +9,8 @@
 //! or a solver's own option name. Reply statuses are `optimal`, `infeasible`,
 //! `unbounded`, `infeasible_or_unbounded`, `limit`, `error` and `crashed`; reply keys
 //! are `objective`, `dual_bound`, `x` (comma-separated, one value per column in file
-//! order), optional `nodes`, `lp_iterations`, `ipm_iterations` and
+//! order), `lp_dual` (for optimal replies to `mt_lp_dual=1`: reduced costs then
+//! row multipliers in file order), optional `nodes`, `lp_iterations`, `ipm_iterations` and
 //! `crossover_iterations` for benchmark diagnostics, the `discarded_*` counts of
 //! `engine::DISCARDED`, `serial_work` (counted work of the main thread, which `work`
 //! wants repeated), `solved_again` (1 if a MIP was solved again without presolve), and
@@ -92,14 +93,19 @@ fn status(fields: &Fields) -> Result<Status, String> {
     }
 }
 
-fn list<T>(fields: &Fields, parse: impl Fn(&str) -> Option<T>) -> Result<Option<Vec<T>>, String> {
-    let Some(text) = get(fields, "x") else {
+fn list<T>(fields: &Fields, key: &str, parse: impl Fn(&str) -> Option<T>) -> Result<Option<Vec<T>>, String> {
+    let Some(text) = get(fields, key) else {
         return Ok(None);
     };
     text.split(',')
-        .map(|value| parse(value).ok_or_else(|| format!("bad value {value:?} in x")))
+        .map(|value| parse(value).ok_or_else(|| format!("bad value {value:?} in {key}")))
         .collect::<Result<_, _>>()
         .map(Some)
+}
+
+/// Missing duals cannot pass the kernel's dimension check, even for a rowless LP.
+pub fn lp_dual(fields: &Fields) -> Result<Vec<f64>, String> {
+    Ok(list(fields, "lp_dual", |v| v.parse().ok())?.unwrap_or_default())
 }
 
 /// A floating-point solver's reply as a claim. Non-finite values are kept: the kernel judges them.
@@ -110,7 +116,7 @@ pub fn claim(fields: &Fields) -> Result<Claim, String> {
     };
     Ok(Claim {
         status: status(fields)?,
-        point: list(fields, |value| value.parse::<f64>().ok())?,
+        point: list(fields, "x", |value| value.parse::<f64>().ok())?,
         objective: number("objective")?,
         dual_bound: number("dual_bound")?,
     })
@@ -130,7 +136,7 @@ pub fn exact_claim(fields: &Fields) -> Result<ExactClaim, String> {
         Some("-inf") => Some(Ext::NegInf),
         Some(text) => Some(Ext::Finite(parse_rational(text).ok_or_else(|| format!("bad dual bound {text:?}"))?)),
     };
-    Ok(ExactClaim { status: status(fields)?, point: list(fields, parse_rational)?, dual_bound })
+    Ok(ExactClaim { status: status(fields)?, point: list(fields, "x", parse_rational)?, dual_bound })
 }
 
 #[cfg(test)]
