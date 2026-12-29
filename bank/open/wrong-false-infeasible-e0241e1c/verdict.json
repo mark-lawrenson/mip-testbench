@@ -1,0 +1,56 @@
+{
+  "battery": "merged",
+  "certificates": {
+    "dual": [
+      "4",
+      "0",
+      "0",
+      "0"
+    ],
+    "farkas": null,
+    "point": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "2222222",
+      "0",
+      "1",
+      "600000000",
+      "10000000",
+      "-800000000",
+      "-10000000",
+      "-10000000"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 12,
+  "detail": "claims z* >= +inf, but a proven feasible point has objective 3195240000004",
+  "family": "merged-columns",
+  "harness": "0.1.0",
+  "id": "wrong-false-infeasible-e0241e1c",
+  "job": 7,
+  "kind": "wrong.false-infeasible",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "0",
+    "threads": "1",
+    "time_limit": "2"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-false-infeasible-e0241e1c",
+  "round": 14,
+  "rows": 4,
+  "sandboxed": true,
+  "seed": 237925888,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

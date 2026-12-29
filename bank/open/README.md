@@ -358,3 +358,40 @@ in the ledger of 23 December.
   the LP's units at twice the precision. If any miss exceeds `primal_feasibility_tolerance`, refactorise and
   continue. A fresh factor needs no second check. The coordinator accepted the cause and the five lines on
   29 December 2026, before coding. The repair waits behind LP-120, PRE-85 and PAR-82 because upstream shares the fault.
+
+`bank/open/wrong-false-infeasible-35f83535` is a false "Infeasible" that 1.16.1 shares, so it has no repair for now (the
+coordinator, 2026-12-29). `merged` drew it: 7 columns, 4 rows, and integer columns with bounds of up to 6e11.
+
+- With presolve off and gaps of zero, 1.16.1, the frozen head `ed9be6525`, `master` `e99ea47d1` and the PRE-81/84 head
+  `439d7cd3e` say "Infeasible" at seeds 0, 1, 3 and 4, at 1 thread. At seed 2, 1.16.1 finds the optimum of -88.8 and the
+  three fork builds end "Unknown" at that value. With presolve on no build says "Infeasible".
+- *Cause:* conflict analysis. `HighsDomain::explainInfeasibilityLeq` starts from the least activity of the row as one double,
+  -1799999999994.2, which is about 5e-5 off. That is more than the margin of 2.2e-5 by which the conflict seems proven.
+  So the conflict leaves out the bound `v91336` >= 2, which it needs, and cuts off the stored point, where `v91336` is -1.
+  The root is then pruned.
+- *What a repair needs:* the error of that sum, counted against the margin.
+
+`bank/open/wrong-false-infeasible-18dddef6` is a false "Infeasible" that 1.16.1 shares. For a model read from a file, the
+decimals of the file are the model (the coordinator, 2026-12-29), and in them the stored point meets every row and bound.
+PRE-94 has the repair. It is an LP of 5 columns and 2 rows, drawn by `merged` before `52be20c`, which draws only row sides
+that a double holds.
+
+- With presolve, 1.16.1, `master` `dc788582d` and the PRE-81/84 head `439d7cd3e` say "Infeasible" at five of five seeds,
+  at 1 and 8 threads. Without presolve 1.16.1 says so at two of five. The fork says "Optimal" at four and "Unknown" at one.
+- *Cause:* the reader. The side -3804419839360123.2 is stored as -3804419839360123, 0.2 off, and that of `b62292` is
+  0.0031 off. In doubles no point is left: with `b62292` met, `p30097` stays 0.43 short of its lower side, and if both
+  rows share the miss it is still 0.0058.
+
+`bank/open/wrong-false-infeasible-e0241e1c` is of the same kind, and 1.16.1 shares it: the stored point meets the decimals of
+the text exactly. PRE-94 has the repair. It is a model of 12 columns and 4 rows, drawn by `merged` with harness
+`937091dd5`, before `52be20c`.
+
+- With presolve, `dc788582d` and `439d7cd3e` say "Infeasible" at four of five seeds, at 1 and 8 threads, and without it they
+  find the optimum at all five. 1.16.1 says "Infeasible" at all five, with presolve and without.
+- *Cause:* the sides 800009777777.8 and -64000803555555.2 are stored 4.9e-5 and 3.1e-3 off. In doubles the best whole
+  numbers miss `a100016` + 80 `a100014` by 7.8e-4. Shared over both rows and the integer columns, that is still 3.8e-6 each.
+
+`bank/open/wrong-infeasible-point-5eca3d17` shows the fault of `33ef0bbc` above, and 1.16.1 shares it. `merged` drew it: 4
+columns and 3 rows. With presolve off, 1.16.1, `e99ea47d1` and `439d7cd3e` end "Optimal" at seed 0 with `a100001` =
+3.8e-6, where row `a100005` says that it is 0. Seeds 1 and 2 are right. With `no_unnecessary_rebuild_refactor` off, 1.16.1
+and `e99ea47d1` are right at all three seeds, so the repair proposed for `33ef0bbc` should cure this one.
