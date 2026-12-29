@@ -370,6 +370,12 @@ coordinator, 2026-12-29). `merged` drew it: 7 columns, 4 rows, and integer colum
   So the conflict leaves out the bound `v91336` >= 2, which it needs, and cuts off the stored point, where `v91336` is -1.
   The root is then pruned.
 - *What a repair needs:* the error of that sum, counted against the margin.
+- *Exact SCIP:* optimal at -444/5, which is -88.8 and the value of the stored point.
+
+Exact SCIP decides a disputed ruling on a tolerance (the owner, 2026-12-29). For this entry and the three below it read the
+file text with the settings of the harness's reference: SCIP 10.1.0 in exact mode, separation off, `set exact safedbmethod e`,
+gaps of zero and seed 0. On each its exact primal and dual bounds are equal, it printed no error, and its point meets the
+decimals of the file with a miss of 0. It agrees with all four rulings.
 
 `bank/open/wrong-false-infeasible-18dddef6` is a false "Infeasible" that 1.16.1 shares. For a model read from a file, the
 decimals of the file are the model (the coordinator, 2026-12-29), and in them the stored point meets every row and bound.
@@ -381,6 +387,7 @@ that a double holds.
 - *Cause:* the reader. The side -3804419839360123.2 is stored as -3804419839360123, 0.2 off, and that of `b62292` is
   0.0031 off. In doubles no point is left: with `b62292` met, `p30097` stays 0.43 short of its lower side, and if both
   rows share the miss it is still 0.0058.
+- *Exact SCIP:* optimal at -12633696597900233/20, which is -631684829895011.65 and the value of the stored point.
 
 `bank/open/wrong-false-infeasible-e0241e1c` is of the same kind, and 1.16.1 shares it: the stored point meets the decimals of
 the text exactly. PRE-94 has the repair. It is a model of 12 columns and 4 rows, drawn by `merged` with harness
@@ -390,6 +397,7 @@ the text exactly. PRE-94 has the repair. It is a model of 12 columns and 4 rows,
   find the optimum at all five. 1.16.1 says "Infeasible" at all five, with presolve and without.
 - *Cause:* the sides 800009777777.8 and -64000803555555.2 are stored 4.9e-5 and 3.1e-3 off. In doubles the best whole
   numbers miss `a100016` + 80 `a100014` by 7.8e-4. Shared over both rows and the integer columns, that is still 3.8e-6 each.
+- *Exact SCIP:* optimal at 3195240000004, the value of the stored point.
 
 `bank/open/wrong-false-infeasible-1467c853` is of the same kind, and 1.16.1 shares it. PRE-94 has the repair. `merged` drew it
 with harness `937091dd5`, before `52be20c`: 7 columns, 5 of them integer, and 1 row.
@@ -406,6 +414,8 @@ with harness `937091dd5`, before `52be20c`: 7 columns, 5 of them integer, and 1 
 columns and 3 rows. With presolve off, 1.16.1, `e99ea47d1` and `439d7cd3e` end "Optimal" at seed 0 with `a100001` =
 3.8e-6, where row `a100005` says that it is 0. Seeds 1 and 2 are right. With `no_unnecessary_rebuild_refactor` off, 1.16.1
 and `e99ea47d1` are right at all three seeds, so the repair proposed for `33ef0bbc` should cure this one.
+Exact SCIP ends optimal at 3599999999757/40, which is 89999999993.925 and the value of the stored point, with `a100001` = 0.
+It gives the optimum and doesn't judge the point of HiGHS. That one is wrong because it misses `a100005` by 3.8e-6.
 
 A memory leak without an instance here, since it takes a failed allocation: the constructors of `HighsOptions`,
 `HighsInfo` and `HighsRunData` allocate their records one by one and keep plain pointers to them. If an allocation
