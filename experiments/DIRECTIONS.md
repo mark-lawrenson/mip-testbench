@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 11 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 17 | 0 | 24 | 3 | 21 | 66 | 131 |
 | [Cuts](#cuts) | 4 | 0 | 17 | 2 | 12 | 53 | 88 |
-| [Presolve](#presolve) | 17 | 1 | 24 | 2 | 17 | 25 | 86 |
+| [Presolve](#presolve) | 18 | 1 | 24 | 2 | 17 | 25 | 87 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 3 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 67 | 1 | 140 | 16 | 111 | 331 | 666 |
+| All | 68 | 1 | 140 | 16 | 111 | 331 | 667 |
 
 ## Tree size
 
@@ -576,6 +576,7 @@ An entry looks like this:
 | [PRE-92](directions/presolve.md#pre-92--what-a-models-equations-say-once-they-are-combined--parked) | What a model's equations say once they are combined | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-93](directions/presolve.md#pre-93--presolve-doesnt-walk-long-lists-once-for-each-column-that-asks--landed) | Presolve doesn't walk long lists once for each column that asks | Landed | Opus 5.6 (afd4), from a scan of presolve times on 715 permitted files against 1.16.1 |
 | [PRE-98](directions/presolve.md#pre-98--presolve-stops-soon-after-its-limit-once-clique-merging-has-stopped--active) | Presolve stops soon after its limit once clique merging has stopped | Active | the coordinator (Opus 5.6), from the runs for PRE-04 |
+| [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--active) | Bounds that cross by their known error are compared as a difference | Active | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
 
 ## Conflict analysis
 

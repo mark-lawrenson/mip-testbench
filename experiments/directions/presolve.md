@@ -1205,3 +1205,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Open. The next repair of this thread.
 - **Reopen if:** Doesn't apply while it is active.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-04, PRE-61
+
+### PRE-95 · Bounds that cross by their known error are compared as a difference · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 ([bf8f](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943)), from the wrong answer 5ec978f8 that the `merged` gate drew
+- **Cross-examined by:** the coordinator accepted the cause, the design and the unit case
+- **Mechanism:** In an LP, `doubletonEq` lets an implied bound cross the other bound of its column by the known error of the implied bound. It looked for a crossing with `stayImplUpper < oldStayLower - primal_feastol`. Next to a bound of 1e8 that difference is rounded, so a crossing of 1.04e-7 looked like none and its error of 1.4e-5 wasn't allowed for. `checkColBounds` takes the difference of the bounds, found more than 1e-7 and called the LP infeasible. `58c20d031` compares the difference in `doubletonEq` too, for both bounds. Also called: 5ec978f8, `stayError`, false infeasible LP.
+- **Evidence:** 5ec978f8 is a drawn LP of 5 columns and 4 rows. `ed9be6525`, `dc788582d` and `439d7cd3e` say "Infeasible" at 5 of 5 seeds with presolve, and 1.16.1 says "Optimal". Exact SCIP 10.1.0 on the file text ends optimal at 0, the value of the stored point, with a point that meets the decimals exactly (the harness's reference settings: separation off, `set exact safedbmethod e`, gaps of zero, seed 0). `e24d8c437` is the first commit with the wrong answer. With the repair the answer is "Optimal", and a variant with one side moved by 0.01 stays "Infeasible", as on 1.16.1. The unit case holds the model and its mirror image, and fails if either bound keeps the old test. Exploratory, on `ed9be6525` at 1 thread and one seed: the 69 permitted files reach this code 29,181 times in 27 files, and no bound crosses the other in any.
+- **Decision:** Open. The landing checks run on `dc788582d`: kit 4, units, 24 ctests, integration, nine gates, the 69 paths at 1 and 8 threads, and `infeasible-work` at most 1.05 with the upper end below 1.10. It lands after LP-120, rebased, together with the bank entry of 5ec978f8.
+- **Reopen if:** A feasible LP is called infeasible by two bounds that cross by less than their known error.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), commit `58c20d031`
