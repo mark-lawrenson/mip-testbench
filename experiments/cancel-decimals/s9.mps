@@ -1,0 +1,87 @@
+NAME
+OBJSENSE
+ MAX
+ROWS
+ N obj
+ G R0
+ L R1
+ E R2
+ G R3
+COLUMNS
+ Mx1 'MARKER' 'INTORG'
+ x obj 18
+ x R0 -0.0585
+ x R1 -0.0099
+ x R2 0.711
+ x R3 -0.198
+ Mx2 'MARKER' 'INTEND'
+ My1 'MARKER' 'INTORG'
+ y obj -24
+ y R0 0.078
+ y R1 0.0132
+ y R2 -0.948
+ y R3 0.264
+ My2 'MARKER' 'INTEND'
+ t obj 54
+ t R0 -0.1755
+ t R1 -0.0297
+ t R2 2.133
+ t R3 -0.594
+ Mv01 'MARKER' 'INTORG'
+ v0 obj 7
+ v0 R0 -0.5
+ v0 R1 5
+ v0 R2 1
+ v0 R3 0.5
+ Mv02 'MARKER' 'INTEND'
+ Mv11 'MARKER' 'INTORG'
+ v1 obj 1
+ v1 R0 1
+ v1 R1 1.5
+ v1 R2 -0.75
+ v1 R3 0.5
+ Mv12 'MARKER' 'INTEND'
+ Mv21 'MARKER' 'INTORG'
+ v2 obj 3
+ v2 R0 2.25
+ v2 R1 -0.75
+ v2 R2 2
+ v2 R3 2.75
+ Mv22 'MARKER' 'INTEND'
+ Mv31 'MARKER' 'INTORG'
+ v3 obj 2
+ v3 R0 -1
+ v3 R1 0.75
+ v3 R2 2.25
+ v3 R3 4.75
+ Mv32 'MARKER' 'INTEND'
+ Mv41 'MARKER' 'INTORG'
+ v4 obj 4
+ v4 R0 3.75
+ v4 R1 -1
+ v4 R2 -0.25
+ v4 R3 5
+ Mv42 'MARKER' 'INTEND'
+ Mv51 'MARKER' 'INTORG'
+ v5 obj 3
+ v5 R0 0.5
+ v5 R1 1.5
+ v5 R2 -1
+ v5 R3 -0.5
+ Mv52 'MARKER' 'INTEND'
+RHS
+ RHS R0 -4.25
+ RHS R3 -4
+BOUNDS
+ MI B x
+ UP B x 10000000000
+ PL B y
+ MI B t
+ UP B t 1000000000000
+ UP B v0 1
+ UP B v1 1
+ UP B v2 1
+ UP B v3 1
+ UP B v4 1
+ UP B v5 1
+ENDATA
