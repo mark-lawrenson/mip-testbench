@@ -1151,6 +1151,19 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [ledger](../README.md), [thread](https://ampcode.com/threads/T-01a2bc23-c8e5-747e-a156-93909f4ad95b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-67, PRE-70
 
+### PRE-85 · Check the dependence of each equation before dropping it · Active
+
+- **Theme:** Presolve
+- **Proposed by:** [T-01a2bcba-fd6f](https://ampcode.com/threads/T-01a2bcba-fd6f-768f-904b-199edc116ca5), from `strays` text `d7c52dcc`
+- **Cross-examined by:** [T-01a2bcb7-9931](https://ampcode.com/threads/T-01a2bcb7-9931-72a5-911a-053a621c3749) rebuilt the two unit cases with and without the repair. The coordinator required a separate check of each proposed deletion.
+- **Mechanism:** A pivot too small for the factor can be the only restriction on a free column. PRE-06 changes the scaling used to choose pivots and does not check the deletion. PRE-85 leaves pivoting alone. It checks the combination of retained equations against the original coefficients and both sides, charging rounding and the activity of bounded residuals against the row tolerance. If that cannot prove dependence, the equation stays for the LP to decide.
+- **Evidence:** In the five-row LP from `d7c52dcc`, the proposed dependence leaves about −4.308e-12 on a free column. Dropping `h99418` makes the LP unbounded. With the row it is Optimal at 150.32. HiGHS 1.16.1 drops it too with aggregation off; only the exposure at default settings is specific to the fork. A truly dependent control still reduces from four equations to two; changing one side by 1e-11 leaves three.
+  *Standalone miss:* on `70e1b72d` the check rightly keeps an equation (residual −9e-14 on a free column). This exposes a node LP failure with all integers fixed. LP-120 cures it, so the rerun on that series decides.
+  *With LP-120:* `88fcb7172` on `c9840a76e`, b2 job 49317. Both MIPs passed 40 of 40 runs each, `d7c52dcc` at 148.32 and `70e1b72d` at 0. Both builds missed `b608066d` in 7 of 10 runs at 5 s and matched at 120 s. The fitted-solver check passed 5 repeats and the full rerun of `./ci quick` passed. All 69 paths matched at 1 and 8 threads. Proof cost was 1.0 on 288 models.
+- **Decision:** “MISSED as run; met by equal failure rates, identical counts at 120 s, and the rerun of ci” (coordinator, 30 December 2026, 04:49Z). Not landed. Rebase with the LP-120 series onto `master` and repeat the landing checks there. No speedup claimed.
+- **Reopen if:** Not closed.
+- **Links:** [Ledger](../README.md#pre85-check), [original checks](https://ampcode.com/threads/T-01a29aa5-7fa1-7505-a369-54340f657a9e), [rerun](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
 ### PRE-86 · An integral scale needs products that fit in 64 bits · Landed
 
 - **Theme:** Presolve

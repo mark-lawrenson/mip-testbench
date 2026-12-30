@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 20 | 0 | 25 | 4 | 21 | 66 | 136 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
-| [Presolve](#presolve) | 22 | 1 | 24 | 3 | 19 | 25 | 94 |
+| [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 18 | 2 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 74 | 1 | 142 | 17 | 119 | 332 | 685 |
+| All | 75 | 1 | 142 | 17 | 119 | 332 | 686 |
 
 ## Tree size
 
@@ -582,6 +582,7 @@ An entry looks like this:
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
 | [PRE-81](directions/presolve.md#pre-81--a-sum-that-looks-integral-can-still-carry-a-rounding-error--active) | A sum that looks integral can still carry a rounding error | Active | 3e73, exact sums in presolve |
 | [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--active) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Active | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
+| [PRE-85](directions/presolve.md#pre-85--check-the-dependence-of-each-equation-before-dropping-it--active) | Check the dependence of each equation before dropping it | Active | T-01a2bcba-fd6f, from `strays` text `d7c52dcc` |
 | [PRE-86](directions/presolve.md#pre-86--an-integral-scale-needs-products-that-fit-in-64-bits--landed) | An integral scale needs products that fit in 64 bits | Landed | bf8f, from the build that checks casts |
 | [PRE-88](directions/presolve.md#pre-88--an-equation-places-a-column-at-a-bound-only-if-the-wrong-bound-cant-break-another-row--active) | An equation places a column at a bound only if the wrong bound can't break another row | Active | Opus 5.6 (T-01a2a528-d01a), from `ordinary 9600307042` of the kernel-on test (LP-64) |
 | [PRE-90](directions/presolve.md#pre-90--a-row-that-only-bounds-one-of-its-columns-becomes-a-bound--parked) | A row that only bounds one of its columns becomes a bound | Parked | Opus 5.6 (gap assessment thread) |
