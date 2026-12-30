@@ -13,11 +13,16 @@ entries are related PyPSA variants, so a win across them counts as one family.
 
 ## Large LP development set
 
-Separately, `toolchain/lp-large.sh` installs 31 continuous relaxations from
+Separately, `toolchain/lp-large.sh` installs 29 continuous relaxations from
 MIPLIB 2017. Build `target/release/mip-torture` first. The installer checks every
 source name with `permitted` before downloading, makes implicit bounds explicit
 with `import`, then removes the integer markers. `toolchain/lp-large.sha256`
 pins the compressed source and installed MPS, in that order.
+
+The public LP benchmark ban removed two of the original 31 in December 2026.
+The other 29 retain their original hashes. Use a fresh `MT_CORPUS` root for
+an older installation: the installer rejects extra files. Historical results
+on 31 inputs describe the original panel only.
 
 The exploratory screen used upstream HiGHS 1.16.1 with one thread and presolve
 on. Of 71 imports, 60 had at least 20 priced columns. The default solver reached

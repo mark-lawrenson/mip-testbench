@@ -1234,11 +1234,11 @@ kernel checks. Do not pool timings from before and after that protocol change.
 
 On a dedicated timing host only, build the release harness and both `best`
 workers above, then run `./ci lp SEED` with the seed agreed before measuring.
-It installs and verifies all 31 development relaxations, runs the candidate
+It installs and verifies all 29 development relaxations, runs the candidate
 against itself at one and eight threads, then compares it to `MT_UPSTREAM`
 at both widths for both methods. The controls need no difference shown, the
 95% interval inside [0.97, 1.03] and no shifted pair more than 1.10 apart.
-Every pass needs the same 31 texts, distinct physical cores per job, no swap
+Every pass needs the same 29 texts, distinct physical cores per job, no swap
 activity, sandboxing and clean answers. Keep the `out/lp-*` directory, including
 double non-answers and failed passes. This checks a baseline, not a gain.
 

@@ -16,7 +16,8 @@ out=$(mktemp -d "out/lp-$seed.XXXXXXXX")
 echo "LP reports: $out"
 toolchain/lp-large.sh
 awk '{print "corpus:" $2}' toolchain/lp-large.sha256 | sort >"$out/expected"
-[[ $(wc -l <"$out/expected") == 31 ]]
+models=29
+[[ $(wc -l <"$out/expected") == "$models" ]]
 swap() { awk '/^pswp(in|out) / {print}' /proc/vmstat; }
 swap >"$out/swap"
 for pass in control control-t8 lp-large lp-large-t8 lp-large-ipm lp-large-ipm-t8; do
@@ -29,7 +30,7 @@ for pass in control control-t8 lp-large lp-large-t8 lp-large-ipm lp-large-ipm-t8
     swap | cmp "$out/swap" -
     n=1
     if [[ $pass == *-t8 ]]; then n=8; fi
-    jq -e --argjson n "$n" 'select(.event=="bench") | .ok and .sandboxed and .cases==31
+    jq -e --argjson n "$n" --argjson models "$models" 'select(.event=="bench") | .ok and .sandboxed and .cases==$models
         and .processors_per_job==$n and (.held_on | length)==$n' "$log"
     cores=$(jq -r 'select(.event=="bench") | .held_on[]' "$log" | while read -r cpu; do
         cat "/sys/devices/system/cpu/cpu$cpu/topology/thread_siblings_list"
