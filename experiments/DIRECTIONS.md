@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 16 | 3 | 9 | 63 | 100 |
+| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 9 | 63 | 101 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 21 | 0 | 24 | 5 | 23 | 66 | 139 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 76 | 1 | 141 | 18 | 121 | 332 | 689 |
+| All | 77 | 1 | 141 | 18 | 121 | 332 | 690 |
 
 ## Tree size
 
@@ -173,6 +173,7 @@ An entry looks like this:
 | [TREE-103](directions/tree-size.md#tree-103--end-a-walk-between-two-sides-that-are-far-apart--parked) | End a walk between two sides that are far apart | Parked | T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own |
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
 | [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
+| [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
 
 ## Parallel search
 
