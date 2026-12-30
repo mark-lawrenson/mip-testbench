@@ -14,7 +14,9 @@ pub fn continuous_multicommodity(draw: &Draw) -> Result<Case, String> {
     let answer = draw.choose("answer", &ANSWERS);
     let places = draw.number("places", 4, 8);
     let kinds = draw.number("kinds", 2, 5);
-    let days = if draw.choose("over_time", &[false, false, true]) { draw.number("days", 2, 4) } else { 1 };
+    // The days share the size with the places. If both grew, a model could hold gigabytes.
+    let days = draw.choose("days", &[1, 1, 1, 1, 2, 4, 12]);
+    let places = (places / days).max(4);
     let shape = draw.choose("shape", &["ring", "grid", "hubs", "random"]);
     let a_kind = draw.choose("a_kind", &["one pair", "one source"]);
     let room = draw.choose("room", &[40, 80, 150]);

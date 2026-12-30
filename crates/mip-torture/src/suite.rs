@@ -287,8 +287,9 @@ impl<'a> Pool<'a> {
                 if missing > 0 && from > 10 * (count + FRESH) as u64 {
                     return Err(format!("of the first {from} models of {name} too few are in: it needs another size"));
                 }
-                // About two in three are in.
-                for place in from..from + (missing + missing.div_ceil(2)) as u64 {
+                // About two in three are in, or every one where methods are read.
+                let spare = if self.suite.method.is_empty() { missing.div_ceil(2) } else { 0 };
+                for place in from..from + (missing + spare) as u64 {
                     if let Some(index) = self.index(name, place) {
                         batch.push(self.suite.model(self.files, name, index)?);
                         self.place.insert(name.to_string(), place + 1);
@@ -370,16 +371,18 @@ struct Judge<'a> {
 
 impl Judge<'_> {
     /// Solves these models at these seeds with the change and without it.
-    fn look(&mut self, models: &[Model], seeds: &[u64], fresh: bool) -> Result<(), String> {
-        let cases = models.iter().map(|model| model.case.clone()).collect();
+    fn look(&mut self, models: Vec<Model>, seeds: &[u64], fresh: bool) -> Result<(), String> {
+        // Long solves go first, so that the end doesn't wait for one of them.
+        let mut order: Vec<usize> = (0..models.len()).collect();
+        order.sort_by(|one, other| models[*other].seconds.total_cmp(&models[*one].seconds));
+        // A large model fills a gigabyte, so none is held twice.
+        let (cases, drawn): (Vec<_>, Vec<_>) =
+            models.into_iter().map(|model| (model.case, (model.family, model.choices))).unzip();
         let mut bench = Bench::open(&self.experiment, cases, self.pool.lab, "the suite")?;
         let sides = bench.sides();
         if sides[0] == sides[1] {
             return Err("both sides are the same worker with the same options: set MT_BASELINE, --options or --env".into());
         }
-        // Long solves go first, so that the end doesn't wait for one of them.
-        let mut order: Vec<usize> = (0..models.len()).collect();
-        order.sort_by(|one, other| models[*other].seconds.total_cmp(&models[*one].seconds));
         let both = |model: usize, seed: u64| [0, 1].map(|setting| Solve { model, setting, seed, again: false });
         let solves: Vec<Solve> = order.iter().flat_map(|model| seeds.iter().flat_map(move |seed| both(*model, *seed))).collect();
         bench.run(solves.clone())?;
@@ -407,7 +410,7 @@ impl Judge<'_> {
         };
         self.solved.extend(pairs.iter().map(|pair| json!({"model": pair.file, "sides": [brief(pair.base), brief(pair.new)]})));
         self.counted &= rows().flatten().all(|row| instructions(row).is_some());
-        for (index, model) in models.iter().enumerate() {
+        for (index, (family, choices)) in drawn.into_iter().enumerate() {
             let name = bench.name(index);
             let own: Vec<_> = pairs.iter().filter(|pair| pair.file == name).collect();
             let over = |of: &dyn Fn(&Pair) -> Option<f64>| {
@@ -417,9 +420,9 @@ impl Judge<'_> {
             let iterations = over(&|pair| pair.ratio(|row| pair.iterations(row)));
             let spent = over(&|pair| pair.ratio(instructions));
             self.seen.push(Seen {
-                family: model.family.clone(),
+                family,
                 fresh,
-                choices: model.choices.clone(),
+                choices,
                 moved: own.iter().any(|pair| pair.moved()),
                 cost: if self.counted { spent } else { iterations },
                 iterations,
@@ -452,7 +455,7 @@ impl Judge<'_> {
         let models = self.pool.take(&wanted)?;
         if !models.is_empty() {
             let seeds = self.experiment.seeds.clone();
-            self.look(&models, &seeds, true)?;
+            self.look(models, &seeds, true)?;
         }
         let mut logs = self.logs(true, Seen::cost);
         logs.retain(|name, _| families.contains(&name.as_str()));
@@ -759,7 +762,8 @@ pub fn run(
     }
     let mut pool = Pool::open(suite, files, lab, &experiment.base, read.is_none().then_some(change))?;
     let all: Vec<(&str, usize)> = suite.family.keys().map(|name| (name.as_str(), read.unwrap_or(FIRST))).collect();
-    let models = pool.take(&all)?;
+    // A mere reading takes a family at a time, since all of them don't fit into memory.
+    let models = if read.is_none() { pool.take(&all)? } else { Vec::new() };
     let seeds = experiment.seeds.clone();
     let mut judge = Judge {
         pool,
@@ -776,13 +780,20 @@ pub fn run(
         let before = |index: usize| models[..index].iter().filter(|other| other.family == models[index].family).count();
         let few: Vec<Model> =
             (0..models.len()).filter(|index| before(*index) < GLANCE).map(|index| models[index].clone()).collect();
-        judge.look(&few, &seeds[..1], false)?;
+        judge.look(few, &seeds[..1], false)?;
         let moved = judge.seen.iter().any(|seen| seen.moved);
         end = glance(&judge.logs(false, Seen::cost), moved, judge.counted, own);
     }
     if end.is_none() && judge.fault.is_none() {
         judge = Judge { seen: Vec::new(), solved: Vec::new(), counted: true, wrong: [0; 2], unfinished: [0; 2], ..judge };
-        judge.look(&models, &seeds, false)?;
+        if read.is_none() {
+            judge.look(models, &seeds, false)?;
+        } else {
+            for family in all {
+                let models = judge.pool.take(&[family])?;
+                judge.look(models, &seeds, false)?;
+            }
+        }
         if read.is_none() && judge.fault.is_none() {
             let (first, idle) = (judge.logs(false, Seen::cost), judge.logs(false, |seen| seen.idle));
             end = Some(decide(&first, &idle, own, &mut |families, count| {

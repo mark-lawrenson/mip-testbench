@@ -21,6 +21,7 @@ use std::ops::Range;
 mod absolute_regression;
 mod arc_routing;
 mod assembly_line;
+mod adams_johnson;
 mod assignment;
 mod assortment_pricing;
 mod batch_process;
@@ -32,27 +33,34 @@ mod board;
 mod car_sequencing;
 mod chance_constraints;
 mod closest_string;
+mod code_size_bounds;
 mod colouring;
 mod continuous_multicommodity;
 mod control_horizon;
+mod correlated_equilibrium;
 mod course_timetable;
 mod covering;
 mod covering_design;
+mod crew_pairing_relaxation;
 mod cutting_stock;
 mod diet_and_blends;
 mod dynamic_traffic;
 mod economy_planning;
 mod efficiency_analysis;
 mod error_correcting_code;
+mod energy_system_expansion;
 mod facility_location;
 mod farm_and_forest;
+mod filter_design;
 mod fixed_charge_network;
 mod fleet_assignment;
+mod flux_balance;
 mod generator_maintenance;
 mod graph;
 mod hub_location;
 mod job_shop;
 mod kidney_exchange;
+mod labelling_relaxation;
 mod limit_load;
 mod logic_design;
 mod lossy_network;
@@ -76,12 +84,15 @@ mod personnel_tasks;
 mod pickup_delivery;
 mod preference_matching;
 mod process_synthesis;
+mod polynomial_bounds;
 mod production_inventory;
 mod project_scheduling;
 mod quadratic_assignment;
 mod radiotherapy_dose;
 mod robust_selection;
 mod scale_investment;
+mod reservoirs_on_a_tree;
+mod robust_production_inventory;
 mod scenarios;
 mod seat_control;
 mod sequence_gaps;
@@ -166,15 +177,23 @@ pub const APPLICATIONS: [(&str, Family); 60] = [
 ];
 
 /// Apart from the others, because a battery that names `applications` takes models with integers.
-pub const LP_APPLICATIONS: [(&str, Family); 21] = [
+pub const LP_APPLICATIONS: [(&str, Family); 32] = [
     ("absolute-regression", absolute_regression::absolute_regression),
+    ("adams-johnson", adams_johnson::adams_johnson),
+    ("code-size-bounds", code_size_bounds::code_size_bounds),
     ("continuous-multicommodity", continuous_multicommodity::continuous_multicommodity),
     ("control-horizon", control_horizon::control_horizon),
+    ("correlated-equilibrium", correlated_equilibrium::correlated_equilibrium),
+    ("crew-pairing-relaxation", crew_pairing_relaxation::crew_pairing_relaxation),
     ("diet-and-blends", diet_and_blends::diet_and_blends),
     ("dynamic-traffic", dynamic_traffic::dynamic_traffic),
     ("economy-planning", economy_planning::economy_planning),
     ("efficiency-analysis", efficiency_analysis::efficiency_analysis),
+    ("energy-system-expansion", energy_system_expansion::energy_system_expansion),
     ("farm-and-forest", farm_and_forest::farm_and_forest),
+    ("filter-design", filter_design::filter_design),
+    ("flux-balance", flux_balance::flux_balance),
+    ("labelling-relaxation", labelling_relaxation::labelling_relaxation),
     ("limit-load", limit_load::limit_load),
     ("lossy-network", lossy_network::lossy_network),
     ("manpower-and-training", manpower_and_training::manpower_and_training),
@@ -182,8 +201,11 @@ pub const LP_APPLICATIONS: [(&str, Family); 21] = [
     ("multi-period-dispatch", multi_period_dispatch::multi_period_dispatch),
     ("network-power-flow", network_power_flow::network_power_flow),
     ("optimal-transport", optimal_transport::optimal_transport),
+    ("polynomial-bounds", polynomial_bounds::polynomial_bounds),
     ("production-inventory", production_inventory::production_inventory),
     ("radiotherapy-dose", radiotherapy_dose::radiotherapy_dose),
+    ("reservoirs-on-a-tree", reservoirs_on_a_tree::reservoirs_on_a_tree),
+    ("robust-production-inventory", robust_production_inventory::robust_production_inventory),
     ("seat-control", seat_control::seat_control),
     ("sparse-recovery", sparse_recovery::sparse_recovery),
     ("two-stage-recourse", two_stage_recourse::two_stage_recourse),

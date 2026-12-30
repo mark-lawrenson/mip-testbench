@@ -23,12 +23,28 @@ run_crossover = "off"
 size = 40
 only = { answer = ["drawn"] }
 
+[family.adams-johnson]
+size = 60
+only = { answer = ["drawn"] }
+
+[family.code-size-bounds]
+size = 40
+only = { answer = ["drawn"] }
+
 [family.continuous-multicommodity]
 size = 50
 only = { answer = ["drawn"] }
 
 [family.control-horizon]
-size = 40
+size = 80
+only = { answer = ["drawn"] }
+
+[family.correlated-equilibrium]
+size = 400
+only = { answer = ["drawn"] }
+
+[family.crew-pairing-relaxation]
+size = 60
 only = { answer = ["drawn"] }
 
 [family.diet-and-blends]
@@ -48,8 +64,24 @@ only = { answer = ["drawn"] }
 size = 100
 only = { answer = ["drawn"], measured = ["some"] }
 
+[family.energy-system-expansion]
+size = 90
+only = { answer = ["drawn"] }
+
 [family.farm-and-forest]
 size = 35
+only = { answer = ["drawn"] }
+
+[family.filter-design]
+size = 25
+only = { answer = ["drawn"] }
+
+[family.flux-balance]
+size = 500
+only = { answer = ["drawn"] }
+
+[family.labelling-relaxation]
+size = 120
 only = { answer = ["drawn"] }
 
 [family.limit-load]
@@ -57,7 +89,7 @@ size = 12
 only = { answer = ["drawn"] }
 
 [family.lossy-network]
-size = 250
+size = 400
 only = { answer = ["drawn"] }
 
 [family.manpower-and-training]
@@ -65,7 +97,7 @@ size = 25
 only = { answer = ["drawn"] }
 
 [family.minimum-cost-flow]
-size = 120
+size = 400
 only = { answer = ["drawn"] }
 
 [family.multi-period-dispatch]
@@ -73,11 +105,15 @@ size = 80
 only = { answer = ["drawn"] }
 
 [family.network-power-flow]
-size = 80
+size = 200
 only = { answer = ["drawn"] }
 
 [family.optimal-transport]
-size = 35
+size = 60
+only = { answer = ["drawn"] }
+
+[family.polynomial-bounds]
+size = 50
 only = { answer = ["drawn"] }
 
 [family.production-inventory]
@@ -85,11 +121,19 @@ size = 20
 only = { answer = ["drawn"] }
 
 [family.radiotherapy-dose]
-size = 50
+size = 70
+only = { answer = ["drawn"] }
+
+[family.reservoirs-on-a-tree]
+size = 400
+only = { answer = ["drawn"] }
+
+[family.robust-production-inventory]
+size = 10
 only = { answer = ["drawn"] }
 
 [family.seat-control]
-size = 14
+size = 24
 only = { answer = ["drawn"] }
 
 [family.sparse-recovery]
@@ -101,5 +145,5 @@ size = 18
 only = { answer = ["drawn"] }
 
 [family.zero-sum-game]
-size = 50
+size = 70
 only = { answer = ["drawn"] }
