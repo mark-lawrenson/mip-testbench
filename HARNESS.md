@@ -1252,7 +1252,7 @@ by subtracting from wall time. Keep diagnostics out of `speedup`.
 
 ### Sampling additional suites (`--sample`)
 
-The [additional suites](experiments/benchmarks.md) add 74 LP, energy MIP, and
+The [additional suites](experiments/benchmarks.md) add 73 LP, energy MIP, and
 holdout models. Sample three repriced energy LPs:
 
 ```sh

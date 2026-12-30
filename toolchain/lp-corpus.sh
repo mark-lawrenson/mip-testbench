@@ -85,9 +85,13 @@ lp-extra share1b b3071aa424f9af9385c1d9b156577caa1b59fb7217d8e57aeaeb817293f2736
 lp-extra kennington/cre-b.gz 435c8b2f78614b9b550db07ccfb96c13c04ea0caeeeb18ce31da755449ea6de5 1636ddb200a23f58e4a8ea36ffa6f6bdc73d5bfbce5ca9ee4a3d9f9b6e987bfc
 lp-extra kennington/ken-13.gz c9a42842f00ad05ecf7b3e65c27c147a650e6a381148faf1926aa75095a616c8 f381842db705d5c7968131c330f22f2b15f9def2f758525678bc3b3d9484e4cb
 lp-extra kennington/osa-14.gz 49bf6a1547ad9c277d3da07dad5f12c408196e0c0a130023407b4bdd77d52658 4037b2c6d969133c7ac57742e281be467964efd0e4b65ab6404eba7262aa5b0d
-lp-extra kennington/pds-10.gz 8ba7011728cc7237875be3468f6e3e4eb4d67c1b866cfc5855788bb84155c00f 3b188a766c3489d0d03bffa23c0a0936c001555e292631fb63cebc3d706fb4bf
 NETLIB
 
+# An older list installed this one, of the series of pds-100, which no run here may use.
+if [[ -f $root/lp-extra/pds-10.mps ]]; then
+    mkdir -p "$root/lp-extra/retired" && mv "$root/lp-extra/pds-10.mps" "$root/lp-extra/retired/"
+    echo 'lp-extra: retired pds-10, which batteries/banned.txt names' >&2
+fi
 shopt -s dotglob
 for file in "$root"/{lp,lp-extra,lp-holdout}/*.mps; do
     if [[ ! ${expected[$file]:-} ]]; then

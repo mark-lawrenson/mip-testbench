@@ -448,6 +448,51 @@ tpl-tub-ws1617
 tsp-gaia-10m
 wide15
 woodlands09
+# The rest of Mittelmann's LP directory, plato.asu.edu/ftp/lptestset, and files of the same series as one in his
+# tables, wherever they are kept (the owner, 2026-12-30). Other files of Netlib, Kennington and Meszaros are allowed.
+cont11_l
+cont1_l
+cont4
+fome11
+fome12
+fome21
+neos1
+neos2
+nug05
+nug06
+nug07
+nug08
+nug12
+nug15
+nug20
+nug30
+pds-02
+pds-06
+pds-10
+pds-20
+pds-30
+pds-40
+pds-50
+pds-60
+pds-70
+pds-80
+pds-90
+rail2586
+rail516
+rail582
+rmine11
+rmine13
+sgpf5y6
+spal_004
+stat96v1
+stat96v3
+stat96v4
+stat96v5
+stormg2-125
+stormg2-27
+stormg2-8
+watson_1
+watson_2
 # Files that left `long-wide.txt` because they were opened. They stay refused, and `toolchain/build.sh
 # corpus-long-wide` moves an old copy to retired/.
 neos-3530903-gauja

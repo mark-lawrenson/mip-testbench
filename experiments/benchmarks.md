@@ -1,12 +1,12 @@
 # Additional benchmarks
 
-These suites add 74 LP, energy MIP, and holdout models without changing the
+These suites add 73 LP, energy MIP, and holdout models without changing the
 default acceptance verdicts. Pick a workload before trying a patch. Several
 entries are related PyPSA variants, so a win across them counts as one family.
 
 | Battery | Files | What varies |
 | --- | ---: | --- |
-| `lp-extra`, `hipo-extra` | 17 | More Netlib families including Kennington (reprice only). |
+| `lp-extra`, `hipo-extra` | 16 | More Netlib families including Kennington (reprice only). |
 | `lp-energy`, `hipo-energy` | 24 | Dispatch, storage, investment, and transmission LPs (reprice only). |
 | `mip-energy` | 26 | Energy MIPs including unit commitment and gas networks (reprice only). |
 | `mip-holdout` | 7 | Reserved for frozen builds (both satellite variants stay together). |
