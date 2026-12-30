@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 9 | 63 | 101 |
+| [Tree size](#tree-size) | 10 | 0 | 17 | 3 | 9 | 63 | 102 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 21 | 0 | 24 | 4 | 26 | 65 | 140 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 78 | 1 | 143 | 17 | 124 | 331 | 694 |
+| All | 78 | 1 | 144 | 17 | 124 | 331 | 695 |
 
 ## Tree size
 
@@ -174,6 +174,7 @@ An entry looks like this:
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
 | [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
 | [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
+| [TREE-116](directions/tree-size.md#tree-116--keep-cutting-after-a-cold-root-finds-a-solution--parked) | Keep cutting after a cold root finds a solution | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
 
 ## Parallel search
 

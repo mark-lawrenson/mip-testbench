@@ -1163,3 +1163,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Open. The first version misses line 1 and is replaced. The coordinator approved a second one, to be built on the head of that stack once it has landed: the count goes on across nodes, and a long run of splits beside the LP value halves the range. Its line, accepted on 30 December, runs again in full. (1) On 1726, 1387 and 1506, a one-sided sign test against the head without LP-124's line has p above 0.05, on seeds 30 to 59 alone and on 0 to 59. (2) bc23's texts: nothing newly wrong, each lost answer named, and no solve takes more than 10 times the base's LP iterations plus strong-branching steps, nor more than 10 times its pinned instructions; seconds are only reported. (3) to (5) as in the ledger row. **Seeds 0 to 29 have been seen twice and are for development; 30 to 59 are fresh.**
 - **Reopen if:** not closed yet.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [bc23](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), LP-124, TREE-101, TREE-103
+
+### TREE-116 · Keep cutting after a cold root finds a solution · Parked
+
+- **Theme:** Tree size
+- **Proposed by:** T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models
+- **Cross-examined by:** The coordinator asked for a check across application families and a timing verdict before landing.
+- **Mechanism:** A new solution can fix columns after each round that raises the bound. If the root had no solution before its trivial heuristics and now has one, keep cutting until a round stalls instead of restarting between productive rounds. The first LP and the end of the root keep their restart tests. TREE-95 concerns supplied solutions; TREE-75 changed the thresholds.
+- **Evidence:** Exploratory `facility-location-1`, draw 590129, 8 threads, seeds 0 to 4: v0.1 restarted 4 to 11 times. Setting the early fixing threshold to 100 left one restart per seed and cut total LP iterations from 16,117 to 9,376. The narrower change `2abd044da` over `24da371a8` saved iterations at one thread on four seeds and tied on one. On 48 fresh models the ratio was 0.9851 (0.9656 to 1.0051). No path changed on the 58 models of the cross-family check or the 296 proofs of infeasibility.
+- **Decision:** Parked. The interval crosses 1.00. The final benchmark recorded no phase counts to connect this mechanism to any particular slowdown.
+- **Reopen if:** More independent facility-location models can resolve the interval. Account for the five models both builds left unfinished.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6a0-8c13-75ce-9d75-4ee9956a7b0b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-75, TREE-95
