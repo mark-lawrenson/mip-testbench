@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Optional MIPLIB and Open Energy Benchmark sets. See experiments/benchmarks.md.
+# Optional MIPLIB and Open Energy Benchmark sets. See experiments/benchmarks.md. mip-holdout is installed only by
+# its name. Needs target/release/mip-torture, which says of each other model whether a run may use it.
 set -euo pipefail
 root=${MT_CORPUS:-$HOME/.local/share/mip-torture/corpus}
 highs=$(realpath -m "${MT_TOOLCHAIN:-$HOME/.cache/mip-torture}/highs-release/bin/highs")
 manifest=$(dirname "$0")/expanded.sha256
+mt=$(cd "$(dirname "$0")/.." && pwd)/target/release/mip-torture
 if (($# == 0)); then
-    set -- mip-energy lp-energy mip-holdout
+    set -- mip-energy lp-energy
 fi
 mkdir -p "$root"
 tmp=$(mktemp -d "$root/.expanded.XXXXXXXX")
@@ -22,6 +24,10 @@ for suite in "$@"; do
     count=0
     while read -r group name compressed expanded; do
         [[ $suite == "$group" ]] || continue
+        if [[ $suite != mip-holdout && -z $("$mt" permitted <<<"${name%.*}") ]]; then
+            echo "$suite: no run may use ${name%.*}" >&2
+            exit 2
+        fi
         file=$dir/${name%.*}.mps
         expected[$file]=1
         ((++count))

@@ -35,7 +35,8 @@ permuted inputs. See [the harness](../HARNESS.md) for build and phase reporting.
 
 ## Running a screen
 
-Build the pinned toolchain first. `toolchain/lp-corpus.sh` installs Netlib sets;
+Build the pinned toolchain and `target/release/mip-torture` first, since both installers ask it which models are
+permitted. They install a holdout set only when it is named. `toolchain/lp-corpus.sh` installs Netlib sets;
 `toolchain/expanded.sh` installs the rest (or only the named suites) and verifies
 hashes on both downloads and existing files:
 

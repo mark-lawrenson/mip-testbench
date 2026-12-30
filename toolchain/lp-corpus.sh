@@ -6,10 +6,19 @@
 # All Ho & Loute staircase examples here are on the holdout side.
 # MAROS-R7 is image restoration, unrelated to MAROS (production planning).
 # lp-extra adds development families, including one per Kennington series.
+#
+#   toolchain/lp-corpus.sh [lp | lp-extra | lp-holdout]...     without a name the two development sets
+#
+# Needs target/release/mip-torture, which says of each development model whether a run may use it.
 set -euo pipefail
 
+(($#)) || set -- lp lp-extra
+for set in "$@"; do
+    [[ $set =~ ^lp(-extra|-holdout)?$ ]] || { echo "Unknown set: $set" >&2; exit 2; }
+done
+mt=$(cd "$(dirname "$0")/.." && pwd)/target/release/mip-torture
 root=${MT_CORPUS:-$HOME/.local/share/mip-torture/corpus}
-mkdir -p "$root/lp" "$root/lp-extra" "$root/lp-holdout"
+mkdir -p "${@/#/$root/}"
 tmp=$(mktemp -d "$root/.netlib.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
@@ -22,7 +31,12 @@ fetch() {
 # Check existing files too: an extra or misplaced model contaminates the split.
 declare -A expected
 while read -r set name compressed expanded; do
+    [[ " $* " == *" $set "* ]] || continue
     model=${name##*/}
+    if [[ $set != lp-holdout && -z $("$mt" permitted <<<"$model") ]]; then
+        echo "$set: no run may use $model" >&2
+        exit 2
+    fi
     input=$tmp/$model
     file=$root/$set/${model%.gz}.mps
     expected[$file]=1
@@ -92,11 +106,13 @@ if [[ -f $root/lp-extra/pds-10.mps ]]; then
     mkdir -p "$root/lp-extra/retired" && mv "$root/lp-extra/pds-10.mps" "$root/lp-extra/retired/"
     echo 'lp-extra: retired pds-10, which batteries/banned.txt names' >&2
 fi
-shopt -s dotglob
-for file in "$root"/{lp,lp-extra,lp-holdout}/*.mps; do
-    if [[ ! ${expected[$file]:-} ]]; then
-        echo "Unexpected LP corpus file: $file" >&2
-        exit 1
-    fi
+shopt -s dotglob nullglob
+for set in "$@"; do
+    for file in "$root/$set"/*.mps; do
+        if [[ ! ${expected[$file]:-} ]]; then
+            echo "Unexpected LP corpus file: $file" >&2
+            exit 1
+        fi
+    done
 done
-echo "Netlib: ${#expected[@]} LPs in $root/lp, $root/lp-extra and $root/lp-holdout" >&2
+echo "Netlib: ${#expected[@]} LPs in $root: $*" >&2
