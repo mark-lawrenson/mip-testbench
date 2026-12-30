@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 9 | 62 | 100 |
+| [Tree size](#tree-size) | 9 | 0 | 16 | 3 | 9 | 63 | 100 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 20 | 0 | 25 | 4 | 21 | 66 | 136 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 22 | 1 | 24 | 3 | 19 | 25 | 94 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 9 | 0 | 18 | 3 | 7 | 40 | 77 |
+| [Primal/LNS](#primallns) | 10 | 0 | 18 | 2 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 74 | 1 | 142 | 18 | 119 | 331 | 685 |
+| All | 74 | 1 | 142 | 17 | 119 | 332 | 685 |
 
 ## Tree size
 
@@ -172,7 +172,7 @@ An entry looks like this:
 | [TREE-102](directions/tree-size.md#tree-102--take-a-column-back-to-its-global-bound-in-one-change--landed) | Take a column back to its global bound in one change | Landed | T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101 |
 | [TREE-103](directions/tree-size.md#tree-103--end-a-walk-between-two-sides-that-are-far-apart--parked) | End a walk between two sides that are far apart | Parked | T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own |
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
-| [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--active) | short-day 1fa3a753 ten times slower than upstream | Active | T-01a2c3b4-5da2, from the standalone PRE-79 check |
+| [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
 
 ## Parallel search
 
@@ -737,7 +737,7 @@ An entry looks like this:
 | [HEUR-74](directions/primal-lns.md#heur-74--trust-the-fix-all-integral-rens-restricted-optimum-as-the-global-one-without-a-proof--killed) | Trust the fix-all-integral (RENS) restricted optimum as the global one, without a proof | Killed | Opus 5.6 (first-principles hunt), as candidate 1 of the testbench-policed bold work-skips |
 | [HEUR-75](directions/primal-lns.md#heur-75--a-solution-counts-as-strict-only-by-the-exact-miss-of-its-rows--parked) | A solution counts as strict only by the exact miss of its rows | Parked | Opus 5.6 (thread "good solutions fast"), as the repair of a wrong answer that the real-point count found in a diagnostic build |
 | [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--active) | Feasibility Jump is asked about its budget at least once in a budget | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
-| [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--unexplored) | Give the feasibility pump a limit on its propagation work | Unexplored | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
+| [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--active) | Give the feasibility pump a limit on its propagation work | Active | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
 | [HEUR-78](directions/primal-lns.md#heur-78--at-a-loose-gap-one-small-solve-after-the-root-cuts-and-the-search-for-a-plan-only-if-that-fails--parked) | At a loose gap, one small solve after the root cuts, and the search for a plan only if that fails | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Structural

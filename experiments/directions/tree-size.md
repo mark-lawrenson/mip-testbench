@@ -1142,13 +1142,13 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A test can separate the effect of finishing one column from discounting every untested side on later choices.
 - **Links:** [Design and count](https://ampcode.com/threads/T-01a2a9fa-13ac-76ef-9b21-fc0638f6c350), [reading](https://ampcode.com/threads/T-01a2bfc9-154c-74ee-9190-1655c1b788bb), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-61
 
-### TREE-113 · short-day 1fa3a753 ten times slower than upstream · Active
+### TREE-113 · short-day 1fa3a753 ten times slower than upstream · Killed
 
 - **Theme:** Tree size
 - **Proposed by:** [T-01a2c3b4-5da2](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), from the standalone PRE-79 check
 - **Cross-examined by:** The coordinator accepted the matched counts for PRE-79 on 30 December 2026.
-- **Mechanism:** The slowdown against upstream also occurs on `master`. The owner is bisecting the fork to find where it began.
+- **Mechanism:** The bisect ends at `8fc6dcf7a`, which halved the root cut rounds before the first restart. Changing only `mip_root_sepa_rounds_factor` from 2 to 1 reproduces the extra work in the feasibility pump. Why the resulting root leads the pump to try more points is open.
 - **Evidence:** Exploratory. The portable `infeasible` gate drew `short-day` text `1fa3a753` at seed 128286500, presolve off, 1 thread. At 5 s `9e8e2bcfa` and `8102bd8cf` each missed 8 of 10 solves. At 120 s both proved infeasibility in 564 nodes and 5,406 LP iterations. These counts compare PRE-79 with its parent, not with upstream.
-- **Decision:** Investigate the slowdown separately from PRE-79. The cause is open.
-- **Reopen if:** Not closed.
-- **Links:** [Owner and bisection](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-79
+- **Decision:** Closed into HEUR-76 on 30 December 2026. Keep `8fc6dcf7a`. The pump investigation continues there.
+- **Reopen if:** The slowdown persists with the pump skipped.
+- **Links:** [Owner and bisection](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-79, [HEUR-76](primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--active)
