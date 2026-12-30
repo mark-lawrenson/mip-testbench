@@ -14,12 +14,14 @@ pub fn limit_load(draw: &Draw) -> Result<Case, String> {
     let aim = draw.choose("aim", &["least material", "least material", "largest load"]);
     // Joints from the wall outwards, and up.
     let joints = draw.number("joints", 9, 24);
+    let bars = draw.choose("bars", &["next joints", "two away", "three away", "any two joints"]);
+    // Bars between any two grow with the square of the joints.
+    let joints = if bars == "any two joints" { (12 * joints).isqrt().max(9) } else { joints };
     let high = match draw.choose("shape", &["slender", "square"]) {
         "slender" => 2 + (joints / 4).isqrt(),
         _ => 1 + joints.isqrt(),
     };
     let wide = (joints / high).max(2);
-    let bars = draw.choose("bars", &["next joints", "two away", "three away"]);
     let loads = if aim == "least material" { draw.choose("loads", &[1, 1, 3]) } else { 1 };
     let pressed = draw.choose("pressed", &["as strong", "weaker"]);
     let joint = draw.choose("joint", &[0, 2]);
@@ -30,7 +32,8 @@ pub fn limit_load(draw: &Draw) -> Result<Case, String> {
     let reach = match bars {
         "next joints" => 1,
         "two away" => 2,
-        _ => 3,
+        "three away" => 3,
+        _ => (wide + high) as i64,
     };
     // A bar over a joint is two bars.
     let divisor = |mut one: i64, mut other: i64| {

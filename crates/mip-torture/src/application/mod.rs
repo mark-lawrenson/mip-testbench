@@ -25,23 +25,27 @@ mod arc_routing;
 mod assembly_line;
 mod assignment;
 mod assortment_pricing;
+mod auction_design;
 mod batch_process;
 mod berth_allocation;
 mod bin_packing;
 mod birkhoff_decomposition;
 mod blending;
 mod board;
+mod budgeted_matching;
 mod capital_selection;
 mod car_sequencing;
 mod causal_network;
 mod chance_constraints;
 mod closest_string;
+mod clustering_bounds;
 mod code_decoding;
 mod code_size_bounds;
 mod colouring;
 mod continuous_multicommodity;
 mod control_horizon;
 mod correlated_equilibrium;
+mod cost_sharing;
 mod course_timetable;
 mod covering;
 mod covering_design;
@@ -65,17 +69,22 @@ mod fixed_charge_network;
 mod fleet_assignment;
 mod floor_plan;
 mod flux_balance;
+mod gas_network;
 mod generator_maintenance;
 mod graph;
 mod grid_expansion;
+mod groundwater_wells;
 mod heat_sources;
 mod hub_location;
+mod information_inequalities;
 mod interdiction;
 mod job_shop;
 mod kidney_exchange;
 mod labelling_relaxation;
 mod latin_square;
 mod limit_load;
+mod local_models;
+mod location_privacy;
 mod logic_design;
 mod lossy_network;
 mod lot_sizing;
@@ -92,34 +101,42 @@ mod open_pit;
 mod operating_rooms;
 mod optical_spectrum;
 mod optimal_transport;
+mod option_price_bounds;
 mod packing;
 mod parallel_machines;
 mod partitioning;
 mod periodic_timetable;
 mod personnel_tasks;
 mod pickup_delivery;
+mod point_triangulations;
 mod polynomial_bounds;
 mod power_market;
 mod preference_matching;
 mod prize_tours;
 mod process_synthesis;
 mod production_inventory;
+mod project_crashing;
 mod project_scheduling;
 mod published_tables;
+mod pure_pixels;
 mod quadratic_assignment;
 mod radiotherapy_dose;
 mod reservoirs_on_a_tree;
 mod robust_production_inventory;
 mod robust_selection;
+mod rock_minerals;
 mod satellite_schedule;
 mod scale_investment;
+mod scan_surfaces;
 mod scenarios;
 mod seat_control;
 mod sequence_gaps;
 mod sequences;
 mod shared_containers;
+mod smooth_predictions;
 mod sparse_recovery;
 mod sparse_regression;
+mod stability_proofs;
 mod stable_set;
 mod steiner_tree;
 mod storage_dispatch;
@@ -135,6 +152,7 @@ mod two_stage_recourse;
 mod unit_commitment;
 mod vehicle_routing;
 mod wireless_network;
+mod xray_images;
 mod zero_sum_game;
 
 /// Only by explicit name: `checked` draws the whole `applications` group.
@@ -224,14 +242,18 @@ pub const APPLICATIONS: [(&str, Family); 76] = [
 ];
 
 /// Apart from the others, because a battery that names `applications` takes models with integers.
-pub const LP_APPLICATIONS: [(&str, Family); 37] = [
+pub const LP_APPLICATIONS: [(&str, Family); 55] = [
     ("absolute-regression", absolute_regression::absolute_regression),
     ("adams-johnson", adams_johnson::adams_johnson),
+    ("auction-design", auction_design::auction_design),
+    ("budgeted-matching", budgeted_matching::budgeted_matching),
+    ("clustering-bounds", clustering_bounds::clustering_bounds),
     ("code-decoding", code_decoding::code_decoding),
     ("code-size-bounds", code_size_bounds::code_size_bounds),
     ("continuous-multicommodity", continuous_multicommodity::continuous_multicommodity),
     ("control-horizon", control_horizon::control_horizon),
     ("correlated-equilibrium", correlated_equilibrium::correlated_equilibrium),
+    ("cost-sharing", cost_sharing::cost_sharing),
     ("crew-pairing-relaxation", crew_pairing_relaxation::crew_pairing_relaxation),
     ("diet-and-blends", diet_and_blends::diet_and_blends),
     ("dynamic-traffic", dynamic_traffic::dynamic_traffic),
@@ -241,9 +263,14 @@ pub const LP_APPLICATIONS: [(&str, Family); 37] = [
     ("farm-and-forest", farm_and_forest::farm_and_forest),
     ("filter-design", filter_design::filter_design),
     ("flux-balance", flux_balance::flux_balance),
+    ("gas-network", gas_network::gas_network),
+    ("groundwater-wells", groundwater_wells::groundwater_wells),
     ("heat-sources", heat_sources::heat_sources),
+    ("information-inequalities", information_inequalities::information_inequalities),
     ("labelling-relaxation", labelling_relaxation::labelling_relaxation),
     ("limit-load", limit_load::limit_load),
+    ("local-models", local_models::local_models),
+    ("location-privacy", location_privacy::location_privacy),
     ("lossy-network", lossy_network::lossy_network),
     ("manpower-and-training", manpower_and_training::manpower_and_training),
     ("matched-studies", matched_studies::matched_studies),
@@ -251,21 +278,33 @@ pub const LP_APPLICATIONS: [(&str, Family); 37] = [
     ("multi-period-dispatch", multi_period_dispatch::multi_period_dispatch),
     ("network-power-flow", network_power_flow::network_power_flow),
     ("optimal-transport", optimal_transport::optimal_transport),
+    ("option-price-bounds", option_price_bounds::option_price_bounds),
+    ("point-triangulations", point_triangulations::point_triangulations),
     ("polynomial-bounds", polynomial_bounds::polynomial_bounds),
     ("production-inventory", production_inventory::production_inventory),
+    ("project-crashing", project_crashing::project_crashing),
     ("published-tables", published_tables::published_tables),
+    ("pure-pixels", pure_pixels::pure_pixels),
     ("radiotherapy-dose", radiotherapy_dose::radiotherapy_dose),
     ("reservoirs-on-a-tree", reservoirs_on_a_tree::reservoirs_on_a_tree),
     ("robust-production-inventory", robust_production_inventory::robust_production_inventory),
+    ("rock-minerals", rock_minerals::rock_minerals),
+    ("scan-surfaces", scan_surfaces::scan_surfaces),
     ("seat-control", seat_control::seat_control),
+    ("smooth-predictions", smooth_predictions::smooth_predictions),
     ("sparse-recovery", sparse_recovery::sparse_recovery),
+    ("stability-proofs", stability_proofs::stability_proofs),
     ("tour-bounds", tour_bounds::tour_bounds),
     ("two-stage-recourse", two_stage_recourse::two_stage_recourse),
+    ("xray-images", xray_images::xray_images),
     ("zero-sum-game", zero_sum_game::zero_sum_game),
 ];
 
 /// What `Plan::answered` can prove of a linear program.
 const ANSWERS: [&str; 3] = ["drawn", "planted", "infeasible"];
+
+/// A sum of columns, each with its coefficient.
+type Terms = Vec<(usize, Q)>;
 
 /// A model under construction: its columns, its rows, and the value of each column in a feasible point.
 #[derive(Default)]

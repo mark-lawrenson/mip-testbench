@@ -1201,7 +1201,13 @@ target/release/mip-torture suite lp-families --rows lp99.jsonl --read 12
 Every draw counts, whether anything solves it or not. The last line has all methods together: how many models each side answered, those that
 nothing solved, those where two answers disagree, what failed, which pairs were dropped because both sides hit the limit, and which models
 took the baseline less than 1e9 instructions and so tell little. `score` is a ratio of times with 10 seconds added, over all draws, with an unanswered solve at the limit.
-`score_solved` leaves out what no method solves. Read both on a timing host alone. No change can land on such a suite: its noise isn't measured.
+`score_solved` leaves out what no method solves. Read both on a timing host alone.
+
+No change can land on such a suite. A rule for a verdict was measured on 41 of the families, and it missed its line by both methods: a change that does nothing
+was stopped in 40% of the resamples by `basis` and in 9% by `no-crossover`, where 5% was allowed. The cause is HiGHS 1.16.1 itself, which gives a wrong
+point, an error or no answer in one order of the rows and not in the next: see [MEAS-33](experiments/directions/measurement.md#meas-33--families-of-linear-programs--active).
+`random_seed` changes no path through a linear program, so noise has to come from the order of rows and columns. The limit is in seconds: run such a suite on
+a bulk server, since a crowded machine such as dan2 gave a solve an eighth of the instructions in its 300 seconds.
 
 Read speed on `answer = ["drawn"]` alone, as that file does. A `planted` model gets new costs under which its point is proven optimal, and an
 `infeasible` one a budget below that optimum. In `multi-period-dispatch` planted models react somewhat differently to some changes, and the other

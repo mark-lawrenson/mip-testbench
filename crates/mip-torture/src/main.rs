@@ -1115,7 +1115,7 @@ fn judge_suite(context: &Context, name: &str) -> Result<bool, String> {
     let own: Vec<&str> = context.flags.get("for").into_iter().flat_map(|names| names.split(',')).collect();
     let read = context.number("read")?.map(|count| count as usize);
     if !suite.method.is_empty() {
-        let count = read.ok_or("no change lands on linear programs until their noise is measured: use --read N")?;
+        let count = read.ok_or("no change lands on linear programs until a rule for them has met its line: use --read N")?;
         return read_methods(context, name, &suite, &files, [base, change], told, count);
     }
     let (mut line, lands) =

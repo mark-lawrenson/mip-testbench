@@ -2,7 +2,7 @@
 #
 #   mip-torture suite lp-families --rows idea.jsonl --read 12
 #
-# It judges nothing yet, since its noise isn't measured. The `draw` is not that of families.toml: with the same one a
+# It judges nothing yet: the rule for a verdict missed its line, see MEAS-33. The `draw` is not that of families.toml: with the same one a
 # relaxed family would have the relaxations of the models that judge MIP changes.
 draw = 20261232
 pool = 72
@@ -28,6 +28,18 @@ only = { answer = ["drawn"] }
 size = 60
 only = { answer = ["drawn"] }
 
+[family.auction-design]
+size = 24
+only = { answer = ["drawn"] }
+
+[family.budgeted-matching]
+size = 400
+only = { answer = ["drawn"] }
+
+[family.clustering-bounds]
+size = 250
+only = { answer = ["drawn"] }
+
 [family.code-decoding]
 size = 200
 only = { answer = ["drawn"] }
@@ -46,6 +58,10 @@ only = { answer = ["drawn"] }
 
 [family.correlated-equilibrium]
 size = 400
+only = { answer = ["drawn"] }
+
+[family.cost-sharing]
+size = 2000
 only = { answer = ["drawn"] }
 
 [family.crew-pairing-relaxation]
@@ -84,8 +100,20 @@ only = { answer = ["drawn"] }
 size = 500
 only = { answer = ["drawn"] }
 
+[family.gas-network]
+size = 30
+only = { answer = ["drawn"] }
+
+[family.groundwater-wells]
+size = 160
+only = { answer = ["drawn"] }
+
 [family.heat-sources]
 size = 80
+only = { answer = ["drawn"] }
+
+[family.information-inequalities]
+size = 32
 only = { answer = ["drawn"] }
 
 [family.labelling-relaxation]
@@ -94,6 +122,14 @@ only = { answer = ["drawn"] }
 
 [family.limit-load]
 size = 12
+only = { answer = ["drawn"] }
+
+[family.local-models]
+size = 60
+only = { answer = ["drawn"] }
+
+[family.location-privacy]
+size = 10
 only = { answer = ["drawn"] }
 
 [family.lossy-network]
@@ -124,6 +160,14 @@ only = { answer = ["drawn"] }
 size = 60
 only = { answer = ["drawn"] }
 
+[family.option-price-bounds]
+size = 800
+only = { answer = ["drawn"] }
+
+[family.point-triangulations]
+size = 150
+only = { answer = ["drawn"] }
+
 [family.polynomial-bounds]
 size = 50
 only = { answer = ["drawn"] }
@@ -132,8 +176,16 @@ only = { answer = ["drawn"] }
 size = 20
 only = { answer = ["drawn"] }
 
+[family.project-crashing]
+size = 1500
+only = { answer = ["drawn"] }
+
 [family.published-tables]
 size = 600
+only = { answer = ["drawn"] }
+
+[family.pure-pixels]
+size = 400
 only = { answer = ["drawn"] }
 
 [family.radiotherapy-dose]
@@ -148,12 +200,28 @@ only = { answer = ["drawn"] }
 size = 10
 only = { answer = ["drawn"] }
 
+[family.rock-minerals]
+size = 100
+only = { answer = ["drawn"] }
+
+[family.scan-surfaces]
+size = 250
+only = { answer = ["drawn"] }
+
 [family.seat-control]
 size = 24
 only = { answer = ["drawn"] }
 
+[family.smooth-predictions]
+size = 300
+only = { answer = ["drawn"] }
+
 [family.sparse-recovery]
 size = 35
+only = { answer = ["drawn"] }
+
+[family.stability-proofs]
+size = 40
 only = { answer = ["drawn"] }
 
 [family.tour-bounds]
@@ -162,6 +230,10 @@ only = { answer = ["drawn"] }
 
 [family.two-stage-recourse]
 size = 18
+only = { answer = ["drawn"] }
+
+[family.xray-images]
+size = 40
 only = { answer = ["drawn"] }
 
 [family.zero-sum-game]
