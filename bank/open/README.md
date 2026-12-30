@@ -593,4 +593,7 @@ drawn by T-01a2c575 for LP-190.
 
 - IPX never starts. 1.16.1 and the fork (`6bbc4f17a` to `c2c5befb9`) both do it. With presolve off, simplex finds the
   planted optimum of the first and the third, and ends "Unknown" at that value on the second.
+- *Where:* the activity bounds of a row (`checkRowPrimalInfeasible`) for the first and the third, a row with one column
+  left (`singletonRow`) for the second. The cause isn't traced. PRE-111 (`a1c804c64`) and PRE-112 (`dddf44a1a`) don't
+  cure them; both change checks on integer columns.
 - Upstream fails too, so these entries have no skip.
