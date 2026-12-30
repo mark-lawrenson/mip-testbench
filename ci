@@ -136,7 +136,7 @@ step "distributed correctness"
     MT_CORPUS="$d" expect 2 target/release/mip-torture bench lp-large --jobs 1 --seed 38471
     grep -q 'cannot check an integer model' "$d/errors"
     sed -i '/^ MARKER /d' "$d/lp-large/example.mps"
-    for battery in lp-large lp-large-ipm; do
+    for battery in lp-large lp-large-alike lp-large-ipm; do
         MT_CORPUS="$d" expect 0 target/release/mip-torture bench "$battery" --jobs 1 --seed 38471 --diagnostics
         jq -es 'any(.[]; .event == "timing" and .states == ["solved","solved"] and (.lp_log | length) == 2)
             and any(.[]; .event == "comparison" and .shift == 10)' "$d/report"

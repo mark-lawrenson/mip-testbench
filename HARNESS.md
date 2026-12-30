@@ -1298,6 +1298,13 @@ on and crossover off. Each uses a 600 s solve limit and a 10 s shift. The
 `highs-ipm` entries (also `-t8`) use `MT_UPSTREAM`, or the ordinary upstream
 shim if unset, independently of a later change to `MT_BASELINE`.
 
+`lp-large-alike` and `lp-large-alike-t8` are `lp-large` and `lp-large-t8` with like columns
+priced alike, by the classes and the split into twenty priced ones that the timed MIP files
+have. `lp-large` prices every column by itself, which takes most repeated structure out of
+an LP, so a change that uses such structure is timed on both: on the alike pair for its gain,
+and on `lp-large` for what it costs an LP without the structure. The alike texts are chosen for
+their structure. They don't stand for what users solve.
+
 `./ci quick` and `./ci` exercise the four certified families in `run lp`, reject
 an integer model under `choose`, and try both large LP methods on a small
 relaxation. A faulty worker changes a reduced cost without touching the optimal

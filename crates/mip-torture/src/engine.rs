@@ -94,6 +94,10 @@ pub struct Battery {
     /// Standalone LPs only, even when solver=choose could solve a MIP instead.
     #[serde(default)]
     pub lp_only: bool,
+    /// Price and rewrite like columns alike in the timed files without integer columns too, so
+    /// that an LP with a repeated structure is timed with it: see `Engine::whole`.
+    #[serde(default)]
+    pub alike: bool,
     /// The exact solver consulted when the certificates of a case leave its optimum open.
     pub reference: Option<String>,
     /// The solver that says what must be solved: when a run stops without a
@@ -1368,13 +1372,14 @@ impl Engine {
 
     /// Whether what is interchangeable in `case` is priced and rewritten alike, so that the
     /// timed text is as symmetric as the file (`neighbour::Classes`). Only for a timed,
-    /// repriced corpus file with integer columns: a gate is there to try odd texts, and
-    /// generated cases and LPs are timed on the texts they always were.
+    /// repriced corpus file with integer columns, or any if the battery is `alike`: a gate is
+    /// there to try odd texts, and generated cases and other LPs are timed on the texts they
+    /// always were.
     fn whole(&self, case: &Case) -> bool {
         self.measuring
             && case.family.starts_with("corpus:")
             && self.battery.neighbours.iter().any(|name| name == "reprice")
-            && case.instance.cols.iter().any(|col| col.integer)
+            && (self.battery.alike || case.instance.cols.iter().any(|col| col.integer))
     }
 
     /// A generated case, or a drawn neighbour of a corpus file. A battery of corpus
@@ -2128,24 +2133,62 @@ mod tests {
     use super::*;
 
     #[test]
-    fn like_columns_are_kept_alike_only_in_a_timed_repriced_mip_of_the_corpus() {
+    fn interchangeable_columns_of_an_lp_get_one_new_price_in_lp_large_alike_and_two_in_lp_large() {
+        // Twenty-five pairs of columns: the two of a pair have one cost and one row. That is
+        // twenty-five classes with a cost, so no pair is split to get twenty prices.
+        let cols: String = (0..50).map(|j| format!(" x{j} obj {}\n x{j} r{} 1\n", j / 2 + 1, j / 2)).collect();
+        let rows: String = (0..25).map(|i| format!(" G r{i}\n")).collect();
+        let rhs: String = (0..25).map(|i| format!(" RHS r{i} 1\n")).collect();
+        let text = format!("NAME pairs\nROWS\n N obj\n{rows}COLUMNS\n{cols}RHS\n{rhs}ENDATA\n");
+        let case = Case::certify("corpus:pairs", import::read(&text).unwrap(), Certificates::default()).unwrap();
+        let specs = toml::from_str(include_str!("../../../batteries/solvers.toml")).unwrap();
+        let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };
+        // How many of the draws give a column another cost, and how many tell the two of a pair apart.
+        let drawn = |battery: &str| {
+            let mut battery: Battery = toml::from_str(battery).unwrap();
+            battery.corpus = None;
+            let mut engine = Engine::new(battery, &specs, &sandbox).unwrap();
+            engine.measuring = true;
+            // Without a directory of files it has taken the generated families instead.
+            (engine.families, engine.corpus, engine.order) = (vec![], vec![case.clone()], vec![0]);
+            let near: Vec<Instance> =
+                (0..100).map(|seed| engine.draw_case(&Draw::alone(1, seed, &Default::default())).unwrap().instance).collect();
+            let apart = |near: &&Instance| near.cols.chunks(2).any(|pair| pair[0].cost != pair[1].cost);
+            (near.iter().filter(|near| near.cols != case.instance.cols).count(), near.iter().filter(apart).count())
+        };
+        assert_eq!(drawn(include_str!("../../../batteries/lp-large-alike.toml")), (100, 0));
+        assert_eq!(drawn(include_str!("../../../batteries/lp-large.toml")), (100, 100));
+    }
+
+    #[test]
+    fn like_columns_are_kept_alike_only_in_a_timed_repriced_mip_or_alike_battery_of_the_corpus() {
         let specs = toml::from_str(include_str!("../../../batteries/solvers.toml")).unwrap();
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };
         let text = include_str!("../../../batteries/selftest-corpus/fixed-charge.mps");
-        for (family, integer, neighbours, measuring, whole) in [
-            ("corpus:a", true, "'reprice', 'drop-rows'", true, true),
-            ("corpus:a", true, "'reprice', 'drop-rows'", false, false),
-            ("corpus:a", true, "'fix'", true, false),
-            ("corpus:a", false, "'reprice'", true, false),
-            ("knapsack", true, "'reprice'", true, false),
+        for (family, integer, neighbours, alike, measuring, whole) in [
+            ("corpus:a", true, "'reprice', 'drop-rows'", false, true, true),
+            ("corpus:a", true, "'reprice', 'drop-rows'", false, false, false),
+            ("corpus:a", true, "'fix'", false, true, false),
+            ("corpus:a", false, "'reprice'", false, true, false),
+            ("knapsack", true, "'reprice'", false, true, false),
+            ("corpus:a", false, "'reprice'", true, true, true),
+            ("corpus:a", false, "'reprice'", true, false, false),
+            ("corpus:a", false, "'fix'", true, true, false),
+            ("lp-flow", false, "'reprice'", true, true, false),
         ] {
-            let battery = toml::from_str(&format!("solvers = ['candidate-simplex']\nneighbours = [{neighbours}]")).unwrap();
+            let battery =
+                toml::from_str(&format!("solvers = ['candidate-simplex']\nneighbours = [{neighbours}]\nalike = {alike}"))
+                    .unwrap();
             let mut engine = Engine::new(battery, &specs, &sandbox).unwrap();
             engine.measuring = measuring;
             let mut instance = import::read(text).unwrap();
             instance.cols.iter_mut().for_each(|col| col.integer &= integer);
             let case = Case::certify(family, instance, Certificates::default()).unwrap();
-            assert_eq!(engine.whole(&case), whole, "{family} integer {integer} [{neighbours}] measuring {measuring}");
+            assert_eq!(
+                engine.whole(&case),
+                whole,
+                "{family} integer {integer} [{neighbours}] alike {alike} measuring {measuring}"
+            );
         }
     }
 

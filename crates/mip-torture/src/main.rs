@@ -1942,6 +1942,15 @@ mod tests {
     }
 
     #[test]
+    fn the_alike_battery_changes_only_how_the_large_lps_are_priced() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
+        let apart: toml::Table = parse(&dir.join("lp-large.toml")).unwrap();
+        let mut alike: toml::Table = parse(&dir.join("lp-large-alike.toml")).unwrap();
+        assert_eq!(alike.remove("alike"), Some(true.into()));
+        assert_eq!(alike, apart);
+    }
+
+    #[test]
     fn a_battery_at_eight_threads_changes_only_the_solvers_and_their_processors() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
         let bench = [("baseline", "baseline-t8"), ("candidate", "candidate-t8")];
@@ -1953,6 +1962,7 @@ mod tests {
             ("light", gate),
             ("wide", gate),
             ("lp-large", [("baseline-lp", "baseline-lp-t8"), ("candidate-lp", "candidate-lp-t8")]),
+            ("lp-large-alike", [("baseline-lp", "baseline-lp-t8"), ("candidate-lp", "candidate-lp-t8")]),
             ("lp-large-ipm", [("baseline-ipm", "baseline-ipm-t8"), ("candidate-ipm", "candidate-ipm-t8")]),
         ];
         for (name, names) in pairs {
