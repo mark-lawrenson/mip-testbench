@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 31 | 0 | 26 | 9 | 35 | 65 | 166 |
+| [LP kernel](#lp-kernel) | 30 | 0 | 27 | 9 | 35 | 65 | 166 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
-| [Presolve](#presolve) | 24 | 1 | 25 | 8 | 23 | 25 | 106 |
+| [Presolve](#presolve) | 23 | 1 | 25 | 8 | 24 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 2 | 8 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 88 | 1 | 149 | 31 | 141 | 331 | 741 |
+| All | 86 | 1 | 150 | 31 | 142 | 331 | 741 |
 
 ## Tree size
 
@@ -428,7 +428,7 @@ An entry looks like this:
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [LP-147](directions/lp-kernel.md#lp-147--exact-multipliers-for-a-proof-that-needs-reduced-costs-of-zero--unexplored) | Exact multipliers for a proof that needs reduced costs of zero | Unexplored | Opus 5.6 (T-01a2c025), from the right answers that PRE-81 loses |
 | [LP-153](directions/lp-kernel.md#lp-153--skip-a-second-lookup-of-unit-leaves-in-hyper-sparse-ftran--landed) | Skip a second lookup of unit leaves in hyper-sparse FTRAN | Landed | GPT-6.3 Astra (T-01a2c511-c8c1) |
-| [LP-196](directions/lp-kernel.md#lp-196--the-node-lp-kernel-solves-the-first-root-lp--active) | The node LP kernel solves the first root LP | Active | Opus 5.6 (T-01a2a085-b626), after the owner asked for a faster root LP |
+| [LP-196](directions/lp-kernel.md#lp-196--the-node-lp-kernel-solves-the-first-root-lp--parked) | The node LP kernel solves the first root LP | Parked | Opus 5.6 (T-01a2a085-b626), after the owner asked for a faster root LP |
 | [LP-160](directions/lp-kernel.md#lp-160--a-step-that-reduces-the-objective-gap-is-no-stall--landed) | A step that reduces the objective gap is no stall | Landed | Opus 5.6 (T-01a2c575-833a), from three candidate-only lost answers of `ipx-applications` seed 5301 |
 | [LP-161](directions/lp-kernel.md#lp-161--ipxs-last-multipliers-can-prove-an-lp-infeasible--landed) | IPX's last multipliers can prove an LP infeasible | Landed | Opus 5.6 (T-01a2c575-833a), from ten families of linear programs that end "Unknown" |
 | [LP-162](directions/lp-kernel.md#lp-162--ipx-calls-an-lp-infeasible-only-with-evidence--landed) | IPX calls an LP infeasible only with evidence | Landed | Opus 5.6 (T-01a2c575-833a), from the stored models `831bbd0a` and `010b588b` |
@@ -645,7 +645,7 @@ An entry looks like this:
 | [PRE-107](directions/presolve.md#pre-107--presolve-says-infeasible-on-near-1077-and-near-5613--unexplored) | Presolve says "Infeasible" on `near-1077` and `near-5613` | Unexplored | T-01a2ab16, from the models of MEAS-26 |
 | [PRE-108](directions/presolve.md#pre-108--an-equation-far-from-every-whole-total-proves-a-model-infeasible--landed) | An equation far from every whole total proves a model infeasible | Landed | Opus 5.6 (T-01a2c575-833a), looking for the kind of failure of positions 59 and 129 of the 240-file run |
 | [PRE-109](directions/presolve.md#pre-109--presolves-infeasible-survives-the-doubt-on-a-model-that-also-has-a-ray--unexplored) | Presolve's "Infeasible" survives the doubt on a model that also has a ray | Unexplored | Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses |
-| [PRE-111](directions/presolve.md#pre-111--dont-round-the-side-of-an-inequality-that-rounded-coefficients-hide--active) | Don't round the side of an inequality that rounded coefficients hide | Active | Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26 |
+| [PRE-111](directions/presolve.md#pre-111--dont-round-the-side-of-an-inequality-that-rounded-coefficients-hide--landed) | Don't round the side of an inequality that rounded coefficients hide | Landed | Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26 |
 | [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--active) | A row keeps what a parallel equation leaves in it | Active | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |
 | [PRE-103](directions/presolve.md#pre-103--postsolve-knows-the-side-that-a-dropped-coefficient-needs--unexplored) | Postsolve knows the side that a dropped coefficient needs | Unexplored | the coordinator, from Opus 5.6's (T-01a2c030) trace of a right answer that PRE-83 loses |
 

@@ -1555,14 +1555,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
 
-### PRE-111 · Don't round the side of an inequality that rounded coefficients hide · Active
+### PRE-111 · Don't round the side of an inequality that rounded coefficients hide · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26
 - **Cross-examined by:** the coordinator accepted the cause and ruled that it lands on its own after PRE-81
 - **Mechanism:** `checkScaleRow` scales a row of integer columns to integers and rounds its sides. It allows for the error of coefficients that are close to integers. A coefficient that presolve computed can be stored as an integer, and then nothing in the row shows its rounding. An error of 3.3e-9 moves a row by 2.1e-4 at 65537, so the side was rounded past the optimum. The repair adds the recorded errors of the computed coefficients, as the branch for equations does already.
 - **Evidence:** `near-5613` ends "Infeasible" on `6c872786f` and on 1.16.1, and "Optimal" at 786430 with the repair, at 10 of 10 seeds. `near-1077` has another cause and stays with PRE-107. The line can't act in a pure LP, which has no row of integer columns. The [ledger](../README.md) has the checks.
-- **Decision:** Lines met on `a1c804c64`. Ready to land as `c3b0de41d` on `e9f38b78e`, the same patch.
+- **Decision:** Lines met on `a1c804c64`. Landed as [`0caaaea1a`](https://github.com/mark-lawrenson/TurboHiGHS/commit/0caaaea1a), the same patch, on `master` since 30 December 2026.
 - **Reopen if:** A feasible MIP is still called infeasible because the side of an inequality with computed coefficients was rounded.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-107, LP-196
 
