@@ -945,3 +945,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked. The line for a real gain, the whole interval below 1.00, is met. The line for a Rust port level with C++, at most 0.913, is missed. At twice the interval's width, as `speedup` reads it, the gain isn't shown. Runs that don't repeat can't be the default (STR-09), and nothing here needs Rust: C++ could do the same.
 - **Reopen if:** A mode whose runs differ is wanted, as with PAR-15. Then build it in C++ and time the two parts apart.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2b9dd-def2-7560-a712-a09f18615975), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), RUST-08, PAR-50, c1 `~/reports/T-01a2b9dd-rust-live-20261228T1804Z.jsonl` (sha256 `c222039b…`) and `.md` (`f9f6db86…`); code `rc-live.patch` (sha256 `f4abe8c0…`) on `d1c29a8ef`, not pushed, in that thread's `.amp/in/orb-backup/rust-catchup/live/`
+
+### PAR-85 · Waiting threads give up the processor when there are more threads than processors · Unexplored
+
+- **Theme:** Parallel search
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the landing checks of PRE-81
+- **Cross-examined by:** the coordinator gave it its number
+- **Mechanism:** The wait loops of the scheduler spin for up to 5 ms and never give up the processor. If other work needs it, the thread that has something to do waits. Closest entry: PAR-83, which lets idle threads sleep sooner.
+- **Evidence:** The unit case `solve-again-ends-without-result` takes 0.2 to 0.6 s on free processors at 1 to 8 threads. On one or two processors with 3 or 4 threads it runs to its limit. At a load of 75 the same model runs to a limit of 20 s at 8 threads on `c8884b2d9` and on `757d99615`, and ends in under 1.1 s at one.
+- **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PAR-83, PRE-81

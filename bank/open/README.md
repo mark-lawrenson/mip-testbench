@@ -515,3 +515,35 @@ Exclude this seed from the exploratory one-thread slowdown comparison.
 offset is 2.5e11, where doubles are 3e-5 apart, and the optimum is 0.4123. Without presolve, 1.16.1 and `6664cfc55` say "Optimal" with
 a dual bound of 0.41229248, 7.5e-6 too low, where the kernel allows 4.1e-6. The point is right and the bound is valid. With presolve
 both pass.
+
+`bank/open/wrong-false-infeasible-54091df4` is a text of `merged`: 4 rows, 7 columns. "Infeasible" is false, and upstream
+shares it. PRE-94 is to repair it, now that PRE-81 and PRE-84 have landed (the coordinator, 29 December 2026). For a model that is
+read from a file, the decimals of the file are the model.
+
+- The side of `a100010` is -2399999999999999.25, which no double holds. It is read as -2399999999999999.0. The text has
+  two exact points, at an objective of 0. The stored model has none: with `a100008` met, the closest integers miss
+  `a100010` by 0.25. So the proof rests on a number that the reader rounded.
+- 1.16.1, `master` `24da371a8` and `7bba79526` say "Infeasible". With presolve or its rule 13 off they end
+  "Optimal" at 0, since a row value near 2.4e15 can't show the miss.
+- *Scratch trial:* with the reading error of a side counted as a doubt about presolve's proof, `7bba79526` solves again
+  without presolve and ends "Optimal" at 0.
+- *Repair:* PRE-94 claims "Infeasible" or "Optimal" on a proof that a rounded number decides only if the proof holds for
+  the decimals. The reader's `ReadingRemainder` says which numbers those are. Then harness `52be20c`, which stops `merged`
+  from drawing such sides, is undone.
+
+`bank/open/wrong-false-infeasible-4b934c1a` is `side` 30275 of a planted test: 2 rows, 2 integer columns, each with one
+bound of zero and none on the other side. "Infeasible" is false with presolve on or `choose`. `master` (`9311b589d`) and 1.16.1 share it, so it doesn't hold back
+PRE-81, PRE-83 and PRE-84. Nobody owns it (the coordinator, 29 December 2026).
+
+- The point (-2390721152870, 796907050955) meets both rows of the file exactly, and z3 finds the same optimum. The stored doubles
+  miss `r0` by 0.0008 there, so only the numbers of the file have this point.
+- At random seeds 0 to 4, one thread and gaps of zero, `master`, 1.16.1 and the head `5065f78f5` all say "Infeasible" at once.
+- With presolve off `master` says "Infeasible" too. `5065f78f5` no longer does: it has no answer in 3 seconds, like 1.16.1.
+- The presolve step that decides it isn't traced.
+
+`bank/open/limit-time-exceeded-4e531334` is a text of `merged`: 2 rows, 4 columns, and an optimum that the kernel proves. Two faults meet in it.
+
+- *Late (TREE-121):* with two threads and a limit of 2 seconds `757d99615` ends after 2.1 to 2.6 seconds on b1. A gate on a loaded machine
+  got its answer after 4.5 seconds. With one thread it ends in time. The cause isn't traced. `replay` can say `reproduced: false`, since the harness allows some lateness.
+- *No proof (PRE-83, accepted):* `c8884b2d9` ends "Optimal" after one node. Since `e07a32ac1` presolve leaves more to the search, which
+  has the right value and runs to the limit. With presolve off `757d99615` is "Optimal" at once.

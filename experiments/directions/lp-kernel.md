@@ -1871,3 +1871,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked. It adds little to what the old basis gives without presolve. A default that tries both is worth more than the mapping.
 - **Reopen if:** Presolve learns to say what became of a row or column that it substitutes, so that the mapped basis isn't a guess; or a user's LPs shrink ten times in presolve, as the weekly dispatch LPs of issue 2913 do.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bede-7429-7336-9860-ae232e3b3270), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [Re-solve directions](https://ampcode.com/artifacts/re-solve-directions-211fc8c0-8244-4c40-84b8-3d67d93de66a), LP-126, LP-02; HiGHS issue 2913
+
+### LP-147 · Exact multipliers for a proof that needs reduced costs of zero · Unexplored
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the right answers that PRE-81 loses
+- **Cross-examined by:** the coordinator gave it its number
+- **Mechanism:** A column without a bound contributes to a proof only if its reduced cost is exactly zero. With two free columns that are parallel but for the last digits, no multipliers in doubles give that. Rational ones do. Closest entry: PRE-81, whose guards refuse such a proof in doubles.
+- **Evidence:** For the planted text `last-20203` rational multipliers give a bound of exactly 16. PRE-81 lost 36 right answers of this kind, named under this number, and `last-20009`, `last-20203` and `side-20203` of LP-118.
+- **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code. The first test is `last-20203`.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, LP-118

@@ -1120,25 +1120,180 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** presolve keeps a certified error history
 - **Links:** [Ledger](../README.md), [audit thread](https://ampcode.com/threads/T-01a2bcba-fd6f-768f-904b-199edc116ca5) (`.amp/in/orb-backup/proof-replay/PROVENANCE.md` and `summary`), [coordination](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-120, PRE-67, PRE-77
 
-### PRE-81 · A sum that looks integral can still carry a rounding error · Active
+### PRE-81 · Presolve's error bounds of the coefficients miss what a rounding takes away · Landed
 
 - **Theme:** Presolve
-- **Proposed by:** [3e73](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), exact sums in presolve
-- **Cross-examined by:** bf8f traced `mix-60327` through the API
-- **Mechanism:** Substitution can give a coefficient that looks like an exact integer although one of the terms was rounded. If that integer then cancels, the row loses the room it needs. Keep the error unless both terms are exact.
-- **Evidence:** On `mix-60327`, `0002a7b35` first says "Infeasible". After two substitutions the coefficient of `y` is 58125084 plus about 1.85e-9. The double loses the fraction. At `y` = 710752 it can contribute 0.0013132936 against a side of 0.0013132877. `a85a4e5ab` gives the cancellation zero error. `d47a4f620` gives it 1.6e-6 and cures the false answer. `19eb434fe` and `491b1bc16` make the same change.
-- **Decision:** This trace settles `mix-60327` only. The PRE-81/83/84 stack awaits its landing checks.
-- **Reopen if:** A sum of inexact terms still loses its error when it rounds to an integer.
-- **Links:** [trace](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), PRE-83
+- **Proposed by:** Opus 5.6 (T-01a2a1b4-04ec), from the coordinator's question whether the stored error bounds are true bounds. PRE-80 has the same counterexample
+- **Cross-examined by:** T-01a2a5a4-3e73 reviewed the versions, found that a decimal passed as exact, and sent repairs
+- **Mechanism:** Presolve keeps an error bound for each coefficient. It takes a product or a sum of exact numbers as exact if the result is an integer or has few binary digits. But 2^24 - 2^-32 is stored as 2^24. If 2^24 cancels then, what is left misses its right value by a part that no bound shows. A sum that is stored as zero gives its known error to nobody. An integer column multiplies both beyond the tolerance. The change carries the product of two exact numbers unrounded into the sum, takes only exact factors as exact, and gives the row the error of a zero. An "Infeasible" is solved again without presolve if a row's roundings add up to more than the tolerance. And a solution sets a bound only if a real point with its integers keeps every row and bound within 1e-6. Closest entries: PRE-80 and PRE-75.
+- **Evidence:** A feasible MIP of two rows, bank entry `wrong-false-infeasible-e2479d82`, ends "Infeasible" on 1.16.1 and on the shipping head `ed9be6525`. It is a known fault of that head. On 1,500 drawn models with a planted point (`fam.py` seed 1) 1.16.1 is wrong on 330 and `ed9be6525` on 198. A first repair, `a37d4b2a8`, only marked the rounded products. It cured the wrong answers, but presolve refused the substitutions then, and 57 right answers became "Unknown" or ran into the limit. Carrying the digits (`26e62940c`) gives 1,392 "Optimal" where the base has 1,183, and 4 wrong ones, all pure LPs.
+- **Decision:** **Landed on `master` on 30 December 2026 as [`757d99615`](https://github.com/mark-lawrenson/TurboHiGHS/commit/757d99615915f9f0e3a4ecb8e304797d03a2b6a7),** 32 commits on `c8884b2d9` with PRE-83 and PRE-84. The [ledger](../README.md) row has the numbers and the losses that the coordinator accepted.
 
-### PRE-83 · A cancelled coefficient goes only if its term is within the tolerance over the column's bounds · Active
+  The coordinator accepted these lines on 2026-12-28, before their seeds were run. The base is `d4091f3cd`, one thread and gaps of zero unless stated:
+  1. `rand.py` 40000 to 42499 in its three kinds, 7,500 models with a planted point: none newly wrong, and at most a quarter as many wrong as on the base.
+  2. `fam.py` seed 2, 1,500 models and their controls: none newly wrong.
+  3. No right answer is lost on the stored models with their options, on unrun seeds of the families of PRE-64, 65 and 66, or on the 2,762 models of T-01a2aaec-3ce1's pool (LP-104). Each that moves from right to none is run alone with more time and named.
+  4. The 69 permitted files with `path69.py` at 1 and 8 threads: identical paths. Any that differ are listed.
+  5. `run infeasible`, and the count for proofs of infeasibility with draw 28122821.
+  6. The units at 1 to 6 and 8 threads, the 24 allowed ctests, `./ci integration` at 1 and 8 threads, `light`, `wide`, `edge` and `strays` 28120840 to 28120842. One unit case for each gap, which fails without the repair.
+
+  The bank entry gets `fixed` once it lands. T-01a2a5a4-3e73 reviews the code before the build is frozen.
+
+  *Six random decimal models held the freeze* (`new-loss-dec-1836`, `-2117`, `-3123`, `-20656`, `-21562` and `new-loss-mix-20034`, on 12,500 drawn ones). The base ends them right and the repair as reviewed said "Infeasible". The coordinator ruled that they can't stay as a named limit. The cause is the same in all six. Presolve leaves an equation of integer columns and integer coefficients whose side misses an integer:
+
+  | Model | Row left by presolve | Side |
+  | --- | --- | --- |
+  | `dec-1836` | 61301213 y - 61301192 w | 18165.0000028 |
+  | `dec-2117` | 65318919 y - 65318892 w | 19521.0000011 |
+  | `dec-3123` | 37556000 y - 37556000 w | -0.00000104 |
+  | `dec-20656` | 36210945 y - 36210887 w | 2191762.0000503 |
+  | `dec-21562` | 23289215 y - 23289124 w | 7472919.9999026 |
+  | `mix-20034` | 36572634 y - 36572634 w | 0.00000196 |
+
+  The coefficient that belongs there is no double. Its rounding, times the value of the column, is what the side misses, and integers can't make up for more than the tolerance.
+
+  *Tried and dropped:*
+  - Room in the row for that rounding (`6f0c1fa60`). It cured the six at the first solve. But infeasible models ended "Optimal" at points that miss a row by up to 0.023, 136 more than on the base in the review's 3,300 models. The coordinator refused the freeze.
+  - Refusing the substitution (`441917890`). The large row stays, and of 3,100 decimal models 5 went from "Optimal" to "Unknown" or a time limit.
+  - Checking a point only if presolve had rounded. The same wrong points come from solves without presolve.
+
+  - A point check that gave the room for reading errors only to rows of integer columns (`bd18acd47`). A side that no double holds is stored up to 1e-3 off, and an exact point then missed it. T-01a2a5a4-3e73 showed that 172 of 1,200 models drawn around an exact point lost their right answer.
+  - A flag for exact numbers that was wrong at 2^53 and stayed true after a change through the API (`a83d2bbb3`), found in the same review.
+  - The same flag with only two states (`8d9bf7db8`). A model passed through the API looked like a file with rounded decimals. A side like 7747795316403.99998856 arrives as a whole number there, and got no room: 11 of 1,200 models lost their right answer.
+
+  *The head, `a11d82ee8` on `24da371a8`, thirteen commits.* An "Infeasible" is in doubt if the roundings of a row add up to more than the tolerance, and then the model is solved again without presolve. That covers presolve's own claims. `roomPrice()` decides whether a point may set a bound. It rounds the integers to whole numbers and measures the rows in extended precision. The error of that measurement has a stated bound, 2 gamma^2 times the size of the terms (after Ogita, Rump and Oishi, 2005), and a row passes only if its miss plus the bound stays within the tolerance. If the point fails, an LP moves the other columns, and a second one, solved from the start, has the tolerance in its sides. If none finds a point, the search goes on.
+
+  *Reading errors and the reader's flag.* A point that meets the decimals of a file can miss the doubles, so each row gets room for that. The readers record whether they rounded a number of the file. Without a rounded number there is no such error and no room: with the room and without the flag, 29 models of the kit became newly wrong. By the coordinator's ruling of 29 December 2026, doubles that are passed through the API are the model itself and get no room. A program that rounds large decimals before it passes them can therefore get "Unknown" where master says "Optimal" or "Infeasible"; it should write a file. Another change is open for the same function of the MPS reader. Each keeps its own flag, and whichever lands second is rebased.
+
+  *Three repairs that the point check needed:*
+  - A worker took the objective of a solution as its cutoff although the solver then refused the solution, which closed the nodes of the optimum. Both ask the same check now. The gate model b7f8f099 ended at -197 for an optimum of -187.
+  - A solution that gains from the tolerance was returned with its gain, and the gain counted as an open gap. HiGHS now returns the point without the gain that the check has found. The gate model 47815c02 ended "Unknown" for an optimum of -91.
+  - The solve without presolve could go through the values of two equal integer columns without bounds while their sum stayed the same. The second solve now merges integer columns whose costs and coefficients are equal, or equal but for the sign. *Limits:* columns that are parallel without being equal aren't merged, nor are those whose summed bounds aren't exact, above 2^53. Where columns were merged, `boundOfOwnModel()` isn't asked, because the original LP has no bounds for a merged column.
+
+  *Two unit cases differ from upstream.* `issue-3118` and `issue-3118a` expect "Infeasible" now. No point with whole numbers meets their rows within 1e-6, and accepting such starts would bring back 132 of the 146 wrong answers that wrong starts gave (PRE-87).
+
+  *Two unit cases of the fork changed what they expect.* Neither exists in upstream 1.16.1; the fork added both in December 2026, so this is no difference from upstream. Both pass doubles through the API, and those doubles have no solution with whole integers within 1e-6:
+  - `fourier-motzkin-sides-that-cancel`, second model: a and b are binary and x is continuous. The least tolerance that lets a point exist is 67.3 for (0, 0), 1.19e-3 for (0, 1), 67.3 for (1, 0) and 5.25e-6 for (1, 1). It expects "Infeasible" now. As decimals the model has a point at 3, and the case checks that too.
+  - `mip-row-missed-by-rounding-of-large-terms`, last model: four integers. With 1e-6 of room the last row gives x2 < 596436021 and the second gives x2 > 596436020, so no integer is left. The least tolerance is 3.29e-5. It allows "Infeasible" now, beside "Unknown". As decimals the optimum is -1337848507.
+
+  *The proof.* Each double was written as its exact decimal expansion. The search of the harness built a tree for each model, and the kernel's `tree_bound` gives +inf, also if every side and bound has 1e-6 of room. With room of 6e-6 and 4e-5 the same search finds an exact point, so the check can tell the two apart. Whole integers are part of the claim, as for `issue-3118`: with b = 1.000001 the first model has a point within 1e-6.
+
+  *A ray that only the file has (`d44a7bc5f`).* `h5874` has 88.0000000000000000000004 on a column without a bound. The file is unbounded: 0 is feasible, and the kernel accepts the integer ray x = 577500000000000000000000, y = 220000000000000000000001, which lowers the objective by 168. The reader stores 88, and then the optimum is 0. Master gives no answer and the earlier heads said "Optimal" 0.
+  - *Why the heads got there:* `a73ecf3f5` (PRE-83) lets `staysAccurate()` take a cancelled coefficient as accurate only if its column has both bounds. So sparsify declines a step that empties a row on master. With that condition taken out of the head, presolve leaves one row again and the search has no end, as on master. The two other conditions on such columns, in the parallel-row rule and for lost digits, make no difference here. With sparsify off, master says "Optimal" 0 too.
+  - *The repair:* if a column without a bound has a rounded coefficient, an LP looks for a direction before "Optimal" is reported. Duals and direction are refined with the numbers of the file, and the basis has to give a direction whose signs hold for a stated error bound in extended precision. Without that proof nothing changes.
+  - *Evidence, exploratory:* 4,500 random models with nearly dependent columns (`fuzz.py`, seeds 1 to 3; truth from the kernel, 790 open), 2 s, one thread. Wrong answers: master 221, `fdd58901d` 214, this head 75. Seeds 1 and 2 were used to complete the repair. Seed 3 was fresh, and there no text is newly wrong. On all three sets none is newly wrong now.
+  - *Not repaired:* a better solution far out in a bounded model, and a false "Infeasible" (PRE-94). A pure LP isn't checked.
+  - *Right answers lost against master:* 36 of the 4,500 (33 "Infeasible", 3 "Optimal" 0), at 2 s. All were lost on `fdd58901d` as well, and all come back if the same condition of `staysAccurate()` is taken out. Two free columns are parallel but for the last digits, as in `last-20203` (LP-147).
+  - *Named until LP-147* (the coordinator, 29 December 2026): these 36, of which beb4's `4cb61b592` cures one. LP-147 has to bring them back. The naming holds only while each ends without an answer. It is void if a fresh text of this class gets a wrong answer, or if a permitted real file loses its answer. The texts, by set and number of `fuzz.py` (a, b, c for seeds 1, 2, 3): `a-f0050`, `a-f0266`, `a-f0267`, `a-f0441`, `a-f0487`, `a-f0653`, `a-f0867`, `a-f0924`, `a-f0926`, `a-f0959`, `a-f1480`, `b-f0024`, `b-f0141`, `b-f0379`, `b-f0433`, `b-f0491`, `b-f0635`, `b-f0661`, `b-f0726`, `b-f1053`, `b-f1112`, `b-f1241`, `b-f1258`, `c-f0005`, `c-f0010`, `c-f0134`, `c-f0464`, `c-f0670`, `c-f0688`, `c-f0697`, `c-f1030`, `c-f1152`, `c-f1218`, `c-f1254`, `c-f1355`, `c-f1432`.
+
+  *The kit of MEAS-26 on the head, one thread:*
+
+  | | Head | `24da371a8` | 1.16.1 |
+  | --- | --- | --- | --- |
+  | **Wrong, 3,300 aimed models** | **5** | **176** | **146** |
+  | of these "Optimal" without a real point | 0 | 116 | 55 |
+  | of these "Infeasible" with an exact point | 5 | 60 | 91 |
+  | **Wrong, 1,200 planted models** | **1** | **19** | **261** |
+  | **Wrong, the aimed models through the API** | **5** | **176** | **146** |
+  | **Wrong, the planted models through the API** | **0** | **179** | **91** |
+  | Right, planted through the API | 996 | 1,002 | 1,079 |
+  | Numerical, aimed | 740 | 531 | 518 |
+
+  No answer is newly wrong against master. Of master's right answers 17 are lost on the aimed models, the same 17 through the API, and 9 on the planted ones through the API. The table was measured on `36fbfd0d6`, whose sources in `highs/` are those of the head. No accepted point needs more than 1e-6, computed in fractions.
+
+  *The 17 are named, by the coordinator's decision of 29 December 2026.* None has an exact solution. Master says "Infeasible" and the head "Unknown", because the solve without presolve can't prove it. A stronger proof is work of its own. "Needs" is the exact tolerance that the returned integers need.
+
+  | Cause | Models and needs |
+  | --- | --- |
+  | Presolve's own roundings are larger than the tolerance, so its "Infeasible" is in doubt (12) | near-1313 3.3e-04, near-1799 3.4e-07, near-2013 1.5e-03, near-2115 1.0e-05, near-5057 8.5e-03, near-5125 1.3e-13, late-1346 2.0e-06, late-1380 9.2e-05, wide-103 1.5e-04, wide-402 9.2e-06, wide-440 5.4e-03, wide-463 2.0e-06 |
+  | The first solve drops a solution and ends "Unknown" (5) | near-1603 2.2e-06, near-5569 4.5e-05, late-1114 8.1e-05, late-1225 4.8e-06, wide-0 5.0e-12 |
+
+  near-1799, near-5125 and wide-0 have a real point within 1e-6.
+
+  The planted model that stays wrong is dec-60370, on master too: its integers need 1.7e-6. dec-60082, wrong on master with a need of 1.66, is right.
+
+  *Through the API.* T-01a2a5a4-3e73 traced why the shipping head `ed9be6525` is wrong on 177 of the 1,200 planted models when their doubles are passed, and 1.16.1 on 91. The head is wrong on 108 that 1.16.1 gets right. On 103 of those the last check of a solution rounds the activity of a row to a double, and beside terms of 1e13 a miss of up to about 1e-3 vanishes. `pointExists()` measures it in extended precision. On 200 of these models, read from files that write each double exactly, the commit before the point check (`5dc9d0137`) is wrong on 178 and `2c47cb5b4` on none, with no right answer lost. Through the API `2c47cb5b4` was still wrong on 195 of the 1,200, because it gave passed doubles the room for reading errors. The head doesn't. **What it doesn't do:** on the 200 models through the API the head has 0 wrong, 22 right, 162 "Unknown" and 16 time limits, against 179 wrong on master. 1.16.1 answers 102 of them rightly where the head has no result, and 121 of all 1,200. The work of [T-01a2bc23](https://ampcode.com/threads/T-01a2bc23-c8e5-747e-a156-93909f4ad95b) comes first for them, and a stronger proof after.
+
+  *The 9 planted models lost through the API* have decimals that were rounded before they were passed. The text is feasible, but no exact point meets the doubles. Master says "Infeasible". The head ends "Unknown" on short-60112, short-60128, mix-60044, mix-60136 and mix-60179, and at the time limit on dec-60158, dec-60334, mix-60091 and mix-60338. The coordinator accepted them as named.
+
+  *A line added by the coordinator on 29 December 2026, before its run on `c3b3e29f3`, and met there and on the head's sources:* on those 200 models the API step of the kit shows none wrong, with the exact check applied to the passed doubles and no charge for reading errors.
+
+  *Rounding room for passed doubles.* The unit case `mip-row-missed-by-the-tolerance` has ordinary numbers, such as 3.999999 x + y + 9 z >= 13. Its solution misses a row by 1e-6 in decimals and by 1e-6 + 1.4e-16 in doubles, so `c3b3e29f3` refused it through the API. The coordinator ruled out `mip_epsilon` as a limit and asked for the rounding room of the harness, 1e-13 times the largest of 1, the side and the terms. Counted in every row, that room lets in 260 of the 416 points that are wrong on master in the kit, since it is 1 beside terms of 1e13. It lets in none if it counts only in rows where it is below the feasibility tolerance, and that is the rule. A row close to that limit can be missed by up to 2e-6. The harness accepts that, the kit doesn't, and the kit decides.
+
+  *A line that was reworded.* It asked for the two models of that case at 4 and 5, with presolve on and off. The second ended at 10 with presolve off on the trial, and then also on master and 1.16.1; 10 meets the row exactly. After that was seen, the coordinator changed the line to "5 with presolve on, and as master with presolve off" (29 December 2026).
+
+  *A wrong start solution (the cured part of PRE-87).* A start that misses a row by 1.8e-4 overruled presolve's "Infeasible", and the model ended "Optimal". The point check ends that. late-1380 and near-5053 with their starts are wrong on `842d795c1` at 1 and 8 threads, and not wrong on the head.
+
+  *Two models of `price56` end without the "Optimal" that master gives.* The coordinator accepted both as named, because no real point backs master's answer:
+  - `61081675` is infeasible. Each point misses the row `r1` by 2.5e-6. The integer column `x9` isn't in that row, and the others leave it about 1e7 values, which the search refutes one at a time. With integer columns wider than 1e7, here `x8` and `x9`, a rule ends such a search after 1,000 dropped points, with "Unknown". With both narrowed below 1e7 the search goes on to the time limit.
+  - `71045690`: master's point misses a row by 0.03. Its value is that of the upper bound, -38466276260, so it closes the search after 31 nodes and 1,492 LP iterations. The head has an exact point and no proof after 10 seconds, 1,972 nodes and 412,485 iterations. After 50 seconds its best point still has -38466276426.
+
+  *Known limit:* on the 103 cases of `price56`, "Optimal" without a real point falls from 56 on `d4091f3cd` to 41, not to zero. A row of integer columns alone keeps its room for the reading error of its decimals, and the doubles can't tell a miss from that error. Without the room 32 answers that are exactly right would be lost. That the 41 come through this room is a reading of the code; they weren't traced one by one.
+
+  *Findings and rulings up to the landing:*
+  - **The rule for proofs of infeasibility, accepted by name (the coordinator, 29 December 2026).** `439d7cd3e` against `c546e475d`, draw 2009 of `infeasible-work`: 1.029 (0.999 to 1.060) times the LP iterations on 305 infeasible models, so the pooled line is met, with no answer wrong or lost. Seven models moved, `far-sides-42`, `-48`, `-70`, `-101`, `-123`, `-155` and `-383`. The base proves each in presolve without an LP iteration. The head takes 7, 14, 18, 31, 343, 16 and 3 at seed 0. `far-sides-123` is above the flag of 20: 66.5 times, and 42.9 (24.1 to 76.2) on ten fresh seeds, from a base of zero and about 0.05 s. The cause is `0eb4d9e32`, which doubts an "Infeasible" of presolve that a rounded coefficient could explain, and solves again without presolve. Its parent `2161a9eb3` doesn't solve `far-sides-123` again. The doubt cures false "Infeasible" answers, so it stays. Counting real roundings instead of a bound is PRE-58's job.
+  - **"Infeasible" needs a proof with the numbers of the file (design A, the coordinator, 30 December 2026).** Every head since `439d7cd3e` ended `side-30048` and `side-30663` "Infeasible" with presolve on, though a point meets each file exactly: the proofs after presolve don't count the reading errors of a column without a bound. Such a result is now in doubt, and the model is solved again without presolve. There the guards on rays (`e8c62fd51`, `f69ce9a82`) had lost the right "Infeasible" of `ge44` and ten `groupeq` models. Two proofs with the numbers of the file bring them back: a sum of integer columns has no multiple of a common divisor between its sides (TREE-108's test), or the rows contradict each other, with multipliers found in extended precision.
+    - *Rows stored for the whole search:* `computeBasicDegenerateDuals()` stored rows that need a column without a range. On `pair-20892` (T-01a2bf9a) such a row cut off an exact point. Without the new guard this head ends it "Infeasible" at seeds 7 and 9 of 0 to 9.
+    - *Known limit:* a ray with a cut on a column without a range never counts. Cut generation rounds without recording it, so what the cut misses the file by can't be bounded.
+    - *Known limit:* the second proof keeps a dense inverse, so it is tried only if the square of the number of columns is no more than the size of the model.
+    - *Wrong on both builds, not newly wrong:* `f1247` and `f0816` of the fuzz are unbounded. The head and master `74843264a` both end them "Optimal", at 0.0729 and 2812.4. The judge flags them because it gives master 2 s, and master ran out of time on them there.
+    - *Known cost through the API:* a model that no reader has rounded keeps the charge for reading errors at the size of the LP point, because without it a passed model got a dual bound that is too high (`lp-proof-stored-side`). 20 infeasible planted models of the kit end "Unknown" or at the time limit for that, which `e23806022` ended "Infeasible". Master has at most one of them right (`api-mix-60179`, named).
+    - *Right answer lost, named under TREE-110 (the coordinator):* `f1491` of the fuzz. The LP of the file has a single point near 1e24, and exact fractions show that its integer column isn't whole there (about 7.43e23). Extended precision can't show that.
+  - **Known limit of the exact-point rule (the coordinator, 30 December 2026).** "Unbounded" from a ray that only the file has needs a point with whole values that meets the file exactly. 47 models of the fuzz that `50dff287c` ended "Unbounded" have no such point at the solver's solution rounded to whole numbers, and end "Optimal" on `7e09b775b`, whose 30 patches are those of `b539c661c`. TREE-110 has to win back the 35 that are proven unbounded. Sets a, b, c are seeds 1, 2, 3 of `fuzz.py`.
+    - *Proven unbounded, and not right on master either (35):* `a-f0004`, `a-f0207`, `a-f0601`, `a-f0638`, `a-f0822`, `a-f0874`, `a-f1132`, `a-f1244`, `a-f1247`, `a-f1342`, `b-f0087`, `b-f0095`, `b-f0114`, `b-f0332`, `b-f0431`, `b-f0527`, `b-f0543`, `b-f0659`, `b-f0755`, `b-f0786`, `b-f0936`, `b-f0956`, `b-f1018`, `b-f1023`, `b-f1055`, `b-f1227`, `c-f0033`, `c-f0173`, `c-f0283`, `c-f0486`, `c-f0710`, `c-f0907`, `c-f1050`, `c-f1051`, `c-f1421`. Master ends `a-f1247` at the time limit of 2 s, and "Optimal" with 20 s.
+    - *Open, no truth known (12):* `a-f0065`, `a-f0681`, `a-f0906`, `a-f1183`, `b-f0078`, `b-f0098`, `b-f0444`, `b-f0497`, `b-f1107`, `c-f0320`, `c-f0448`, `c-f1228`.
+  - **A change that users can see (the coordinator, 29 December 2026; it doesn't block the landing).** A bounded model that 1.16.1 has written to a file can end "Unbounded" when this head reads the file, where master says "Optimal". The writer prints 17 digits, so 8.8 becomes 8.8000000000000007, and in those digits two integer columns that cancelled can gain about 1e-15 a step. By the rule that the decimals of a file are the model, "Unbounded" is right for the written text. T-01a2bf92-29bd found it: of 12 small models with the optimum -5, the sources of `5065f78f5` end 6 "Unbounded" once written, as .mps and .lp, with presolve on and off. Master `9311b589d` ends all 12 "Optimal" -5, and both builds get all 12 originals right. The likely commit is `8d6b233a5`, which wasn't tested alone. PRE-104 changes the writer. Whether the reader should take such a number as its double is an exception to the rule, and the owner decides it.
+  - **`h5874` with presolve on has no answer again (the coordinator, 29 December 2026; accepted).** `e23806022` ended it "Unbounded", which is right. The repair of sparsify for a ratio that is rounded (planted 2975) lost it: the step that emptied its second row isn't done any more, and the search runs to the time limit. With presolve off it stays "Unbounded".
+  - **Far-step models (`far.py`, seeds 0 to 1199, presolve on and off), exploratory.** `5065f78f5` against `9311b589d`: wrong answers 584 against 658 with presolve and 168 against 501 without. One was newly wrong, 975 with presolve, and `f69ce9a82` repairs it. 174 runs that master ends at the planted value have no answer on the head:
+    - in 154 no real point backs master's answer: with whole integers its point misses the file by more than 1e-6. The seeds, both ways unless stated: 10, 57, 66, 89 off, 101, 105, 118, 121, 126 off, 127, 132, 144, 160, 163, 168, 176, 179, 201, 219, 225, 230, 236, 254, 259, 285, 295, 304, 317 off, 334, 355, 389, 398, 406, 423, 434, 439, 463 off, 491, 540, 541, 553, 561, 616, 640, 650, 681, 690, 695, 713, 721, 769, 798, 803, 804 off, 836, 842, 860, 861, 869, 874, 893, 894, 905, 913, 943, 972, 985, 1003, 1008, 1024, 1044, 1059, 1078, 1081, 1133, 1139 off, 1145, 1152, 1176, 1191.
+    - 134 (both ways) and 753 (off) are wrong on master: an exact point of the file beats its value.
+    - The other 17 lost a right answer. 722 and 854, both ways, are right again on `f69ce9a82` with 5 s; 13 stay lost. The nodes were closed by rays that need a column without a range, and such a ray proves nothing for the file (`e8c62fd51`). TREE-108 is to bring back 63 off, 164 off and 1167 both ways, and TREE-109 486 both ways, 526 off, 538 off, 691 off, and 747 and 782 both ways.
+    - *Named by the coordinator, 29 December 2026:* the 154 under `roomPrice()`, 1167 under TREE-108, and 486 on, 691 off, 747 and 782 under TREE-109. Exact integer arithmetic on the files, outside the solver, supports each. In 1167 the two far columns have the gcd 27, and 1 of 16 boxes has an integer point. Solving two rows for the far columns in each box leaves one integer point in the whole file, the planted one: 486 (7, 1 of 256 boxes), 691 (8, 1 of 64), 747 (-8, 1 of 64) and 782 (29, 1 of 256).
+    - *753 is wrong on master.* The point x0 = 5949218750072553579, x1 = 2855625000034825682, x2 = 3, x3 = 0 meets the file's only row exactly and has the objective -12. Master says "Optimal" 27.
+    - *Proof cost.* `f69ce9a82` takes 1.0178 times the LP iterations of `b8b7f065e` on `infeasible-work`, draw 2612292229 (1.003 to 1.0329, 297 models, none missed). Two models of the fuzz got much slower, without a name: z f1494 takes 116,744 nodes and z2 f1489 110,101, where master takes 1 and 0.
+    - *Trace of `roomPrice()` on the 74 runs of seeds 600 to 1199* (`f69ce9a82`, 4 s, one thread). In 66 it refuses master's point or one with the same integers, and with the check off the build ends "Optimal". With presolve on and off, 616 is such a seed: the point misses by 8.7e-14 as it is and by 5.74e-6 with whole integers. In 721, both ways, it refuses other points, and the check off gives "Optimal". These 68 are named (the coordinator, 30 December 2026).
+    - *Five more on `b539c661c`* (seeds 0 to 1199, 4 s; 615 wrong runs against master's 1,159, none newly wrong). 402 and 445, both ways, are "Optimal" up to `5f933cc90` and "Unknown" or at the time limit since `f69ce9a82`, by which a ray that proves nothing gives no row (the repair of 975). Two rows leave only the planted box: 1 for 402 (1 of 256) and 20 for 445 (1 of 64), and the coordinator named them under TREE-109 (30 December 2026). 1199 with presolve counts as wrong on master, which says "Optimal" 6: x0 = 62500000020171409, x1 = 50000000016137126, x5 = 3 and zeros meet the file exactly at -15.
+    - *Counted separately: 650, 894 and 972, both ways (6 runs). Named by the coordinator, 30 December 2026:* 894 under `roomPrice()`, 650 and 972 under `roomPrice()` and TREE-109 both. With whole integers master's point misses a row by 1.866e-6, 1.930e-6 and 3.869e-6. In 650 and 894 the check after postsolve refuses it for that, before `roomPrice()` is asked. With `mip_feasibility_tolerance` just below the miss there is no solution, and just above it there is one. 894 ends "Optimal" 0 then. In 650 and 972 the bound stays at 24 and -24, because rays that need a column without a range don't close nodes any more (`e8c62fd51`). With a tolerance of 4e-6 both end "Optimal" on five heads from `fdd58901d` to `e23806022` and on `try6`, and "Unknown" on `try11c` and `50dff287c`. Two rows solved for the far columns leave only the planted box: 25 and -16, each 1 of 256.
+  - *Twenty more false "Infeasible" of master, sent by [T-01a2ab16](https://ampcode.com/threads/T-01a2ab16-51b9-7525-a156-47144197c8fb) on 30 December 2026.* All are feasible models of the MEAS-26 kit, run at seeds 0 to 4 from the file and through the API. `74843264a` ends each "Infeasible". `853bfd839` cures 18: `near-1399`, `-1624`, `-1641`, `-2027`, `-2175`, `-2186`, `-5244`, `late-1021`, `-1028`, `-1072`, `-1298`, `-1479`, `wide-184`, `-242`, `-312`, `-339`, `-373` and `-471`.
+    - `near-5244` is a fault of the fork alone: 1.16.1 ends at the optimum 524287, and v0.1 and master say "Infeasible". `wide-184` is a "Solve error" on 1.16.1. The other 16 are "Infeasible" there too.
+    - Four of the 18 end "Optimal" with integers that hold within 1e-6, but the doubles returned miss a row by more: `near-2175` by 1.13e-3, `late-1072` by 4.39e-4, `late-1298` by 3.07e-5 and `wide-242` by 1.21e-5. MEAS-26 counts them as numerical.
+    - `near-1077` (optimum -524292) and `near-5613` (786430) stay "Infeasible", on 1.16.1 as well. With presolve off, master and this head solve both. That is PRE-107.
+  - *Paths on the 69 permitted files, `853bfd839` against `74843264a`:* 18 change: aflow40b, blend2, drayage-25-27, dsbmip, g200x740, mc7, misc07, mod011, neos-3703351-marne, neos-3761878-oglio, p0201, pigeon-10, qiu, ran13x13, rentacar, rout and uccase8 at one thread, and ran12x21 at 8. `d6a05d729` (PRE-84) changes all 18. `69b75a71d` and `6503ea3c3` also change mod011, and `f073a854f` also rentacar.
+  - *LP work on those 18, 8 threads. Line for the second look: seeds 6 to 15 alone, mean at most 1.05 and upper end below 1.10.* Seeds 1 to 5 read 1.0355 (0.980 to 1.094) and were ruled unresolved. Seeds 6 to 15 read 0.9953 (0.9490 to 1.0440) with no file flagged, so the line is met. All 15 together read 1.0086 (0.9650 to 1.0540).
+  - *Models with a ray column (the 4,500 file models of kit 4, returned status), `757d99615` against `c8884b2d9`:* none newly wrong. 114 are wrong on master and 41 on the head, all of them wrong on both. 128 right answers are gained and 57 lost, all to "infeasible or unbounded" and all named in the ledger row. 13 of the 57 are PRE-109. `853bfd839` was void for one such model, `dec-60302`: a proof didn't charge the rounding of the remainders that the reader keeps, and the head ended "Optimal" on an unbounded file.
+  - *Landing checks of `853bfd839` on `74843264a`, b1, 30 December 2026:* kit 4 has 0 newly wrong and 5 lost, all named; `light` and `edge` at two seeds each have no failure; 1,030 of 1,030 units pass at 1 to 6 and 8 threads, with 24 ctests and integration 13 of 13 at 1 and 8 threads.
+  - *Landing checks of `757d99615` on `c8884b2d9` (LP-125), 30 December 2026.* The head is `853bfd839` rebased, with one repair more: a proof charges the rounding of the remainders.
+    - *Kit 4, file and API:* 0 newly wrong, 5 lost, all named, on dan2 and b1. *Units:* 1,037 of 1,037 at 1 to 6 and 8 threads on b1, with 24 ctests and integration 13 of 13 at 1 and 8 threads. `light`, `edge`, `infeasible` and `merged` pass on b1.
+    - *Paths:* the 18 files above differ from master and no other. All 138 runs are as on `853bfd839` but pigeon-10 at one thread, which TREE-90 changed on master too.
+    - *Proof cost, draw 770214853:* 1.0097 (0.9956 to 1.0239), none flagged.
+    - *On dan2 at a load of 75 a unit case failed, `solve-again-ends-without-result`.* That is PAR-85: master runs out of time on the same model there too.
+    - *Right answer lost, accepted under PRE-83 by the coordinator:* `limit-time-exceeded-4e531334` of `merged`, now in [`bank/open`](../../bank/open/limit-time-exceeded-4e531334/) (dan2). Master ends it "Optimal" in one node. The head has the same value and runs to the time limit with presolve on, at each of 3 seeds, since `e07a32ac1`. The columns `f75556` and `c5929` are parallel in decimals, but their doubles miss that by a term of 1.1e-6 over the bounds, and PRE-83 drops a term only within 1e-6. That this is the step it declines is read from the numbers, not traced. With presolve off the head solves it.
+    - *The gate reported it as an answer after 4.5 s with a limit of 2 s.* With 2 threads the search passes its limit by 0.1 to 2.5 s, and with one thread it doesn't. `e07a32ac1` shows it already and changes only presolve, so the overrun is in the search that master has too. That is TREE-121.
+  - *`mix-60327` through the API, [traced by bf8f](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943).* `0002a7b35` first says "Infeasible". After two substitutions the coefficient of `y` is 58125084 plus about 1.85e-9, and the double loses the fraction. At `y` = 710752 that can contribute 0.0013132936 against a side of 0.0013132877. `a85a4e5ab` gives the cancellation zero error. `d47a4f620` gives it 1.6e-6 and cures the false answer. `19eb434fe` and `491b1bc16` make the same change.
+  - Named as well, with one cause: `last-20009`, `last-20203` and `side-20203` of LP-118's planted texts. Two free columns are parallel but for the last digits. Master's presolve drops what is left of a coefficient whose column has no bound, and `a73ecf3f5` (PRE-83) declines that. The step isn't sound, and was right here by luck; without presolve master has no answer either. A proof needs reduced costs of exactly zero in both columns, so rational multipliers. For `last-20203` they give a bound of exactly 16: LP-147. `dyad-20396`, `last-20078` and `side-20468` are no losses. Exact points of the file beat master's "Optimal": -5.83 against -3.35, 0 against 1, and -0.83 against 0.9994.
+  - Named until the repair of [T-01a2bc23](https://ampcode.com/threads/T-01a2bc23-c8e5-747e-a156-93909f4ad95b) lands, in which a row keeps what a parallel equation leaves in it (the coordinator, 29 December 2026): `EEEGL-1 1396`. Presolve declines a row step whose leftover term it can't record. Since `e23cbd4b1` (PRE-83) the rule for parallel rows doesn't add r2 to r1, because the coefficient of f0 would leave a term of 0.00998 and `equalityRowAddition` records nothing of it.
+- **Reopen if:** a sum of inexact terms loses its error when it rounds to an integer, or a model that `c8884b2d9` gets right ends wrong
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-69, PRE-75, PRE-80
+
+### PRE-82 · A model solved in parts forgets that the reader rounded an integer · Active
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2a5a4-3e73, from the review of LP-113
+- **Cross-examined by:** Opus 5.6 (T-01a2a1b4-04ec) reproduced it
+- **Mechanism:** The reader marks a model if an integer of the text isn't a double. A bound from such an integer isn't exact, and domain propagation gives it room. A model that falls into parts without a common row is solved part by part, and `HighsIndependentParts::extract` didn't copy the mark. The repair copies it, in one line.
+- **Evidence:** Two copies of the model of unit case `bound-from-rounded-integer`, each with 60 more binaries, end "Infeasible" without presolve on `0f2b11d60` and on the shipping head `ed9be6525`. The optimum is 2. With the repair they end at 2 at 1 and 8 threads.
+- **Decision:** The coordinator gave it its own number on 2026-12-28. It was to land before LP-113, as `e6bad69c7` on `0f2b11d60`. **It never reached `master`.** `757d99615` still ends the two copies "Infeasible" with presolve off, at seeds 0 to 2, and "Optimal" at 2 with presolve. So does `c8884b2d9`. Lines: the unit case fails on the base and passes with the repair, and LP-113's paths, units, ctests and gates, which run on both together, have no failure that the base lacks.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-113
+
+### PRE-83 · A cancelled coefficient goes only if its term is within the tolerance over the column's bounds · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2bc23), from tracing `642c08ba`
 - **Cross-examined by:** T-01a2ad30, which has PRE-67, reviews the repair
 - **Mechanism:** When a multiple of one row is added to another, a coefficient can cancel down to less than presolve's bound on its rounding error. Presolve then takes it as zero. PRE-67 stops that for a column that lacks a bound, in the shared check of the substitutions and in the parallel-row rule. Two gaps stay. Fourier-Motzkin asks `isCancelled` itself and never looks at the bounds. And a column with both bounds is exempt, however far out they are, so a remainder of 1.6e-13 on a column of 2e13 loses a term of 3. The row records that term as its error, but a rule that then rounds an integer column's bound gives room for a tenth of it. **The change:** all three places let a cancelled coefficient go only if its term over the bounds of the column is within `mip_feasibility_tolerance`. Otherwise the step isn't done. Closest entries: PRE-67, whose rule this widens; PRE-70, where digits are lost without a cancellation; PRE-77, which weighs what a row has recorded. Also called: `isCancelled`, `staysAccurate`, `relaxRowForTerm`, dropped term, big box.
 - **Evidence:** *The trace.* `bank/open/incomplete-no-answer-642c08ba` has an optimum of -3. 1.16.1 and `ed9be6525` say "Optimal" 0 with presolve. Replacing `f0` through `r0` leaves 1.559e-13 on `f1` in `r1`, and the error bound there is 1.817e-13. `f1` has no bound, so `r1` gets no room and `b0` becomes 0. That is PRE-67's fault, and `120343f92` cures it. The search has no wrong close of its own: with `presolve_reduction_limit` 0 the wrong end comes from the presolve of a restart. *Its neighbours* are "Optimal" 0 for -3 on `ed9be6525`, `120343f92` and `ad13d08d7`: [`inequality`](../far-columns/inequality.mps), where Fourier-Motzkin takes `f0` out, [`boxed`](../far-columns/boxed.mps), where `f1` stays within 2e13, and [`inequality-boxed`](../far-columns/inequality-boxed.mps). The judge proves a point of -3 on all four. *How often:* the ledger row has the counts.
-- **Decision:** The lines are in the ledger row, registered on 28 December 2026 before any code ran.
+- **Decision:** **Landed on `master` on 30 December 2026 as [`757d99615`](https://github.com/mark-lawrenson/TurboHiGHS/commit/757d99615915f9f0e3a4ecb8e304797d03a2b6a7),** 32 commits on `c8884b2d9` with PRE-81 and PRE-84. `merged` found one more right answer that it loses, `4e531334`, and the coordinator accepted it: two parallel columns whose doubles differ by a term of 1.1e-6. PRE-81 has the landing checks. The lines are in the ledger row, registered on 28 December 2026 before any code ran.
   - **Line 7 was added on 28 December 2026,** before any of its texts ran. The review by T-01a2ad30 had found that Fourier-Motzkin gives wrong answers in two more ways, on the base as well: a new row looks infeasible because nothing allows for the error of a coefficient that is only known roughly, and several lost terms, each below the tolerance, add up unrecorded.
   - **Line 3 is read twice on the same stored models.** The first repair, `479630a4a`, missed it: `127643d0` lost its right answer at default options, at 3 of 3 seeds. It also refused reductions in heuristic sub-MIPs, and the base found the answer in one. The MIP checks each point of a sub-MIP and trusts nothing else of it, so a sub-MIP keeps the old rule now.
   - **Two texts that the repair exposes, not causes.** In [`exposed-17`](../far-columns/exposed-17.mps) and [`exposed-18`](../far-columns/exposed-18.mps), which `chain.py` drew with equations among the rows, the optimum is -3. The base `f3cef0a87` ends the first at -3 and the second without an answer, and `5752b0950` ends both "Optimal" at -2. The repair declines to drop terms that are above the tolerance, 1.2e-6 in the first, as its rule says. The base is wrong on both as well if its main presolve stops after 0 to 9 reductions. The fault is on master: at the end of presolve a side gets room of 2.5e-16 times what the row has recorded, and none below 1e-6, but a lost term is recorded as term / 1e-14. With room for the whole record, neither text has a wrong bound. The first, stopped after 0 reductions, stays wrong for a reason that isn't traced. The coordinator accepted the trace on 28 December 2026.
@@ -1148,8 +1303,19 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   - **What it costs outside the lines:** in chains of 2 eliminations with 3 columns each, where the first row of each step is an equation, the base has no wrong answer in 40 texts. Its right answers go from 38 to 24. All 14 end without an answer because a substitution is declined whose lost terms are 1.03e-6 to 2.80e-6, as the rule says. With the base's rule in the substitutions alone, each of the 14 ends right again. The first repair, `479630a4a`, loses the same 14, so what Fourier-Motzkin records has no part in it.
   - **Ruling, 28 December 2026:** PRE-83 waits for the repair of the final room, which T-01a2a1b4-04ec has from PRE-77. Line 7 then runs unchanged on fresh texts on top of it, and lines 2 and 4 run on that head for the first time. The 14 lost answers count as a loss, and **line 8** in the ledger row was registered for them before any of its texts ran: on 300 fresh texts of that class the repair has no fewer right answers than the base, or each one lost is named as a substitution declined with lost terms above the tolerance. The count is written here either way. *Addendum, the same day, also before any of its texts ran:* naming the losses isn't enough. The repair's right answers must be at least 80% of the base's, and every loss must be named. If the line is missed, PRE-83 doesn't land until the declined substitutions are repaired at their cause. On the 40 texts seen before, it is 24 of 38, or 63%.
   - **Seen in the review, without a text that goes wrong:** the check adds 0.05 of the error bound for the rounding error of what is left, and after about 5 to 10 additions of small terms to one large coefficient that can be too little. And the parallel rules pass no error to the check, so a difference of 0 between two coefficients known roughly always passes. The base does that too. Where a term is above the tolerance but `isAccurate` accepts it over the implied bounds, Fourier-Motzkin drops it and records nothing. That is at most 1e-7 for each column.
-- **Reopen if:** not applicable yet
+- **Reopen if:** a cancelled coefficient that was dropped makes an answer wrong
 - **Links:** [ledger](../README.md), [thread](https://ampcode.com/threads/T-01a2bc23-c8e5-747e-a156-93909f4ad95b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-67, PRE-70
+
+### PRE-84 · Presolve records a lost term, and then gives the row a fraction of it · Landed
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2bc23), from what PRE-83 leaves; handed to T-01a2a1b4-04ec
+- **Cross-examined by:** nobody yet
+- **Mechanism:** Presolve may drop a small coefficient of an equation and record its term as an error of the row. Two later steps give the row less room than that. A singleton row moves the bound of a continuous column by a twentieth of the error, or a tenth of the tolerance. At the end of presolve a side gets 2.5e-16 times the record, where a term was recorded as 1e14 times its size, so a fortieth of it, and nothing below 1e-6. In a chain of substitutions the lost terms add up, and a small coefficient of an integer column divides them. Closest entries: PRE-83, which decides what may be dropped; PRE-77, which weighs a recorded miss in four rules. Also called: final room, `rowMagnitude`, `sideError`, dropped term.
+- **Evidence:** 200 texts of `chain.py` with equations and ten with inequalities only, each with an optimum of -3. `bd18acd47` (PRE-81) gets 142 of the 200 wrong, and all ten. The whole record in the final rows leaves 129, the whole error of a singleton row 101, and both 88. That is without PRE-83, so most terms aren't recorded at all. On PRE-83's head T-01a2bc23 found 47 wrong of the 200, and none of the ten with the whole record in the final rows.
+- **Decision:** **Landed on `master` on 30 December 2026 as [`757d99615`](https://github.com/mark-lawrenson/TurboHiGHS/commit/757d99615915f9f0e3a4ecb8e304797d03a2b6a7),** 32 commits on `c8884b2d9` with PRE-81 and PRE-83. `d6a05d729` is its commit there: a row keeps the sum of the terms that it has lost. It changes the path of all 18 permitted files that the landing moves. PRE-81 has the checks.
+- **Reopen if:** a row that lost a term makes an answer wrong
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [PRE-83's thread](https://ampcode.com/threads/T-01a2bc23-c8e5-747e-a156-93909f4ad95b), PRE-77, PRE-81, PRE-83
 
 ### PRE-85 · Check the dependence of each equation before dropping it · Active
 
@@ -1174,6 +1340,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed as `e96645896` in `f267f85a5`.
 - **Reopen if:** A row that passes the scale check still overflows in the gcd.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), CUT-89, TREE-98
+
+### PRE-87 · A wrong start solution keeps presolve's proof in doubt · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2ab16, who found that a start solution overrules presolve; traced by Opus 5.6 (T-01a2a1b4-04ec)
+- **Cross-examined by:** the coordinator (Opus 5.6) accepted the split on 2026-12-29
+- **Mechanism:** `infeasibleInDoubt()` solves a model again if presolve says "Infeasible" and a start solution exists. It takes that start as a solution of the model, although it can miss a row by more than the tolerance: its row value is a double, which can't tell a miss of 1.8e-4 from zero at 4e12. PRE-81's point check, `roomPrice()`, can. Closest entry: PRE-81. Also called: MIP start, warm start.
+- **Evidence:** The wrong "Optimal" that such a start caused is cured by PRE-81 and reported there. What is left is lost time and a lost answer: the infeasible kit model late-1570 ends "Infeasible" without a start and "Unknown" with a wrong one. It was the only one of 146 runs with wrong starts where the start alone made that difference.
+- **Decision:** Open. The idea is to ask there for a start with a finite `roomPrice()`. It wasn't tried. Its lines are registered before any code, after PRE-81.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [finder](https://ampcode.com/threads/T-01a2ab16-51b9-7525-a156-47144197c8fb), PRE-81
 
 ### PRE-88 · An equation places a column at a bound only if the wrong bound can't break another row · Active
 
@@ -1295,16 +1472,27 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A crossing within the recorded errors still rules out an exact point.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ledger](../README.md), PRE-95, LP-151
 
-### PRE-104 · The model writer prints the shortest digits that round-trip · Unexplored
+### PRE-94 · A proof that a rounded number decides has to hold for the decimals · Unexplored
 
 - **Theme:** Presolve
-- **Proposed by:** the coordinator, who gave it to [c025](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca)
-- **Cross-examined by:** nobody yet
-- **Mechanism:** When HiGHS writes a model to a file, print each number with the fewest digits that read back as the same double.
-- **Evidence:** None recorded yet.
-- **Decision:** Open. c025 takes it up after PRE-81.
-- **Reopen if:** Not applicable while unexplored.
-- **Links:** [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the trace of `54091df4`
+- **Cross-examined by:** the coordinator gave it its number
+- **Mechanism:** The numbers of a file are its decimals. A double can miss them, and a proof of "Infeasible" or "Optimal" on the doubles can then be false for the file. The reader keeps what each number lost. The idea is to accept such a proof only if it holds for the decimals. Closest entry: PRE-81, which has this for some of the proofs.
+- **Evidence:** `bank/open/wrong-false-infeasible-54091df4`: a side of -2399999999999999.25 is read as -2399999999999999.0. The file has two exact points and the stored doubles have none. 1.16.1 and `7bba79526` say "Infeasible".
+- **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code. It then takes back harness commit `52be20c`, which stops `merged` from drawing such sides.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### PRE-104 · The writer prints the shortest digits that read back as the same double · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), from a finding of T-01a2bf92-29bd
+- **Cross-examined by:** the coordinator (T-01a2c35b) opened it on 2026-12-29
+- **Mechanism:** The writers of .mps and .lp files print a double with 17 digits, so 8.8 becomes 8.8000000000000007. The reader takes the decimals as the model, so what is read back isn't the model that was written. With the shortest digits that read back as the same double, 8.8 stays 8.8. Closest entry: PRE-81, whose ray of the file makes the difference visible.
+- **Evidence:** The six models named in PRE-81's entry. The repair wasn't tried. It can't help files that are already written.
+- **Decision:** PRE-81 has landed, so the work can start. Lines are registered before any code.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [finder](https://ampcode.com/threads/T-01a2bf92-29bd-7447-a6c5-dbfc0ec920c3), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
 
 ### PRE-105 · Rounding a quotient may only loosen a continuous bound · Active
 
@@ -1316,3 +1504,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** `248084bc6`, the parent of `62186d244`, was withdrawn. Wait for PRE-81/83/84, then rebase and run every line again. Both bank entries go in with the repair.
 - **Reopen if:** Rounding a continuous quotient still tightens a bound.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), PRE-81, PRE-95
+
+### PRE-106 · A passed model that no reader rounded could be charged less · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the held-back read of PRE-81's landing head by T-01a2a5a4-3e73
+- **Cross-examined by:** the coordinator (T-01a2c35b) opened it on 2026-12-30
+- **Mechanism:** Without presolve, the search can close a node with a proof about the model itself, see `HighsSearch::boundOfOwnModel()`. For a model that no reader has rounded, such as one passed through the API, that proof still charges reading errors at the size of the LP point. If the passed doubles are the model, there is no such error. The idea is to charge less there and keep the dual bound valid. Closest entry: PRE-81.
+- **Evidence:** 20 infeasible API planted models of the public kit end "Unknown" or at the time limit since `50dff287c`, and `e23806022` ended them "Infeasible". With the other charge (`proof_moves` for every model) all 20 end "Infeasible" again. 24 models of the held-back set lost their answer over the same range of heads, but their cause wasn't checked. That charge alone isn't the repair: it gave a passed model a dual bound that is too high, in the unit case `lp-proof-stored-side`.
+- **Decision:** Parked by the coordinator on 2026-12-30. T-01a2c025 owns it until somebody takes it up.
+- **Reopen if:** somebody takes it up. It has to win back the 20 and pass `lp-proof-stored-side`.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [finder](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### PRE-107 · Presolve says "Infeasible" on `near-1077` and `near-5613` · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** [T-01a2ab16](https://ampcode.com/threads/T-01a2ab16-51b9-7525-a156-47144197c8fb), from the models of MEAS-26
+- **Cross-examined by:** the coordinator gave it its number
+- **Mechanism:** Not known. Both models are feasible, and presolve calls them infeasible.
+- **Evidence:** `757d99615`, `c8884b2d9` and 1.16.1 say "Infeasible" with presolve. With presolve off `757d99615` and `c8884b2d9` end both "Optimal" within the default gap. The optima are -524292 and 786430. They are the two of twenty false "Infeasible" models that PRE-81 leaves.
+- **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code. The deciding step has to be traced first.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### PRE-109 · Presolve's "Infeasible" survives the doubt on a model that also has a ray · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses
+- **Cross-examined by:** the coordinator (T-01a2c35b) opened it on 2026-12-30
+- **Mechanism:** PRE-81 doubts an "Infeasible" of presolve that rounded numbers could explain, and solves the model again without presolve. If the model also has a ray, that solve can end "infeasible or unbounded" before it has shown that no point exists. The idea is to settle that status with a search for a point, without the costs, that keeps the numbers of the file. Closest entries: PRE-81, whose doubt it repairs, and the open repair of [T-01a2ab16](https://ampcode.com/threads/T-01a2ab16-51b9-7525-a156-47144197c8fb), which settles the unbounded side.
+- **Evidence:** 13 infeasible models with a ray column end "Infeasible" on master and "infeasible or unbounded" on PRE-81's head, with presolve on: `near-1082`, `near-5080`, `near-5115`, `near-5450`, `late-1075`, `late-1114`, `late-1139`, `late-1225`, `late-1380`, `wide-25`, `wide-305`, `wide-440` and `wide-498`. No real point meets them within 1e-6. In 7 the doubt starts the second solve, and in 6 presolve ends with the status itself. A first trial solved the model again without costs through `passModel()`. It won back the 13, but made `dec-60348` newly wrong, "Infeasible", because `passModel()` forgets the remainders that the reader keeps. It would also search every unbounded MIP a second time.
+- **Decision:** PRE-81 has landed, so the work can start. It has to win back the 13 with `dec-60348` not wrong. Lines are set before any code.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81

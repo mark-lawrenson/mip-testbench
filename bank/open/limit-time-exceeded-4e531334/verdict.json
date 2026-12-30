@@ -1,0 +1,46 @@
+{
+  "battery": "merged",
+  "certificates": {
+    "dual": [
+      "-3/32",
+      "-1/2"
+    ],
+    "farkas": null,
+    "point": [
+      "888888888883/8",
+      "71111101/8",
+      "-94444444445",
+      "13/8"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 4,
+  "detail": "answered after 4.5 s; the limit was 2 s",
+  "family": "merged-columns",
+  "harness": "0.1.0",
+  "id": "limit-time-exceeded-4e531334",
+  "job": 2,
+  "kind": "limit.time-exceeded",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "1",
+    "threads": "2",
+    "time_limit": "2"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/limit-time-exceeded-4e531334",
+  "round": 7,
+  "rows": 2,
+  "sandboxed": true,
+  "seed": 1798636160881852121,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

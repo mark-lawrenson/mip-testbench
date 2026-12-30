@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 17 | 4 | 10 | 63 | 103 |
-| [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 23 | 0 | 25 | 4 | 28 | 65 | 145 |
+| [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 63 | 107 |
+| [Parallel search](#parallel-search) | 3 | 0 | 18 | 2 | 12 | 49 | 84 |
+| [LP kernel](#lp-kernel) | 23 | 0 | 25 | 5 | 28 | 65 | 146 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
-| [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
+| [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 18 | 2 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 79 | 1 | 145 | 18 | 127 | 331 | 701 |
+| All | 79 | 1 | 146 | 27 | 130 | 331 | 714 |
 
 ## Tree size
 
@@ -176,6 +176,10 @@ An entry looks like this:
 | [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
 | [TREE-116](directions/tree-size.md#tree-116--keep-cutting-after-a-cold-root-finds-a-solution--parked) | Keep cutting after a cold root finds a solution | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
 | [TREE-120](directions/tree-size.md#tree-120--rounding-at-a-large-objective-offset-leaves-an-optimum-with-an-open-gap--unexplored) | Rounding at a large objective offset leaves an optimum with an open gap | Unexplored | Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer |
+| [TREE-108](directions/tree-size.md#tree-108--close-a-node-if-a-row-of-integer-columns-has-no-whole-number-solution--unexplored) | Close a node if a row of integer columns has no whole-number solution | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
+| [TREE-109](directions/tree-size.md#tree-109--solve-two-rows-together-to-show-that-a-box-has-no-integer-point--unexplored) | Solve two rows together to show that a box has no integer point | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
+| [TREE-110](directions/tree-size.md#tree-110--a-file-is-unbounded-if-an-exact-rational-point-backs-its-ray--unexplored) | A file is unbounded if an exact rational point backs its ray | Unexplored | Opus 5.6 (T-01a2c025), from the fuzz of PRE-81's landing head |
+| [TREE-121](directions/tree-size.md#tree-121--with-two-threads-the-search-ends-after-its-time-limit-on-a-small-model--active) | With two threads the search ends after its time limit on a small model | Active | the coordinator, from the `merged` gate of PRE-81 |
 
 ## Parallel search
 
@@ -264,6 +268,7 @@ An entry looks like this:
 | [PAR-82](directions/parallel-search.md#par-82--lanes-run-in-the-simulated-parallel-search-too--landed) | Lanes run in the simulated parallel search too | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found that a unit test never set the option; the repair is by Opus 5.6 (T-01a29aa5) |
 | [PAR-83](directions/parallel-search.md#par-83--idle-threads-sleep-after-20-µs-instead-of-5-ms--parked) | Idle threads sleep after 20 µs instead of 5 ms | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd), which saw the idle threads of C++ spin |
 | [PAR-84](directions/parallel-search.md#par-84--workers-hear-each-others-pseudocosts-and-upper-bound-live-and-nobody-waits--parked) | Workers hear each other's pseudocosts and upper bound live, and nobody waits | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd); the owner asked for the test |
+| [PAR-85](directions/parallel-search.md#par-85--waiting-threads-give-up-the-processor-when-there-are-more-threads-than-processors--unexplored) | Waiting threads give up the processor when there are more threads than processors | Unexplored | Opus 5.6 (T-01a2c025), from the landing checks of PRE-81 |
 
 ## LP kernel
 
@@ -414,6 +419,7 @@ An entry looks like this:
 | [LP-187](directions/lp-kernel.md#lp-187--a-reduced-cost-just-past-the-tolerance-after-dual-simplex--parked) | A reduced cost just past the tolerance after dual simplex | Parked | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-151](directions/lp-kernel.md#lp-151--a-refined-proof-of-infeasibility-pays-only-for-rounded-coefficients--landed) | A refined proof of infeasibility pays only for rounded coefficients | Landed | bf8f, from two right answers lost on PRE-101 |
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
+| [LP-147](directions/lp-kernel.md#lp-147--exact-multipliers-for-a-proof-that-needs-reduced-costs-of-zero--unexplored) | Exact multipliers for a proof that needs reduced costs of zero | Unexplored | Opus 5.6 (T-01a2c025), from the right answers that PRE-81 loses |
 
 ## Cuts
 
@@ -592,10 +598,13 @@ An entry looks like this:
 | [PRE-78](directions/presolve.md#pre-78--presolve-eliminates-equations-of-integer-columns-modulo-2--active) | Presolve eliminates equations of integer columns modulo 2 | Active | Opus 5.6 (T-01a2ab25-e7f3), from asking on which files SCIP beats HiGHS and why |
 | [PRE-79](directions/presolve.md#pre-79--a-forcing-column-whose-rows-have-no-side-left-comes-back-as-infinity--active) | A forcing column whose rows have no side left comes back as infinity | Active | Opus 5.6 (T-01a29aa5-7fa1), from five `strays` texts that end with an objective of -nan |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
-| [PRE-81](directions/presolve.md#pre-81--a-sum-that-looks-integral-can-still-carry-a-rounding-error--active) | A sum that looks integral can still carry a rounding error | Active | 3e73, exact sums in presolve |
-| [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--active) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Active | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
+| [PRE-81](directions/presolve.md#pre-81--presolves-error-bounds-of-the-coefficients-miss-what-a-rounding-takes-away--landed) | Presolve's error bounds of the coefficients miss what a rounding takes away | Landed | Opus 5.6 (T-01a2a1b4-04ec), from the coordinator's question whether the stored error bounds are true bounds. PRE-80 has the same counterexample |
+| [PRE-82](directions/presolve.md#pre-82--a-model-solved-in-parts-forgets-that-the-reader-rounded-an-integer--active) | A model solved in parts forgets that the reader rounded an integer | Active | T-01a2a5a4-3e73, from the review of LP-113 |
+| [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--landed) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Landed | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
+| [PRE-84](directions/presolve.md#pre-84--presolve-records-a-lost-term-and-then-gives-the-row-a-fraction-of-it--landed) | Presolve records a lost term, and then gives the row a fraction of it | Landed | Opus 5.6 (T-01a2bc23), from what PRE-83 leaves; handed to T-01a2a1b4-04ec |
 | [PRE-85](directions/presolve.md#pre-85--check-the-dependence-of-each-equation-before-dropping-it--active) | Check the dependence of each equation before dropping it | Active | T-01a2bcba-fd6f, from `strays` text `d7c52dcc` |
 | [PRE-86](directions/presolve.md#pre-86--an-integral-scale-needs-products-that-fit-in-64-bits--landed) | An integral scale needs products that fit in 64 bits | Landed | bf8f, from the build that checks casts |
+| [PRE-87](directions/presolve.md#pre-87--a-wrong-start-solution-keeps-presolves-proof-in-doubt--unexplored) | A wrong start solution keeps presolve's proof in doubt | Unexplored | T-01a2ab16, who found that a start solution overrules presolve; traced by Opus 5.6 (T-01a2a1b4-04ec) |
 | [PRE-88](directions/presolve.md#pre-88--an-equation-places-a-column-at-a-bound-only-if-the-wrong-bound-cant-break-another-row--active) | An equation places a column at a bound only if the wrong bound can't break another row | Active | Opus 5.6 (T-01a2a528-d01a), from `ordinary 9600307042` of the kernel-on test (LP-64) |
 | [PRE-90](directions/presolve.md#pre-90--a-row-that-only-bounds-one-of-its-columns-becomes-a-bound--parked) | A row that only bounds one of its columns becomes a bound | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-91](directions/presolve.md#pre-91--drop-a-covering-row-whose-literals-include-those-of-another--parked) | Drop a covering row whose literals include those of another | Parked | Opus 5.6 (gap assessment thread) |
@@ -606,8 +615,12 @@ An entry looks like this:
 | [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--active) | Bounds that cross by their known error are compared as a difference | Active | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
 | [PRE-100](directions/presolve.md#pre-100--a-merged-column-keeps-the-error-of-its-bounds--active) | A merged column keeps the error of its bounds | Active | bf8f, from `merged` at seed 34912132 |
 | [PRE-101](directions/presolve.md#pre-101--when-bounds-cross-count-the-errors-of-both--active) | When bounds cross, count the errors of both | Active | bf8f, from c8c0778b in `merged` |
-| [PRE-104](directions/presolve.md#pre-104--the-model-writer-prints-the-shortest-digits-that-round-trip--unexplored) | The model writer prints the shortest digits that round-trip | Unexplored | the coordinator, who gave it to c025 |
+| [PRE-94](directions/presolve.md#pre-94--a-proof-that-a-rounded-number-decides-has-to-hold-for-the-decimals--unexplored) | A proof that a rounded number decides has to hold for the decimals | Unexplored | Opus 5.6 (T-01a2c025), from the trace of `54091df4` |
+| [PRE-104](directions/presolve.md#pre-104--the-writer-prints-the-shortest-digits-that-read-back-as-the-same-double--unexplored) | The writer prints the shortest digits that read back as the same double | Unexplored | Opus 5.6 (T-01a2c025), from a finding of T-01a2bf92-29bd |
 | [PRE-105](directions/presolve.md#pre-105--rounding-a-quotient-may-only-loosen-a-continuous-bound--active) | Rounding a quotient may only loosen a continuous bound | Active | bf8f, from `218f5347` and `ac671641` |
+| [PRE-106](directions/presolve.md#pre-106--a-passed-model-that-no-reader-rounded-could-be-charged-less--parked) | A passed model that no reader rounded could be charged less | Parked | Opus 5.6 (T-01a2c025), from the held-back read of PRE-81's landing head by T-01a2a5a4-3e73 |
+| [PRE-107](directions/presolve.md#pre-107--presolve-says-infeasible-on-near-1077-and-near-5613--unexplored) | Presolve says "Infeasible" on `near-1077` and `near-5613` | Unexplored | T-01a2ab16, from the models of MEAS-26 |
+| [PRE-109](directions/presolve.md#pre-109--presolves-infeasible-survives-the-doubt-on-a-model-that-also-has-a-ray--unexplored) | Presolve's "Infeasible" survives the doubt on a model that also has a ray | Unexplored | Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses |
 
 ## Conflict analysis
 

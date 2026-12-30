@@ -1187,3 +1187,47 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Next after PRE-88 and LP-183. A line goes to the coordinator before any repair.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c226-4d1e-7682-a705-3d6c9033cf8d), [first version](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-130, LP-183
+
+### TREE-108 · Close a node if a row of integer columns has no whole-number solution · Unexplored
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses
+- **Cross-examined by:** the coordinator gave it its number
+- **Mechanism:** If all open columns of a row are integer with integer coefficients, their sum is a multiple of the greatest common divisor. A side that no multiple meets closes the node. PRE-81 has this test for the proof of a whole model, and not for a node. Closest entry: PRE-81. Also called: gcd test.
+- **Evidence:** The far-step models 63 and 164 with presolve off, and 1167 both ways, lost their right answer to PRE-81. The test closes the open boxes of each outside the solver.
+- **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code. It has to bring back these runs, on a fresh draw of far models as well.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### TREE-109 · Solve two rows together to show that a box has no integer point · Unexplored
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses
+- **Cross-examined by:** the coordinator gave it its number
+- **Mechanism:** One row can have whole-number solutions in a box where two rows together have none. Two equations solved for two far integer columns, in the numbers of the file, leave few candidates to check. Closest entry: TREE-108, which looks at one row.
+- **Evidence:** The far-step models 402, 445, 486, 526, 538, 540, 650, 691, 747, 782 and 972 lost their right answer to PRE-81. For the three with presolve off that were tried first, 486, 526 and 538, a gcd test of single rows leaves boxes open. Pairs of rows, computed outside the solver, leave only the planted box in each model checked.
+- **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, TREE-108
+
+### TREE-110 · A file is unbounded if an exact rational point backs its ray · Unexplored
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the fuzz of PRE-81's landing head
+- **Cross-examined by:** the coordinator (T-01a2c35b) opened it on 2026-12-30
+- **Mechanism:** A ray that only the numbers of a file have makes the model unbounded if the file has a point. PRE-81 proves a point only if all its values are whole. The idea is to fix the integers and solve the LP that is left in exact arithmetic, so that a point with fractional values counts too. Closest entry: PRE-81.
+- **Evidence:** 35 models of the fuzz are proven unbounded and end "Optimal". They are listed in PRE-81's entry. The repair wasn't tried. `f1491` of the fuzz is infeasible because the only point of its LP isn't whole, and it lost its answer to PRE-81. An exact LP would bring that back too.
+- **Decision:** PRE-81 has landed, so the work can start. It has to win back the 35. Lines are registered before any code.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### TREE-121 · With two threads the search ends after its time limit on a small model · Active
+
+- **Theme:** Tree size
+- **Proposed by:** the coordinator, from the `merged` gate of PRE-81
+- **Cross-examined by:** the coordinator gave it its number
+- **Mechanism:** Not known. With 2 threads the search ends late, and with one it doesn't. Closest entries: PRE-61, where one thread reads no clock for long stretches, and PAR-85, where waiting threads take processor time.
+- **Evidence:** [`limit-time-exceeded-4e531334`](../../bank/open/limit-time-exceeded-4e531334/), 4 columns and 2 rows. On `757d99615` with 2 threads and a limit of 2 s it ends at 2.1 to 2.6 s on b1. A gate on a loaded machine got its answer after 4.5 s. With one thread it ends at 2.0 s. The build after `e07a32ac1`, which changes only presolve, is late as well. `c8884b2d9` solves the model in one node and never gets into this search.
+- **Decision:** Open, for T-01a2c025. The next step is a trace of where the time goes.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-83, PAR-85, PRE-61
