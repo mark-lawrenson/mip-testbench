@@ -1833,9 +1833,9 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Theme:** LP kernel
 - **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
 - **Cross-examined by:** the coordinator gave the number
-- **Mechanism:** Unknown. The sum of infeasibilities stays the same to three digits over more than 100,000 iterations. LP-184 doesn't help, since phase 1 never gets to an optimum.
+- **Mechanism:** Primal simplex perturbs the bounds by about the feasibility tolerance. That is too little beside the slack that the ratio test allows, so steps of length zero go on and the sum of infeasibilities stays the same to three digits over more than 100,000 iterations. LP-184 doesn't help, since phase 1 never gets to an optimum. The repair perturbs the bounds again at a rebuild where the sum hasn't fallen since the last one, by the feasibility tolerance times the iterations of this solve, and by no more than the largest infeasibility.
 - **Evidence:** `5db32729` and `e6a62e44` without presolve don't end at seeds 0 to 2 with Devex and Dantzig weights. With steepest edge weights they end after 1,795 to 3,183 iterations (exploratory). Two of T-01a2c5c5's newer models do the same on LP-185's build: `e62276bd` (information-inequalities, 128 columns) and `7ce4e7d6` (auction-design, 192 columns) stay at a sum of infeasibilities of 0.25 and 15.125 for 6,000 iterations, and don't end within 20,000. `73d56d88` and `c0583da5` (auction-design) stall the same way at first; `c0583da5` ends after 13,967.
-- **Decision:** No design yet. It comes after LP-185.
+- **Decision:** `f82a4c080` on LP-185, with the unit case `primal-simplex-phase-1-stall`. Its line is accepted and its checks are under way. Three earlier drafts used chosen numbers and are void.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-184, LP-143
 
@@ -1877,9 +1877,9 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Theme:** LP kernel
 - **Proposed by:** bf8f, from three LPs that `lp-applications` drew in checks of LP repairs
 - **Cross-examined by:** the coordinator gave the number
-- **Mechanism:** Unknown. LP-185's refinement doesn't cure it.
+- **Mechanism:** Two causes. On `cb6766b0` the solution gives a row with a basic slack the multiplier zero, but the solve had left 1.7e-13. Times a coefficient of 1.5e7 that is the 2.7e-6 by which a reduced cost misses. On `4ea9966b` and `4680de33` one row multiplier has the wrong sign, by 5.0e-8 and 7.4e-8, which the tolerance of 1e-7 allows. On sides of 1e5 and 1e6 it is worth the whole difference between the objectives.
 - **Evidence:** Without presolve, the duals of `4ea9966b` and `4680de33` give another objective than the point: 7.915991 for 7.911010, and -8.0712 for -8. On `cb6766b0` one reduced cost misses its cost by 2.66e-6, where the tolerance is 1e-6. 1.16.1, `757d99615` and LP-185's `e77567a83` all fail on the three. They are in `bank/open`.
-- **Decision:** No design yet.
+- **Decision:** A draft for each cause, neither checked. `de83ebb9a` sets the multipliers of basic slacks before LP-185's refinement measures the error. `15b8ad7a4` goes on with primal simplex and a smaller dual tolerance while wrong signs are worth more than the optimality tolerance. A count of what the second one costs comes before its line.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-185
 
@@ -1893,6 +1893,28 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** No work under this number. TREE-91 repairs it, and T-01a2bf9a-45d3 lands that with `dyad-20071` as a further check.
 - **Reopen if:** The text ends "Infeasible" on a head that holds TREE-91, or a claim that is false for a point below 1e10 passes on an unscaled LP.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [report](https://ampcode.com/threads/T-01a2bf9a-45d3-7269-9ff3-9898acda7e11), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-56, TREE-91, LP-124
+
+### LP-158 · Solve again after every refused proof of infeasibility · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** the coordinator, from four infeasible LPs of `lp-applications` that end without an answer
+- **Cross-examined by:** the coordinator accepted the line and its stricter point on drawn LPs, and asked for every lost answer by name
+- **Mechanism:** If the simplex claims that an LP is infeasible and its proof is refused, HiGHS solves the LP again with the other simplex algorithm. That second solve never started when the proof was refused for an infinite bound, or for a gap within the tolerance. The LP then ended "Unknown", or went on to a singular basis and "Solve error". Now every refused claim starts it, also after a solve error. The test of a proof is unchanged. Also called: `refused_infeasibility_`, "simplex solve again".
+- **Evidence:** On `ed19a4e3`, `faf77512`, `8a149e4a` and `43caaa26` one algorithm ends without an answer and the other proves that the LP is infeasible. HiGHS 1.16.1 fails on them too. The first repair, `ea6a1d0d2`, marked only refusals for an infinite bound and lost 6 "Optimal" answers in 6,000 solves, so it is void. A looser test of the proof was rejected, since it could accept a false "Infeasible". The [ledger](../README.md) has the checks.
+- **Decision:** Landed as [`5e27c388e`](https://github.com/mark-lawrenson/TurboHiGHS/commit/5e27c388ea60af1d68cfe5d9b80b105ec751e16b). No unit case covers the solve after a solve error: the two models that show it don't shrink.
+- **Reopen if:** A claim of infeasibility is refused and no second solve follows.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-151, LP-171
+
+### LP-171 · Check a primal proof of infeasibility on the unscaled LP · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from `ebcab831`, which `lp-applications` drew during the checks of LP-158
+- **Cross-examined by:** the coordinator accepted the line
+- **Mechanism:** Primal simplex proves that the scaled LP is infeasible with multipliers of the rows, and has no row index for them. `solveLpSimplex` checks only proofs with an index on the unscaled LP. So dual simplex solves the unscaled LP, reaches a basis that is singular after one iteration, and the LP ends with "Solve error". The repair checks the saved multipliers with the same test. If the test refuses them, the unscaled LP is solved as before. Also called: `dual_ray_record_`, `kNoRayIndex`, `infeasibility-proof-primal-unscaled`.
+- **Evidence:** `ebcab831` (129 x 11, primal simplex, presolve off, seed 0) ends with "Solve error" on LP-158's commit and on HiGHS 1.16.1. With the repair it ends "Infeasible" at seeds 0 to 4, with presolve on and off and with both algorithms. The unit case, 38 x 9, ends with "Solve error" without the repair. The [ledger](../README.md) has the checks.
+- **Decision:** Landed as [`da1d6a3d1`](https://github.com/mark-lawrenson/TurboHiGHS/commit/da1d6a3d108fcda9c2d7bab4a695df7443d9d24b). [`392f5ebeb`](https://github.com/mark-lawrenson/TurboHiGHS/commit/392f5ebeb3eb21ef19965019aadcb204e4712e53) repairs the unit case `mip-split-beside-unproven-ray`, which failed after another case in the same process.
+- **Reopen if:** An LP ends with "Solve error" after primal simplex has proved the scaled one infeasible.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-158, LP-151
 
 ### LP-151 · A refined proof of infeasibility pays only for rounded coefficients · Landed
 
