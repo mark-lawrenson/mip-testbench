@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 30 | 0 | 27 | 9 | 35 | 65 | 166 |
+| [LP kernel](#lp-kernel) | 31 | 0 | 27 | 9 | 35 | 65 | 167 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 25 | 8 | 24 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 86 | 1 | 150 | 31 | 142 | 331 | 741 |
+| All | 87 | 1 | 150 | 31 | 142 | 331 | 742 |
 
 ## Tree size
 
@@ -443,6 +443,7 @@ An entry looks like this:
 | [LP-190](directions/lp-kernel.md#lp-190--rounding-in-the-starting-basis-is-no-proof-that-an-lp-has-no-optimum--active) | Rounding in the starting basis is no proof that an LP has no optimum | Active | Opus 5.6 (T-01a2c575-833a), from planted LPs drawn to check LP-189 |
 | [LP-197](directions/lp-kernel.md#lp-197--presolve-calls-feasible-lps-infeasible-by-what-it-has-lost-itself--active) | Presolve calls feasible LPs infeasible by what it has lost itself | Active | Opus 5.6 (T-01a2c575-833a), from three planted LPs of LP-190's draws |
 | [LP-199](directions/lp-kernel.md#lp-199--simplex-takes-rounding-for-a-proof-that-an-lp-is-infeasible--active) | Simplex takes rounding for a proof that an LP is infeasible | Active | the coordinator (T-01a2c35b), from planted LPs that simplex calls infeasible after LP-197 |
+| [LP-176](directions/lp-kernel.md#lp-176--fold-an-lp-whose-rows-and-columns-fall-into-few-classes--active) | Fold an LP whose rows and columns fall into few classes | Active | Opus 5.6 (T-01a2c6d5), from dimension reduction by colour refinement (Grohe, Kersting, Mladenov and Selman, paper) |
 
 ## Cuts
 
