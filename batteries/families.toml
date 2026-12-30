@@ -14,17 +14,50 @@ draw = 20261229
 pool = 72
 time_limit = 300
 
+[family.air-traffic-flow]
+size = 15
+
+[family.arc-routing]
+size = 4
+
+[family.assembly-line]
+size = 2
+
 [family.assignment]
+size = 3
+
+[family.assortment-pricing]
 size = 3
 
 [family.batch-process]
 size = 3
 
+[family.berth-allocation]
+size = 4
+
 [family.bin-packing]
 size = 2
 
+[family.birkhoff-decomposition]
+size = 10
+
 [family.blending]
 size = 2
+
+[family.board]
+size = 3
+
+[family.car-sequencing]
+size = 4
+
+[family.causal-network]
+size = 2
+
+[family.chance-constraints]
+size = 3
+
+[family.closest-string]
+size = 4
 
 [family.colouring]
 size = 3
@@ -35,8 +68,23 @@ size = 2
 [family.covering]
 size = 4
 
+[family.covering-design]
+size = 2
+
 [family.cutting-stock]
 size = 3
+
+[family.cyclic-schedule]
+size = 3
+
+[family.districts]
+size = 2
+
+[family.dominating-set]
+size = 30
+
+[family.error-correcting-code]
+size = 2
 
 [family.facility-location]
 size = 40
@@ -44,14 +92,26 @@ size = 40
 [family.fixed-charge-network]
 size = 3
 
+[family.fleet-assignment]
+size = 12
+
+[family.floor-plan]
+size = 1
+
 [family.generator-maintenance]
 size = 4
+
+[family.hub-location]
+size = 3
 
 [family.job-shop]
 size = 3
 
 [family.kidney-exchange]
 size = 4
+
+[family.logic-design]
+size = 14
 
 [family.lot-sizing]
 size = 2
@@ -68,11 +128,38 @@ size = 4
 [family.open-pit]
 size = 2
 
+[family.operating-rooms]
+size = 3
+
+[family.packing]
+size = 3
+
 [family.parallel-machines]
+size = 2
+
+[family.partitioning]
 size = 2
 
 [family.periodic-timetable]
 size = 2
+
+[family.personnel-tasks]
+size = 12
+
+[family.pickup-delivery]
+size = 2
+
+[family.power-market]
+size = 30
+
+[family.preference-matching]
+size = 14
+
+[family.prize-tours]
+size = 3
+
+[family.process-synthesis]
+size = 6
 
 [family.project-scheduling]
 size = 3
@@ -80,7 +167,28 @@ size = 3
 [family.quadratic-assignment]
 size = 2
 
+[family.robust-selection]
+size = 6
+
+[family.satellite-schedule]
+size = 16
+
+[family.scale-investment]
+size = 12
+
 [family.scenarios]
+size = 6
+
+[family.sequence-gaps]
+size = 1
+
+[family.sequences]
+size = 2
+
+[family.shared-containers]
+size = 2
+
+[family.sparse-regression]
 size = 6
 
 [family.stable-set]
@@ -92,11 +200,32 @@ size = 3
 [family.storage-dispatch]
 size = 3
 
+[family.switched-control]
+size = 2
+
+[family.table-protection]
+size = 4
+
 [family.time-indexed]
 size = 3
+
+[family.transmission-switching]
+size = 3
+
+[family.travelling-salesman]
+size = 3
+
+[family.tree-network]
+size = 3
+
+[family.truss]
+size = 1
 
 [family.unit-commitment]
 size = 20
 
 [family.vehicle-routing]
 size = 2
+
+[family.wireless-network]
+size = 8

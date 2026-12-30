@@ -1130,7 +1130,7 @@ and options, so nobody picks them, and asking again gives the same answer. A mod
    take less than 1.02 together, and none that stands out as a loss may surely take more than 1.03 or perhaps more than 1.10. Where the path is the same,
    their instructions may be 1.005 at most. This is how a cut for one structure lands: it may gain nothing elsewhere, and may harm nothing.
 
-A family that stands out, for better or worse, is read on fresh models, and those alone decide. Of thirty families
+A family that stands out, for better or worse, is read on fresh models, and those alone decide. Of seventy families
 one always looks good. It gets 12, 24, 48 and at most 96 of them, and no more once it is clear. A family stands out as a loss if the first six models
 put it above 1.10, or less than half a standard error below: a family that scatters can cost half as much again and read less than 1.10
 on six. One that still reads above 1.10 after 96 models leaves the change `unresolved`, which is neither a pass nor a fail.
@@ -1143,26 +1143,26 @@ columns that keep every row and bound within 1e-6. The [real-point check](experi
 one of them, and the reading on fresh models. The JSON line also splits each family by its named choices, such as `ties` or
 `room`, which shows where a gain comes from. A split has few models, so it is a hint and no finding.
 
-**How often it errs.** Measured where every path moves: 12 models of each of the 29 families from a draw that the rule wasn't tuned on (20261231),
+**How often it errs.** Measured where every path moves: 12 models of each of the 72 families from a draw that the rule wasn't tuned on (20261231),
 solved by `ed9be6525` at eight seeds on b1. A change is then the same build at other seeds, times what the table says, and the rule judged 2,000 resamples of it.
 
 | The change, where every path moves | How often it lands | How often it is unresolved |
 | --- | --- | --- |
-| Does nothing | 2.5% | 23% |
-| Takes 0.95 everywhere | 63% | 35% |
-| Takes 0.92 everywhere | 97% | 3% |
-| Takes 0.7 in one family and does nothing in the others | 40% | 46% |
-| Takes 0.5 in one family and does nothing in the others | 42% | 48% |
-| Takes 1.3 or 1.5 times as much in one family and does nothing in the others | 0.1% or 0.0% | 18% or 17% |
-| Takes 0.92 everywhere, but 1.3 times as much in one family | 11% | 26% |
-| Takes 0.92 everywhere, but 1.5 times as much in one family | 1.0% | 16% |
-| Takes 0.85 everywhere, but 1.5 times as much in one family | 3.2% | 3% |
+| Does nothing | 2.3% | 38% |
+| Takes 0.95 everywhere | 88% | 12% |
+| Takes 0.92 everywhere | 99% | 1% |
+| Takes 0.7 in one family and does nothing in the others | 48% | 32% |
+| Takes 0.5 in one family and does nothing in the others | 59% | 29% |
+| Takes 1.3 or 1.5 times as much in one family and does nothing in the others | 0.1% or 0.0% | 34% or 33% |
+| Takes 0.92 everywhere, but 1.3 times as much in one family | 10% | 20% |
+| Takes 0.92 everywhere, but 1.5 times as much in one family | 1.2% | 1% |
+| Takes 0.85 everywhere, but 1.5 times as much in one family | 4.5% | 5% |
 
-A harm of 1.3 times in one family beside a gain in all the others still lands every ninth time. The rule before this one landed a harm of 1.5 times that often.
+A harm of 1.3 times in one family beside a gain in all the others still lands every tenth time. The rule before this one landed a harm of 1.5 times that often.
 
-A change that does nothing and moves the paths of only a few families lands in 2.3% of resamples or less, and is unresolved in up to 42% (4,000 each, exploratory).
+A change that does nothing and moves the paths of only a few families lands in 2.3% of resamples or less, and is unresolved in up to 42% (4,000 each with 29 families, exploratory).
 
-For a change that keeps the paths of the others there is only a simulation, with the seed noise that was measured for MEAS-27. That simulation was too hopeful where
+For a change that keeps the paths of the others there is only a simulation, with 29 families and the seed noise that was measured for MEAS-27. That simulation was too hopeful where
 the real solves could check it: it had 50% for the 0.7 in one family.
 
 | The change, simulated | How often it lands |
@@ -1173,7 +1173,7 @@ the real solves could check it: it had 50% for the 0.7 in one family.
 | Moves every path, helps some families by about 5% and harms as many by as much | 8% |
 
 So name the family that a change is for, and keep its hands off the others: noise in the others hides even a large gain in one.
-A gain of 5% everywhere lands five times in eight. Put a smaller one into a batch.
+A gain of 5% everywhere lands seven times in eight. Put a smaller one into a batch.
 
 **How long it takes.** On four processors of b1, `ed9be6525` over 1.16.1 on one family took 121 s for `covering`, 123 s for `fixed-charge-network`,
 106 s for `lot-sizing`, 142 s for `batch-process` and 479 s for `cutting-stock`. The line was ten minutes for the first three.
@@ -1181,9 +1181,9 @@ A gain of 5% everywhere lands five times in eight. Put a smaller one into a batc
 **What it can't judge.** A gain that comes from the parallel search, since each solve has one thread: use `speedup t8`. Time saved by
 waiting less or by touching less memory, since no count shows it. Models that run for an hour.
 
-**Families that don't judge yet.** `batteries/families-next.toml` has 43 more, such as tours, packing, hub location and satellite scheduling. How often the
-rule errs is measured for the 29 of `families.toml` alone, so `suite families-next --read 6` shows what a change does to the others and
-judges nothing. They move over once their noise is measured beside the 29. `run checked` and the unit tests draw them already.
+**Families that don't judge yet.** `batteries/families-next.toml` has 4 more: exact covers, interdiction, Latin squares and optical networks. How often the
+rule errs is measured for the 72 of `families.toml` alone, so `suite families-next --read 6` shows what a change does to the others and
+judges nothing. They move over once their noise is measured beside the 72. `run checked` and the unit tests draw them already.
 
 **A family** is one file in `crates/mip-torture/src/application/`, a line in `APPLICATIONS` and a size in `families.toml`. It draws how a
 model is written as well as its numbers, by named choices, and gives a feasible point that a simple rule of the trade finds. A fork that
