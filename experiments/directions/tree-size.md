@@ -1176,3 +1176,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked. The interval crosses 1.00. The final benchmark recorded no phase counts to connect this mechanism to any particular slowdown.
 - **Reopen if:** More independent facility-location models can resolve the interval. Account for the five models both builds left unfinished.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6a0-8c13-75ce-9d75-4ee9956a7b0b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-75, TREE-95
+
+### TREE-120 · Rounding at a large objective offset leaves an optimum with an open gap · Unexplored
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer
+- **Cross-examined by:** the coordinator first dropped it, then took that back because of the harness's verdict
+- **Mechanism:** The reported dual bound is the bound of the reduced model plus the objective offset. At an offset of 2.5e11 doubles are 3e-5 apart, so the sum can lie further below the objective of the solution than the gap that counts as closed. `c546e475d` (LP-130) allows for that rounding only while its error is at most 1e-6, since a larger one says too little to close the gap. The answer is still "Optimal". Two repairs are in question: solve again, or end as "Unknown", if the rounding error at the offset exceeds the closed gap. `3cf420fac` instead raised the bound to the objective, which claims more than the arithmetic shows. Also called: `mip-bound-at-large-offset`.
+- **Evidence:** `bank/open/wrong-self-inconsistent-77f9f3db`, 3 columns, optimum 0.4123: without presolve the dual bound is 0.41229248, 7.5e-6 too low, and `mip-torture judge` says `wrong.self-inconsistent`, because the limit for that objective is 4.1e-6 and takes no account of the offset. The point is right and the bound is valid. Of the four right-hand sides of the unit case (0.4123 to 0.41233), minimised, `6664cfc55` fails two without presolve and none with it. 1.16.1 fails three without presolve, one of them with a bound above the optimum, and none with it.
+- **Decision:** Next after PRE-88 and LP-183. A line goes to the coordinator before any repair.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c226-4d1e-7682-a705-3d6c9033cf8d), [first version](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-130, LP-183

@@ -56,9 +56,9 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 17 | 3 | 10 | 63 | 102 |
+| [Tree size](#tree-size) | 9 | 0 | 17 | 4 | 10 | 63 | 103 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 23 | 0 | 25 | 4 | 27 | 65 | 144 |
+| [LP kernel](#lp-kernel) | 23 | 0 | 25 | 4 | 28 | 65 | 145 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 79 | 1 | 145 | 17 | 126 | 331 | 699 |
+| All | 79 | 1 | 145 | 18 | 127 | 331 | 701 |
 
 ## Tree size
 
@@ -175,6 +175,7 @@ An entry looks like this:
 | [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
 | [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
 | [TREE-116](directions/tree-size.md#tree-116--keep-cutting-after-a-cold-root-finds-a-solution--parked) | Keep cutting after a cold root finds a solution | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
+| [TREE-120](directions/tree-size.md#tree-120--rounding-at-a-large-objective-offset-leaves-an-optimum-with-an-open-gap--unexplored) | Rounding at a large objective offset leaves an optimum with an open gap | Unexplored | Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer |
 
 ## Parallel search
 
@@ -369,7 +370,7 @@ An entry looks like this:
 | [LP-104](directions/lp-kernel.md#lp-104--count-the-rounding-of-a-row-at-the-sizes-its-columns-can-have-then-settle-stuck-nodes-by-the-models-own-lp--active) | Count the rounding of a row at the sizes its columns can have, then settle stuck nodes by the model's own LP | Active | Opus 5.6 (Path A thread), from two lost answers that T-01a2a0a0-4b2d found on n47 and bisected to `1b5a49a88` |
 | [LP-97](directions/lp-kernel.md#lp-97--lp-proofs-count-the-error-of-storing-an-integer--landed) | LP proofs count the error of storing an integer | Landed | Opus 5.6 (T-01a2a1cf-d1ba) |
 | [LP-101](directions/lp-kernel.md#lp-101--fewer-steps-in-propagation-and-dual-proofs-for-the-same-results--landed) | Fewer steps in propagation and dual proofs for the same results | Landed | the coordinator (Opus 5.6), from a profile in which propagation, cliques and conflicts took 7.2 points on one thread; built by Opus 5.6 (T-01a2a1cf-d1ba) |
-| [LP-100](directions/lp-kernel.md#lp-100--let-highss-own-proof-decide-where-only-the-kernels-bound-falls-short--active) | Let HiGHS's own proof decide where only the kernel's bound falls short | Active | Opus 5.6 (next-wave node LP kernel thread), from four generated models that needed over 40,000 nodes with the kernel and that the drawn-model thread (T-01a2a0a0) found |
+| [LP-100](directions/lp-kernel.md#lp-100--let-highss-own-proof-decide-where-only-the-kernels-bound-falls-short--landed) | Let HiGHS's own proof decide where only the kernel's bound falls short | Landed | Opus 5.6 (next-wave node LP kernel thread), from four generated models that needed over 40,000 nodes with the kernel and that the drawn-model thread (T-01a2a0a0) found |
 | [LP-105](directions/lp-kernel.md#lp-105--the-node-lp-kernel-updates-four-positions-at-a-time-after-a-pivot-on-the-same-path--active) | The node LP kernel updates four positions at a time after a pivot, on the same path | Active | Opus 5.6 (thread on C++ performance), after a profile of n47 |
 | [LP-106](directions/lp-kernel.md#lp-106--an-optimal-lp-misses-a-row-by-far-more-than-highs-reports--unexplored) | An "Optimal" LP misses a row by far more than HiGHS reports | Unexplored | Opus 5.6 (T-01a2a1b4), from the review of the rebased LP-65, on a question of the coordinator |
 | [LP-107](directions/lp-kernel.md#lp-107--cheaper-ratio-tests-refactorisations-and-scaling-in-the-node-lp-kernel-on-the-same-path--active) | Cheaper ratio tests, refactorisations and scaling in the node LP kernel, on the same path | Active | Opus 5.6 (next-wave node LP kernel thread), after a profile of the kernel by source line |
@@ -406,6 +407,7 @@ An entry looks like this:
 | [LP-159](directions/lp-kernel.md#lp-159--the-report-prints-another-status-than-highs-returns--active) | The report prints another status than HiGHS returns | Active | Opus 5.6 (thread T-01a2ab16, "good plans quickly"), after T-01a2c025 saw the two differ; the coordinator (T-01a2c35b) ordered the repair |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--parked) | A bound that needs a pivot on a matrix entry of 1e-13 | Parked | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
+| [LP-183](directions/lp-kernel.md#lp-183--highs-not-the-kernel-solves-a-node-lp-that-has-to-be-more-exact--active) | HiGHS, not the kernel, solves a node LP that has to be more exact | Active | Opus 5.6 (T-01a29af8-afd4), from a generated model that needed thousands of nodes only with the kernel |
 | [LP-184](directions/lp-kernel.md#lp-184--test-the-proof-of-infeasibility-before-the-perturbation-is-removed--active) | Test the proof of infeasibility before the perturbation is removed | Active | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-185](directions/lp-kernel.md#lp-185--primal-simplex-reports-a-point-that-misses-a-row-by-0027-as-optimal--active) | Primal simplex reports a point that misses a row by 0.027 as optimal | Active | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-186](directions/lp-kernel.md#lp-186--primal-simplex-stalls-in-phase-1-with-the-perturbation-still-on--active) | Primal simplex stalls in phase 1 with the perturbation still on | Active | bf8f, from LPs that T-01a2c5c5 drew |

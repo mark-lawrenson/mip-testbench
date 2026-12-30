@@ -509,3 +509,8 @@ and zero gaps, 1.16.1 claims a lower bound of 2809. The kernel verifies the stor
 at 2806, obtained by rounding the v0.1 solution. The fork at `c8884b2d9` returns 2806 and passes
 `judge`. The exact reference reached its limit. The point refutes 2809 without proving 2806 optimal.
 Exclude this seed from the exploratory one-thread slowdown comparison.
+
+`wrong-self-inconsistent-77f9f3db` (TREE-120) is written by hand, after the unit case of the fork's old commit `3cf420fac`. The objective
+offset is 2.5e11, where doubles are 3e-5 apart, and the optimum is 0.4123. Without presolve, 1.16.1 and `6664cfc55` say "Optimal" with
+a dual bound of 0.41229248, 7.5e-6 too low, where the kernel allows 4.1e-6. The point is right and the bound is valid. With presolve
+both pass.
