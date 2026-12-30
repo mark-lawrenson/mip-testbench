@@ -1,0 +1,37 @@
+first over head, seeds 7721 7722 7723 7724 7725: 29 files in 27 groups, reached 17
+  first    0.9752 (0.9388 to 1.0005), without milo 0.9901; lower on 5, higher on 1; whole interval below 1.05: met
+  near     1.0089 (0.9958 to 1.0271), without milo 1.0115; lower on 3, higher on 4; whole interval below 1.05: met
+  integral 0.9971 (0.9838 to 1.0068), without minutedispatchstrategy 1.0024; lower on 3, higher on 4; whole interval below 1.05: met
+  end      1.0323 (1.0070 to 1.0636), without neos-pseudoapplication-34 1.0377; lower on 0, higher on 3; 33 pairs of 8 files; not slower, by the interval at twice its width: met
+  faults of first alone [] | all faults [] | published values that our bounds pass [('neos-1603965', 619244367.662956), ('bts4-cta', 67048.96566835219)] | no best value known ['neos-1603965', 'bts4-cta']
+LINES: MET, unless a file is flagged twice
+FLAGGED
+minutedispatchstrategy           first    0.2    0.2 0.988 | near  120.0  120.0 1.000 | integral   74.4   64.2 0.869 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+sing11                           first    0.1    0.1 0.999 | near  118.7  117.9 0.993 | integral   52.4   49.9 0.958 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+neos-1603965                     first    0.0    0.0 1.000 | near  120.0  120.0 1.000 | integral    3.6    3.4 0.965 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+uccase7                          first    0.1    0.1 0.991 | near   78.1   79.4 1.000 | integral   14.1   13.9 0.981 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+hgms30                           first    1.9    1.8 0.963 | near    1.9    1.8 0.963 | integral   50.0   49.3 0.986 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+supportcase20                    first    0.0    0.0 1.000 | near   16.0   15.9 0.997 | integral    6.1    6.1 0.992 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0
+neos-5079731-flyers              first   11.5   10.6 0.811 | near   45.8   45.4 1.000 | integral   17.6   17.6 0.995 | end  115.2  120.0 1.118 | solutions 5 5, proofs 2 0 reached
+rmatr200-p20                     first    0.0    0.0 0.997 | near   85.2   84.7 0.991 | integral   21.7   21.7 0.997 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0
+neos-935769                      first    0.0    0.0 1.000 | near    4.6    4.6 1.000 | integral    3.0    3.0 0.998 | end   79.8   79.6 0.995 | solutions 5 5, proofs 3 3
+ofi                              first   50.9   48.6 0.954 | near  120.0  120.0 1.000 | integral  116.8  116.7 0.999 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+neos-1442119                     first    0.0    0.0 1.000 | near    0.0    0.0 1.000 | integral    0.7    0.7 1.000 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0
+fhnw-binpack4-77                 first  120.0  120.0 1.000 | near  120.0  120.0 1.000 | integral  120.0  120.0 1.000 | end  120.0  120.0   -   | solutions 0 0, proofs 0 0 reached
+neos-4335793-snake               first  120.0  120.0 1.000 | near  120.0  120.0 1.000 | integral  120.0  120.0 1.000 | end  120.0  120.0   -   | solutions 0 0, proofs 0 0 reached
+neos-4797081-pakoka              first  120.0  120.0 1.000 | near  120.0  120.0 1.000 | integral  120.0  120.0 1.000 | end  120.0  120.0   -   | solutions 0 0, proofs 0 0 reached
+bts4-cta                         first  120.0  120.0 1.000 | near  120.0  120.0 1.000 | integral  120.0  120.0 1.000 | end  120.0  120.0   -   | solutions 2 0, proofs 0 0 reached
+stockholm                        first    1.5    1.5 1.001 | near  120.0  120.0 1.000 | integral   63.2   63.2 1.000 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0
+ofi2                             first   68.3   69.7 1.019 | near  120.0  120.0 1.000 | integral  119.7  119.8 1.000 | end  120.0  120.0   -   | solutions 4 4, proofs 0 0 reached
+biella1                          first    0.1    0.1 0.990 | near   34.6   34.7 1.000 | integral    9.3    9.3 1.002 | end   90.7   91.4 1.006 | solutions 5 5, proofs 5 5
+iis-hc-cov                       first    0.0    0.0 1.000 | near    0.0    0.0 1.009 | integral   34.6   34.7 1.003 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0
+scpj4scip                        first    0.1    0.1 1.000 | near  120.0  120.0 1.000 | integral   41.0   41.1 1.003 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0
+map18                            first    0.1    0.1 0.999 | near   37.2   37.5 1.007 | integral    8.1    8.1 1.004 | end   42.6   42.9 1.007 | solutions 5 5, proofs 5 5
+neos-826650                      first    0.0    0.0 0.999 | near    1.4    1.4 1.002 | integral    2.7    2.8 1.005 | end   73.6   74.1 1.015 | solutions 5 5, proofs 3 3
+umts                             first    0.0    0.0 1.000 | near    1.9    2.1 1.085 | integral    0.2    0.2 1.008 | end   32.3   35.5 1.093 | solutions 5 5, proofs 5 5 reached
+neos-4760493-puerua              first    0.1    0.1 1.004 | near   21.2   21.7 1.023 | integral    9.4    9.5 1.011 | end   80.4   82.2 1.021 | solutions 5 5, proofs 5 5
+neos-799711                      first    0.1    0.1 1.000 | near   27.3   27.6 1.014 | integral    5.2    5.3 1.013 | end   34.9   35.3 1.010 | solutions 5 5, proofs 5 5
+milo-v12-6-r1-58-1               first    2.6    0.7 0.657 | near   14.7   13.1 0.945 | integral   10.3   10.5 1.026 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+neos-2294525-abba                first   18.5   19.4 1.042 | near   74.3   83.0 1.216 | integral   32.2   33.7 1.044 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+uccase10                         first    1.2    1.2 1.001 | near  113.6  117.5 1.040 | integral   32.1   33.8 1.050 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
+hgms62                           first    4.9    4.7 0.968 | near    4.9    4.7 0.968 | integral   94.6  101.3 1.071 | end  120.0  120.0   -   | solutions 5 5, proofs 0 0 reached
