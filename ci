@@ -56,6 +56,7 @@ cargo test --workspace --quiet
 step "faulty-solver self-tests"
 cargo build --release --quiet -p mip-torture
 python3 -B integration/test_runner.py
+python3 -B experiments/real-point/test_real_point.py
 target/release/mip-torture selftest | tee out/selftest.jsonl | jq -r 'if .event == "trial"
     then "\(if .ok then "ok  " else "FAIL" end)  \(.trial): expected \(.expected // "no failure"), got \(.got // "no failure")"
     else "selftest ok: \(.ok), sandboxed: \(.sandboxed)" end'

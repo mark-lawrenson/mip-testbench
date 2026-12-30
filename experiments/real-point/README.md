@@ -40,6 +40,10 @@ is refused. A model lost through the API is named apart, as `api-` and its name.
 they were passed is an accepted cause there. Leave the option out if nothing is lost. `OUT/lost.txt` lists what isn't
 named yet.
 
+The status is the one HiGHS returns: "Model status" in the solution file, and what `api.cpp` prints. The report of the
+executable only counts if a run ends with an error and writes no solution file. Builds before LP-159 can print
+"Unbounded" there and return "Primal infeasible or unbounded".
+
 Exit code 0 is a pass and 1 a fail. 2 means that nothing was decided: master crashed or printed no status, or a program
 is missing. What the candidate loses against upstream is listed and doesn't fail, because master has lost some of that
 already.
