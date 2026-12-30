@@ -33,6 +33,7 @@ mod board;
 mod car_sequencing;
 mod chance_constraints;
 mod closest_string;
+mod code_decoding;
 mod code_size_bounds;
 mod colouring;
 mod continuous_multicommodity;
@@ -57,6 +58,7 @@ mod fleet_assignment;
 mod flux_balance;
 mod generator_maintenance;
 mod graph;
+mod heat_sources;
 mod hub_location;
 mod job_shop;
 mod kidney_exchange;
@@ -68,6 +70,7 @@ mod lot_sizing;
 mod manpower_and_training;
 mod map;
 mod market_split;
+mod matched_studies;
 mod median_sites;
 mod minimum_cost_flow;
 mod multi_period_dispatch;
@@ -87,6 +90,7 @@ mod preference_matching;
 mod process_synthesis;
 mod production_inventory;
 mod project_scheduling;
+mod published_tables;
 mod quadratic_assignment;
 mod radiotherapy_dose;
 mod reservoirs_on_a_tree;
@@ -105,6 +109,7 @@ mod steiner_tree;
 mod storage_dispatch;
 mod table_protection;
 mod time_indexed;
+mod tour_bounds;
 mod transmission_switching;
 mod travelling_salesman;
 mod tree_network;
@@ -177,9 +182,10 @@ pub const APPLICATIONS: [(&str, Family); 60] = [
 ];
 
 /// Apart from the others, because a battery that names `applications` takes models with integers.
-pub const LP_APPLICATIONS: [(&str, Family); 32] = [
+pub const LP_APPLICATIONS: [(&str, Family); 37] = [
     ("absolute-regression", absolute_regression::absolute_regression),
     ("adams-johnson", adams_johnson::adams_johnson),
+    ("code-decoding", code_decoding::code_decoding),
     ("code-size-bounds", code_size_bounds::code_size_bounds),
     ("continuous-multicommodity", continuous_multicommodity::continuous_multicommodity),
     ("control-horizon", control_horizon::control_horizon),
@@ -193,21 +199,25 @@ pub const LP_APPLICATIONS: [(&str, Family); 32] = [
     ("farm-and-forest", farm_and_forest::farm_and_forest),
     ("filter-design", filter_design::filter_design),
     ("flux-balance", flux_balance::flux_balance),
+    ("heat-sources", heat_sources::heat_sources),
     ("labelling-relaxation", labelling_relaxation::labelling_relaxation),
     ("limit-load", limit_load::limit_load),
     ("lossy-network", lossy_network::lossy_network),
     ("manpower-and-training", manpower_and_training::manpower_and_training),
+    ("matched-studies", matched_studies::matched_studies),
     ("minimum-cost-flow", minimum_cost_flow::minimum_cost_flow),
     ("multi-period-dispatch", multi_period_dispatch::multi_period_dispatch),
     ("network-power-flow", network_power_flow::network_power_flow),
     ("optimal-transport", optimal_transport::optimal_transport),
     ("polynomial-bounds", polynomial_bounds::polynomial_bounds),
     ("production-inventory", production_inventory::production_inventory),
+    ("published-tables", published_tables::published_tables),
     ("radiotherapy-dose", radiotherapy_dose::radiotherapy_dose),
     ("reservoirs-on-a-tree", reservoirs_on_a_tree::reservoirs_on_a_tree),
     ("robust-production-inventory", robust_production_inventory::robust_production_inventory),
     ("seat-control", seat_control::seat_control),
     ("sparse-recovery", sparse_recovery::sparse_recovery),
+    ("tour-bounds", tour_bounds::tour_bounds),
     ("two-stage-recourse", two_stage_recourse::two_stage_recourse),
     ("zero-sum-game", zero_sum_game::zero_sum_game),
 ];

@@ -19,12 +19,17 @@ run_crossover = "off"
 
 # Speed is read on costs of the trade alone. The proven answers are for `run lp-applications` and `run ipx-applications`.
 # The sizes put the middle one of three drawn models at 1e9 to 2e10 instructions of HiGHS 1.16.1, where that is possible.
+# One unit alone is solved at once, whatever the size.
 [family.absolute-regression]
 size = 40
 only = { answer = ["drawn"] }
 
 [family.adams-johnson]
 size = 60
+only = { answer = ["drawn"] }
+
+[family.code-decoding]
+size = 200
 only = { answer = ["drawn"] }
 
 [family.code-size-bounds]
@@ -59,7 +64,6 @@ only = { answer = ["drawn"] }
 size = 8
 only = { answer = ["drawn"] }
 
-# One unit alone is solved at once, whatever the size.
 [family.efficiency-analysis]
 size = 100
 only = { answer = ["drawn"], measured = ["some"] }
@@ -80,6 +84,10 @@ only = { answer = ["drawn"] }
 size = 500
 only = { answer = ["drawn"] }
 
+[family.heat-sources]
+size = 80
+only = { answer = ["drawn"] }
+
 [family.labelling-relaxation]
 size = 120
 only = { answer = ["drawn"] }
@@ -94,6 +102,10 @@ only = { answer = ["drawn"] }
 
 [family.manpower-and-training]
 size = 25
+only = { answer = ["drawn"] }
+
+[family.matched-studies]
+size = 1200
 only = { answer = ["drawn"] }
 
 [family.minimum-cost-flow]
@@ -120,6 +132,10 @@ only = { answer = ["drawn"] }
 size = 20
 only = { answer = ["drawn"] }
 
+[family.published-tables]
+size = 600
+only = { answer = ["drawn"] }
+
 [family.radiotherapy-dose]
 size = 70
 only = { answer = ["drawn"] }
@@ -138,6 +154,10 @@ only = { answer = ["drawn"] }
 
 [family.sparse-recovery]
 size = 35
+only = { answer = ["drawn"] }
+
+[family.tour-bounds]
+size = 500
 only = { answer = ["drawn"] }
 
 [family.two-stage-recourse]
