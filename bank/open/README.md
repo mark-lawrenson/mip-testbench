@@ -577,3 +577,12 @@ drawn by T-01a2c5c5 (LP families).
   has no point. The numbers then get too large for the linear solver (`errflag` 201 or 301). It fails before five short
   steps have passed, so IPX never tests for "infeasible".
 - Upstream fails too, so these entries have no skip. LP-189's repair should move them to `bank/upstream/`.
+
+`bank/open/wrong-false-infeasible-f3be8206` (28 columns) and `bank/open/wrong-false-infeasible-f07826bc` are planted LPs with near-parallel rows
+that IPX calls infeasible while it builds its starting basis.
+
+- 1.16.1 and the fork (`c2c5befb9`) both do. The first needs presolve off. The second fails at the default settings too.
+- *Cause:* a free variable that can't enter the basis counts as a ray if the objective changes by more than 1e-6 along it
+  (`Basis::PivotFreeVariablesIntoBasis`). That change is a sum of large terms that cancel, and the ray itself misses the
+  rows by up to 1e-6, so rounding is enough. It was 2.8e-6 on the first. `PivotFixedVariablesOutOfBasis` has the same test.
+- This isn't the test that LP-162 repairs, which looks at the iterates.
