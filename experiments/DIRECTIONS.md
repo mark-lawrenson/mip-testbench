@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 64 | 108 |
-| [Parallel search](#parallel-search) | 3 | 0 | 18 | 2 | 12 | 49 | 84 |
+| [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 12 | 49 | 84 |
 | [LP kernel](#lp-kernel) | 23 | 0 | 26 | 5 | 28 | 64 | 146 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 78 | 1 | 148 | 27 | 130 | 331 | 715 |
+| All | 79 | 1 | 148 | 26 | 130 | 331 | 715 |
 
 ## Tree size
 
@@ -269,7 +269,7 @@ An entry looks like this:
 | [PAR-82](directions/parallel-search.md#par-82--lanes-run-in-the-simulated-parallel-search-too--landed) | Lanes run in the simulated parallel search too | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found that a unit test never set the option; the repair is by Opus 5.6 (T-01a29aa5) |
 | [PAR-83](directions/parallel-search.md#par-83--idle-threads-sleep-after-20-µs-instead-of-5-ms--parked) | Idle threads sleep after 20 µs instead of 5 ms | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd), which saw the idle threads of C++ spin |
 | [PAR-84](directions/parallel-search.md#par-84--workers-hear-each-others-pseudocosts-and-upper-bound-live-and-nobody-waits--parked) | Workers hear each other's pseudocosts and upper bound live, and nobody waits | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd); the owner asked for the test |
-| [PAR-85](directions/parallel-search.md#par-85--waiting-threads-give-up-the-processor-when-there-are-more-threads-than-processors--unexplored) | Waiting threads give up the processor when there are more threads than processors | Unexplored | Opus 5.6 (T-01a2c025), from the landing checks of PRE-81 |
+| [PAR-85](directions/parallel-search.md#par-85--waiting-threads-give-up-the-processor-when-there-are-more-threads-than-processors--active) | Waiting threads give up the processor when there are more threads than processors | Active | Opus 5.6 (T-01a2c025), from the landing checks of PRE-81 |
 
 ## LP kernel
 
