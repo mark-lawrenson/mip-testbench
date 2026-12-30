@@ -586,3 +586,11 @@ that IPX calls infeasible while it builds its starting basis.
   (`Basis::PivotFreeVariablesIntoBasis`). That change is a sum of large terms that cancel, and the ray itself misses the
   rows by up to 1e-6, so rounding is enough. It was 2.8e-6 on the first. `PivotFixedVariablesOutOfBasis` has the same test.
 - This isn't the test that LP-162 repairs, which looks at the iterates.
+
+`bank/open/wrong-false-infeasible-400df75e` (6 columns), `-46d709b3` (17) and `-b3708dc7` (8) are planted LPs without
+integers that HiGHS's presolve calls infeasible (LP-197). They are `h393`, `h731` and `h892` of `hard.py` seed 190101,
+drawn by T-01a2c575 for LP-190.
+
+- IPX never starts. 1.16.1 and the fork (`6bbc4f17a` to `c2c5befb9`) both do it. With presolve off, simplex finds the
+  planted optimum of the first and the third, and ends "Unknown" at that value on the second.
+- Upstream fails too, so these entries have no skip.
