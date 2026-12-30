@@ -467,3 +467,9 @@ and 1.16.1 says "Infeasible". The cause is untraced and nobody has taken it up.
   gets no bound. LP-125 doesn't help, since columns without any bound leave no point inside the dual.
 - They need `mip_heuristic_run_feasibility_jump = false`, as stored. With it on, both end "Optimal" with presolve off too.
 - Parked: the duals of the first solve prove the bound on `c0009715` and none on `730f41e3`.
+
+`bank/open/incomplete-no-answer-46d6ee3d` and `bank/open/incomplete-no-answer-a9b3b766` are two more searches that never
+end (LP-145). In both, two integer columns without bounds grow together, and the first real solution is far out:
+x = 250000000 with the objective 69, and x = 50000000000 with the objective 0. The stored points are exact. 1.16.1 and
+`439d7cd3e` say "Infeasible" at default options, which is wrong. The stack of LP-104 and LP-118 (`47bc8ecc5`) makes no
+false claim and runs to any limit tried.

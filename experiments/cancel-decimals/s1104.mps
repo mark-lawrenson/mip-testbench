@@ -1,0 +1,55 @@
+NAME
+ROWS
+ N obj
+ L R0
+ G R1
+ L R2
+COLUMNS
+ Mx1 'MARKER' 'INTORG'
+ x obj 0.04
+ x R0 -0.4
+ x R1 -0.304
+ x R2 96
+ Mx2 'MARKER' 'INTEND'
+ My1 'MARKER' 'INTORG'
+ y obj -0.11
+ y R0 1.1
+ y R1 0.836
+ y R2 -264
+ My2 'MARKER' 'INTEND'
+ Mt1 'MARKER' 'INTORG'
+ t obj -0.33
+ t R0 3.3
+ t R1 2.5079999999999999992
+ t R2 -792
+ Mt2 'MARKER' 'INTEND'
+ Mv01 'MARKER' 'INTORG'
+ v0 obj -1
+ v0 R0 -0.25
+ v0 R1 0.75
+ Mv02 'MARKER' 'INTEND'
+ Mv11 'MARKER' 'INTORG'
+ v1 obj -9
+ v1 R0 4.5
+ v1 R1 1.25
+ v1 R2 0.75
+ Mv12 'MARKER' 'INTEND'
+ Mv21 'MARKER' 'INTORG'
+ v2 obj -2
+ v2 R0 -0.5
+ v2 R1 0.5
+ v2 R2 0.25
+ Mv22 'MARKER' 'INTEND'
+RHS
+ RHS R1 -5
+ RHS R2 5
+BOUNDS
+ MI B x
+ UP B x 40
+ PL B y
+ MI B t
+ UP B t 40
+ UP B v0 1
+ UP B v1 1
+ UP B v2 1
+ENDATA

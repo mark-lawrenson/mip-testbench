@@ -1,0 +1,166 @@
+NAME rows
+ROWS
+ N obj
+ E C
+ L R0
+ L U0
+ L R1
+ L U1
+ L T1
+ L R2
+ L U2
+ L T2
+ L R3
+ L U3
+ L T3
+COLUMNS
+ MK 'MARKER' 'INTORG'
+ x obj 49
+ x C 49
+ x R0 0.49
+ x R1 0.49
+ x T1 0.0049
+ x R2 0.49
+ x T2 0.0049
+ x R3 0.49
+ x T3 0.0049
+ y obj -28.000000000000003552713678800500929355621337890625
+ y C -28
+ y R0 -0.28
+ y R1 -0.28
+ y T1 -0.0028
+ y R2 -0.28
+ y T2 -0.0028
+ y R3 -0.28
+ y T3 -0.0028
+ w C 5
+ v0 obj -32
+ v0 R0 12
+ v0 U0 3
+ v0 R1 12
+ v0 U1 3
+ v0 T1 0.12
+ v0 R2 12
+ v0 U2 3
+ v0 T2 0.12
+ v0 R3 12
+ v0 U3 3
+ v0 T3 0.12
+ v1 obj -2
+ v1 R0 15
+ v1 U0 5
+ v1 R1 15
+ v1 U1 5
+ v1 T1 0.15
+ v1 R2 15
+ v1 U2 5
+ v1 T2 0.15
+ v1 R3 15
+ v1 U3 5
+ v1 T3 0.15
+ v2 obj -30
+ v2 R0 13
+ v2 U0 8
+ v2 R1 13
+ v2 U1 8
+ v2 T1 0.13
+ v2 R2 13
+ v2 U2 8
+ v2 T2 0.13
+ v2 R3 13
+ v2 U3 8
+ v2 T3 0.13
+ v3 obj -25
+ v3 R0 15
+ v3 U0 7
+ v3 R1 15
+ v3 U1 7
+ v3 T1 0.15
+ v3 R2 15
+ v3 U2 7
+ v3 T2 0.15
+ v3 R3 15
+ v3 U3 7
+ v3 T3 0.15
+ v4 obj -13
+ v4 R0 2
+ v4 U0 4
+ v4 R1 2
+ v4 U1 4
+ v4 T1 0.02
+ v4 R2 2
+ v4 U2 4
+ v4 T2 0.02
+ v4 R3 2
+ v4 U3 4
+ v4 T3 0.02
+ v5 obj -14
+ v5 R0 16
+ v5 U0 1
+ v5 R1 16
+ v5 U1 1
+ v5 T1 0.16
+ v5 R2 16
+ v5 U2 1
+ v5 T2 0.16
+ v5 R3 16
+ v5 U3 1
+ v5 T3 0.16
+ MK 'MARKER' 'INTEND'
+ z0 obj 1
+ z0 R0 -1
+ z0 U0 2
+ z1 obj 1
+ z1 R1 -1
+ z1 U1 2
+ z1 T1 -0.01
+ z2 obj 1
+ z2 R2 -1
+ z2 U2 2
+ z2 T2 -0.01
+ z3 obj 1
+ z3 R3 -1
+ z3 U3 2
+ z3 T3 -0.01
+RHS
+ RHS C 0
+ RHS R0 8
+ RHS U0 42
+ RHS R1 16
+ RHS U1 42
+ RHS T1 0.08
+ RHS R2 16
+ RHS U2 42
+ RHS T2 0.08
+ RHS R3 16
+ RHS U3 42
+ RHS T3 0.08
+RANGES
+BOUNDS
+ LO BND x 0
+ PL BND x
+ LO BND y 0
+ PL BND y
+ LO BND w 0
+ UP BND w 1
+ LO BND v0 0
+ UP BND v0 1
+ LO BND v1 0
+ UP BND v1 1
+ LO BND v2 0
+ UP BND v2 1
+ LO BND v3 0
+ UP BND v3 1
+ LO BND v4 0
+ UP BND v4 1
+ LO BND v5 0
+ UP BND v5 1
+ LO BND z0 0
+ UP BND z0 100
+ LO BND z1 0
+ UP BND z1 100
+ LO BND z2 0
+ UP BND z2 100
+ LO BND z3 0
+ UP BND z3 100
+ENDATA

@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 16 | 3 | 9 | 63 | 100 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 18 | 0 | 25 | 4 | 23 | 66 | 136 |
+| [LP kernel](#lp-kernel) | 20 | 0 | 24 | 5 | 23 | 66 | 138 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 73 | 1 | 142 | 17 | 121 | 332 | 686 |
+| All | 75 | 1 | 141 | 18 | 121 | 332 | 688 |
 
 ## Tree size
 
@@ -364,7 +364,7 @@ An entry looks like this:
 | [LP-99](directions/lp-kernel.md#lp-99--fewer-instructions-for-the-node-lp-kernels-update-after-a-pivot-on-the-same-path--active) | Fewer instructions for the node LP kernel's update after a pivot, on the same path | Active | Opus 5.6 (next-wave node LP kernel thread), after a profile of whole solves |
 | [LP-102](directions/lp-kernel.md#lp-102--scan-64-variables-at-once-in-seven-passes-of-the-highs-simplex-on-the-same-path--parked) | Scan 64 variables at once in seven passes of the HiGHS simplex, on the same path | Parked | Opus 5.6 (symmetry thread, on the coordinator's speed task), after a profile of the 19 long files |
 | [LP-103](directions/lp-kernel.md#lp-103--an-lp-or-a-node-of-the-tree-closes-only-on-what-row-multipliers-prove--active) | An LP or a node of the tree closes only on what row multipliers prove | Active | Opus 5.6 (Path A thread), after the coordinator ruled that a repair must remove its cause: 30 of 56 judged bounds were above the exact optimum in the control run of an earlier repair |
-| [LP-104](directions/lp-kernel.md#lp-104--count-the-rounding-of-a-row-at-the-sizes-its-columns-can-have-then-settle-stuck-nodes-by-the-models-own-lp--parked) | Count the rounding of a row at the sizes its columns can have, then settle stuck nodes by the model's own LP | Parked | Opus 5.6 (Path A thread), from two lost answers that T-01a2a0a0-4b2d found on n47 and bisected to `1b5a49a88` |
+| [LP-104](directions/lp-kernel.md#lp-104--count-the-rounding-of-a-row-at-the-sizes-its-columns-can-have-then-settle-stuck-nodes-by-the-models-own-lp--active) | Count the rounding of a row at the sizes its columns can have, then settle stuck nodes by the model's own LP | Active | Opus 5.6 (Path A thread), from two lost answers that T-01a2a0a0-4b2d found on n47 and bisected to `1b5a49a88` |
 | [LP-97](directions/lp-kernel.md#lp-97--lp-proofs-count-the-error-of-storing-an-integer--landed) | LP proofs count the error of storing an integer | Landed | Opus 5.6 (T-01a2a1cf-d1ba) |
 | [LP-101](directions/lp-kernel.md#lp-101--fewer-steps-in-propagation-and-dual-proofs-for-the-same-results--killed) | Fewer steps in propagation and dual proofs for the same results | Killed | the coordinator (Opus 5.6), from a profile in which propagation, cliques and conflicts took 7.2 points on one thread; built by Opus 5.6 (T-01a2a1cf-d1ba) |
 | [LP-100](directions/lp-kernel.md#lp-100--let-highss-own-proof-decide-where-only-the-kernels-bound-falls-short--active) | Let HiGHS's own proof decide where only the kernel's bound falls short | Active | Opus 5.6 (next-wave node LP kernel thread), from four generated models that needed over 40,000 nodes with the kernel and that the drawn-model thread (T-01a2a0a0) found |
@@ -398,6 +398,8 @@ An entry looks like this:
 | [LP-139](directions/lp-kernel.md#lp-139--give-a-pure-network-lp-to-a-flow-algorithm--killed) | Give a pure network LP to a flow algorithm | Killed | Opus 5.6 (first-principles hunt) |
 | [LP-141](directions/lp-kernel.md#lp-141--solve-the-dual-of-a-tall-root-relaxation-without-equations--killed) | Solve the dual of a tall root relaxation without equations | Killed | Opus 5.6 (first-principles hunt), with the selection rule by Astra 6.3 |
 | [LP-142](directions/lp-kernel.md#lp-142--charge-the-bound-of-a-node-lp-for-columns-without-a-bound--active) | Charge the bound of a node LP for columns without a bound | Active | Opus 5.6 (T-01a2bf9a-45d3), from the trace of a false global fixing in LP-118 |
+| [LP-145](directions/lp-kernel.md#lp-145--end-the-search-on-models-whose-only-solutions-are-far-out--unexplored) | End the search on models whose only solutions are far out | Unexplored | Opus 5.6 (T-01a2bf9a-45d3), from two unit cases that no longer ended on the stack of LP-104 and LP-118 |
+| [LP-146](directions/lp-kernel.md#lp-146--find-a-ray-whose-gain-is-below-the-lp-tolerance--active) | Find a ray whose gain is below the LP tolerance | Active | Opus 5.6 (T-01a2bf92-29bd found the text, T-01a2bf9a-45d3 traced it) |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--parked) | A bound that needs a pivot on a matrix entry of 1e-13 | Parked | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
 | [LP-151](directions/lp-kernel.md#lp-151--simplex-distrusts-an-infeasibility-proof-from-the-postsolved-basis--unexplored) | Simplex distrusts an infeasibility proof from the postsolved basis | Unexplored | bf8f, from two right answers lost on PRE-101 |
