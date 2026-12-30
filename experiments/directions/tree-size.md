@@ -1076,6 +1076,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Not applicable while active.
 - **Links:** [hunt thread](https://ampcode.com/threads/T-01a2bc88-5217-7670-aaee-aa05c0aa63bd), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-94, HEUR-77, `hunt/tiny/` in the hunt thread's backup
 
+### TREE-98 · Count no inactive integers when a restart leaves none · Landed
+
+- **Theme:** Tree size
+- **Proposed by:** bf8f, from the build that checks casts
+- **Cross-examined by:** the coordinator allowed path changes only on named files where a restart leaves no integer column
+- **Mechanism:** A restart can fix the last integer column. `percentageInactiveIntegers` then divided zero by zero. Casting the NaN in `checkRestart` could give the least signed integer on x86, so any vote could force another restart. Return zero percent when no integer columns remain.
+- **Evidence:** `wide-399` and `wide-497` triggered the cast. No wrong answer was shown. The reports disappear and all 69 paths agree at 1 and 8 threads.
+- **Decision:** Landed as `f267f85a5` with PRE-86 and CUT-89.
+- **Reopen if:** A restart on a model without integer columns still bypasses the restart limits.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ledger](../README.md), PRE-86, CUT-89
+
 ### TREE-100 · Keep yesterday's cuts when something breaks · Parked
 
 - **Theme:** Tree size

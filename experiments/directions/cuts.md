@@ -1034,6 +1034,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** a repair changes how the cMIR search weighs a scale or a flip, or how `transform()` treats a column. CUT-82 changes only the coefficients after that choice, so it needed nothing here.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a9fa-1b40-74dc-8055-ba4a4dc6430f), [landing checks](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), CUT-76, CUT-78, CUT-82
 
+### CUT-89 · A scaled value outside the integer range is its own floor · Landed
+
+- **Theme:** Cuts
+- **Proposed by:** bf8f, from the build that checks casts
+- **Cross-examined by:** the coordinator checked the three repairs together
+- **Mechanism:** The cMIR heuristic takes the floor of a scaled side or coefficient through a signed 64-bit integer. A finite double outside that range has no fraction. `fastFloor` returns it unchanged instead of making an undefined conversion.
+- **Evidence:** `near-5659` reached the cast at about -2.34e19. Its report disappears with no new one. The [ledger](../README.md) gives the checks before and after the rebase.
+- **Decision:** Landed as `1f9cf8057` in `f267f85a5`.
+- **Reopen if:** A scaled side or coefficient still overflows on the way to its floor.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), PRE-86, TREE-98
+
 ### CUT-90 · Ask the model's owner for lazy rows before accepting a solution · Parked
 
 - **Theme:** Cuts

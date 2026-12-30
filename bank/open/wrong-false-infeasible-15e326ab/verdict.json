@@ -35,7 +35,7 @@
     "threads": "1",
     "time_limit": "2"
   },
-  "repro": "cargo run --release -q -p mip-torture -- replay bank/merged/wrong-false-infeasible-15e326ab",
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-false-infeasible-15e326ab",
   "round": 11,
   "rows": 4,
   "sandboxed": true,

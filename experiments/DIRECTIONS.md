@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 7 | 62 | 98 |
+| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 8 | 62 | 99 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 20 | 0 | 25 | 3 | 21 | 66 | 135 |
-| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 13 | 53 | 88 |
-| [Presolve](#presolve) | 18 | 1 | 24 | 2 | 18 | 25 | 88 |
+| [LP kernel](#lp-kernel) | 20 | 0 | 25 | 4 | 21 | 66 | 136 |
+| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
+| [Presolve](#presolve) | 22 | 1 | 24 | 3 | 19 | 25 | 94 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 3 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 70 | 1 | 142 | 16 | 115 | 331 | 675 |
+| All | 74 | 1 | 142 | 18 | 118 | 331 | 684 |
 
 ## Tree size
 
@@ -166,6 +166,7 @@ An entry looks like this:
 | [TREE-95](directions/tree-size.md#tree-95--let-the-roots-cut-rounds-end-before-a-restart-when-the-solve-begins-with-a-solution--active) | Let the root's cut rounds end before a restart when the solve begins with a solution | Active | Opus 5.6 (thread on the lessons from FTLC), from a start solution that made solves slower while TREE-93 was measured |
 | [TREE-96](directions/tree-size.md#tree-96--keep-the-old-tree-while-one-side-of-a-model-is-tightened-step-by-step--parked) | Keep the old tree while one side of a model is tightened step by step | Parked | Opus 5.6 (first-principles hunt), direction 5 of its slate, from the last sentence under TREE-93's "Reopen if" |
 | [TREE-97](directions/tree-size.md#tree-97--close-a-small-mip-in-one-dense-tableau-before-the-root-node--active) | Close a small MIP in one dense tableau before the root node | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
+| [TREE-98](directions/tree-size.md#tree-98--count-no-inactive-integers-when-a-restart-leaves-none--landed) | Count no inactive integers when a restart leaves none | Landed | bf8f, from the build that checks casts |
 | [TREE-100](directions/tree-size.md#tree-100--keep-yesterdays-cuts-when-something-breaks--parked) | Keep yesterday's cuts when something breaks | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [TREE-101](directions/tree-size.md#tree-101--count-a-long-walk-of-strong-branching-as-nodes--landed) | Count a long walk of strong branching as nodes | Landed | T-01a2c025 (Opus 5.6), who traced a solve that no node limit ended, and T-01a2c02b (Opus 5.6), who repaired it |
 | [TREE-102](directions/tree-size.md#tree-102--take-a-column-back-to-its-global-bound-in-one-change--active) | Take a column back to its global bound in one change | Active | T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101 |
@@ -398,6 +399,7 @@ An entry looks like this:
 | [LP-142](directions/lp-kernel.md#lp-142--charge-the-bound-of-a-node-lp-for-columns-without-a-bound--active) | Charge the bound of a node LP for columns without a bound | Active | Opus 5.6 (T-01a2bf9a-45d3), from the trace of a false global fixing in LP-118 |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--parked) | A bound that needs a pivot on a matrix entry of 1e-13 | Parked | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
+| [LP-151](directions/lp-kernel.md#lp-151--simplex-distrusts-an-infeasibility-proof-from-the-postsolved-basis--unexplored) | Simplex distrusts an infeasibility proof from the postsolved basis | Unexplored | bf8f, from two right answers lost on PRE-101 |
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Cuts
@@ -490,6 +492,7 @@ An entry looks like this:
 | [CUT-86](directions/cuts.md#cut-86--hull-cuts-of-rows-with-few-distinct-coefficients--killed) | Hull cuts of rows with few distinct coefficients | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-87](directions/cuts.md#cut-87--row-sums-in-which-the-continuous-columns-cancel-as-source-rows-for-rounding--killed) | Row sums in which the continuous columns cancel, as source rows for rounding | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-88](directions/cuts.md#cut-88--add-up-rows-and-cmir-cuts-several-terms-at-a-time-same-path--landed) | Add up rows and cMIR cuts several terms at a time, same path | Landed | Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head |
+| [CUT-89](directions/cuts.md#cut-89--a-scaled-value-outside-the-integer-range-is-its-own-floor--landed) | A scaled value outside the integer range is its own floor | Landed | bf8f, from the build that checks casts |
 | [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--parked) | Ask the model's owner for lazy rows before accepting a solution | Parked | Opus 5.6 (first-principles hunt) |
 | [CUT-91](directions/cuts.md#cut-91--make-yesterdays-cuts-again-from-their-recipes-on-todays-data--parked) | Make yesterday's cuts again from their recipes on today's data | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
@@ -576,7 +579,9 @@ An entry looks like this:
 | [PRE-78](directions/presolve.md#pre-78--presolve-eliminates-equations-of-integer-columns-modulo-2--active) | Presolve eliminates equations of integer columns modulo 2 | Active | Opus 5.6 (T-01a2ab25-e7f3), from asking on which files SCIP beats HiGHS and why |
 | [PRE-79](directions/presolve.md#pre-79--a-forcing-column-whose-rows-have-no-side-left-comes-back-as-infinity--active) | A forcing column whose rows have no side left comes back as infinity | Active | Opus 5.6 (T-01a29aa5-7fa1), from five `strays` texts that end with an objective of -nan |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
+| [PRE-81](directions/presolve.md#pre-81--a-sum-that-looks-integral-can-still-carry-a-rounding-error--active) | A sum that looks integral can still carry a rounding error | Active | 3e73, exact sums in presolve |
 | [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--active) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Active | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
+| [PRE-86](directions/presolve.md#pre-86--an-integral-scale-needs-products-that-fit-in-64-bits--landed) | An integral scale needs products that fit in 64 bits | Landed | bf8f, from the build that checks casts |
 | [PRE-88](directions/presolve.md#pre-88--an-equation-places-a-column-at-a-bound-only-if-the-wrong-bound-cant-break-another-row--active) | An equation places a column at a bound only if the wrong bound can't break another row | Active | Opus 5.6 (T-01a2a528-d01a), from `ordinary 9600307042` of the kernel-on test (LP-64) |
 | [PRE-90](directions/presolve.md#pre-90--a-row-that-only-bounds-one-of-its-columns-becomes-a-bound--parked) | A row that only bounds one of its columns becomes a bound | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-91](directions/presolve.md#pre-91--drop-a-covering-row-whose-literals-include-those-of-another--parked) | Drop a covering row whose literals include those of another | Parked | Opus 5.6 (gap assessment thread) |
@@ -585,6 +590,10 @@ An entry looks like this:
 | [PRE-98](directions/presolve.md#pre-98--presolve-stops-soon-after-its-limit-once-clique-merging-has-stopped--landed) | Presolve stops soon after its limit once clique merging has stopped | Landed | the coordinator (Opus 5.6), from the runs for PRE-04 |
 | [PRE-99](directions/presolve.md#pre-99--the-clean-up-of-fixed-columns-in-the-clique-table-is-slow-and-reads-no-clock--active) | The clean-up of fixed columns in the clique table is slow and reads no clock | Active | Opus 5.6 (landing checks of PRE-98), from stacks taken after the limit |
 | [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--active) | Bounds that cross by their known error are compared as a difference | Active | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
+| [PRE-100](directions/presolve.md#pre-100--a-merged-column-keeps-the-error-of-its-bounds--active) | A merged column keeps the error of its bounds | Active | bf8f, from `merged` at seed 34912132 |
+| [PRE-101](directions/presolve.md#pre-101--when-bounds-cross-count-the-errors-of-both--active) | When bounds cross, count the errors of both | Active | bf8f, from c8c0778b in `merged` |
+| [PRE-104](directions/presolve.md#pre-104--the-model-writer-prints-the-shortest-digits-that-round-trip--unexplored) | The model writer prints the shortest digits that round-trip | Unexplored | the coordinator, who gave it to c025 |
+| [PRE-105](directions/presolve.md#pre-105--rounding-a-quotient-may-only-loosen-a-continuous-bound--active) | Rounding a quotient may only loosen a continuous bound | Active | bf8f, from `218f5347` and `ac671641` |
 
 ## Conflict analysis
 

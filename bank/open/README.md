@@ -440,7 +440,19 @@ two integer columns with bounds of 4e11 and 8e11 on each side, a small one, and 
 
 `bank/open/wrong-false-infeasible-15e326ab` came from `merged` at seed 34912132: 6 columns, 4 of them integer, and 4 rows. It is
 PRE-100, and 1.16.1 shares it. With presolve on, `dc788582d` and 1.16.1 say "Infeasible" at seeds 0 to 4, at 1 and 8 threads.
-With presolve off both end "Optimal" at all of them, `dc788582d` at -797920000034, the value of the stored point. The cause isn't traced.
+With presolve off both end "Optimal" at all of them, `dc788582d` at -797920000034, the value of the stored point.
+The merge of `g43950` and `u71518` leaves a lower bound of -100000000.74999905 instead of -100000000.75, with no error
+recorded. Scaling by 20 and rounding up then excludes -2000000015, the only feasible value. `725600521` keeps it.
+
+`bank/open/wrong-false-infeasible-c8c0778b` came from `merged` at seed 1424. It is PRE-101, an LP of 7 columns and 4 rows.
+The stored point (0, 0, 0, 0, 1, 1, 1e10) costs 0. With presolve, `ba19e6b05`, 1.16.1 and even PRE-100 say "Infeasible".
+Without presolve the answer is right. A substitution leaves a lower bound of 1.00054931640625 instead of 1. The equation
+that gives an upper bound of 1 ignores the lower bound's recorded error of 0.1. `13bcdbc51` counts both errors.
+
+`bank/open/wrong-infeasible-point-7a2294de` came from `merged` at seed 118238810 on `0e98b2967`, the parent of PRE-100.
+With presolve off, the LP ends "Optimal" at a point that misses row `o77348` by 0.001640625, about 2.39e-6 of the largest
+term. `24da371a8`, `dc788582d`, `22ffb4bc0`, `725600521` and 1.16.1 share it. With presolve on, the fork gets it right
+and 1.16.1 says "Infeasible". The cause is untraced and nobody has taken it up.
 
 `bank/open/incomplete-must-solve-730f41e3` and `bank/open/incomplete-must-solve-c0009715` are lost answers, not wrong ones, from
 `strays`. They are LP-150. Each has 6 rows, about a dozen columns and one entry of 1e-13 or -1e-13 in a column without a bound.

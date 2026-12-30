@@ -1118,6 +1118,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** presolve keeps a certified error history
 - **Links:** [Ledger](../README.md), [audit thread](https://ampcode.com/threads/T-01a2bcba-fd6f-768f-904b-199edc116ca5) (`.amp/in/orb-backup/proof-replay/PROVENANCE.md` and `summary`), [coordination](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-120, PRE-67, PRE-77
 
+### PRE-81 · A sum that looks integral can still carry a rounding error · Active
+
+- **Theme:** Presolve
+- **Proposed by:** [3e73](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), exact sums in presolve
+- **Cross-examined by:** bf8f traced `mix-60327` through the API
+- **Mechanism:** Substitution can give a coefficient that looks like an exact integer although one of the terms was rounded. If that integer then cancels, the row loses the room it needs. Keep the error unless both terms are exact.
+- **Evidence:** On `mix-60327`, `0002a7b35` first says "Infeasible". After two substitutions the coefficient of `y` is 58125084 plus about 1.85e-9. The double loses the fraction. At `y` = 710752 it can contribute 0.0013132936 against a side of 0.0013132877. `a85a4e5ab` gives the cancellation zero error. `d47a4f620` gives it 1.6e-6 and cures the false answer. `19eb434fe` and `491b1bc16` make the same change.
+- **Decision:** This trace settles `mix-60327` only. The PRE-81/83/84 stack awaits its landing checks.
+- **Reopen if:** A sum of inexact terms still loses its error when it rounds to an integer.
+- **Links:** [trace](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), PRE-83
+
 ### PRE-83 · A cancelled coefficient goes only if its term is within the tolerance over the column's bounds · Active
 
 - **Theme:** Presolve
@@ -1137,6 +1148,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   - **Seen in the review, without a text that goes wrong:** the check adds 0.05 of the error bound for the rounding error of what is left, and after about 5 to 10 additions of small terms to one large coefficient that can be too little. And the parallel rules pass no error to the check, so a difference of 0 between two coefficients known roughly always passes. The base does that too. Where a term is above the tolerance but `isAccurate` accepts it over the implied bounds, Fourier-Motzkin drops it and records nothing. That is at most 1e-7 for each column.
 - **Reopen if:** not applicable yet
 - **Links:** [ledger](../README.md), [thread](https://ampcode.com/threads/T-01a2bc23-c8e5-747e-a156-93909f4ad95b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-67, PRE-70
+
+### PRE-86 · An integral scale needs products that fit in 64 bits · Landed
+
+- **Theme:** Presolve
+- **Proposed by:** bf8f, from the build that checks casts
+- **Cross-examined by:** the coordinator checked the three repairs together
+- **Mechanism:** `integralScale` multiplies row entries by at least 75 before taking a gcd. A product can reach 2^63. Casting it on x86 can give the least signed integer, whose negation overflows too. Refuse the scale before the cast. The gcd itself stays as it was.
+- **Evidence:** `dec-60014`, `mix-60178` and `near-1622` triggered both reports. The repair clears them without a new report. The [ledger](../README.md) has the checks of the three casts.
+- **Decision:** Landed as `e96645896` in `f267f85a5`.
+- **Reopen if:** A row that passes the scale check still overflows in the gcd.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), CUT-89, TREE-98
 
 ### PRE-88 · An equation places a column at a bound only if the wrong bound can't break another row · Active
 
@@ -1224,6 +1246,50 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Cross-examined by:** the coordinator accepted the cause, the design and the unit case
 - **Mechanism:** In an LP, `doubletonEq` lets an implied bound cross the other bound of its column by the known error of the implied bound. It looked for a crossing with `stayImplUpper < oldStayLower - primal_feastol`. Next to a bound of 1e8 that difference is rounded, so a crossing of 1.04e-7 looked like none and its error of 1.4e-5 wasn't allowed for. `checkColBounds` takes the difference of the bounds, found more than 1e-7 and called the LP infeasible. `58c20d031` compares the difference in `doubletonEq` too, for both bounds. Also called: 5ec978f8, `stayError`, false infeasible LP.
 - **Evidence:** 5ec978f8 is a drawn LP of 5 columns and 4 rows. `ed9be6525`, `dc788582d` and `439d7cd3e` say "Infeasible" at 5 of 5 seeds with presolve, and 1.16.1 says "Optimal". Exact SCIP 10.1.0 on the file text ends optimal at 0, the value of the stored point, with a point that meets the decimals exactly (the harness's reference settings: separation off, `set exact safedbmethod e`, gaps of zero, seed 0). `e24d8c437` is the first commit with the wrong answer. With the repair the answer is "Optimal", and a variant with one side moved by 0.01 stays "Infeasible", as on 1.16.1. The unit case holds the model and its mirror image, and fails if either bound keeps the old test. Exploratory, on `ed9be6525` at 1 thread and one seed: the 69 permitted files reach this code 29,181 times in 27 files, and no bound crosses the other in any.
-- **Decision:** Open. The landing checks run on `dc788582d`: kit 4, units, 24 ctests, integration, nine gates, the 69 paths at 1 and 8 threads, and `infeasible-work` at most 1.05 with the upper end below 1.10. It lands after LP-120, rebased, together with the bank entry of 5ec978f8.
+- **Decision:** All lines met. `2c6f5341b` on `ba19e6b05` replaces `58c20d031`. It keeps all 69 paths at 1 and 8 threads. Rebase and check again after PRE-81/83/84. It goes in with PRE-101 and the bank entry of 5ec978f8.
 - **Reopen if:** A feasible LP is called infeasible by two bounds that cross by less than their known error.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), commit `58c20d031`
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ledger](../README.md), PRE-101
+
+### PRE-100 · A merged column keeps the error of its bounds · Active
+
+- **Theme:** Presolve
+- **Proposed by:** bf8f, from `merged` at seed 34912132
+- **Cross-examined by:** the coordinator required an error from the arithmetic and no chosen cap
+- **Mechanism:** The merge of two parallel columns scales one bound by a rounded ratio and adds the other bound. `725600521` adds in `HighsCDouble` and records the error of the ratio as for a substitution. If that error leaves the rounding of an implied integer in doubt, allow room for it and leave the column continuous on this pass.
+- **Evidence:** On [15e326ab](../../bank/open/wrong-false-infeasible-15e326ab), scaling the merged lower bound by 20 gives -2000000014.9999809. Rounding up excludes the only solution. 1.16.1 shares it. On 1,500 fresh feasible neighbours false "Infeasible" falls from 4 to 0 with no solved model lost.
+- **Decision:** The paths line missed as written. The coordinator corrected it after seeing the result, so only a fresh seed can settle it. The [ledger](../README.md) names the three paths and the checks still due. The presolve hold stands.
+- **Reopen if:** After PRE-81/84, try whether another merge can still reach this rounding. The trial head `22ffb4bc0` refuses the original merge.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ruling](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### PRE-101 · When bounds cross, count the errors of both · Active
+
+- **Theme:** Presolve
+- **Proposed by:** bf8f, from [c8c0778b](../../bank/open/wrong-false-infeasible-c8c0778b) in `merged`
+- **Cross-examined by:** the coordinator accepted the two lost right answers after the exact check
+- **Mechanism:** Substitution leaves a lower bound of 1.00054931640625 instead of 1, with recorded error 0.1. `doubletonEq` implies an upper bound of 1 and allows only its own error of 1e-14. `13bcdbc51` allows the sum of both errors. The bound with the larger error gives way.
+- **Evidence:** 1.16.1 shares the false "Infeasible". On the drawn LPs the repair corrects 344 false answers but loses two right ones. `near101-331144133-155` and `near101-331144133-731` go from "Infeasible" to "Unknown". Each misses by exactly 0.5 against a recorded error of 3.5. The parent was right by luck. With presolve off both end "Infeasible" at seed 0.
+- **Decision:** All lines met. Wait for PRE-81/83/84, then rebase and check PRE-95 and PRE-101 together. LP-151 does not hold them up.
+- **Reopen if:** A crossing within the recorded errors still rules out an exact point.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ledger](../README.md), PRE-95, LP-151
+
+### PRE-104 · The model writer prints the shortest digits that round-trip · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** the coordinator, who gave it to [c025](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca)
+- **Cross-examined by:** nobody yet
+- **Mechanism:** When HiGHS writes a model to a file, print each number with the fewest digits that read back as the same double.
+- **Evidence:** None recorded yet.
+- **Decision:** Open. c025 takes it up after PRE-81.
+- **Reopen if:** Not applicable while unexplored.
+- **Links:** [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### PRE-105 · Rounding a quotient may only loosen a continuous bound · Active
+
+- **Theme:** Presolve
+- **Proposed by:** bf8f, from `218f5347` and `ac671641`
+- **Cross-examined by:** the coordinator accepted the one-sided rule; exact SCIP checked both optima on the file texts
+- **Mechanism:** `removeQuotientError` moved a bound near an integer to that integer. But 2000 x = 1594200000015999 gives x = 797100000007.9995. Raising the lower bound to 797100000008 excludes x. `62186d244` takes the integer for a continuous column only if it loosens the bound.
+- **Evidence:** `452e69c7e` first gets `218f5347` wrong. Exact optima: 9565200000095989 on `218f5347`, 1199999999999999/4 on `ac671641`. `439d7cd3e` gets both right by another path but still rejects three feasible examples. The [ledger](../README.md) separates the earlier trials from the landing checks.
+- **Decision:** `248084bc6`, the parent of `62186d244`, was withdrawn. Wait for PRE-81/83/84, then rebase and run every line again. Both bank entries go in with the repair.
+- **Reopen if:** Rounding a continuous quotient still tightens a bound.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), PRE-81, PRE-95

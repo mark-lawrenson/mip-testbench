@@ -1678,6 +1678,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A real model ends "Unknown" after "Solving the MIP again with them", or the basis solves return entries this small.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-103, LP-125
 
+### LP-151 · Simplex distrusts an infeasibility proof from the postsolved basis · Unexplored
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from two right answers lost on PRE-101
+- **Cross-examined by:** the coordinator accepted the losses for PRE-101 and asked for a separate trace
+- **Mechanism:** Presolve reduces the LP to empty. Simplex starts on the original LP from the postsolved basis, reports "Proof of LP infeasibility is not reliable" and ends "Unknown". Why it rejects the proof on this start is untraced.
+- **Evidence:** On `13bcdbc51`, `near101-331144133-155` and `near101-331144133-731` in `p101/lost` reproduce at seeds 0, 2, 3 and 4. Seed 1 gives "Infeasible". So does seed 0 without presolve. In each text row E and the most that `s` and `t` can add under row B leave row A short by 0.5 exactly.
+- **Decision:** Not started. Trace the rejected proof. No chosen size may enter a repair.
+- **Reopen if:** Take up after the PRE-101 record, independently of its landing.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), PRE-101
+
 ### LP-140 · Carry yesterday's basis through presolve · Parked
 
 - **Theme:** LP kernel
