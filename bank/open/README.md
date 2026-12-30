@@ -555,3 +555,15 @@ PRE-81, PRE-83 and PRE-84. Nobody owns it (the coordinator, 29 December 2026).
   got its answer after 4.5 seconds. With one thread it ends in time. The cause isn't traced. `replay` can say `reproduced: false`, since the harness allows some lateness.
 - *No proof (PRE-83, accepted):* `c8884b2d9` ends "Optimal" after one node. Since `e07a32ac1` presolve leaves more to the search, which
   has the right value and runs to the limit. With presolve off `757d99615` is "Optimal" at once.
+
+`bank/open/wrong-false-infeasible-d72e6732` is `100-2` of LP-180: a project-crashing LP of 8,497 columns and 3,723 rows,
+drawn by T-01a2c5c5 (LP families).
+
+- IPX ends "Infeasible" after five short steps, with presolve and without, crossover on or off. 1.16.1 and the fork
+  (`6bbc4f17a` with LP-160) both do. The exact point costs 1036058.52085.
+- *Cause:* five short steps and objectives far apart count as a proof. The starts of a long project are far larger than
+  any of its bounds, so on the way to the optimum the dual objective runs ahead as it does without a point.
+- With the MIP solver the false status stays inside: with crashing days made integer and IPX as its LP solver, it keeps
+  the right bound of 1036058.52 and claims nothing (4 settings, untimed).
+- Upstream fails too, so this entry has no skip. LP-162's repair, once changed for LP-180, should move it to
+  `bank/upstream/`.
