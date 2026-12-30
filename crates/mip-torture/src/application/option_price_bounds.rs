@@ -119,8 +119,9 @@ pub fn option_price_bounds(draw: &Draw) -> Result<Case, String> {
         plan.equal(pieces, every);
         for share in 0..shares {
             for date in 0..dates {
-                // The right to buy at each second price, and the share itself.
-                for strike in (0..prices(first, date)).step_by(2) {
+                // The share itself, and the right to buy at each second price, or at about a dozen when there are many:
+                // more aren't traded, and every one of them adds half of all paths to the model.
+                for strike in (0..prices(first, date)).step_by((prices(first, date) / 12).max(2)) {
                     let pays = (strike + 1..prices(first, date)).flat_map(|at| {
                         let gain = q(if strike == 0 { price(date, at) } else { price(date, at) - price(date, strike) });
                         sums[&(share, date, at)].iter().map(move |(col, _)| (*col, gain.clone()))
