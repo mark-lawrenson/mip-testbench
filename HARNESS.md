@@ -399,6 +399,14 @@ only where it pays. Its ledger row names each such cost. A line written beforeha
 what is run and on which seeds, but it asks no more of the interval than this. The owner applied
 it once to HEUR-78 and CUT-56, which had missed stricter lines; other results need fresh runs.
 
+**What explains the gain (the owner, 2026-12-30).** Every landing record names the structure of the
+models that explains its speedup, such as "set-partitioning rows with many equal columns", and
+gives the result of a run with the idea removed, on the same texts, showing the gain goes with it.
+The run without the idea uses the parent build, or a temporary toggle for the test alone that is
+deleted before landing: a landed change leaves no lasting option or dead code for it. A gain that stays without the idea came
+from something else and is not the change's gain. This guards
+against crediting a change with luck or a side effect, and binds every landing from 30 December.
+
 ### Cost removed on a changed path
 
 One exception, set by the HiGHS Research Space on 2026-12-20: a change that removes

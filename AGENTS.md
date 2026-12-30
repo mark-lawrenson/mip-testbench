@@ -450,6 +450,7 @@ the one you need [there](HARNESS.md#what-lands-and-on-what-evidence) before you 
 | The change | What it needs |
 | --- | --- |
 | Changes the search strategy | `speedup` "faster", the fixed-round verdict, or [the plainer rule](HARNESS.md#what-lands-and-on-what-evidence) |
+| Any speedup that lands | Its ledger row names the model structure that explains the gain and gives a run without the idea, on the parent build or a temporary test-only toggle removed before landing ([HARNESS.md](HARNESS.md#what-lands-and-on-what-evidence)) |
 | Removes cost and changes the path, and a placebo can isolate the saving | [Saving, path and guard](HARNESS.md#cost-removed-on-a-changed-path) |
 | Is a cut or a reduction for one model structure, which the allowed files hardly hold | [Five parts](HARNESS.md#a-cut-or-a-reduction-for-one-model-structure) |
 | Removes cost and nothing else | [Identical counts and fewer instructions](HARNESS.md#gains-of-1-to-5) |
