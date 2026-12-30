@@ -499,10 +499,11 @@ model is infeasible, with a stored Farkas proof. 1.16.1 shares all of the faults
   with the perturbation still on, at seeds 0 to 2 with Devex and Dantzig weights. With steepest edge weights it ends after 1,795 to 3,183
   iterations. Dual simplex needs 208 and 73 on 1.16.1.
 - `wrong-infeasible-point-6b5f8f96` (LP-185): with presolve on, primal simplex ends "Optimal" at -3008.4012937 where the optimum is
-  -3008.4. Row `x63608` is off by 0.027, 4.8e-6 after scaling, and HiGHS reports no primal infeasibility. Dual simplex, and primal
-  simplex without presolve, are right. The cause is untraced.
-- `wrong-lp-dual-12923793` (LP-187): with dual simplex and presolve off, the reduced cost of `u68973` is off by 1.007e-6, just past
-  the tolerance. Parked until LP-185 is traced, since they may share a cause.
+  -3008.4. Row `x63608` is off by 0.027, 4.8e-6 after scaling. The basis is right: solved in exact fractions it gives -3008.4. Its LU
+  factor grows to 2e9 although each pivot passes the threshold, so the values of the variables lose their digits.
+- `wrong-lp-dual-12923793` (LP-185, first LP-187), `wrong-lp-dual-42ca56df`, `wrong-lp-dual-4a2b5279` and `wrong-lp-dual-798aa4a8`
+  (LP-185): the same growth spoils the duals. By the harness they miss the costs by 1.0e-6, 9.1e-5, 8.7e-4 and 2.0e-6. The first is
+  from dual simplex and the other three, from the family location-privacy, from primal simplex. 1.16.1 has all five faults.
 
 `wrong-false-optimal-49a9e5a6` is `steiner-tree-2` (draw 590129, size 3). With one thread, seed 4
 and zero gaps, 1.16.1 claims a lower bound of 2809. The kernel verifies the stored feasible point
