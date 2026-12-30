@@ -1850,6 +1850,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** LP-185's repair doesn't land.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-185
 
+### LP-191 · Without a basis, postsolve moves a tiny dual off the kept row · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c6b4-14f9, from stockholm in the LP baseline; T-01a2a085-bf9c traced it to the undo steps
+- **Cross-examined by:** the coordinator read the line before the repair was judged, and added parts 5 and 6
+- **Mechanism:** Without a basis, the undo of `DuplicateRow`, `SingletonRow` and `DoubletonEquation` judged a dual inside the dual feasibility tolerance (1e-7) as basic, so it stayed on the kept row or column even when its sign named a side that only the removed row had. With HiPO and no crossover, stockholm kept 2,090 positive duals of up to 4.1e-8 on rows that have only an upper side. The dual objective counts nothing for a missing side, so the gap was 5.46e-5. Without a basis the status now follows the dual's sign alone; with a basis nothing changes.
+- **Evidence:** `e9f38b78e` (the repair `060f7e50d`, rebased). Through the HiGHS API at full precision, HiPO without crossover, presolve on, 8 threads: stockholm has 2,090 such duals on `a67c27167` and 0 on the repair, with the objective the same to the last digit, the gap 5.46e-5 before and -1.15e-8 after, and the largest stationarity residual unchanged at 8.62e-10. Baxter goes from 12 to 0. A count from a solution file sees 1,706, because the writer prints duals below 1e-13 as 0. The unit case `postsolve-no-basis-tiny-dual-side` fails on `a67c27167` and passes on the repair; `highs_test_presolve` and the allowed `ctest` set pass. `run` hipo, ipx, lp, light, merged and infeasible at seed 70231 on both builds: 0 failures. LP-194's two LPs are not changed by it: their wrong signs come from simplex.
+- **Decision:** Landed on fork master as `e9f38b78e`.
+- **Reopen if:** A solver hands postsolve duals whose sign is noise; then the fix belongs where that solver ends.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [bf9c](https://ampcode.com/threads/T-01a2a085-bf9c-76ca-aeff-e38ce5664ab7), [14f9](https://ampcode.com/threads/T-01a2c6b4-14f9-741c-b93d-467801fe7172), LP-194
+
 ### LP-194 · Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 · Active
 
 - **Theme:** LP kernel
