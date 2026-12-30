@@ -21,6 +21,7 @@ use std::ops::Range;
 mod absolute_regression;
 mod adams_johnson;
 mod air_traffic_flow;
+mod airline_recovery;
 mod arc_routing;
 mod assembly_line;
 mod assignment;
@@ -28,20 +29,25 @@ mod assortment_pricing;
 mod auction_design;
 mod batch_process;
 mod berth_allocation;
+mod bike_rebalancing;
 mod bin_packing;
 mod birkhoff_decomposition;
 mod blending;
 mod board;
+mod breeding_crosses;
 mod budgeted_matching;
 mod capital_selection;
 mod car_sequencing;
+mod cash_machines;
 mod causal_network;
 mod chance_constraints;
+mod chip_tasks;
 mod closest_string;
 mod clustering_bounds;
 mod code_decoding;
 mod code_size_bounds;
 mod colouring;
+mod container_stowage;
 mod continuous_multicommodity;
 mod control_horizon;
 mod correlated_equilibrium;
@@ -54,6 +60,7 @@ mod crew_pairing_relaxation;
 mod cutting_stock;
 mod cyclic_schedule;
 mod diet_and_blends;
+mod distribution_grid;
 mod districts;
 mod dominating_set;
 mod dynamic_traffic;
@@ -61,6 +68,7 @@ mod economy_planning;
 mod efficiency_analysis;
 mod energy_system_expansion;
 mod error_correcting_code;
+mod evolution_trees;
 mod exact_cover;
 mod facility_location;
 mod farm_and_forest;
@@ -69,11 +77,17 @@ mod fixed_charge_network;
 mod fleet_assignment;
 mod floor_plan;
 mod flux_balance;
+mod freight_blocking;
 mod gas_network;
+mod gate_assignment;
+mod gene_networks;
 mod generator_maintenance;
 mod graph;
+mod graph_genus;
 mod grid_expansion;
 mod groundwater_wells;
+mod group_tests;
+mod guards_attackers;
 mod heat_sources;
 mod hub_location;
 mod information_inequalities;
@@ -81,8 +95,10 @@ mod interdiction;
 mod job_shop;
 mod kidney_exchange;
 mod labelling_relaxation;
+mod land_parcels;
 mod latin_square;
 mod limit_load;
+mod local_energy;
 mod local_models;
 mod location_privacy;
 mod logic_design;
@@ -91,12 +107,16 @@ mod lot_sizing;
 mod manpower_and_training;
 mod map;
 mod market_split;
+mod matched_pairs;
 mod matched_studies;
+mod matrix_products;
 mod median_sites;
 mod minimum_cost_flow;
 mod multi_period_dispatch;
 mod multicommodity;
+mod nesting;
 mod network_power_flow;
+mod network_tolls;
 mod open_pit;
 mod operating_rooms;
 mod optical_spectrum;
@@ -108,28 +128,40 @@ mod partitioning;
 mod periodic_timetable;
 mod personnel_tasks;
 mod pickup_delivery;
+mod pipe_routes;
+mod pipeline_batches;
 mod point_triangulations;
 mod polynomial_bounds;
 mod power_market;
 mod preference_matching;
+mod prepacks;
 mod prize_tours;
 mod process_synthesis;
+mod product_configuration;
 mod production_inventory;
 mod project_crashing;
 mod project_scheduling;
 mod published_tables;
 mod pure_pixels;
 mod quadratic_assignment;
+mod quay_cranes;
+mod radiation_apertures;
 mod radiotherapy_dose;
+mod registers_and_memory;
 mod reservoirs_on_a_tree;
+mod road_repair;
+mod road_upkeep;
+mod robot_paths;
 mod robust_production_inventory;
 mod robust_selection;
 mod rock_minerals;
+mod rolling_stock;
 mod satellite_schedule;
 mod scale_investment;
 mod scan_surfaces;
 mod scenarios;
 mod seat_control;
+mod sensor_placement;
 mod sequence_gaps;
 mod sequences;
 mod shared_containers;
@@ -138,12 +170,17 @@ mod sparse_recovery;
 mod sparse_regression;
 mod stability_proofs;
 mod stable_set;
+mod steel_casting;
 mod steiner_tree;
+mod step_planning;
 mod storage_dispatch;
 mod switched_control;
 mod table_protection;
+mod teams_and_chances;
+mod technician_teams;
 mod time_indexed;
 mod tour_bounds;
+mod traffic_signals;
 mod transmission_switching;
 mod travelling_salesman;
 mod tree_network;
@@ -162,47 +199,67 @@ pub const STRESS: [(&str, Family); 3] = [
     ("grid-expansion", grid_expansion::grid_expansion),
 ];
 
-pub const APPLICATIONS: [(&str, Family); 76] = [
+pub const APPLICATIONS: [(&str, Family); 113] = [
     ("air-traffic-flow", air_traffic_flow::air_traffic_flow),
+    ("airline-recovery", airline_recovery::airline_recovery),
     ("arc-routing", arc_routing::arc_routing),
     ("assembly-line", assembly_line::assembly_line),
     ("assignment", assignment::assignment),
     ("assortment-pricing", assortment_pricing::assortment_pricing),
     ("batch-process", batch_process::batch_process),
     ("berth-allocation", berth_allocation::berth_allocation),
+    ("bike-rebalancing", bike_rebalancing::bike_rebalancing),
     ("bin-packing", bin_packing::bin_packing),
     ("birkhoff-decomposition", birkhoff_decomposition::birkhoff_decomposition),
     ("blending", blending::blending),
     ("board", board::board),
+    ("breeding-crosses", breeding_crosses::breeding_crosses),
     ("car-sequencing", car_sequencing::car_sequencing),
+    ("cash-machines", cash_machines::cash_machines),
     ("causal-network", causal_network::causal_network),
     ("chance-constraints", chance_constraints::chance_constraints),
+    ("chip-tasks", chip_tasks::chip_tasks),
     ("closest-string", closest_string::closest_string),
     ("colouring", colouring::colouring),
+    ("container-stowage", container_stowage::container_stowage),
     ("course-timetable", course_timetable::course_timetable),
     ("covering", covering::covering),
     ("covering-design", covering_design::covering_design),
     ("cutting-stock", cutting_stock::cutting_stock),
     ("cyclic-schedule", cyclic_schedule::cyclic_schedule),
+    ("distribution-grid", distribution_grid::distribution_grid),
     ("districts", districts::districts),
     ("dominating-set", dominating_set::dominating_set),
     ("error-correcting-code", error_correcting_code::error_correcting_code),
+    ("evolution-trees", evolution_trees::evolution_trees),
     ("exact-cover", exact_cover::exact_cover),
     ("facility-location", facility_location::facility_location),
     ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
     ("fleet-assignment", fleet_assignment::fleet_assignment),
     ("floor-plan", floor_plan::floor_plan),
+    ("freight-blocking", freight_blocking::freight_blocking),
+    ("gate-assignment", gate_assignment::gate_assignment),
+    ("gene-networks", gene_networks::gene_networks),
     ("generator-maintenance", generator_maintenance::generator_maintenance),
+    ("graph-genus", graph_genus::graph_genus),
+    ("group-tests", group_tests::group_tests),
+    ("guards-attackers", guards_attackers::guards_attackers),
     ("hub-location", hub_location::hub_location),
     ("interdiction", interdiction::interdiction),
     ("job-shop", job_shop::job_shop),
     ("kidney-exchange", kidney_exchange::kidney_exchange),
+    ("land-parcels", land_parcels::land_parcels),
     ("latin-square", latin_square::latin_square),
+    ("local-energy", local_energy::local_energy),
     ("logic-design", logic_design::logic_design),
     ("lot-sizing", lot_sizing::lot_sizing),
     ("market-split", market_split::market_split),
+    ("matched-pairs", matched_pairs::matched_pairs),
+    ("matrix-products", matrix_products::matrix_products),
     ("median-sites", median_sites::median_sites),
     ("multicommodity", multicommodity::multicommodity),
+    ("nesting", nesting::nesting),
+    ("network-tolls", network_tolls::network_tolls),
     ("open-pit", open_pit::open_pit),
     ("operating-rooms", operating_rooms::operating_rooms),
     ("optical-spectrum", optical_spectrum::optical_spectrum),
@@ -212,26 +269,43 @@ pub const APPLICATIONS: [(&str, Family); 76] = [
     ("periodic-timetable", periodic_timetable::periodic_timetable),
     ("personnel-tasks", personnel_tasks::personnel_tasks),
     ("pickup-delivery", pickup_delivery::pickup_delivery),
+    ("pipe-routes", pipe_routes::pipe_routes),
+    ("pipeline-batches", pipeline_batches::pipeline_batches),
     ("power-market", power_market::power_market),
     ("preference-matching", preference_matching::preference_matching),
+    ("prepacks", prepacks::prepacks),
     ("prize-tours", prize_tours::prize_tours),
     ("process-synthesis", process_synthesis::process_synthesis),
+    ("product-configuration", product_configuration::product_configuration),
     ("project-scheduling", project_scheduling::project_scheduling),
     ("quadratic-assignment", quadratic_assignment::quadratic_assignment),
+    ("quay-cranes", quay_cranes::quay_cranes),
+    ("radiation-apertures", radiation_apertures::radiation_apertures),
+    ("registers-and-memory", registers_and_memory::registers_and_memory),
+    ("road-repair", road_repair::road_repair),
+    ("road-upkeep", road_upkeep::road_upkeep),
+    ("robot-paths", robot_paths::robot_paths),
     ("robust-selection", robust_selection::robust_selection),
+    ("rolling-stock", rolling_stock::rolling_stock),
     ("satellite-schedule", satellite_schedule::satellite_schedule),
     ("scale-investment", scale_investment::scale_investment),
     ("scenarios", scenarios::scenarios),
+    ("sensor-placement", sensor_placement::sensor_placement),
     ("sequence-gaps", sequence_gaps::sequence_gaps),
     ("sequences", sequences::sequences),
     ("shared-containers", shared_containers::shared_containers),
     ("sparse-regression", sparse_regression::sparse_regression),
     ("stable-set", stable_set::stable_set),
+    ("steel-casting", steel_casting::steel_casting),
     ("steiner-tree", steiner_tree::steiner_tree),
+    ("step-planning", step_planning::step_planning),
     ("storage-dispatch", storage_dispatch::storage_dispatch),
     ("switched-control", switched_control::switched_control),
     ("table-protection", table_protection::table_protection),
+    ("teams-and-chances", teams_and_chances::teams_and_chances),
+    ("technician-teams", technician_teams::technician_teams),
     ("time-indexed", time_indexed::time_indexed),
+    ("traffic-signals", traffic_signals::traffic_signals),
     ("transmission-switching", transmission_switching::transmission_switching),
     ("travelling-salesman", travelling_salesman::travelling_salesman),
     ("tree-network", tree_network::tree_network),
