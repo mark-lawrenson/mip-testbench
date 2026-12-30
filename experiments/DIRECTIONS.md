@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 16 | 3 | 9 | 62 | 99 |
+| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 9 | 62 | 100 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 20 | 0 | 25 | 4 | 21 | 66 | 136 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 73 | 1 | 142 | 18 | 119 | 331 | 684 |
+| All | 74 | 1 | 142 | 18 | 119 | 331 | 685 |
 
 ## Tree size
 
@@ -172,6 +172,7 @@ An entry looks like this:
 | [TREE-102](directions/tree-size.md#tree-102--take-a-column-back-to-its-global-bound-in-one-change--landed) | Take a column back to its global bound in one change | Landed | T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101 |
 | [TREE-103](directions/tree-size.md#tree-103--end-a-walk-between-two-sides-that-are-far-apart--parked) | End a walk between two sides that are far apart | Parked | T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own |
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
+| [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--active) | short-day 1fa3a753 ten times slower than upstream | Active | T-01a2c3b4-5da2, from the standalone PRE-79 check |
 
 ## Parallel search
 
