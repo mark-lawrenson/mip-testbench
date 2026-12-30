@@ -1085,8 +1085,6 @@ files multiply to 0.88 on others. `suite` solves a change, and the build without
 of applications in `batteries/families.toml`, and counts each family once. It lands nothing yet. `speedup` decides
 until both have judged 20 changes and the owner has seen how they compare.
 
-**No landing may rest on this rule** until a stage of it that meets a time line has landed: stage 1 missed its own, see "How long it takes" below.
-
 ```sh
 target/release/mip-torture suite families --rows lp99.jsonl --reuse pool.jsonl              # MT_CANDIDATE over MT_BASELINE
 target/release/mip-torture suite families --rows pre99.jsonl --options mip_new_option=true --for bin-packing
@@ -1110,13 +1108,15 @@ and options, so nobody picks them, and asking again gives the same answer. A mod
 1. A glance: two models a family, one seed. If every path stays the same, instructions of at most 0.999 with the whole interval below 1
    land the change. If the families together surely take more than 1.02, without the three that did best, it is stopped.
 2. All families: six models of each, two seeds. The change lands if they take at most 0.97 together, the interval is
-   below 1 and no family surely takes more than 1.10.
-3. Or a few families: up to three that surely take less than 0.95 on 24 fresh models each, or on 96 where 24 leave it open. The
-   others must then surely take less than 1.02 together, and none of them more than 1.03. Where the path is the same,
+   below 1 and no family that stands out as a loss takes more than 1.10 on fresh models.
+3. Or a few families: up to three that surely take less than 0.95 on fresh models. The others must then surely
+   take less than 1.02 together, and none that stands out as a loss may surely take more than 1.03 or perhaps more than 1.10. Where the path is the same,
    their instructions may be 1.005 at most. This is how a cut for one structure lands: it may gain nothing elsewhere, and may harm nothing.
 
 A family that stands out, for better or worse, is read on fresh models, and those alone decide. Of thirty families
-one always looks good. A family without a clear answer leaves the change `unresolved`, which is neither a pass nor a fail.
+one always looks good. It gets 12, 24, 48 and at most 96 of them, and no more once it is clear. A family stands out as a loss if the first six models
+put it above 1.10, or less than half a standard error below: a family that scatters can cost half as much again and read less than 1.10
+on six. One that still reads above 1.10 after 96 models leaves the change `unresolved`, which is neither a pass nor a fail.
 
 Wrong answers stop a change before all else: one that the baseline doesn't give on the same model, or more optima without a
 real point than the baseline has. An optimum has a real point if its integers, taken as whole numbers, leave values for the other
@@ -1126,20 +1126,22 @@ columns that keep every row and bound within 1e-6. The [real-point check](experi
 one of them, and the reading on fresh models. The JSON line also splits each family by its named choices, such as `ties` or
 `room`, which shows where a gain comes from. A split has few models, so it is a hint and no finding.
 
-**How often it errs.** Measured where every path moves: 12 models of each of the 29 families, solved by `ed9be6525` at eight seeds on b1. A
-change is then the same build at other seeds, times what the table says, and the rule judged 1,000 resamples of it.
+**How often it errs.** Measured where every path moves: 12 models of each of the 29 families from a draw that the rule wasn't tuned on (20261231),
+solved by `ed9be6525` at eight seeds on b1. A change is then the same build at other seeds, times what the table says, and the rule judged 2,000 resamples of it.
 
-| The change, where every path moves | How often it lands |
-| --- | --- |
-| Does nothing | 2.1% |
-| Takes 0.95 everywhere | 57% |
-| Takes 0.92 everywhere | 94% |
-| Takes 0.7 in one family and does nothing in the others | 37% |
-| Takes 0.5 in one family and does nothing in the others | 38% |
-| Takes 1.3 or 1.5 times as much in one family and does nothing in the others | 0.1% or 0.0% |
-| **Takes 0.92 everywhere, but 1.5 times as much in one family** | **10.7%** |
+| The change, where every path moves | How often it lands | How often it is unresolved |
+| --- | --- | --- |
+| Does nothing | 2.5% | 17% |
+| Takes 0.95 everywhere | 63% | 31% |
+| Takes 0.92 everywhere | 97% | 3% |
+| Takes 0.7 in one family and does nothing in the others | 40% | 45% |
+| Takes 0.5 in one family and does nothing in the others | 42% | 48% |
+| Takes 1.3 or 1.5 times as much in one family and does nothing in the others | 0.1% or 0.0% | 15% |
+| Takes 0.92 everywhere, but 1.3 times as much in one family | 11% | 26% |
+| Takes 0.92 everywhere, but 1.5 times as much in one family | 1.0% | 16% |
+| Takes 0.85 everywhere, but 1.5 times as much in one family | 3.2% | 3% |
 
-The last row is a hole in the rule: it is there to stop a change that harms one family, and lands this one about every ninth time. Stage 2 starts with closing it.
+A harm of 1.3 times in one family beside a gain in all the others still lands every ninth time. The rule before this one landed a harm of 1.5 times that often.
 
 For a change that keeps the paths of the others there is only a simulation, with the seed noise that was measured for MEAS-27. That simulation was too hopeful where
 the real solves could check it: it had 50% for the 0.7 in one family.
@@ -1152,10 +1154,10 @@ the real solves could check it: it had 50% for the 0.7 in one family.
 | Moves every path, helps some families by about 5% and harms as many by as much | 8% |
 
 So name the family that a change is for, and keep its hands off the others: noise in the others hides even a large gain in one.
-A gain of 5% everywhere lands little more than every second time. Put a smaller one into a batch.
+A gain of 5% everywhere lands five times in eight. Put a smaller one into a batch.
 
-**How long it takes.** On four processors of b1, `ed9be6525` over 1.16.1 on one family took 153 s for `covering`, 22 s for `fixed-charge-network` and
-672 s for `lot-sizing`, whose first six models left it open. The line was ten minutes, so it is not met.
+**How long it takes.** On four processors of b1, `ed9be6525` over 1.16.1 on one family took 121 s for `covering`, 123 s for `fixed-charge-network`,
+106 s for `lot-sizing`, 142 s for `batch-process` and 479 s for `cutting-stock`. The line was ten minutes for the first three.
 
 **What it can't judge.** A gain that comes from the parallel search, since each solve has one thread: use `speedup t8`. Time saved by
 waiting less or by touching less memory, since no count shows it. Models that run for an hour.
