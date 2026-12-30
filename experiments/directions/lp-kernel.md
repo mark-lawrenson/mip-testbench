@@ -1850,6 +1850,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** LP-185's repair doesn't land.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-185
 
+### LP-194 · Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from three LPs that `lp-applications` drew in checks of LP repairs
+- **Cross-examined by:** the coordinator gave the number
+- **Mechanism:** Unknown. LP-185's refinement doesn't cure it.
+- **Evidence:** Without presolve, the duals of `4ea9966b` and `4680de33` give another objective than the point: 7.915991 for 7.911010, and -8.0712 for -8. On `cb6766b0` one reduced cost misses its cost by 2.66e-6, where the tolerance is 1e-6. 1.16.1, `757d99615` and LP-185's `e77567a83` all fail on the three. They are in `bank/open`.
+- **Decision:** No design yet.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-185
+
 ### LP-151 · A refined proof of infeasibility pays only for rounded coefficients · Landed
 
 - **Theme:** LP kernel

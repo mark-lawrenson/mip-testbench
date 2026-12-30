@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 64 | 108 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 12 | 49 | 84 |
-| [LP kernel](#lp-kernel) | 23 | 0 | 26 | 5 | 28 | 64 | 146 |
+| [LP kernel](#lp-kernel) | 24 | 0 | 26 | 5 | 28 | 64 | 147 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 79 | 1 | 147 | 26 | 131 | 331 | 715 |
+| All | 80 | 1 | 147 | 26 | 131 | 331 | 716 |
 
 ## Tree size
 
@@ -418,6 +418,7 @@ An entry looks like this:
 | [LP-185](directions/lp-kernel.md#lp-185--refine-the-primal-and-dual-values-when-the-factor-has-grown--active) | Refine the primal and dual values when the factor has grown | Active | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-186](directions/lp-kernel.md#lp-186--primal-simplex-stalls-in-phase-1-with-the-perturbation-still-on--active) | Primal simplex stalls in phase 1 with the perturbation still on | Active | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-187](directions/lp-kernel.md#lp-187--a-reduced-cost-just-past-the-tolerance-after-dual-simplex--parked) | A reduced cost just past the tolerance after dual simplex | Parked | bf8f, from LPs that T-01a2c5c5 drew |
+| [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--active) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Active | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
 | [LP-151](directions/lp-kernel.md#lp-151--a-refined-proof-of-infeasibility-pays-only-for-rounded-coefficients--landed) | A refined proof of infeasibility pays only for rounded coefficients | Landed | bf8f, from two right answers lost on PRE-101 |
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [LP-147](directions/lp-kernel.md#lp-147--exact-multipliers-for-a-proof-that-needs-reduced-costs-of-zero--unexplored) | Exact multipliers for a proof that needs reduced costs of zero | Unexplored | Opus 5.6 (T-01a2c025), from the right answers that PRE-81 loses |

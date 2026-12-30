@@ -505,6 +505,14 @@ model is infeasible, with a stored Farkas proof. 1.16.1 shares all of the faults
   (LP-185): the same growth spoils the duals. By the harness they miss the costs by 1.0e-6, 9.1e-5, 8.7e-4 and 2.0e-6. The first is
   from dual simplex and the other three, from the family location-privacy, from primal simplex. 1.16.1 has all five faults.
 
+Three small LPs of the family `efficiency-analysis` get duals that the harness refuses (LP-194). `lp-applications` drew them, draw
+25807027. Presolve is off. 1.16.1, the fork at `757d99615` and LP-185's `e77567a83` all fail on them, so LP-185
+isn't the cure. The cause isn't traced. Coefficients go up to 2e8.
+
+- `wrong-lp-dual-4ea9966b`, 96 x 424, dual simplex: the objective is 7.911010 and the duals give 7.915991.
+- `wrong-lp-dual-4680de33`, 104 x 488, primal simplex: the objective is -8 and the duals give -8.0712, or -8.0357 on `e77567a83`.
+- `wrong-lp-dual-cb6766b0`, 584 x 48, primal simplex: the reduced cost of `j22` misses the cost by 2.66e-6.
+
 `wrong-false-optimal-49a9e5a6` is `steiner-tree-2` (draw 590129, size 3). With one thread, seed 4
 and zero gaps, 1.16.1 claims a lower bound of 2809. The kernel verifies the stored feasible point
 at 2806, obtained by rounding the v0.1 solution. The fork at `c8884b2d9` returns 2806 and passes
