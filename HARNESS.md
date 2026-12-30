@@ -1181,7 +1181,7 @@ A gain of 5% everywhere lands five times in eight. Put a smaller one into a batc
 **What it can't judge.** A gain that comes from the parallel search, since each solve has one thread: use `speedup t8`. Time saved by
 waiting less or by touching less memory, since no count shows it. Models that run for an hour.
 
-**Families that don't judge yet.** `batteries/families-next.toml` has 31 more, such as tours, packing, hub location and transmission switching. How often the
+**Families that don't judge yet.** `batteries/families-next.toml` has 43 more, such as tours, packing, hub location and satellite scheduling. How often the
 rule errs is measured for the 29 of `families.toml` alone, so `suite families-next --read 6` shows what a change does to the others and
 judges nothing. They move over once their noise is measured beside the 29. `run checked` and the unit tests draw them already.
 

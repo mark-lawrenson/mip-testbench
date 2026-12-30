@@ -8,6 +8,9 @@ draw = 20261230
 pool = 72
 time_limit = 300
 
+[family.air-traffic-flow]
+size = 15
+
 [family.arc-routing]
 size = 4
 
@@ -29,6 +32,9 @@ size = 3
 [family.car-sequencing]
 size = 4
 
+[family.causal-network]
+size = 2
+
 [family.chance-constraints]
 size = 3
 
@@ -38,11 +44,23 @@ size = 4
 [family.covering-design]
 size = 2
 
+[family.cyclic-schedule]
+size = 3
+
+[family.districts]
+size = 2
+
+[family.dominating-set]
+size = 30
+
 [family.error-correcting-code]
 size = 2
 
 [family.fleet-assignment]
 size = 12
+
+[family.floor-plan]
+size = 1
 
 [family.hub-location]
 size = 3
@@ -65,14 +83,23 @@ size = 12
 [family.pickup-delivery]
 size = 2
 
+[family.power-market]
+size = 30
+
 [family.preference-matching]
 size = 14
+
+[family.prize-tours]
+size = 3
 
 [family.process-synthesis]
 size = 6
 
 [family.robust-selection]
 size = 6
+
+[family.satellite-schedule]
+size = 16
 
 [family.scale-investment]
 size = 12
@@ -89,6 +116,9 @@ size = 2
 [family.sparse-regression]
 size = 6
 
+[family.switched-control]
+size = 2
+
 [family.table-protection]
 size = 4
 
@@ -100,3 +130,9 @@ size = 3
 
 [family.tree-network]
 size = 3
+
+[family.truss]
+size = 1
+
+[family.wireless-network]
+size = 8

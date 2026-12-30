@@ -20,6 +20,7 @@ use std::ops::Range;
 
 mod absolute_regression;
 mod adams_johnson;
+mod air_traffic_flow;
 mod arc_routing;
 mod assembly_line;
 mod assignment;
@@ -32,6 +33,7 @@ mod blending;
 mod board;
 mod capital_selection;
 mod car_sequencing;
+mod causal_network;
 mod chance_constraints;
 mod closest_string;
 mod code_decoding;
@@ -46,7 +48,10 @@ mod covering_design;
 mod crew_pairing;
 mod crew_pairing_relaxation;
 mod cutting_stock;
+mod cyclic_schedule;
 mod diet_and_blends;
+mod districts;
+mod dominating_set;
 mod dynamic_traffic;
 mod economy_planning;
 mod efficiency_analysis;
@@ -57,6 +62,7 @@ mod farm_and_forest;
 mod filter_design;
 mod fixed_charge_network;
 mod fleet_assignment;
+mod floor_plan;
 mod flux_balance;
 mod generator_maintenance;
 mod graph;
@@ -89,7 +95,9 @@ mod periodic_timetable;
 mod personnel_tasks;
 mod pickup_delivery;
 mod polynomial_bounds;
+mod power_market;
 mod preference_matching;
+mod prize_tours;
 mod process_synthesis;
 mod production_inventory;
 mod project_scheduling;
@@ -99,6 +107,7 @@ mod radiotherapy_dose;
 mod reservoirs_on_a_tree;
 mod robust_production_inventory;
 mod robust_selection;
+mod satellite_schedule;
 mod scale_investment;
 mod scenarios;
 mod seat_control;
@@ -110,15 +119,18 @@ mod sparse_regression;
 mod stable_set;
 mod steiner_tree;
 mod storage_dispatch;
+mod switched_control;
 mod table_protection;
 mod time_indexed;
 mod tour_bounds;
 mod transmission_switching;
 mod travelling_salesman;
 mod tree_network;
+mod truss;
 mod two_stage_recourse;
 mod unit_commitment;
 mod vehicle_routing;
+mod wireless_network;
 mod zero_sum_game;
 
 /// Only by explicit name: `checked` draws the whole `applications` group.
@@ -128,7 +140,8 @@ pub const STRESS: [(&str, Family); 3] = [
     ("grid-expansion", grid_expansion::grid_expansion),
 ];
 
-pub const APPLICATIONS: [(&str, Family); 60] = [
+pub const APPLICATIONS: [(&str, Family); 72] = [
+    ("air-traffic-flow", air_traffic_flow::air_traffic_flow),
     ("arc-routing", arc_routing::arc_routing),
     ("assembly-line", assembly_line::assembly_line),
     ("assignment", assignment::assignment),
@@ -140,6 +153,7 @@ pub const APPLICATIONS: [(&str, Family); 60] = [
     ("blending", blending::blending),
     ("board", board::board),
     ("car-sequencing", car_sequencing::car_sequencing),
+    ("causal-network", causal_network::causal_network),
     ("chance-constraints", chance_constraints::chance_constraints),
     ("closest-string", closest_string::closest_string),
     ("colouring", colouring::colouring),
@@ -147,10 +161,14 @@ pub const APPLICATIONS: [(&str, Family); 60] = [
     ("covering", covering::covering),
     ("covering-design", covering_design::covering_design),
     ("cutting-stock", cutting_stock::cutting_stock),
+    ("cyclic-schedule", cyclic_schedule::cyclic_schedule),
+    ("districts", districts::districts),
+    ("dominating-set", dominating_set::dominating_set),
     ("error-correcting-code", error_correcting_code::error_correcting_code),
     ("facility-location", facility_location::facility_location),
     ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
     ("fleet-assignment", fleet_assignment::fleet_assignment),
+    ("floor-plan", floor_plan::floor_plan),
     ("generator-maintenance", generator_maintenance::generator_maintenance),
     ("hub-location", hub_location::hub_location),
     ("job-shop", job_shop::job_shop),
@@ -168,11 +186,14 @@ pub const APPLICATIONS: [(&str, Family); 60] = [
     ("periodic-timetable", periodic_timetable::periodic_timetable),
     ("personnel-tasks", personnel_tasks::personnel_tasks),
     ("pickup-delivery", pickup_delivery::pickup_delivery),
+    ("power-market", power_market::power_market),
     ("preference-matching", preference_matching::preference_matching),
+    ("prize-tours", prize_tours::prize_tours),
     ("process-synthesis", process_synthesis::process_synthesis),
     ("project-scheduling", project_scheduling::project_scheduling),
     ("quadratic-assignment", quadratic_assignment::quadratic_assignment),
     ("robust-selection", robust_selection::robust_selection),
+    ("satellite-schedule", satellite_schedule::satellite_schedule),
     ("scale-investment", scale_investment::scale_investment),
     ("scenarios", scenarios::scenarios),
     ("sequence-gaps", sequence_gaps::sequence_gaps),
@@ -182,13 +203,16 @@ pub const APPLICATIONS: [(&str, Family); 60] = [
     ("stable-set", stable_set::stable_set),
     ("steiner-tree", steiner_tree::steiner_tree),
     ("storage-dispatch", storage_dispatch::storage_dispatch),
+    ("switched-control", switched_control::switched_control),
     ("table-protection", table_protection::table_protection),
     ("time-indexed", time_indexed::time_indexed),
     ("transmission-switching", transmission_switching::transmission_switching),
     ("travelling-salesman", travelling_salesman::travelling_salesman),
     ("tree-network", tree_network::tree_network),
+    ("truss", truss::truss),
     ("unit-commitment", unit_commitment::unit_commitment),
     ("vehicle-routing", vehicle_routing::vehicle_routing),
+    ("wireless-network", wireless_network::wireless_network),
 ];
 
 /// Apart from the others, because a battery that names `applications` takes models with integers.
