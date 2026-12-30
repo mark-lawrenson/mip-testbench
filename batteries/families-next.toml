@@ -1,0 +1,102 @@
+# Families that are drawn but don't judge a change yet: how often the rule of `suite` errs is measured only for those of families.toml.
+# See "Judging a change on many families" in HARNESS.md.
+#
+#   mip-torture suite families-next --rows idea.jsonl --read 6      what a change does to them, without a verdict
+#
+# They move to families.toml once their seed noise is measured beside the others.
+draw = 20261230
+pool = 72
+time_limit = 300
+
+[family.arc-routing]
+size = 4
+
+[family.assembly-line]
+size = 2
+
+[family.assortment-pricing]
+size = 3
+
+[family.berth-allocation]
+size = 4
+
+[family.birkhoff-decomposition]
+size = 10
+
+[family.board]
+size = 3
+
+[family.car-sequencing]
+size = 4
+
+[family.chance-constraints]
+size = 3
+
+[family.closest-string]
+size = 4
+
+[family.covering-design]
+size = 2
+
+[family.error-correcting-code]
+size = 2
+
+[family.fleet-assignment]
+size = 12
+
+[family.hub-location]
+size = 3
+
+[family.logic-design]
+size = 14
+
+[family.operating-rooms]
+size = 3
+
+[family.packing]
+size = 3
+
+[family.partitioning]
+size = 2
+
+[family.personnel-tasks]
+size = 12
+
+[family.pickup-delivery]
+size = 2
+
+[family.preference-matching]
+size = 14
+
+[family.process-synthesis]
+size = 6
+
+[family.robust-selection]
+size = 6
+
+[family.scale-investment]
+size = 12
+
+[family.sequence-gaps]
+size = 1
+
+[family.sequences]
+size = 2
+
+[family.shared-containers]
+size = 2
+
+[family.sparse-regression]
+size = 6
+
+[family.table-protection]
+size = 4
+
+[family.transmission-switching]
+size = 3
+
+[family.travelling-salesman]
+size = 3
+
+[family.tree-network]
+size = 3

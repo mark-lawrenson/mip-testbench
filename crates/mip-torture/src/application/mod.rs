@@ -19,28 +19,42 @@ use num_traits::Zero;
 use std::ops::Range;
 
 mod absolute_regression;
+mod arc_routing;
+mod assembly_line;
 mod assignment;
+mod assortment_pricing;
 mod batch_process;
+mod berth_allocation;
 mod bin_packing;
+mod birkhoff_decomposition;
 mod blending;
+mod board;
+mod car_sequencing;
+mod chance_constraints;
+mod closest_string;
 mod colouring;
 mod continuous_multicommodity;
 mod control_horizon;
 mod course_timetable;
 mod covering;
+mod covering_design;
 mod cutting_stock;
 mod diet_and_blends;
 mod dynamic_traffic;
 mod economy_planning;
 mod efficiency_analysis;
+mod error_correcting_code;
 mod facility_location;
 mod farm_and_forest;
 mod fixed_charge_network;
+mod fleet_assignment;
 mod generator_maintenance;
 mod graph;
+mod hub_location;
 mod job_shop;
 mod kidney_exchange;
 mod limit_load;
+mod logic_design;
 mod lossy_network;
 mod lot_sizing;
 mod manpower_and_training;
@@ -52,53 +66,101 @@ mod multi_period_dispatch;
 mod multicommodity;
 mod network_power_flow;
 mod open_pit;
+mod operating_rooms;
 mod optimal_transport;
+mod packing;
 mod parallel_machines;
+mod partitioning;
 mod periodic_timetable;
+mod personnel_tasks;
+mod pickup_delivery;
+mod preference_matching;
+mod process_synthesis;
 mod production_inventory;
 mod project_scheduling;
 mod quadratic_assignment;
 mod radiotherapy_dose;
+mod robust_selection;
+mod scale_investment;
 mod scenarios;
 mod seat_control;
+mod sequence_gaps;
+mod sequences;
+mod shared_containers;
 mod sparse_recovery;
+mod sparse_regression;
 mod stable_set;
 mod steiner_tree;
 mod storage_dispatch;
+mod table_protection;
 mod time_indexed;
+mod transmission_switching;
+mod travelling_salesman;
+mod tree_network;
 mod two_stage_recourse;
 mod unit_commitment;
 mod vehicle_routing;
 mod zero_sum_game;
 
-pub const APPLICATIONS: [(&str, Family); 29] = [
+pub const APPLICATIONS: [(&str, Family); 60] = [
+    ("arc-routing", arc_routing::arc_routing),
+    ("assembly-line", assembly_line::assembly_line),
     ("assignment", assignment::assignment),
+    ("assortment-pricing", assortment_pricing::assortment_pricing),
     ("batch-process", batch_process::batch_process),
+    ("berth-allocation", berth_allocation::berth_allocation),
     ("bin-packing", bin_packing::bin_packing),
+    ("birkhoff-decomposition", birkhoff_decomposition::birkhoff_decomposition),
     ("blending", blending::blending),
+    ("board", board::board),
+    ("car-sequencing", car_sequencing::car_sequencing),
+    ("chance-constraints", chance_constraints::chance_constraints),
+    ("closest-string", closest_string::closest_string),
     ("colouring", colouring::colouring),
     ("course-timetable", course_timetable::course_timetable),
     ("covering", covering::covering),
+    ("covering-design", covering_design::covering_design),
     ("cutting-stock", cutting_stock::cutting_stock),
+    ("error-correcting-code", error_correcting_code::error_correcting_code),
     ("facility-location", facility_location::facility_location),
     ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
+    ("fleet-assignment", fleet_assignment::fleet_assignment),
     ("generator-maintenance", generator_maintenance::generator_maintenance),
+    ("hub-location", hub_location::hub_location),
     ("job-shop", job_shop::job_shop),
     ("kidney-exchange", kidney_exchange::kidney_exchange),
+    ("logic-design", logic_design::logic_design),
     ("lot-sizing", lot_sizing::lot_sizing),
     ("market-split", market_split::market_split),
     ("median-sites", median_sites::median_sites),
     ("multicommodity", multicommodity::multicommodity),
     ("open-pit", open_pit::open_pit),
+    ("operating-rooms", operating_rooms::operating_rooms),
+    ("packing", packing::packing),
     ("parallel-machines", parallel_machines::parallel_machines),
+    ("partitioning", partitioning::partitioning),
     ("periodic-timetable", periodic_timetable::periodic_timetable),
+    ("personnel-tasks", personnel_tasks::personnel_tasks),
+    ("pickup-delivery", pickup_delivery::pickup_delivery),
+    ("preference-matching", preference_matching::preference_matching),
+    ("process-synthesis", process_synthesis::process_synthesis),
     ("project-scheduling", project_scheduling::project_scheduling),
     ("quadratic-assignment", quadratic_assignment::quadratic_assignment),
+    ("robust-selection", robust_selection::robust_selection),
+    ("scale-investment", scale_investment::scale_investment),
     ("scenarios", scenarios::scenarios),
+    ("sequence-gaps", sequence_gaps::sequence_gaps),
+    ("sequences", sequences::sequences),
+    ("shared-containers", shared_containers::shared_containers),
+    ("sparse-regression", sparse_regression::sparse_regression),
     ("stable-set", stable_set::stable_set),
     ("steiner-tree", steiner_tree::steiner_tree),
     ("storage-dispatch", storage_dispatch::storage_dispatch),
+    ("table-protection", table_protection::table_protection),
     ("time-indexed", time_indexed::time_indexed),
+    ("transmission-switching", transmission_switching::transmission_switching),
+    ("travelling-salesman", travelling_salesman::travelling_salesman),
+    ("tree-network", tree_network::tree_network),
     ("unit-commitment", unit_commitment::unit_commitment),
     ("vehicle-routing", vehicle_routing::vehicle_routing),
 ];
@@ -328,7 +390,9 @@ mod tests {
 
     #[test]
     fn every_application_has_a_point_and_a_name_for_each_choice() {
+        let named = |name: &str| crate::family::every().iter().filter(|(other, _)| *other == name).count();
         for (name, family) in APPLICATIONS.into_iter().chain(LP_APPLICATIONS) {
+            assert_eq!(named(name), 1, "two families are called {name}");
             let whole = APPLICATIONS.iter().any(|(known, _)| *known == name);
             for index in 0..24 {
                 let (size, seed, all) = (1 + index as i64 % 2, spread(7, index), Choices::new());
