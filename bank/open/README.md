@@ -486,3 +486,20 @@ without idle time in increasing order of duration divided by weight: placing i b
 j before i changes the weighted sum by duration(i) × weight(j) − duration(j) × weight(i).
 The least sum over these assignments is 3175. The stored point attains it. The 10000 in the links
 to unchosen slots exceeds every possible busy time, so those links never exclude this schedule.
+
+Seven LPs that T-01a2c5c5 drew in 11,462 cases of nine new families, five of `xray-images` and two of `gas-network`. Each `xray-images`
+model is infeasible, with a stored Farkas proof. 1.16.1 shares all of the faults but the first. `replay` takes the stored options.
+
+- `incomplete-must-solve-1cfd2286` (LP-158): with presolve on, `6664cfc55` ends "Unknown" after 14 iterations with either simplex
+  algorithm, and 1.16.1's presolve says "Infeasible". The proof is refused and nothing follows. `ca3b12c67` solves again and says "Infeasible".
+- `incomplete-no-answer-0e62fbc4` and `incomplete-no-answer-bbec206a` (LP-184): primal simplex never ends. Phase 1 is optimal under
+  perturbed bounds after 1,696 and 2,039 iterations. It removes the perturbation for good and then goes on at one point. The multipliers
+  prove infeasibility before that. Dual simplex needs 379 and 297 iterations on 1.16.1.
+- `incomplete-no-answer-5db32729` and `incomplete-no-answer-e6a62e44` (LP-186): primal simplex without presolve never ends either, but
+  with the perturbation still on, at seeds 0 to 2 with Devex and Dantzig weights. With steepest edge weights it ends after 1,795 to 3,183
+  iterations. Dual simplex needs 208 and 73 on 1.16.1.
+- `wrong-infeasible-point-6b5f8f96` (LP-185): with presolve on, primal simplex ends "Optimal" at -3008.4012937 where the optimum is
+  -3008.4. Row `x63608` is off by 0.027, 4.8e-6 after scaling, and HiGHS reports no primal infeasibility. Dual simplex, and primal
+  simplex without presolve, are right. The cause is untraced.
+- `wrong-lp-dual-12923793` (LP-187): with dual simplex and presolve off, the reduced cost of `u68973` is off by 1.007e-6, just past
+  the tolerance. Parked until LP-185 is traced, since they may share a cause.

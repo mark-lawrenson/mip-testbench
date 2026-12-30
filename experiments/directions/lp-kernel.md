@@ -1791,6 +1791,50 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A real model ends "Unknown" after "Solving the MIP again with them", or the basis solves return entries this small.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-103, LP-125
 
+### LP-184 · Test the proof of infeasibility before the perturbation is removed · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
+- **Cross-examined by:** the coordinator gave the number and accepted the line
+- **Mechanism:** Primal simplex starts with slightly perturbed bounds. When phase 1 is optimal under them, it removes the perturbation for good and goes on. Without it every step can have length zero, and an infeasible LP then never ends. The repair tests the proof of infeasibility first. The test uses the bounds of the LP, so it is as strict as before. Also called: `primal-cleanup-shift`, `phase1ProofOfInfeasibility`, stall, cycling.
+- **Evidence:** `0e62fbc4` and `bbec206a` run to any limit on `220f94e39` and on 1.16.1. With the repair they end "Infeasible" after 1,696 and 2,039 iterations, where phase 1 is first optimal (exploratory).
+- **Decision:** The line was sent before the deciding runs. It lands on `40024e4a8`, which comes first, if the line is met.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-143, LP-186
+
+### LP-185 · Primal simplex reports a point that misses a row by 0.027 as optimal · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
+- **Cross-examined by:** the coordinator gave the number
+- **Mechanism:** Unknown. HiGHS sees no primal infeasibility, so the row values that it holds don't match the point.
+- **Evidence:** `6b5f8f96`, 7,489 x 1,440, primal simplex with presolve: "Optimal" at -3008.4012937, and the optimum is -3008.4. Row `x63608` is off by 0.027, 4.8e-6 after scaling. `6664cfc55`, `220f94e39`, `40024e4a8` and 1.16.1 agree. Dual simplex, and primal simplex without presolve, are right.
+- **Decision:** A wrong answer, so its trace comes right after LP-184.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-187
+
+### LP-186 · Primal simplex stalls in phase 1 with the perturbation still on · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
+- **Cross-examined by:** the coordinator gave the number
+- **Mechanism:** Unknown. The sum of infeasibilities stays the same to three digits over more than 100,000 iterations. LP-184 doesn't help, since phase 1 never gets to an optimum.
+- **Evidence:** `5db32729` and `e6a62e44` without presolve don't end at seeds 0 to 2 with Devex and Dantzig weights. With steepest edge weights they end after 1,795 to 3,183 iterations (exploratory).
+- **Decision:** No design yet. It comes after LP-185.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-184, LP-143
+
+### LP-187 · A reduced cost just past the tolerance after dual simplex · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
+- **Cross-examined by:** the coordinator gave the number
+- **Mechanism:** Unknown. It may share a cause with LP-185.
+- **Evidence:** `12923793`, 1,663 x 318, dual simplex without presolve: the reduced cost of `u68973` is off by 1.007e-6, where the tolerance is 1e-6. The objective is right to all printed digits.
+- **Decision:** Parked until LP-185 is traced (the coordinator).
+- **Reopen if:** LP-185's cause is known, or the error turns up at a larger size.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-185
+
 ### LP-151 · A refined proof of infeasibility pays only for rounded coefficients · Landed
 
 - **Theme:** LP kernel

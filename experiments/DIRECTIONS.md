@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 17 | 3 | 10 | 63 | 102 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 20 | 0 | 24 | 4 | 27 | 65 | 140 |
+| [LP kernel](#lp-kernel) | 23 | 0 | 25 | 4 | 27 | 65 | 144 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 76 | 1 | 144 | 17 | 126 | 331 | 695 |
+| All | 79 | 1 | 145 | 17 | 126 | 331 | 699 |
 
 ## Tree size
 
@@ -406,6 +406,10 @@ An entry looks like this:
 | [LP-159](directions/lp-kernel.md#lp-159--the-report-prints-another-status-than-highs-returns--active) | The report prints another status than HiGHS returns | Active | Opus 5.6 (thread T-01a2ab16, "good plans quickly"), after T-01a2c025 saw the two differ; the coordinator (T-01a2c35b) ordered the repair |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--parked) | A bound that needs a pivot on a matrix entry of 1e-13 | Parked | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
+| [LP-184](directions/lp-kernel.md#lp-184--test-the-proof-of-infeasibility-before-the-perturbation-is-removed--active) | Test the proof of infeasibility before the perturbation is removed | Active | bf8f, from LPs that T-01a2c5c5 drew |
+| [LP-185](directions/lp-kernel.md#lp-185--primal-simplex-reports-a-point-that-misses-a-row-by-0027-as-optimal--active) | Primal simplex reports a point that misses a row by 0.027 as optimal | Active | bf8f, from LPs that T-01a2c5c5 drew |
+| [LP-186](directions/lp-kernel.md#lp-186--primal-simplex-stalls-in-phase-1-with-the-perturbation-still-on--active) | Primal simplex stalls in phase 1 with the perturbation still on | Active | bf8f, from LPs that T-01a2c5c5 drew |
+| [LP-187](directions/lp-kernel.md#lp-187--a-reduced-cost-just-past-the-tolerance-after-dual-simplex--parked) | A reduced cost just past the tolerance after dual simplex | Parked | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-151](directions/lp-kernel.md#lp-151--a-refined-proof-of-infeasibility-pays-only-for-rounded-coefficients--landed) | A refined proof of infeasibility pays only for rounded coefficients | Landed | bf8f, from two right answers lost on PRE-101 |
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
