@@ -35,7 +35,16 @@ if [ "$(wc -l <<<"$rules")" -gt 54 ]; then
 fi
 
 step "toolchain"
-toolchain/build.sh
+toolchain/build.sh deps highs highs-cli scip
+# Concurrent checkouts can replace the shared shim between two tests. Share
+# the pinned solver installations, but build this checkout's protocol once per run.
+tc=$(realpath "${MT_TOOLCHAIN:-$HOME/.cache/mip-torture}")
+mkdir -p out
+private_tc=$(mktemp -d "$PWD/out/toolchain.XXXXXXXX")
+trap 'rm -rf "$private_tc"' EXIT
+ln -s "$tc"/{highs-release,highs-cli,scip} "$private_tc/"
+export MT_TOOLCHAIN=$private_tc
+toolchain/build.sh shim
 
 step "format and lint"
 cargo fmt --all -- --check
@@ -44,7 +53,6 @@ cargo clippy --workspace --all-targets --quiet -- -D warnings
 step "tests"
 cargo test --workspace --quiet
 
-mkdir -p out
 step "faulty-solver self-tests"
 cargo build --release --quiet -p mip-torture
 python3 -B integration/test_runner.py
@@ -408,7 +416,6 @@ if [ -e "$debian" ] && toolchain/preflight.sh --blas "$debian" 2>/dev/null; then
     echo "the BLAS check passes Debian's openblas-serial, which does not lock" >&2
     exit 1
 fi
-tc=${MT_TOOLCHAIN:-$HOME/.cache/mip-torture}
 checked=0
 for worker in "$tc"/shim-hipo/highs-shim "$tc"/hipo-openblas-*/*/highs-shim ${MT_CANDIDATE:-} ${MT_BASELINE:-}; do
     [ -x "$worker" ] || continue
@@ -425,7 +432,7 @@ fi
 # fails its warm-up, and the harness exits 2.
 if [ -x "$tc/shim-hipo/highs-shim" ]; then
     code=0
-    MT_CANDIDATE="$tc/shim-hipo/highs-shim" target/release/mip-torture run hipo --seconds 1 --jobs 1 >out/hipo-sandbox.jsonl 2>&1 || code=$?
+    MT_TOOLCHAIN="$tc" MT_CANDIDATE="$tc/shim-hipo/highs-shim" target/release/mip-torture run hipo --seconds 1 --jobs 1 >out/hipo-sandbox.jsonl 2>&1 || code=$?
     if [ "$code" = 2 ]; then
         tail -3 out/hipo-sandbox.jsonl >&2
         echo "HiPO workers cannot start in the sandbox" >&2
