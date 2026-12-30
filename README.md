@@ -103,7 +103,8 @@ faster):
 See [HARNESS.md](HARNESS.md#historical-benchmark-log) for the commit-by-commit
 timing history, [experiments/DIRECTIONS.md](experiments/DIRECTIONS.md) for the
 research catalog, and [experiments/README.md](experiments/README.md) for the
-live experiment ledger and regression log.
+live experiment ledger and regression log. The 0.1 results are in
+[experiments/writeups/turbohighs-0.1-results.md](experiments/writeups/turbohighs-0.1-results.md).
 
 ### HiPO, the interior-point LP solver
 
@@ -273,5 +274,7 @@ is fixed in [`50f7188`](https://github.com/mark-lawrenson/HiGHS/commit/50f718821
 | [HARNESS.md](HARNESS.md) | Operating guide: what a change needs to land, sanitizers, sharding, fixed-round planning, `MT_BUILD_PROFILE=best`, tracking panel, diagnostics, LP/HiPO workflows, and full benchmark history. |
 | [experiments/DIRECTIONS.md](experiments/DIRECTIONS.md) | Research catalog: every idea tried or proposed, its current status, and reopen conditions. |
 | [experiments/README.md](experiments/README.md) | Live experiment ledger, parked queue, and regression table. |
+| [experiments/writeups/turbohighs-0.1-results.md](experiments/writeups/turbohighs-0.1-results.md) | TurboHiGHS 0.1 on the MIPLIB 2017 benchmark: 2.8× faster, 210 solved against 183, and its weak spots. |
+| [experiments/writeups/how-turbohighs-0.1-was-made.md](experiments/writeups/how-turbohighs-0.1-was-made.md) | How agents made TurboHiGHS 0.1: ideas, landings, machines, and what went wrong. |
 | [experiments/benchmarks.md](experiments/benchmarks.md) | 74 additional LP, energy MIP, and holdout models. |
 | [AGENTS.md](AGENTS.md) | Rules: tolerances, finding kinds, corpus policy, and contributor conventions. |
