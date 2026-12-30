@@ -1310,6 +1310,9 @@ model in Mittelmann's MILP and LP tables, the holdouts, and the files that left
 `long-wide.txt` because they were opened;
 `batteries/holdout-stems.txt` adds whole holdout families by prefix, and
 `batteries/lp-large-sealed.txt` reserves the drawn energy LPs by exact stem.
+`batteries/outside-unit-commitment.txt` keeps 137 unit commitment models that others made, to check whether a gain on
+the family `unit-commitment` shows there. They are JSON and not converted yet. Read them once, for a frozen build,
+with the formulation and the line fixed beforehand.
 `toolchain/build.sh` refuses to list one and moves any it finds to `retired/`.
 `batteries/long-wide.txt` lists the 40 `long-wide` models, which may be installed
 but stay unseen until a frozen stack is judged on them. `run`, `bench`, `speedup`,

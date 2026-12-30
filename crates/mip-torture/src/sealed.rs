@@ -7,6 +7,8 @@ const BANNED: &str = include_str!("../../../batteries/banned.txt");
 const HOLDOUT_STEMS: &str = include_str!("../../../batteries/holdout-stems.txt");
 /// Standalone LPs only: exact stems, not prefixes that could also cover MIP sources.
 const LP_LARGE_SEALED: &str = include_str!("../../../batteries/lp-large-sealed.txt");
+/// Paths in a collection of others, which name a file whole or without the collection.
+const OUTSIDE: &str = include_str!("../../../batteries/outside-unit-commitment.txt");
 /// Each name is followed by the hash of its archive.
 const LONG_WIDE: &str = include_str!("../../../batteries/long-wide.txt");
 
@@ -15,9 +17,13 @@ fn entries(list: &'static str) -> impl Iterator<Item = String> {
     list.lines().map(str::trim).filter(|line| !line.is_empty() && !line.starts_with('#')).map(str::to_lowercase)
 }
 
-/// The names among `names` that are banned, held out, or in the long-wide set.
+/// The names among `names` that are banned, held out, in the long-wide set, or kept as a check from outside.
 pub fn sealed(names: &[String]) -> Vec<&str> {
-    let banned: Vec<String> = entries(BANNED).chain(entries(LP_LARGE_SEALED)).collect();
+    let outside = entries(OUTSIDE).flat_map(|path| {
+        let short = path.split_once('/').map(|(_, rest)| rest.replace('/', "_"));
+        [path.replace('/', "_")].into_iter().chain(short)
+    });
+    let banned: Vec<String> = entries(BANNED).chain(entries(LP_LARGE_SEALED)).chain(outside).collect();
     let stems: Vec<String> = entries(HOLDOUT_STEMS).collect();
     let wide: Vec<String> = entries(LONG_WIDE).filter_map(|line| Some(line.split_whitespace().next()?.to_string())).collect();
     let held = |name: &&str| {
@@ -54,6 +60,13 @@ mod tests {
         let stem = entries(LP_LARGE_SEALED).next().unwrap();
         let list = format!("{}.MPS.gz\n{stem}-sibling.mps", stem.to_uppercase());
         assert_eq!(permitted(&list), [format!("{stem}-sibling")]);
+    }
+
+    #[test]
+    fn a_unit_commitment_model_from_outside_is_sealed_with_and_without_its_collection() {
+        let list =
+            "matpower_case14_2017-02-01.mps.gz\ncase14_2017-02-01.mps\ncase14_2017-02-02.mps\nUC_24h_214g.mps\nca_2014-09-01.mps";
+        assert_eq!(permitted(list), ["case14_2017-02-02", "ca_2014-09-01"]);
     }
 
     #[test]
