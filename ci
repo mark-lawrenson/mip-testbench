@@ -393,7 +393,7 @@ include(Platform/Linux-Determine-CXX OPTIONAL)
 include(Platform/Linux-CXX OPTIONAL)
 set(CMAKE_CXX_COMPILER_NAMES clang++ g++)
 project(tree C CXX)
-install(DIRECTORY ${MT_TOOLCHAIN:-$HOME/.cache/mip-torture}/highs-release/ DESTINATION .)
+install(DIRECTORY "$(realpath "$MT_TOOLCHAIN/highs-release")/" DESTINATION .)
 EOF
     for profile in portable v3; do
         PATH="$PWD/$d/clang:$PATH" MT_TOOLCHAIN="$PWD/$d/gcc" CANDIDATE_SRC="$d/tree" MT_BUILD_PROFILE=$profile expect 0 toolchain/build.sh candidate
