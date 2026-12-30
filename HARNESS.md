@@ -403,7 +403,7 @@ it once to HEUR-78 and CUT-56, which had missed stricter lines; other results ne
 models that explains its speedup, such as "set-partitioning rows with many equal columns", and
 gives the result of a run with the idea removed, on the same texts, showing the gain goes with it.
 The run without the idea uses the parent build, or a temporary toggle for the test alone that is
-deleted before landing: a landed change leaves no lasting option or dead code for it. A gain that stays without the idea came
+deleted before landing: a landed change leaves no lasting option or dead code for it. A switch that unit tests use to test other parts of the solver is a test hook, and may stay (the owner, 2026-12-30). A gain that stays without the idea came
 from something else and is not the change's gain. This guards
 against crediting a change with luck or a side effect, and binds every landing from 30 December.
 
