@@ -435,6 +435,14 @@ lp_only = true
 families = ["lp-optimum"]
 
 [[trial]]
+name = "no-duals"
+expect = "crash.malformed-output"
+[trial.battery]
+solvers = ["faulty-no-duals"]
+lp_only = true
+families = ["lp-optimum"]
+
+[[trial]]
 name = "dual-bound"
 expect = "wrong.dual-bound"
 [trial.battery]

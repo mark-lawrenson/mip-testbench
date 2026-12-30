@@ -444,6 +444,10 @@ mip_heuristic_run_feasibility_jump = ["false"]
 command = ["{self}", "faulty", "lp-dual", "{toolchain}/shim/highs-shim"]
 options = { threads = ["1"] }
 
+[faulty-no-duals]
+command = ["{self}", "faulty", "no-duals", "{toolchain}/shim/highs-shim"]
+options = { threads = ["1"] }
+
 [faulty-dual-bound]
 command = ["{self}", "faulty", "dual-bound", "{toolchain}/shim/highs-shim"]
 [faulty-dual-bound.options]

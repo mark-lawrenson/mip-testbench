@@ -25,6 +25,10 @@ fi
 
 step() { printf '\n== %s\n' "$*"; }
 
+# Whether the worker of a `judge` report on a linear program solved it inside the sandbox: optimal,
+# and with duals in that same reply. That nothing failed doesn't say so.
+answered_lp() { jq -es 'map(select(.event == "judge")) | length == 1 and (.[0] | .ok and .sandboxed and .status == "optimal" and .lp_duals > 0)' "$1"; }
+
 # AGENTS.md: a line is a message to the coordinator, not a file. 54 such files were here on 28 December 2026.
 step "no new rule file"
 rules=$(git ls-files experiments | grep -E '(^|/)([A-Za-z0-9]+-)?(RULE|LINE|ADD)[^/]*\.md$')
@@ -254,6 +258,20 @@ step "distributed correctness"
     jq -e 'select(.event == "replay") | .reproduced' "$d/report"
     expect 2 target/release/mip-torture judge batteries/selftest-banned/satellites-fixed-charge.mps
 
+    step "an LP worker that answers with an error, or without duals, has not answered"
+    sed '/^ MARKER /d' batteries/selftest-corpus/fixed-charge.mps >"$d/lp.mps"
+    judge=(target/release/mip-torture judge "$d/lp.mps" --options solver=simplex,mt_lp_dual=1)
+    expect 0 "${judge[@]}"
+    answered_lp "$d/report"
+    expect 1 "${judge[@]}" --solver faulty-error-status
+    jq -e 'select(.event == "judge") | .status == "error" and .lp_duals == 0' "$d/report"
+    if answered_lp "$d/report"; then exit 1; fi
+    expect 1 "${judge[@]}" --solver faulty-no-duals
+    jq -e 'select(.event == "judge") | .status == "optimal" and .lp_duals == 0' "$d/report"
+    if answered_lp "$d/report"; then exit 1; fi
+    expect 2 "${judge[@]}" --solver faulty-stale
+    grep -q "refused the option mt_lp_dual" "$d/errors"
+
     # SCIP's default bounding of nodes calls this model infeasible, without an error. The
     # request goes to the worker itself: the harness asks the reference in few cases, and
     # believes such an answer unless a proven point stands against it.
@@ -429,14 +447,15 @@ if [ "$checked" = 0 ]; then
 else
     echo "$checked HiPO workers link a thread-safe OpenBLAS"
 fi
-# ldd above runs outside the sandbox. A worker that cannot load its OpenBLAS inside it
-# fails its warm-up, and the harness exits 2.
+# ldd above runs outside the sandbox. Inside it, the shared worker has to load its OpenBLAS and solve a
+# linear program with HiPO alone: no presolve, and no simplex to clean up after it.
 if [ -x "$tc/shim-hipo/highs-shim" ]; then
-    code=0
-    MT_TOOLCHAIN="$tc" MT_CANDIDATE="$tc/shim-hipo/highs-shim" target/release/mip-torture run hipo --seconds 1 --jobs 1 >out/hipo-sandbox.jsonl 2>&1 || code=$?
-    if [ "$code" = 2 ]; then
-        tail -3 out/hipo-sandbox.jsonl >&2
-        echo "HiPO workers cannot start in the sandbox" >&2
+    sed '/^ MARKER /d' batteries/selftest-corpus/fixed-charge.mps >out/hipo-sandbox.mps
+    MT_TOOLCHAIN="$tc" target/release/mip-torture judge out/hipo-sandbox.mps --solver highs-hipo \
+        --options presolve=off,run_crossover=off,mt_lp_dual=1 >out/hipo-sandbox.jsonl 2>out/hipo-sandbox.err || true
+    if ! answered_lp out/hipo-sandbox.jsonl; then
+        tail -n 3 out/hipo-sandbox.jsonl out/hipo-sandbox.err >&2
+        echo "the HiPO worker does not solve a linear program in the sandbox: toolchain/build.sh highs-hipo" >&2
         exit 1
     fi
 fi

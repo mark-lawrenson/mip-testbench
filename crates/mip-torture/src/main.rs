@@ -1875,10 +1875,11 @@ fn judge(context: &Context, path: &Path) -> Result<bool, String> {
         }
         _ => None,
     };
+    let (status, duals) = engine.replied.take().unzip();
     println!(
         "{}",
         json!({"event": "judge", "model": name, "solver": solver, "options": options.iter().cloned().collect::<BTreeMap<_, _>>(),
-               "ok": failure.is_none(), "stored": stored,
+               "ok": failure.is_none(), "stored": stored, "status": status, "lp_duals": duals,
                "proven": engine.stats.settled > 0, "sandboxed": context.sandbox.enabled})
     );
     Ok(failure.is_none())

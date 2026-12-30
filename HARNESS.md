@@ -97,6 +97,8 @@ target/release/mip-torture judge model.mps --options presolve=off,threads=8 --ba
 ```
 
 It exits 1 if a gate would fail for the answer, and `proven` says whether the optimum was settled.
+`status` and `lp_duals` are what the solver itself replied: its status, and how many duals that reply had.
+An LP has none unless the options hold `mt_lp_dual=1`.
 Without `--bank` it stores nothing. An entry replays with the options that
 `batteries/solvers.toml` lists for the solver, so list a new one there first.
 

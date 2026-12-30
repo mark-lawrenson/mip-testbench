@@ -13,7 +13,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 32] = [
+pub const MODES: [&str; 33] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -45,6 +45,8 @@ pub const MODES: [&str; 32] = [
     "dual-bound",
     // Keeps the optimal primal point and bound, but corrupts one reduced cost.
     "lp-dual",
+    // Says "optimal" to a linear program and leaves its duals out, though it was asked for them.
+    "no-duals",
     // Reports a dual bound beyond the optimum, and no point.
     "dual-bound-no-point",
     // Aborts on models with three or more columns.
@@ -296,6 +298,7 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
                     set(&mut reply.fields, "lp_dual", values.iter().map(f64::to_string).collect::<Vec<_>>().join(","));
                 }
             }
+            ("no-duals", _) => reply.fields.retain(|(key, _)| key != "lp_dual"),
             ("dual-bound-no-point", Some(objective)) => {
                 reply.fields = vec![field("status", "limit"), field("dual_bound", beyond(objective, &model))];
             }

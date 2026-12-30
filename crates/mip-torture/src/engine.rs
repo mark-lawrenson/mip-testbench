@@ -598,6 +598,8 @@ pub struct Engine {
     held: bool,
     /// Observations in execution order, before findings are assigned to solvers.
     clock: Vec<Timed>,
+    /// The status a solver under test replied with last, and how many LP duals that same reply had: see `judge` in main.
+    pub replied: Option<(String, usize)>,
     measured: Vec<Measured>,
     /// When to stop generating cases. Shrinking a failure already found goes on past it,
     until: Option<Instant>,
@@ -788,6 +790,7 @@ impl Engine {
             corpus,
             refused,
             clock: Vec::new(),
+            replied: None,
             measured: Vec::new(),
             until: None,
             shrink_until: None,
@@ -1929,6 +1932,13 @@ impl Engine {
             let timed = self.clock.last_mut().expect("pushed above");
             timed.peak_mb = peak_mb;
             timed.lp_log = lp_log;
+            if run.solver != BASELINE {
+                self.replied = match &raw {
+                    Raw::Reply { fields, .. } => get(fields, "status")
+                        .map(|status| (status.to_string(), get(fields, "lp_dual").map_or(0, |duals| duals.split(',').count()))),
+                    _ => None,
+                };
+            }
             outcome = match raw {
                 Raw::Hung { seconds } if guarded => {
                     self.clock.last_mut().expect("pushed above").stopped = Some(seconds);
