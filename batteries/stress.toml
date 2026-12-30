@@ -1,0 +1,21 @@
+# Opt-in structural probes for `model`, not a gate. Do not use `suite` or `pool`: admission
+# would screen out hard draws and retain many large models at once. See stress-work.toml.
+draw = 20261230
+pool = 9
+time_limit = 300
+
+# Two investment decisions per zone. Each zone-hour in each weather scenario adds four
+# continuous columns and three rows. Extend the horizon to grow the LP at fixed integer count.
+[family.grid-expansion]
+size = 1
+only = { zones = [12, 12], hours = [168, 168], weather = [4] }
+
+# For n = bases * spokes, 4n flight legs have n² + 2n legal duties.
+[family.crew-pairing]
+size = 1
+only = { bases = [8, 8], spokes = [32, 32], cost_spread = [10], away_premium = [0] }
+
+# Keep the budget count fixed as more projects compete for nearly the same return per dollar.
+[family.capital-selection]
+size = 1
+only = { projects = [240, 240], budgets = [8, 8], premium = [5], prerequisite_percent = [10] }

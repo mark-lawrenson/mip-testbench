@@ -1,0 +1,22 @@
+# Exploratory counts only. Use a fresh output directory and set MT_CANDIDATE and MT_BASELINE.
+# Run from the repository root. Keep the rows even on failure: a mean omits stopped pairs.
+#
+#   mkdir -p out/stress
+#   for f in grid-expansion crew-pairing capital-selection; do
+#       target/release/mip-torture model stress "$f-0" > "out/stress/$f-0.mps" || exit 1
+#   done
+#   target/release/mip-torture work batteries/stress-work.toml --jobs 1 --rows out/stress/rows.jsonl
+#   jq -c '{model,worker,status,kinds,nodes,lp_iterations,finish}' out/stress/rows.jsonl
+#
+# Expect six rows, including `limit` and `out of memory`. A missing row is not a solved model.
+corpus = "out/stress"
+files = ["grid-expansion-0", "crew-pairing-0", "capital-selection-0"]
+seeds = [0]
+repeats = 0
+time_limit = 300
+memory_mb = 4096
+real = true
+[base]
+solver = "baseline"
+[arm.candidate]
+solver = "candidate"

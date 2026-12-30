@@ -6,7 +6,7 @@
 //! finds. The optimum isn't known. They grow hard with the size, and no gate draws them unasked.
 //!
 //! To add a family write its file, name it in `APPLICATIONS` and give it a size in
-//! `batteries/families.toml`. To take one out, delete the three.
+//! `batteries/families.toml`. Use `STRESS` and `batteries/stress.toml` instead for opt-in probes.
 //!
 //! `LP_APPLICATIONS` has the families without an integer column. Theirs may be infeasible or unbounded, and
 //! may come with a proof of the optimum.
@@ -30,6 +30,7 @@ mod bin_packing;
 mod birkhoff_decomposition;
 mod blending;
 mod board;
+mod capital_selection;
 mod car_sequencing;
 mod chance_constraints;
 mod closest_string;
@@ -42,6 +43,7 @@ mod correlated_equilibrium;
 mod course_timetable;
 mod covering;
 mod covering_design;
+mod crew_pairing;
 mod crew_pairing_relaxation;
 mod cutting_stock;
 mod diet_and_blends;
@@ -58,6 +60,7 @@ mod fleet_assignment;
 mod flux_balance;
 mod generator_maintenance;
 mod graph;
+mod grid_expansion;
 mod heat_sources;
 mod hub_location;
 mod job_shop;
@@ -117,6 +120,13 @@ mod two_stage_recourse;
 mod unit_commitment;
 mod vehicle_routing;
 mod zero_sum_game;
+
+/// Only by explicit name: `checked` draws the whole `applications` group.
+pub const STRESS: [(&str, Family); 3] = [
+    ("capital-selection", capital_selection::capital_selection),
+    ("crew-pairing", crew_pairing::crew_pairing),
+    ("grid-expansion", grid_expansion::grid_expansion),
+];
 
 pub const APPLICATIONS: [(&str, Family); 60] = [
     ("arc-routing", arc_routing::arc_routing),
@@ -421,11 +431,37 @@ mod tests {
     }
 
     #[test]
+    fn stress_models_scale_the_dispatch_duties_and_budgets_independently() {
+        let model = |family: Family, choices: &[(&'static str, i64)]| {
+            let only = choices.iter().map(|(name, n)| (name.to_string(), vec![Word::Number(*n); 2])).collect();
+            family(&Draw::alone(1, 17, &only)).unwrap().instance
+        };
+        // A second weather scenario doubles the dispatch, not the investments.
+        let grid = model(grid_expansion::grid_expansion, &[("zones", 3), ("hours", 5), ("weather", 2)]);
+        assert_eq!(grid.cols.iter().filter(|c| c.integer).count(), 6);
+        assert_eq!(grid.rows.iter().filter(|r| r.lower == r.upper).count(), 30);
+
+        // Each leg admits one short duty and a choice of two bases and three spokes for the rest.
+        let crew = model(crew_pairing::crew_pairing, &[("bases", 2), ("spokes", 3)]);
+        let legs: Vec<_> = crew.rows.iter().filter(|r| r.lower == r.upper).collect();
+        assert_eq!(legs.len(), 24);
+        assert!(legs.iter().all(|r| r.upper == fin(q(1)) && r.coefs.len() == 7));
+
+        // With a unit premium, project value exceeds total spending by exactly one.
+        let capital = model(capital_selection::capital_selection, &[("projects", 11), ("budgets", 3), ("premium", 1)]);
+        let budgets: Vec<_> = capital.rows.iter().filter(|r| r.coefs.len() == 11).collect();
+        assert_eq!(budgets.len(), 3);
+        for (j, col) in capital.cols.iter().enumerate() {
+            assert_eq!(-&col.cost, q(1) + budgets.iter().map(|r| &r.coefs[j].1).sum::<Q>());
+        }
+    }
+
+    #[test]
     fn every_application_has_a_point_and_a_name_for_each_choice() {
         let named = |name: &str| crate::family::every().iter().filter(|(other, _)| *other == name).count();
-        for (name, family) in APPLICATIONS.into_iter().chain(LP_APPLICATIONS) {
+        for (name, family) in APPLICATIONS.into_iter().chain(STRESS).chain(LP_APPLICATIONS) {
             assert_eq!(named(name), 1, "two families are called {name}");
-            let whole = APPLICATIONS.iter().any(|(known, _)| *known == name);
+            let whole = !LP_APPLICATIONS.iter().any(|(known, _)| *known == name);
             for index in 0..24 {
                 let (size, seed, all) = (1 + index as i64 % 2, spread(7, index), Choices::new());
                 let draw = Draw::alone(size, seed, &all);
