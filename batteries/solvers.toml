@@ -407,6 +407,11 @@ command = ["{self}", "faulty", "error-status", "{toolchain}/shim/highs-shim"]
 [faulty-error-status.options]
 mip_heuristic_run_feasibility_jump = ["false"]
 
+[faulty-stale]
+command = ["{self}", "faulty", "stale", "{toolchain}/shim/highs-shim"]
+[faulty-stale.options]
+solver = ["simplex"]
+
 [faulty-known-error]
 command = ["{self}", "faulty", "known-error", "{toolchain}/shim/highs-shim"]
 [faulty-known-error.options]

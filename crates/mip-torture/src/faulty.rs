@@ -13,7 +13,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 31] = [
+pub const MODES: [&str; 32] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -35,6 +35,8 @@ pub const MODES: [&str; 31] = [
     "error-status",
     // The same on about half of them, by the text of the model, as `known-bug` does.
     "known-error",
+    // A worker from before the harness asked linear programs for their duals: it refuses to.
+    "stale",
     // Says "optimal" with an objective that is not a number.
     "undefined-objective",
     // Leaves the objective constant out of the reported objective.
@@ -266,6 +268,9 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
             }
             ("error-status", _) if model.cols.len() >= 3 => {
                 reply.fields = vec![field("status", "error"), field("reason", "faulty")]
+            }
+            ("stale", _) if get(&request.options, "mt_lp_dual").is_some() => {
+                reply.fields = vec![field("status", "error"), field("reason", "bad-option:mt_lp_dual")];
             }
             ("known-error", _) if model.cols.len() >= 3 && crate::bank::digest(text.bytes()).is_multiple_of(2) => {
                 reply.fields = vec![field("status", "error"), field("reason", "faulty")];

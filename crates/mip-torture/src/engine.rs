@@ -679,7 +679,10 @@ impl Engine {
         // A baseline that cannot answer shares no bug, so every bug of upstream it was
         // there to excuse would fail the solver under test: the harness cannot do its job.
         if let Some((name, spec, worker)) = &mut baseline {
-            let options: Fields = spec.options.iter().filter_map(|(key, values)| Some(field(key, values.first()?))).collect();
+            let mut options: Fields = spec.options.iter().filter_map(|(key, values)| Some(field(key, values.first()?))).collect();
+            if battery.lp_only {
+                options.push(field("mt_lp_dual", 1));
+            }
             let missing = spec.command.first().filter(|path| path.starts_with('/') && !std::path::Path::new(path).exists());
             match (missing, worker.solve(WARM, &options, Duration::from_secs(60))) {
                 (None, Ok(Raw::Reply { .. })) => {}

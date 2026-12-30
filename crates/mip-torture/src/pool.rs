@@ -333,6 +333,12 @@ impl Worker {
                         if self.peak_mb.is_some_and(|peak| peak >= KEPT_MB) {
                             self.restart();
                         }
+                        // Such a worker has solved nothing. As an error of the solver it would be excused by a baseline
+                        // that is as old, and would excuse real errors in its turn.
+                        if let Some(option) = crate::protocol::bad_option(&reply.fields) {
+                            let command = self.command.join(" ");
+                            return Err(io::Error::other(format!("{command} refused the option {option}: is it an old build?")));
+                        }
                         return Ok(Raw::Reply { fields: reply.fields, seconds });
                     }
                     _ if logging && self.lp_log.len() < 128 && line.len() <= 1024 => {
@@ -421,6 +427,23 @@ mod tests {
         assert!(matches!(solve("crash").unwrap(), Raw::Died { code: Some(101), .. }));
         assert!(solve("ok").is_err());
         assert_eq!(worker.respawns, 16);
+    }
+
+    #[test]
+    fn a_worker_that_refuses_an_option_is_no_solver_that_failed() {
+        let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };
+        let script = r#"while read verb id path options; do
+            case $options in
+                *mt_lp_dual=*) echo "done $id status=error reason=bad-option:mt_lp_dual";;
+                *) echo "done $id status=error reason=model-status-4-run--1";;
+            esac
+        done"#;
+        let mut worker = Worker::spawn(&["sh".into(), "-c".into(), script.into()], &sandbox).unwrap();
+        let asked = vec![crate::protocol::field("mt_lp_dual", 1)];
+        assert!(worker.ready("", &asked).unwrap_err().to_string().contains("refused the option mt_lp_dual"));
+        assert!(worker.solve("", &asked, Duration::from_secs(2)).unwrap_err().to_string().contains("mt_lp_dual"));
+        // An error of the solver itself is still an answer to judge.
+        assert!(matches!(worker.solve("", &Fields::new(), Duration::from_secs(2)).unwrap(), Raw::Reply { .. }));
     }
 
     #[test]

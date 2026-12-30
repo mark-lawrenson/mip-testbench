@@ -257,6 +257,8 @@ known bug is a skip in `batteries/skips.toml` until the fork fixes it.
   upstream into its own failures. `toolchain/build.sh candidate-hipo` warns when
   `shim-hipo` is absent. The `baseline-missing` and `baseline-dead` trials of
   `selftest.toml` check it.
+- A worker that refuses an option ends the run: exit 2 (`Worker::solve`). It comes from an old build and has solved nothing,
+  and a baseline as old would excuse it. Build the shim again. The `stale-*` trials check it.
 - A skip is for one release. `toolchain/build.sh` writes the release it built to
   `$MT_TOOLCHAIN/shim/version`, and a skip for another release does not apply. After
   a change of the pin, show each bug again or delete its skip.

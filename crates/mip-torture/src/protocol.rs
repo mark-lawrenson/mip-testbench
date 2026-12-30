@@ -14,7 +14,8 @@
 //! `crossover_iterations` for benchmark diagnostics, the `discarded_*` counts of
 //! `engine::DISCARDED`, `serial_work` (counted work of the main thread, which `work`
 //! wants repeated), `solved_again` (1 if a MIP was solved again without presolve), and
-//! `reason`, `signal` or `code` for failures. Numbers are decimal text; the
+//! `reason`, `signal` or `code` for failures. A worker that doesn't take an option solves nothing
+//! and gives the reason `bad-option:<name>`. Numbers are decimal text; the
 //! exact reference solver replies with rationals `n/d`.
 //!
 //! A reply is unchecked input: these parsers accept only what they understand.
@@ -79,6 +80,11 @@ impl Reply {
         (tokens.next()? == "done").then_some(())?;
         Some(Reply { id: tokens.next()?.to_string(), fields: fields(tokens) })
     }
+}
+
+/// The option that a worker doesn't know, or not with that value.
+pub fn bad_option(fields: &Fields) -> Option<&str> {
+    get(fields, "reason")?.strip_prefix("bad-option:")
 }
 
 fn status(fields: &Fields) -> Result<Status, String> {

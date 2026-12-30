@@ -651,6 +651,39 @@ solvers = ["faulty-known-bug"]
 baseline = "faulty-dead"
 skip = ["wrong.false-infeasible"]
 
+# A worker from an old build refuses to state the duals of a linear program, and so solves nothing. Nothing excuses that:
+# not a baseline that is as old, and neither does such a baseline excuse a real error of the solver under test.
+[[trial]]
+name = "stale-both"
+refused = "refused the option mt_lp_dual"
+[trial.battery]
+solvers = ["faulty-stale"]
+baseline = "faulty-stale"
+lp_only = true
+skip = ["crash.error-status"]
+families = ["lp-optimum"]
+
+[[trial]]
+name = "stale-baseline"
+refused = "refused the option mt_lp_dual"
+[trial.battery]
+solvers = ["faulty-error-status"]
+baseline = "faulty-stale"
+lp_only = true
+regressions = true
+families = ["lp-optimum"]
+
+[[trial]]
+name = "stale-candidate"
+expect = "harness.error"
+rounds = 1
+[trial.battery]
+solvers = ["faulty-stale"]
+baseline = "faulty-none"
+lp_only = true
+regressions = true
+families = ["lp-optimum"]
+
 # A corpus that holds a model of a holdout family is refused whole. The file is the one of
 # selftest-corpus under such a name.
 [[trial]]
