@@ -1207,6 +1207,29 @@ families weren't compared. They serve `run lp-applications` (simplex) and `run i
 and gate nothing yet.
 To add a family end it with `Plan::answered`, name it in `LP_APPLICATIONS`, and give it a size in `batteries/lp-families.toml`.
 
+### Matched LP instructions to an optimal basis
+
+For an untimed Linux profile, use Python 3.11+, bubblewrap, user instruction counters and a `candidate-hipo` build.
+Give `lp-count.py` a directory of permitted continuous MPS files, either `lp-large` or native draws at the sizes in a suite:
+
+```sh
+eval "$(CANDIDATE_SRC=~/src/highs-fork toolchain/build.sh candidate-hipo)"
+mkdir -p out/native
+target/release/mip-torture model lp-families absolute-regression-0 >out/native/absolute-regression-0.mps
+python3 toolchain/lp-count.py out/native --seed 168731 --seed 168733 --jobs 4 >out/counts.jsonl
+```
+
+Each line compares strategies 4, 5 and 6 (simplex, IPX and HiPO) on a snapshot of one input at one seed, on one CPU,
+with crossover on. `selected` names the initial selection, `none` when presolve finishes the job. Check `fallback`
+and the phase counts before attributing a result to the requested solver. `rows`, `cols` and `nz` are the logged
+presolved dimensions, or −1 if unavailable. `total` counts `Highs_run`, including logging, fallback and cleanup.
+The eight disjoint counts from `setup` through `finish` use log messages as boundaries, not exact function costs:
+presolve includes selection, and postsolve work before cleanup belongs to the preceding phase.
+
+`matched` requires three agreeing objectives, optimal status, valid primal and dual feasible bases and zero pivots
+on a separate simplex reload outside the count. An incomplete triple exits 1 after the other inputs run. Keep those
+rows, including watchdog failures. This diagnostic uses solver reports and cannot replace the harness audit or timing.
+
 ### Known answers inside the search (`run checked`)
 
 A wrong cut often leaves the right answer standing, because a heuristic had found it before. HiGHS has a check for this that no
