@@ -12,9 +12,9 @@ def one(b, m, t):
     try: p = subprocess.run((['perf', 'stat', '-x,', '-e', 'instructions:u', '-o', o + '.perf', '--', 'taskset', '-c', str(cpu)] if t == 1 else ['taskset', '-c', ','.join(map(str, CPUS[:4]))]) + [bins[b], '--options_file', o + '.opt', str(F[m])], capture_output=True, text=True, cwd=O); pathlib.Path(o + '.log').write_text(p.stdout + p.stderr)
     finally:
         if t == 1: FREE.put(cpu)
-    g = lambda x: (re.search(r'^  ' + x + r'\s+(\S.*?)\s*$', p.stdout, re.M) or [0, ''])[1]; c = []
+    g = lambda x: (re.findall(r'^  ' + x + r'\s+(\S.*?)\s*$', p.stdout, re.M) or [''])[-1]; c = []  # the last report: a solve done again prints one report each
     if t == 1: c = [(int(w[0]), int(w[3])) for w in (l.split(',') for l in pathlib.Path(o + '.perf').read_text().splitlines()) if len(w) > 3 and 'instructions' in w[2] and w[0].isdigit()]
-    r = dict(arm=b, model=m, threads=t, rc=p.returncode, maxnodes=NODES.get((m, t)), cpu=cpu, **{k: g(n) for k, n in (('status', 'Status'), ('primal', 'Primal bound'), ('dual', 'Dual bound'), ('nodes', 'Nodes'), ('lp', 'LP iterations'), ('time', 'Timing'))}, ins=round(sum(n * d for n, d in c) / sum(d for _, d in c)) if c and sum(d for _, d in c) else 0)
+    r = dict(arm=b, model=m, threads=t, rc=p.returncode, maxnodes=NODES.get((m, t)), cpu=cpu, **{k: g(n) for k, n in (('status', 'Status'), ('primal', 'Primal bound'), ('dual', 'Dual bound'), ('nodes', 'Nodes'), ('lp', 'LP iterations'), ('time', 'Timing'))}, reports=re.findall(r'^  (?:Status|Primal bound|Dual bound|Nodes|LP iterations)\s+(\S.*?)\s*$', p.stdout, re.M), ins=round(sum(n * d for n, d in c) / sum(d for _, d in c)) if c and sum(d for _, d in c) else 0)
     with lock:
         with R.open('a') as f: f.write(json.dumps(r) + '\n')
         D[b, m, t] = r
@@ -26,17 +26,17 @@ if not read:
         with cf.ThreadPoolExecutor(JOBS) as x: list(x.map(lambda q: one(*q), [(b, m, 1) for m in F for b in bins]))
     for m in F if '8' in T else ():
         for b in bins: one(b, m, 8)
-a, b = bins; K = ('rc', 'status', 'primal', 'dual', 'nodes', 'lp')
+a, b = bins; K = ('rc', 'status', 'primal', 'dual', 'nodes', 'lp', 'reports')  # reports: every solve's figures, so a second solve that differs counts
 def lines(x, m, t): return [re.sub(r'\s+[\d.]+s\s*$', '', l) for l in (O / f'logs/{m}.{x}.t{t}.log').read_text().split('\n') if re.search(r'\d+\.\d+s\s*$', l)]
 WANT = {int(x) for x in __import__('os').environ.get('THREADS', '1 8').split()}
 BAD = []  # a differing path, a missing file at a thread count that should have run, or a failed run exits 1
 for t in (1, 8):
-    M = sorted(m for m in F or {k[1] for k in D} if (a, m, t) in D and (b, m, t) in D and all(D[x, m, t].get('maxnodes') == NODES.get((m, t)) for x in (a, b))); off = [m for m in M if any(D[a, m, t][k] != D[b, m, t][k] for k in K)]
+    M = sorted(m for m in F or {k[1] for k in D} if (a, m, t) in D and (b, m, t) in D and all(D[x, m, t].get('maxnodes') == NODES.get((m, t)) for x in (a, b))); off = [m for m in M if any(D[a, m, t].get(k) != D[b, m, t].get(k) for k in K)]
     print(f'{t} threads: {len(M)} files, same {len(M) - len(off)}; not Optimal: {[(m, D[a, m, t]["status"]) for m in M if D[a, m, t]["status"] != "Optimal"]}')
     BAD += [(t, m) for m in off] + ([(t, 'missing %d of %d' % (len(F) - len(M), len(F)))] if (M or t in WANT) and len(M) != len(F) else [])
     BAD += [(t, m, x, 'rc %s' % D[x, m, t]['rc'], 'status %r' % D[x, m, t]['status']) for m in M for x in (a, b) if D[x, m, t]['rc'] not in ((0, 1) if D[x, m, t]['status'] in LIMIT else (0,)) or not str(D[x, m, t]['status']).strip()]
     for m in off:
-        u, v = lines(a, m, t), lines(b, m, t); n = min(len(u), len(v)); print('  differs', m, [D[a, m, t][k] for k in K], [D[b, m, t][k] for k in K], 'log lines in common order:', next((i for i in range(n) if u[i] != v[i]), n), 'of', n)
+        u, v = lines(a, m, t), lines(b, m, t); n = min(len(u), len(v)); print('  differs', m, [D[a, m, t].get(k) for k in K], [D[b, m, t].get(k) for k in K], 'log lines in common order:', next((i for i in range(n) if u[i] != v[i]), n), 'of', n)
     if t == 1:
         for name, G in (('all', M), ('long', [m for m in M if m in long])):
             q = sorted(((D[b, m, 1]['ins'] / D[a, m, 1]['ins'], m) for m in G if D[a, m, 1]['ins'] and m not in off and all(D[x, m, 1].get('cpu') is not None for x in (a, b))), reverse=True); print('  instructions: %d files left out, counted without one processor per solve' % sum(1 for m in G if any(D[x, m, 1].get('cpu') is None for x in (a, b)))); print('  instructions,', name, '%.5f pooled, highest %s' % (sum(D[b, m, 1]['ins'] for _, m in q) / max(1, sum(D[a, m, 1]['ins'] for _, m in q)), [(m, round(x, 4)) for x, m in q[:4]]))
