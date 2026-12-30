@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 64 | 108 |
+| [Tree size](#tree-size) | 10 | 0 | 18 | 7 | 10 | 64 | 109 |
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 25 | 0 | 26 | 5 | 30 | 65 | 151 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 83 | 1 | 148 | 27 | 134 | 331 | 724 |
+| All | 83 | 1 | 149 | 27 | 134 | 331 | 725 |
 
 ## Tree size
 
@@ -172,6 +172,7 @@ An entry looks like this:
 | [TREE-102](directions/tree-size.md#tree-102--take-a-column-back-to-its-global-bound-in-one-change--landed) | Take a column back to its global bound in one change | Landed | T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101 |
 | [TREE-103](directions/tree-size.md#tree-103--end-a-walk-between-two-sides-that-are-far-apart--parked) | End a walk between two sides that are far apart | Parked | T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own |
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
+| [TREE-111](directions/tree-size.md#tree-111--keep-the-steps-of-a-strong-branching-walk-out-of-the-restart-test--parked) | Keep the steps of a strong branching walk out of the restart test | Parked | T-01a2c024 (Opus 5.6), who traced a planted model that TREE-101 leaves open |
 | [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
 | [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
 | [TREE-119](directions/tree-size.md#tree-119--strong-branching-by-depth--killed) | Strong branching by depth | Killed | Opus 5.5 (branching and node selection worker, T-01a2c6b7), for the owner's request for a big search-strategy gain |

@@ -1142,6 +1142,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A test can separate the effect of finishing one column from discounting every untested side on later choices.
 - **Links:** [Design and count](https://ampcode.com/threads/T-01a2a9fa-13ac-76ef-9b21-fc0638f6c350), [reading](https://ampcode.com/threads/T-01a2bfc9-154c-74ee-9190-1655c1b788bb), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), TREE-61
 
+### TREE-111 · Keep the steps of a strong branching walk out of the restart test · Parked
+
+- **Theme:** Tree size
+- **Proposed by:** T-01a2c024 (Opus 5.6), who traced a planted model that TREE-101 leaves open
+- **Cross-examined by:** T-01a2c02b (Opus 5.6), on fresh models
+- **Mechanism:** TREE-101 adds each step of a long walk to `nnodes`, and `checkRestart()`, the dive limits and the heuristic effort read the same count. A walk of 28,000 steps therefore puts off the next tree restart, though the tree hasn't grown. The idea is a counter of its own for these steps, which only the node limits and the reported node count include. Also called: walk steps as nodes, delayed restart, model 1858.
+- **Evidence:** Planted model 1858, 1 thread, 20 s: solved on 4 of 4 seeds at 20,907 nodes by `6b962a71a`, and on none from `ba19e6b05` on. One walk takes 28,488 steps, the first restart moves from node 20,904 to 39,294, and the bound stays at -6.60. No answer is wrong. **It is one unlucky model, not a usual loss.** `ba19e6b05` with a switch for the counting ran on every planted model that walks more than 100 steps at one node, 4 seeds, 20 s, 1 thread. *Fresh models 3000 to 5999, which decide:* 102 walk. Without the counting 3 solve more seeds (3508, 4516, 5672), with it 2 do (3578, 4785), one-sided sign test p = 0.50. The other 97 tie. LP iterations without the counting are 1.054 (1.001 to 1.110) of those with it, on the 69 models that both solve. *Models 1000 to 2999, exploratory, without 1858:* 1 against 4 of 79, and 1.058 (0.922 to 1.214) on 59. No answer was wrong in either set.
+- **Decision:** Parked, no repair. The line, sent before a fresh model was solved, asked for more models solved without the counting at p below 0.05. A patch is written and was never built. `master` stays as it is.
+- **Reopen if:** A real model or a fresh family loses solves to a restart that such a walk delays, on more models than it wins.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c02b-817e-70d8-bcba-46fc0b8f9da7), [trace](https://ampcode.com/threads/T-01a2c024-4758-7578-80c2-3c9b9918b9a5), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-101, TREE-103
+
 ### TREE-113 · short-day 1fa3a753 ten times slower than upstream · Killed
 
 - **Theme:** Tree size
