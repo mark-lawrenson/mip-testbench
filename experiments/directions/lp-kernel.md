@@ -1971,6 +1971,33 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Two causes are repaired, with new lines on new seeds. (1) A refused proof no longer costs a second solve from the start. On `ab67-40-100` the worst dual value misses by 1.4e-6 where 1e-6 is allowed, and on `neos-799711` no finite bound can be proven, though both objectives are right. Going on from the kernel's basis was tried and made `dual-bound-of-dropped-solution-with-offset` "Unknown", so that case has to pass. (2) The kernel hands over a long LP sooner than after 1.4 to 2.7 s. LP-118 also has to land, for `mip-strip-without-integral-point`.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-111, LP-01, LP-64
 
+### LP-202 · Variable-bound rows written out of the basis of the node LP kernel · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2a085-b626), when the coordinator asked for a bet on the structure of a model that is worth 10% of the wall time
+- **Cross-examined by:** the coordinator set the gate before the prototype: (a) LP seconds at most 0.70 on nine long files at fresh dive seeds, (b) below 1.00 on fresh models of the facility-location, fixed-charge and precedence families, with no wrong answer
+- **Mechanism:** For one row x <= u y of each y, write y = rho x + s with s >= 0. The slack s takes the column of y, and the row holds y itself. Its side y >= 0 is redundant and is left out. A row that holds with equality then needs no place in the kernel's basis. The kernel is unchanged, only its LP is written differently. Also called: implicit variable bounds, variable upper bounds, VUB, Schrage 1975, `gate2.cpp`.
+- **Evidence:** Development seeds 1 to 3 only. The gate hasn't been run and nothing is registered.
+  *Structure:* such rows are at least 79% of the presolved rows on 9 of the 19 files of `corpus/long`, and 52% on uccase8.
+  *Test:* one node LP of each file with its cuts, ten dives a seed of up to 30 branchings, INVERT and solve seconds of `c3b0de41d`'s kernel on b4. Both arms get the bounds x = 0 that propagation finds from y = 0.
+  *Void:* figures of 0.58 and 0.60 for the nine files, from the first runs of the prototype. After y = 0 was branched on, that test set x = 0 in the new arm alone, while the propagation of HiGHS does it for both.
+  *Ceiling:* in hindsight, if the rows that hold with equality in the whole dive were known beforehand, the LP seconds would be 0.25 (aflow40b), 0.28 (neos-885086), 0.38 (qiu), 0.41 (mkc1), 0.43 (ran12x21), 0.55 (mc7), 0.66 (ran13x13), 0.72 (neos-1430701) and 0.82 (g200x740). With each file's share of LP time that leaves an estimated 0.869 (0.796 to 0.940) of the wall time on the 19 files.
+  *Prototype:* nothing known beforehand. Three rules for which rows to write out, LP seconds on the nine files, on 16 development models of the three families, and the estimated wall time left on the 19 files:
+
+  | Rule | Nine files | Families | Wall left |
+  | --- | ---: | ---: | ---: |
+  | one row of every y | 0.680 | 1.147 | 0.958 (0.893 to 1.020) |
+  | only a y with a single such row | 0.694 | 0.996 | 0.961 (0.896 to 1.023) |
+  | only a row that holds with equality, its y basic, in the LP's first optimal basis | 0.803 | 0.964 | 0.973 (0.948 to 0.995) |
+
+  *Where it gains:* neos-885086 (0.15) and aflow40b (0.36) carry the first rule. Without neos-885086 it reads 0.82. g200x740 (1.31) and neos-1430701 (1.44) lose, since they need more pivots.
+  *Answers:* the three rules gave the old objective value on every LP, within 4e-7.
+  *Not timed:* the rewriting of the LP, the mapping of its basis and the check on the original LP. All three would add to these figures.
+  *A first form* kept the LP and passed over the slacks in the dual ratio test. It took 1.51 of the LP seconds, since `primal()` needs many pivots to bring them back.
+- **Decision:** Parked by the coordinator on 30 December 2026, before the gate. The estimated gain in wall time is about 4%, where the bet asked for 10%, and the prototype reaches about a third of the ceiling. Only the second rule is inside both lines, by less than 0.01 each. It was chosen after its seeds were seen and rests on neos-885086: without that file it reads 0.84.
+- **Reopen if:** Someone finds a way to pick, during the dive, the rows that stay tight.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [node dual simplex on cold LPs](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), LP-64, LP-196
+
 ### LP-160 · A step that reduces the objective gap is no stall · Landed
 
 - **Theme:** LP kernel
