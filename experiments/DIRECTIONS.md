@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 64 | 108 |
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 24 | 0 | 26 | 5 | 30 | 65 | 150 |
+| [LP kernel](#lp-kernel) | 25 | 0 | 26 | 5 | 30 | 65 | 151 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
-| [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
+| [Presolve](#presolve) | 23 | 1 | 25 | 7 | 22 | 25 | 103 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 2 | 8 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 80 | 1 | 148 | 26 | 134 | 331 | 720 |
+| All | 82 | 1 | 148 | 26 | 134 | 331 | 722 |
 
 ## Tree size
 
@@ -426,6 +426,7 @@ An entry looks like this:
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [LP-147](directions/lp-kernel.md#lp-147--exact-multipliers-for-a-proof-that-needs-reduced-costs-of-zero--unexplored) | Exact multipliers for a proof that needs reduced costs of zero | Unexplored | Opus 5.6 (T-01a2c025), from the right answers that PRE-81 loses |
 | [LP-153](directions/lp-kernel.md#lp-153--skip-a-second-lookup-of-unit-leaves-in-hyper-sparse-ftran--landed) | Skip a second lookup of unit leaves in hyper-sparse FTRAN | Landed | GPT-6.3 Astra (T-01a2c511-c8c1) |
+| [LP-196](directions/lp-kernel.md#lp-196--the-node-lp-kernel-solves-the-first-root-lp--active) | The node LP kernel solves the first root LP | Active | Opus 5.6 (T-01a2a085-b626), after the owner asked for a faster root LP |
 
 ## Cuts
 
@@ -627,6 +628,7 @@ An entry looks like this:
 | [PRE-106](directions/presolve.md#pre-106--a-passed-model-that-no-reader-rounded-could-be-charged-less--parked) | A passed model that no reader rounded could be charged less | Parked | Opus 5.6 (T-01a2c025), from the held-back read of PRE-81's landing head by T-01a2a5a4-3e73 |
 | [PRE-107](directions/presolve.md#pre-107--presolve-says-infeasible-on-near-1077-and-near-5613--unexplored) | Presolve says "Infeasible" on `near-1077` and `near-5613` | Unexplored | T-01a2ab16, from the models of MEAS-26 |
 | [PRE-109](directions/presolve.md#pre-109--presolves-infeasible-survives-the-doubt-on-a-model-that-also-has-a-ray--unexplored) | Presolve's "Infeasible" survives the doubt on a model that also has a ray | Unexplored | Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses |
+| [PRE-111](directions/presolve.md#pre-111--dont-round-the-side-of-an-inequality-that-rounded-coefficients-hide--active) | Don't round the side of an inequality that rounded coefficients hide | Active | Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26 |
 
 ## Conflict analysis
 

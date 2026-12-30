@@ -1926,3 +1926,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed as [`9bcd9e793`](https://github.com/mark-lawrenson/TurboHiGHS/commit/9bcd9e79312544e7e586879fe9f9f9d23fff09e9) on identical paths and fewer instructions. The coordinator required no separate MIP suite or timing.
 - **Reopen if:** A shortcut changes the order, tiny test or synthetic work count of a solve.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-c8c1-708d-a2b0-2a05455633d9), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-196 · The node LP kernel solves the first root LP · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2a085-b626), after the owner asked for a faster root LP
+- **Cross-examined by:** the coordinator chose the route of a batch, on by default, and set the three lines
+- **Mechanism:** The kernel of LP-64 refused the first LP of a MIP, which has no basis. It now starts from the slack basis, scales the LP as HiGHS does, perturbs the costs again at each new stall, prices the way back with Devex weights and puts off an INVERT while the updates cost less. A limit on counted work hands a long LP to the interior point solver. If the kernel refuses its result, HiGHS solves the LP from the start.
+- **Evidence:** Exploratory, one seed, an older commit on `ed9be6525`, 90 files: the first root LP takes 0.524 (0.440 to 0.622) of the time and 0.681 of the iterations. On 125 permitted files that LP is 3.9% of the pooled time, so a whole solve can gain little: a root LP that cost nothing would give 0.954. Seven files took more than 1.30 of the time. `cea44a1e` was wrong only with this change on an older base (13 "Infeasible" and 7 "Unknown" of 20 seeds at 2 threads). It is right at 20 of 20 on `e1919ee43`, which repaired the fault of the search behind it. LP presolve before the kernel saves no work (0.97, 0.77 to 1.26, on 10 files). A limit on the size of the LP was dropped, because it would be a fitted number.
+- **Decision:** Lines registered in the [ledger](../README.md). It joins a batch of the third exception, not `master` alone, and needs PRE-111 underneath.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-111, LP-01, LP-64

@@ -1522,7 +1522,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Proposed by:** [T-01a2ab16](https://ampcode.com/threads/T-01a2ab16-51b9-7525-a156-47144197c8fb), from the models of MEAS-26
 - **Cross-examined by:** the coordinator gave it its number
 - **Mechanism:** Not known. Both models are feasible, and presolve calls them infeasible.
-- **Evidence:** `757d99615`, `c8884b2d9` and 1.16.1 say "Infeasible" with presolve. With presolve off `757d99615` and `c8884b2d9` end both "Optimal" within the default gap. The optima are -524292 and 786430. They are the two of twenty false "Infeasible" models that PRE-81 leaves.
+- **Evidence:** `757d99615`, `c8884b2d9` and 1.16.1 say "Infeasible" with presolve. With presolve off `757d99615` and `c8884b2d9` end both "Optimal" within the default gap. The optima are -524292 and 786430. They are the two of twenty false "Infeasible" models that PRE-81 leaves. PRE-111 traced `near-5613` and cures it. `near-1077` is still open.
 - **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code. The deciding step has to be traced first.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
@@ -1537,3 +1537,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** PRE-81 has landed, so the work can start. It has to win back the 13 with `dec-60348` not wrong. Lines are set before any code.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
+
+### PRE-111 · Don't round the side of an inequality that rounded coefficients hide · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26
+- **Cross-examined by:** the coordinator accepted the cause and ruled that it lands on its own after PRE-81
+- **Mechanism:** `checkScaleRow` scales a row of integer columns to integers and rounds its sides. It allows for the error of coefficients that are close to integers. A coefficient that presolve computed can be stored as an integer, and then nothing in the row shows its rounding. An error of 3.3e-9 moves a row by 2.1e-4 at 65537, so the side was rounded past the optimum. The repair adds the recorded errors of the computed coefficients, as the branch for equations does already.
+- **Evidence:** `near-5613` ends "Infeasible" on `6c872786f` and on 1.16.1, and "Optimal" at 786430 with the repair, at 10 of 10 seeds. `near-1077` has another cause and stays with PRE-107. The line can't act in a pure LP, which has no row of integer columns. The [ledger](../README.md) has the checks.
+- **Decision:** Lines met on `a1c804c64`. Ready to land as `c3b0de41d` on `e9f38b78e`, the same patch.
+- **Reopen if:** A feasible MIP is still called infeasible because the side of an inequality with computed coefficients was rounded.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-107, LP-196
