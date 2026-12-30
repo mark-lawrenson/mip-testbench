@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 9 | 63 | 101 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 22 | 0 | 24 | 4 | 24 | 66 | 140 |
+| [LP kernel](#lp-kernel) | 21 | 0 | 24 | 4 | 25 | 66 | 140 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 79 | 1 | 143 | 17 | 122 | 332 | 694 |
+| All | 78 | 1 | 143 | 17 | 123 | 332 | 694 |
 
 ## Tree size
 
@@ -390,7 +390,7 @@ An entry looks like this:
 | [LP-122](directions/lp-kernel.md#lp-122--two-memory-faults-of-the-dual-simplex--landed) | Two memory faults of the dual simplex | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found both while it ported the simplex code |
 | [LP-123](directions/lp-kernel.md#lp-123--a-node-lp-whose-row-misses-its-side-by-a-margin-of-1e-6-is-not-infeasible--landed) | A node LP whose row misses its side by a margin of 1e-6 is not infeasible | Landed | Opus 5.6 (thread on last ideas for models that time out), from a trace of the LPs that the node LP kernel hands back |
 | [LP-124](directions/lp-kernel.md#lp-124--a-proof-of-infeasibility-ends-the-dual-simplex-also-beside-a-row-whose-claim-had-none--landed) | A proof of infeasibility ends the dual simplex, also beside a row whose claim had none | Landed | Opus 5.6 (thread on last ideas for models that time out), while looking for the cause of failed proofs in handed-back node LPs |
-| [LP-125](directions/lp-kernel.md#lp-125--a-dual-bound-where-columns-lack-a-bound-one-point-inside-the-dual-and-a-refinement-that-ends--active) | A dual bound where columns lack a bound: one point inside the dual, and a refinement that ends | Active | Opus 5.6 (thread on last ideas for models that time out), from a profile in which `repairMultipliers` took half of a run |
+| [LP-125](directions/lp-kernel.md#lp-125--a-dual-bound-where-columns-lack-a-bound-one-point-inside-the-dual-and-a-refinement-that-ends--landed) | A dual bound where columns lack a bound: one point inside the dual, and a refinement that ends | Landed | Opus 5.6 (thread on last ideas for models that time out), from a profile in which `repairMultipliers` took half of a run |
 | [LP-126](directions/lp-kernel.md#lp-126--start-from-yesterdays-basis-when-an-lp-comes-back-with-moved-data--parked) | Start from yesterday's basis when an LP comes back with moved data | Parked | Opus 5.6 (first-principles hunt), direction 2 of its slate, from the coordinator's list of untested LP questions |
 | [LP-127](directions/lp-kernel.md#lp-127--a-node-lp-that-ends-unknown-off-its-rows-is-solved-again-and-its-point-is-no-solution--parked) | A node LP that ends "Unknown" off its rows is solved again, and its point is no solution | Parked | Opus 5.6 (T-01a2aaec-3ce1), from `m5` (`bank/open/incomplete-no-answer-8a1b7d4d`), a search without an end that T-01a2a528-d01a found |
 | [LP-128](directions/lp-kernel.md#lp-128--open-nodes-with-the-same-cut-rows-share-one-list-of-them--active) | Open nodes with the same cut rows share one list of them | Active | Opus 5.6 (T-01a2be4a), while it looked for what grows on long runs |
