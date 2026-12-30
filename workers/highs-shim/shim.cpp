@@ -366,7 +366,9 @@ int main() {
       if (eq == std::string::npos) continue;
       options.emplace_back(token.substr(0, eq), token.substr(eq + 1));
     }
-    std::cout << "done " << id << ' ' << solve(path, options, instructions) << std::endl;
+    // IPX crossover can flush stdout while solving, splitting the reply after its id.
+    const auto reply = solve(path, options, instructions);
+    std::cout << "done " << id << ' ' << reply << std::endl;
   }
   return 0;
 }

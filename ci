@@ -458,6 +458,11 @@ if [ -x "$tc/shim-hipo/highs-shim" ]; then
         echo "the HiPO worker does not solve a linear program in the sandbox: toolchain/build.sh highs-hipo" >&2
         exit 1
     fi
+    # With benchmark diagnostics IPX crossover used to flush the reply prefix into the log.
+    MT_TOOLCHAIN="$tc" target/release/mip-torture judge out/hipo-sandbox.mps --solver highs-hipo \
+        --options presolve=off,run_crossover=on,mt_lp_dual=1,log_to_console=false,log_file=/dev/stdout,output_flag=true \
+        >out/hipo-crossover.jsonl
+    answered_lp out/hipo-crossover.jsonl
 fi
 # Upstream's HiPO, at 8 threads with the parallel tree forced, answers one LP twice alike.
 highs=
