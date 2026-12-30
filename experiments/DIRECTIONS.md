@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 64 | 108 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 12 | 49 | 84 |
 | [LP kernel](#lp-kernel) | 24 | 0 | 26 | 5 | 30 | 64 | 149 |
-| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
+| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
 | [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 80 | 1 | 147 | 26 | 133 | 331 | 718 |
+| All | 80 | 1 | 147 | 26 | 134 | 330 | 718 |
 
 ## Tree size
 
@@ -482,7 +482,7 @@ An entry looks like this:
 | [CUT-53](directions/cuts.md#cut-53--cuts-from-rows-with-a-free-integer-column--parked) | Cuts from rows with a free integer column | Parked | Opus 5.6 (root tuning), tracing why neos-3594536-henty gets no cuts |
 | [CUT-54](directions/cuts.md#cut-54--round-both-values-of-the-variable-bound-of-an-integer-column--landed) | Round both values of the variable bound of an integer column | Landed | the coordinator, from a reading of `strengthenVarBound`; repaired by this thread (Opus 5.6) |
 | [CUT-55](directions/cuts.md#cut-55--read-the-bounds-of-integral-columns-after-the-clean-up-that-tightens-them--landed) | Read the bounds of integral columns after the clean-up that tightens them | Landed | upstream's fix; found missing in the fork by T-01a2a1cf-e2cb-7680-9b44-b1148d0ded46 (#3985) |
-| [CUT-56](directions/cuts.md#cut-56--stop-cut-rounds-at-a-node-that-gain-little--killed) | Stop cut rounds at a node that gain little | Killed | Opus 5.6 (small-win batch), from the options of TREE-12 |
+| [CUT-56](directions/cuts.md#cut-56--stop-cut-rounds-at-a-node-that-gain-little--landed) | Stop cut rounds at a node that gain little | Landed | Opus 5.6 (small-win batch), from the options of TREE-12 |
 | [CUT-57](directions/cuts.md#cut-57--place-the-cut-rounds-at-nodes-by-the-work-expected-below-them--killed) | Place the cut rounds at nodes by the work expected below them | Killed | Opus 5.6 (node selection thread) |
 | [CUT-58](directions/cuts.md#cut-58--stop-cutting-at-nodes-once-ten-nodes-cut-rounds-didnt-move-the-bound--killed) | Stop cutting at nodes once ten nodes' cut rounds didn't move the bound | Killed | Opus 5.6 (node selection thread) |
 | [CUT-59](directions/cuts.md#cut-59--cut-from-the-objective-with-the-cutoff-as-its-right-side--unexplored) | Cut from the objective with the cutoff as its right side | Unexplored | Opus 5.6 (SCIP comparison), from SCIP's `sepa_aggregation.c` |
