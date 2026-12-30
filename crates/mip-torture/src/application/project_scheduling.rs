@@ -113,7 +113,7 @@ pub fn project_scheduling(draw: &Draw) -> Result<Case, String> {
     }
     let end = |activity: usize| start[activity] + activities[activity].modes[0].time;
     let finish = (0..count).map(end).max().unwrap_or(0);
-    let horizon = finish * room / 100;
+    let horizon = (finish * room / 100).min(longest);
 
     let mut plan = Plan::default();
     let mut timed: Vec<Vec<Timed>> = Vec::new();

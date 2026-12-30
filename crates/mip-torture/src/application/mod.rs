@@ -253,6 +253,15 @@ mod tests {
         }
     }
 
+    /// Short activities in a row and half as much time again ask for crews after the last period that has any.
+    #[test]
+    fn a_project_has_crews_in_every_period_that_it_may_take() {
+        let all = Choices::new();
+        for index in [320, 2732] {
+            project_scheduling::project_scheduling(&Draw::alone(1, spread(99, index), &all)).unwrap();
+        }
+    }
+
     #[test]
     fn a_suite_narrows_a_choice_and_hears_of_one_that_there_is_not() {
         let narrowed = |only: Choices| {
