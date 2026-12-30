@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 7 | 40 | 77 |
+| [Primal/LNS](#primallns) | 9 | 0 | 18 | 2 | 8 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 79 | 1 | 148 | 26 | 130 | 331 | 715 |
+| All | 79 | 1 | 147 | 26 | 131 | 331 | 715 |
 
 ## Tree size
 
@@ -765,7 +765,7 @@ An entry looks like this:
 | [HEUR-75](directions/primal-lns.md#heur-75--a-solution-counts-as-strict-only-by-the-exact-miss-of-its-rows--parked) | A solution counts as strict only by the exact miss of its rows | Parked | Opus 5.6 (thread "good solutions fast"), as the repair of a wrong answer that the real-point count found in a diagnostic build |
 | [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--active) | Feasibility Jump is asked about its budget at least once in a budget | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--parked) | Give the feasibility pump a limit on its propagation work | Parked | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
-| [HEUR-78](directions/primal-lns.md#heur-78--at-a-loose-gap-one-small-solve-after-the-root-cuts-and-the-search-for-a-plan-only-if-that-fails--parked) | At a loose gap, one small solve after the root cuts, and the search for a plan only if that fails | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
+| [HEUR-78](directions/primal-lns.md#heur-78--at-a-loose-gap-one-small-solve-after-the-root-cuts-and-the-search-for-a-plan-only-if-that-fails--landed) | At a loose gap, one small solve after the root cuts, and the search for a plan only if that fails | Landed | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Structural
 
