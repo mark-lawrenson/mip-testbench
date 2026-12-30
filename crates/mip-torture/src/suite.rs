@@ -43,8 +43,7 @@ const FRESH: usize = 24;
 const STEPS: [usize; 4] = [12, 24, 48, 96];
 const WIDER: f64 = 1.23;
 
-/// (A) What a change must bring all families together down to, and what none may surely cost more than.
-const GAIN: f64 = 0.97;
+/// (A) What none may surely cost more than where all families together surely gain.
 const LOSS: f64 = 1.10;
 /// A family stands out as a loss from this part of its half interval below `LOSS`: half a standard error on
 /// `FIRST` models. One that scatters can cost half as much again and read less than `LOSS` on so few.
@@ -579,8 +578,8 @@ pub fn panel(readings: &BTreeMap<String, Vec<Value>>, limit: f64) -> Value {
 /// The rule. `first` is what the change costs on a few models of every family, and `idle` the same where it
 /// takes the same path. `own` are the families that it was written for, if its author named any.
 ///
-/// - (A) All families together take `GAIN` of the cost or less, surely less than before, and none takes more
-///   than `LOSS`. A family that may is read on fresh models, and has to read less by the last of them.
+/// - (A) All families together surely cost less than before, however little, and none takes more than `LOSS`.
+///   A family that may is read on fresh models, and has to read less by the last of them.
 /// - (B) Or up to `FEW` families surely take less than `WIN` each. The others together surely take less than
 ///   `REST`, none of them surely more than `HARM` or perhaps more than `LOSS`, and where the path is the same
 ///   the cost is `IDLE` at most.
@@ -605,7 +604,7 @@ fn decide(first: &Logs, idle: &Logs, own: &[&str], fresh: &mut Fresh) -> Result<
         doubt.retain(|name| logs.get(*name).is_some_and(|values| mean(values) > LOSS.ln()));
         Ok((!doubt.is_empty()).then(|| (Verdict::Open, format!("but perhaps {}", listed(&logs, &doubt)))))
     };
-    if all.log <= GAIN.ln() && all.high() < 1.0 {
+    if all.high() < 1.0 {
         return Ok(match losers(fresh, &[], LOSS)? {
             None => (Verdict::Lands, said),
             Some((verdict, lost)) => (verdict, format!("{said}, {lost}")),
@@ -626,7 +625,7 @@ fn decide(first: &Logs, idle: &Logs, own: &[&str], fresh: &mut Fresh) -> Result<
         // More models could still show a gain where the reading is one, with the fresh models in place of the first.
         let gain = of(Verdict::Open).iter().any(|name| logs.get(*name).is_some_and(|values| mean(values) <= WIN.ln()));
         let all = together(&first.clone().into_iter().chain(logs).collect(), &[]);
-        let hope = gain || all.is_some_and(|all| all.log <= GAIN.ln());
+        let hope = gain || all.is_some_and(|all| all.log < 0.0);
         return Ok((if hope { Verdict::Open } else { Verdict::Not }, format!("{said}{tried}")));
     }
 
@@ -913,8 +912,8 @@ mod tests {
             let (lands, why, _) = verdict(options);
             assert!(!lands && why.contains(reason), "{why}");
         }
-        // A gain in all that is small, or none.
-        assert!(!verdict("all=99").0 && !verdict("all=100").0);
+        // A small gain in all lands once it is sure, and none doesn't.
+        assert!(verdict("all=99").0 && !verdict("all=100").0);
         // Where only LP iterations are counted, nobody knows what each of them costs.
         for options in ["all=95 blind=on", "a=50 blind=on"] {
             let (lands, why, line) = verdict(options);
@@ -1068,9 +1067,9 @@ mod tests {
         let asked = |names: &[(&str, usize)]| names.iter().map(|(name, count)| (name.to_string(), *count)).collect::<Vec<_>>();
         let same = [("b", 1.0), ("c", 1.0), ("d", 1.0)];
         let with = |more: &[(&'static str, f64)]| [more, &same].concat();
-        // A family that did well by luck alone lands nothing, and neither does one whose gain is none of a twentieth.
+        // A family that did well by luck alone lands nothing. One whose gain is no twentieth may still bring all below 1.
         assert_eq!(judge(&with(&[("a", 0.7)]), &[("a", 1.0)], 0.01, &[]), (Verdict::Not, asked(&[("a", 12)])));
-        assert_eq!(judge(&with(&[("a", 0.7)]), &[("a", 0.97)], 0.01, &[]).0, Verdict::Not);
+        assert_eq!(judge(&with(&[("a", 0.7)]), &[("a", 0.97)], 0.01, &[]).0, Verdict::Open);
         assert_eq!(judge(&with(&[("a", 0.7)]), &[("a", 0.7)], 0.01, &[]), (Verdict::Lands, asked(&[("a", 12)])));
         // One that scatters gets more models before it counts as a gain, and may stay unresolved.
         assert_eq!(
@@ -1079,7 +1078,7 @@ mod tests {
         );
         assert_eq!(judge(&with(&[("a", 0.7)]), &[("a", 0.94)], 0.3, &[]).0, Verdict::Open);
         // Its author can name it. Without that a family that reads 0.95 isn't looked at again.
-        assert_eq!(judge(&with(&[("a", 0.95)]), &[("a", 0.7)], 0.01, &[]), (Verdict::Not, vec![]));
+        assert_eq!(judge(&with(&[("a", 0.95)]), &[("a", 0.7)], 0.01, &[]), (Verdict::Open, vec![]));
         assert_eq!(judge(&with(&[("a", 0.95)]), &[("a", 0.7)], 0.01, &["a"]).0, Verdict::Lands);
         // All together gain, and one family stands out. Fresh models say whether it surely loses.
         let all = [("a", 0.8), ("b", 0.8), ("c", 0.8), ("d", 0.8), ("e", 0.8), ("f", 1.12)];
@@ -1109,7 +1108,9 @@ mod tests {
         assert_eq!(judge(&one, &fresh(1.05), 0.01, &[]), (Verdict::Not, asked(&[("a", 12), ("e", 12)])));
         // A suite of one family is read by its models.
         assert_eq!(judge(&[("a", 0.9)], &[], 0.01, &[]).0, Verdict::Lands);
-        assert_eq!(judge(&[("a", 0.98)], &[], 0.01, &[]).0, Verdict::Not);
+        assert_eq!(judge(&[("a", 0.98)], &[], 0.01, &[]).0, Verdict::Lands);
+        assert_eq!(judge(&[("a", 0.995)], &[], 0.01, &[]).0, Verdict::Open);
+        assert_eq!(judge(&[("a", 1.02)], &[], 0.01, &[]).0, Verdict::Not);
     }
 
     #[test]

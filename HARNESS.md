@@ -1122,8 +1122,8 @@ and options, so nobody picks them, and asking again gives the same answer. A mod
 
 1. A glance: two models a family, one seed. If every path stays the same, instructions of at most 0.999 with the whole interval below 1
    land the change. If the families together surely take more than 1.02, without the three that did best, it is stopped.
-2. All families: six models of each, two seeds. The change lands if they take at most 0.97 together, the interval is
-   below 1 and no family that stands out as a loss takes more than 1.10 on fresh models.
+2. All families: six models of each, two seeds. The change lands if the interval of what they take together is
+   wholly below 1, however small the gain, and no family that stands out as a loss takes more than 1.10 on fresh models.
 3. Or a few families: up to three that surely take less than 0.95 on fresh models. The others must then surely
    take less than 1.02 together, and none that stands out as a loss may surely take more than 1.03 or perhaps more than 1.10. Where the path is the same,
    their instructions may be 1.005 at most. This is how a cut for one structure lands: it may gain nothing elsewhere, and may harm nothing.
@@ -1146,17 +1146,19 @@ solved by `ed9be6525` at eight seeds on b1. A change is then the same build at o
 
 | The change, where every path moves | How often it lands | How often it is unresolved |
 | --- | --- | --- |
-| Does nothing | 2.5% | 17% |
-| Takes 0.95 everywhere | 63% | 31% |
+| Does nothing | 2.5% | 23% |
+| Takes 0.95 everywhere | 63% | 35% |
 | Takes 0.92 everywhere | 97% | 3% |
-| Takes 0.7 in one family and does nothing in the others | 40% | 45% |
+| Takes 0.7 in one family and does nothing in the others | 40% | 46% |
 | Takes 0.5 in one family and does nothing in the others | 42% | 48% |
-| Takes 1.3 or 1.5 times as much in one family and does nothing in the others | 0.1% or 0.0% | 15% |
+| Takes 1.3 or 1.5 times as much in one family and does nothing in the others | 0.1% or 0.0% | 18% or 17% |
 | Takes 0.92 everywhere, but 1.3 times as much in one family | 11% | 26% |
 | Takes 0.92 everywhere, but 1.5 times as much in one family | 1.0% | 16% |
 | Takes 0.85 everywhere, but 1.5 times as much in one family | 3.2% | 3% |
 
 A harm of 1.3 times in one family beside a gain in all the others still lands every ninth time. The rule before this one landed a harm of 1.5 times that often.
+
+A change that does nothing and moves the paths of only a few families lands in 2.3% of resamples or less, and is unresolved in up to 42% (4,000 each, exploratory).
 
 For a change that keeps the paths of the others there is only a simulation, with the seed noise that was measured for MEAS-27. That simulation was too hopeful where
 the real solves could check it: it had 50% for the 0.7 in one family.
