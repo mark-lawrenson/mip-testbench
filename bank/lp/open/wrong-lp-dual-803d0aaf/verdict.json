@@ -1,0 +1,41 @@
+{
+  "answer": "5f0c12684821993a",
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 20644,
+  "detail": "Both builds reported Optimal after restarting HiPO with IPX, but both dual vectors failed the LP audit.",
+  "family": "corpus:stockholm",
+  "harness": "0.1.0",
+  "id": "wrong-lp-dual-803d0aaf",
+  "instance": "de6b16d4c1a14696",
+  "kind": "wrong.lp-dual",
+  "options": {
+    "abs_gap": "0",
+    "highs_analysis_level": "2",
+    "log_dev_level": "1",
+    "log_file": "/dev/stdout",
+    "log_to_console": "false",
+    "mt_lp_dual": "1",
+    "output_flag": "true",
+    "presolve": "on",
+    "rel_gap": "0",
+    "run_crossover": "off",
+    "solver": "hipo",
+    "threads": "8",
+    "time_limit": "90"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/wrong-lp-dual-803d0aaf",
+  "rows": 57346,
+  "seed": 202612301519,
+  "solver": "candidate-hipo",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

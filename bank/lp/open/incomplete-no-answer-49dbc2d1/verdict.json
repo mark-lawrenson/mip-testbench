@@ -1,0 +1,41 @@
+{
+  "answer": "0a9340b041c46694",
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 5405,
+  "detail": "Both Unknown; upstream also wrong.infeasible-point.",
+  "family": "corpus:greenbea",
+  "harness": "0.1.0",
+  "id": "incomplete-no-answer-49dbc2d1",
+  "instance": "7df03f76696d778e",
+  "kind": "incomplete.no-answer",
+  "options": {
+    "abs_gap": "0",
+    "highs_analysis_level": "2",
+    "log_dev_level": "1",
+    "log_file": "/dev/stdout",
+    "log_to_console": "false",
+    "mt_lp_dual": "1",
+    "output_flag": "true",
+    "presolve": "on",
+    "rel_gap": "0",
+    "run_crossover": "off",
+    "solver": "ipx",
+    "threads": "8",
+    "time_limit": "90"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/incomplete-no-answer-49dbc2d1",
+  "rows": 2392,
+  "seed": 202612301519,
+  "solver": "candidate-ipx",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

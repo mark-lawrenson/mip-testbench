@@ -1,0 +1,41 @@
+{
+  "answer": "1a8df497d3a5b4c1",
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 15380,
+  "detail": "Both builds enter dual simplex after HiPO with crossover requested but not run. Upstream Not Set, fork Solve error. IPX with crossover and direct dual simplex also fail.",
+  "family": "corpus:l30",
+  "harness": "0.1.0",
+  "id": "crash-error-status-df331d3c",
+  "instance": "76f5cd218786155c",
+  "kind": "crash.error-status",
+  "options": {
+    "abs_gap": "0",
+    "highs_analysis_level": "2",
+    "log_dev_level": "1",
+    "log_file": "/dev/stdout",
+    "log_to_console": "false",
+    "mt_lp_dual": "1",
+    "output_flag": "true",
+    "presolve": "on",
+    "rel_gap": "0",
+    "run_crossover": "on",
+    "solver": "hipo",
+    "threads": "8",
+    "time_limit": "90"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/crash-error-status-df331d3c",
+  "rows": 2701,
+  "seed": 202612301519,
+  "solver": "candidate-hipo",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

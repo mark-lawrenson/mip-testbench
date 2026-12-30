@@ -1,0 +1,38 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 15128,
+  "detail": "worst at t87053: violation 2.1035878132347197e-5 (scaled 5.567168921204291e-6), integrality 0e0",
+  "family": "judge:baxter",
+  "harness": "0.1.0",
+  "id": "wrong-infeasible-point-6674cbdd",
+  "kind": "wrong.infeasible-point",
+  "options": {
+    "abs_gap": "0",
+    "highs_analysis_level": "2",
+    "log_dev_level": "1",
+    "log_file": "/dev/stdout",
+    "log_to_console": "false",
+    "mt_lp_dual": "1",
+    "output_flag": "true",
+    "presolve": "on",
+    "rel_gap": "0",
+    "run_crossover": "off",
+    "solver": "hipo",
+    "threads": "8",
+    "time_limit": "90"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/upstream/wrong-infeasible-point-6674cbdd",
+  "rows": 27441,
+  "solver": "highs-hipo",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

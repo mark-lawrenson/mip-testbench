@@ -1256,3 +1256,21 @@ entry = "wrong-false-infeasible-8d8959ca"
 bank = "bank/lp"
 solver = "highs-hipo"
 about = "HiPO without presolve or crossover says infeasible despite the certified optimum 0 at x = 11/2."
+
+[[skip]]
+kind = "wrong.infeasible-point"
+upstream = "1.16.1"
+entry = "wrong-infeasible-point-6674cbdd"
+bank = "bank/lp"
+solver = "highs-hipo"
+fixed = "c8884b2d9ef0e5a01c229ddec42da76a5491e68b"
+about = "On repriced baxter, HiPO with presolve and no crossover violates t87053 by 2.10e-5 (5.57e-6 scaled)."
+
+[[skip]]
+kind = "wrong.infeasible-point"
+upstream = "1.16.1"
+entry = "wrong-infeasible-point-0b5322bc"
+bank = "bank/lp"
+solver = "highs-ipx"
+fixed = "c8884b2d9ef0e5a01c229ddec42da76a5491e68b"
+about = "On permuted ganges, IPX with presolve and no crossover violates h42335 by 0.188 (0.00178 scaled)."
