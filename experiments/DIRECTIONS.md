@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 9 | 63 | 101 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 21 | 0 | 24 | 4 | 25 | 66 | 140 |
+| [LP kernel](#lp-kernel) | 21 | 0 | 24 | 4 | 26 | 65 | 140 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 78 | 1 | 143 | 17 | 123 | 332 | 694 |
+| All | 78 | 1 | 143 | 17 | 124 | 331 | 694 |
 
 ## Tree size
 
@@ -367,7 +367,7 @@ An entry looks like this:
 | [LP-103](directions/lp-kernel.md#lp-103--an-lp-or-a-node-of-the-tree-closes-only-on-what-row-multipliers-prove--active) | An LP or a node of the tree closes only on what row multipliers prove | Active | Opus 5.6 (Path A thread), after the coordinator ruled that a repair must remove its cause: 30 of 56 judged bounds were above the exact optimum in the control run of an earlier repair |
 | [LP-104](directions/lp-kernel.md#lp-104--count-the-rounding-of-a-row-at-the-sizes-its-columns-can-have-then-settle-stuck-nodes-by-the-models-own-lp--active) | Count the rounding of a row at the sizes its columns can have, then settle stuck nodes by the model's own LP | Active | Opus 5.6 (Path A thread), from two lost answers that T-01a2a0a0-4b2d found on n47 and bisected to `1b5a49a88` |
 | [LP-97](directions/lp-kernel.md#lp-97--lp-proofs-count-the-error-of-storing-an-integer--landed) | LP proofs count the error of storing an integer | Landed | Opus 5.6 (T-01a2a1cf-d1ba) |
-| [LP-101](directions/lp-kernel.md#lp-101--fewer-steps-in-propagation-and-dual-proofs-for-the-same-results--killed) | Fewer steps in propagation and dual proofs for the same results | Killed | the coordinator (Opus 5.6), from a profile in which propagation, cliques and conflicts took 7.2 points on one thread; built by Opus 5.6 (T-01a2a1cf-d1ba) |
+| [LP-101](directions/lp-kernel.md#lp-101--fewer-steps-in-propagation-and-dual-proofs-for-the-same-results--landed) | Fewer steps in propagation and dual proofs for the same results | Landed | the coordinator (Opus 5.6), from a profile in which propagation, cliques and conflicts took 7.2 points on one thread; built by Opus 5.6 (T-01a2a1cf-d1ba) |
 | [LP-100](directions/lp-kernel.md#lp-100--let-highss-own-proof-decide-where-only-the-kernels-bound-falls-short--active) | Let HiGHS's own proof decide where only the kernel's bound falls short | Active | Opus 5.6 (next-wave node LP kernel thread), from four generated models that needed over 40,000 nodes with the kernel and that the drawn-model thread (T-01a2a0a0) found |
 | [LP-105](directions/lp-kernel.md#lp-105--the-node-lp-kernel-updates-four-positions-at-a-time-after-a-pivot-on-the-same-path--active) | The node LP kernel updates four positions at a time after a pivot, on the same path | Active | Opus 5.6 (thread on C++ performance), after a profile of n47 |
 | [LP-106](directions/lp-kernel.md#lp-106--an-optimal-lp-misses-a-row-by-far-more-than-highs-reports--unexplored) | An "Optimal" LP misses a row by far more than HiGHS reports | Unexplored | Opus 5.6 (T-01a2a1b4), from the review of the rebased LP-65, on a question of the coordinator |
