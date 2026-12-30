@@ -81,7 +81,7 @@ def solve(case):
     if mip:
         settings += (f'mip_lp_solver = {solver}\nlog_dev_level = 1\nhighs_analysis_level = 130\n'
                      'mip_find_analytic_centre = false\n'
-                     'mip_heuristic_run_early_search = false\nmip_heuristic_run_feasibility_jump = false\n')
+                     'mip_heuristic_run_early_search = false\nmip_heuristic_run_feasibility_jump = false\nmip_small_tree = false\n')
     else:
         settings += f'solver = {solver}\n'
     options.write_text(settings)
