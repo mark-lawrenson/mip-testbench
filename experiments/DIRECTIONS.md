@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 9 | 63 | 101 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 21 | 0 | 24 | 5 | 23 | 66 | 139 |
+| [LP kernel](#lp-kernel) | 21 | 0 | 24 | 4 | 24 | 66 | 139 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 4 | 0 | 18 | 4 | 29 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 77 | 1 | 142 | 18 | 121 | 332 | 691 |
+| All | 77 | 1 | 142 | 17 | 122 | 332 | 691 |
 
 ## Tree size
 
@@ -404,7 +404,7 @@ An entry looks like this:
 | [LP-156](directions/lp-kernel.md#lp-156--a-ray-goes-unchecked-when-the-search-ends-infeasible-with-a-solution-in-hand--active) | A ray goes unchecked when the search ends infeasible with a solution in hand | Active | Opus 5.6 (T-01a2bf9a-45d3), from one of 6,000 random solves of the stack of LP-104 and LP-118 |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--parked) | A bound that needs a pivot on a matrix entry of 1e-13 | Parked | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
-| [LP-151](directions/lp-kernel.md#lp-151--simplex-distrusts-an-infeasibility-proof-from-the-postsolved-basis--unexplored) | Simplex distrusts an infeasibility proof from the postsolved basis | Unexplored | bf8f, from two right answers lost on PRE-101 |
+| [LP-151](directions/lp-kernel.md#lp-151--a-refined-proof-of-infeasibility-pays-only-for-rounded-coefficients--landed) | A refined proof of infeasibility pays only for rounded coefficients | Landed | bf8f, from two right answers lost on PRE-101 |
 | [LP-140](directions/lp-kernel.md#lp-140--carry-yesterdays-basis-through-presolve--parked) | Carry yesterday's basis through presolve | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
 ## Cuts
