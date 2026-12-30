@@ -65,9 +65,9 @@ An entry looks like this:
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 18 | 2 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
-| [Measurement](#measurement) | 3 | 0 | 4 | 0 | 18 | 4 | 29 |
+| [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 77 | 1 | 142 | 17 | 122 | 332 | 691 |
+| All | 78 | 1 | 143 | 17 | 122 | 332 | 693 |
 
 ## Tree size
 
@@ -801,6 +801,8 @@ An entry looks like this:
 | [MEAS-28](directions/measurement.md#meas-28--highss-check-against-a-known-solution-as-a-gate--active) | HiGHS's check against a known solution as a gate | Active | Opus 5.6 (testbench uplift), and the architecture thread for plug-ins |
 | [MEAS-29](directions/measurement.md#meas-29--a-solver-looks-for-the-point-that-a-cut-removes--parked) | A solver looks for the point that a cut removes | Parked | the architecture thread for plug-ins (proof of each cut); Opus 5.6 (testbench uplift) tried it on HiGHS's own cuts |
 | [MEAS-31](directions/measurement.md#meas-31--the-second-timed-build-is-faster-on-long-bench--parked) | The second-timed build is faster on long-bench | Parked | Opus 5.6 (landing checks of CUT-88), from the raw timings of its speed guard |
+| [MEAS-32](directions/measurement.md#meas-32--a-stored-failure-that-once-didnt-reproduce--parked) | A stored failure that once didn't reproduce | Parked | Opus 5.6 (LP families), from a run of `./ci quick`; the coordinator asked for the record |
+| [MEAS-33](directions/measurement.md#meas-33--families-of-linear-programs--active) | Families of linear programs | Active | the owner, who asked for the method of MEAS-27 on linear programs; Opus 5.6 (LP families) built it |
 
 ## Rust port
 

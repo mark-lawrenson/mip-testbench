@@ -328,3 +328,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked: nobody tests the cause yet. Until then, read `first` in the timing lines of a long reading that is close to its line or has few pairs. `order.py` on c1, `~/T-01a2a9fa-1b40/handout/guard88-read/`, prints both orders and their mean.
 - **Reopen if:** A verdict on long models hangs on a few percent. The test is one build against itself on the same texts, with 8 jobs and with 1. If the effect goes with 1 job, keep the other processors evenly loaded, or time each pair in both orders.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), CUT-88
+
+### MEAS-32 · A stored failure that once didn't reproduce · Parked
+
+- **Theme:** Measurement
+- **Proposed by:** Opus 5.6 (LP families), from a run of `./ci quick`; the coordinator asked for the record
+- **Cross-examined by:** none recorded
+- **Mechanism:** `selftest` stores the failure of each faulty solver and replays it once with a new worker, which has to show the same kind again. `faulty-deep-only` hands HiGHS a model of 25 or more columns with an endless gap and then calls its answer proven. So its failure shows only if HiGHS answers "optimal" at a point that isn't the best one. A replay that finds the best point first, or gets no answer, shows nothing. Which of the two it was, or neither, isn't known.
+- **Evidence:** One miss in the first `./ci quick` of `363154f9` on dan2, 2026-12-30, at a load of 40 to 50 on 16 processors. That commit changes only lists, documents and scripts. The two later `./ci quick` runs passed this trial. The stored failure then showed again in 10 of 10 replays, and that of the last run (`wrong-false-optimal-49a4f348`) in 20 of 20, and in 12 of 12 at low priority on one processor shared with two busy loops. So a plain lack of processor time doesn't bring it back. The entry of the run that missed is lost: `selftest` empties `out/selftest` at its start, and its line doesn't say what the replay answered.
+- **Decision:** Open question of the harness. The options and the text are the same in a replay, so a miss is a fault here or an answer of HiGHS that varies, and either matters to every stored failure. One miss gives nothing to test yet.
+- **Reopen if:** `reproduces` is false in any selftest. Copy `out/selftest` before the next run, replay the entry a few hundred times, and compare the solver's status, objective and nodes between a hit and the miss.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85); closest entries MEAS-10, MEAS-24
+
+### MEAS-33 · Families of linear programs · Active
+
+- **Theme:** Measurement
+- **Proposed by:** the owner, who asked for the method of MEAS-27 on linear programs; Opus 5.6 (LP families) built it
+- **Cross-examined by:** the threads of MEAS-27 and of the LP batteries agreed the layout and the list; none recorded for the generators
+- **Mechanism:** Draw linear programs from many applications, so that a gain for the LP solver has to carry over to structures that nobody tuned on. One catalogue holds both kinds of family, and closing a family closes its relaxation too. Each family draws how a model is written as well as its numbers. A model comes with a proven optimum, with a proof that it has no solution, or with a feasible point and the costs of the trade. Also called: `lp-families`, `lp-applications`, LP testbench expansion.
+- **Evidence:** 21 native families, of which the harness had none before, and `relax = true` for the 29 with integers. In the tests every family proves the answer it was asked for, and so does each rewrite. `run lp-applications` and `run ipx-applications`, one thread, 5 s: 1.16.1 gave no wrong answer by simplex on 5,666 cases, but 14 solve errors and 93 stops without a conclusion in 14,420 solves. By IPX without crossover it called two points optimal that miss a row by 0.105 and 0.148. The fork at `74843264a` had 2 solve errors and 3 stops in 16,596 solves of other draws. Its IPX called 3 points optimal that miss a row, and the one that was stored does so by 1.2e-5. Planted and drawn models of the dispatch family react to five options within 10% of each other in simplex iterations, except perhaps to the primal simplex (0.851, 0.727 to 0.996, 24 models each).
+- **Decision:** Exploratory. No change lands on `lp-families` until its noise is measured for each method, and neither battery is a gate. Speed is read on drawn models alone. The sizes come from three draws each.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), [layout](https://ampcode.com/artifacts/lp-family-layout-864c14a6-3d52-46b8-bc31-7acab6eb73f3), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [family thread](https://ampcode.com/threads/T-01a2bfab-c08a-77a4-97b6-20f48bde55f2); closest entries MEAS-27, MEAS-32
