@@ -22,38 +22,35 @@ failure without slowing the solver down.
 
 ## Results so far
 
-### Experimental 8-thread stack (about 3 times as fast on unseen MIPLIB models)
+### TurboHiGHS 0.1: about 2.8 times as fast as HiGHS 1.16.1 on MIPLIB 2017
 
-An experimental 8-thread build (`8295a31e6`) cuts
-deterministic solve time to **0.3364×** of upstream **HiGHS 1.16.1** (**about 3
-times as fast**, 95% CI `0.2512–0.4477`), beating our goal of half of upstream's
-time:
+[TurboHiGHS v0.1](https://github.com/mark-lawrenson/TurboHiGHS/tree/v0.1) took
+**35.8%** of upstream **HiGHS 1.16.1**'s time (95% interval 31.0% to 41.4%, about
+**2.8 times as fast**) on the **240 MIPLIB 2017 benchmark models**, and solved
+**210 against 183**. Both ran once per model on the same Ryzen 7 7700 server, with
+8 threads, a two-hour limit, zero gaps and the same optimised build; an unsolved
+model or a wrong answer counts as two hours, and the shifted geometric mean uses a
+10-second shift. Every TurboHiGHS answer passed the checks.
 
-- Tested on **40 public MIPLIB models** kept out of development (`speedup wide`,
-  4 rounds, 8 deterministic threads, 300 s limit, dedicated Ryzen 7 7700, same
-  PGO/LTO build profile on both builds).
-- **57 wins, 4 losses** across 66 pairs that reached the 20 s time floor across
-  29 models, with **0 crashes** and **no timed answer failing the checks** (on
-  these files the harness checks answers mainly against upstream's, not against
-  an exact proof).
-- Faster on the smaller suites too: `0.974×` on generated models (`bench-t8`),
-  `0.649×` on small MIPLIB models (`corpus-bench-t8`), and `0.178×` on the 19
-  development long models (`long-bench-t8`, 7 pairs).
-- Caveats: the figure belongs to that build only. Later tests found wrong answers
-  from its new LP kernel on generated models. `master` has had the rest of the stack
-  since 24 December 2026 (`34f328930`) with the kernel off by default, and that
-  build has not been timed against upstream yet. The 40 held-out models are not a
-  public benchmark.
+- On altered copies of **40 MIPLIB models kept out of development**, this
+  testbench's own score was **5.0 times as fast** (20.0%, interval 11.7% to 31.2%).
+  The benchmark scored the same way gave 3.7 times, so part of the testbench
+  speedup did not carry over.
+- Weak spots: some overfitting to the 19 long development models, little gain on
+  published facility-location and unit-commitment models, higher memory use, a few
+  wrong answers left on small generated models, and one seed.
+- The benchmark models were banned from development late (from 22 December, all
+  of them from 25 December). The speedup is the same on the 158 models that were
+  never in the testbench.
 
-**In progress:** a single run of this exact build against HiGHS 1.16.1 on 30
-MIPLIB 2017 benchmark models (8 threads, 3,600 s limit;
-[experiments/mini-mittelmann/RULE.md](experiments/mini-mittelmann/RULE.md)) to
-check whether the speedup carries over to standard benchmarks, alongside work
-toward larger structural speedups.
+The full write-up is [experiments/writeups/turbohighs-0.1-results.md](experiments/writeups/turbohighs-0.1-results.md),
+and [experiments/writeups/how-turbohighs-0.1-was-made.md](experiments/writeups/how-turbohighs-0.1-was-made.md)
+says how agents made it. [mip-testbench v0.1](https://github.com/mark-lawrenson/mip-testbench/tree/v0.1)
+is the harness that ran both tests.
 
-### Landed on HiGHS `master`
+### Earlier results on HiGHS `master`
 
-`master` is separate from the experimental stack above. Earlier verified
+Before 0.1, verified
 head-to-head `speedup` runs against **HiGHS 1.16.1** measured **23–24% lower
 solve time** on long MIPLIB models in deterministic mode (`e6a8d86` at 1 thread,
 `cecf8de` at 8 threads), and **37.6% lower solve time** with opt-in
