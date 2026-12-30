@@ -567,3 +567,13 @@ drawn by T-01a2c5c5 (LP families).
   the right bound of 1036058.52 and claims nothing (4 settings, untimed).
 - Upstream fails too, so this entry has no skip. LP-162's repair, once changed for LP-180, should move it to
   `bank/upstream/`.
+
+`bank/open/crash-error-status-426d6d6e`, `-461612c3`, `-63cd0f22` and `-e8e67308` are infeasible `cost-sharing` LPs of
+7 to 10 free columns, found by T-01a2c5c5 (LP-189). Each has a checked Farkas proof.
+
+- With presolve off IPX ends "Solve error", at crossover off and at its default. 1.16.1, LP-160 (`5c209f92d`) and LP-162
+  (`c2c5befb9`) all do. With presolve they end "Infeasible".
+- *Cause:* IPX solves the dual, and within 5 to 12 iterations its iterates run far along a ray, which shows that the LP
+  has no point. The numbers then get too large for the linear solver (`errflag` 201 or 301). It fails before five short
+  steps have passed, so IPX never tests for "infeasible".
+- Upstream fails too, so these entries have no skip. LP-189's repair should move them to `bank/upstream/`.
