@@ -1,0 +1,2472 @@
+NAME case
+OBJSENSE
+    MIN
+ROWS
+ N obj
+ E r0
+ E r1
+ E r2
+ E r3
+ E r4
+ E r5
+ E r6
+ E r7
+ E r8
+ E r9
+ E r10
+ E r11
+ E r12
+ E r13
+ E r14
+ E r15
+ E r16
+ E r17
+ E r18
+ E r19
+ E r20
+ E r21
+ E r22
+ E r23
+ E r24
+ E r25
+ E r26
+ E r27
+ E r28
+ E r29
+ L r30
+ L r31
+ L r32
+ L r33
+ L r34
+ L r35
+ L r36
+ L r37
+ L r38
+ L r39
+ L r40
+ L r41
+ L r42
+ L r43
+ L r44
+ L r45
+ L r46
+ L r47
+ L r48
+ L r49
+ L r50
+ L r51
+ L r52
+ L r53
+ L r54
+ L r55
+ L r56
+ L r57
+ L r58
+ L r59
+ L r60
+ L r61
+ L r62
+ L r63
+ L r64
+ L r65
+ L r66
+ L r67
+ L r68
+ L r69
+ L r70
+ L r71
+ L r72
+ L r73
+ L r74
+ L r75
+ L r76
+ L r77
+ L r78
+ L r79
+ L r80
+ L r81
+ L r82
+ L r83
+ L r84
+ L r85
+ L r86
+ L r87
+ L r88
+ L r89
+ L r90
+ L r91
+ L r92
+ L r93
+ L r94
+ L r95
+ L r96
+ L r97
+ L r98
+ L r99
+ L r100
+ L r101
+ L r102
+ L r103
+ L r104
+ L r105
+ L r106
+ L r107
+ L r108
+ L r109
+ L r110
+ L r111
+ L r112
+ L r113
+ L r114
+ L r115
+ L r116
+ L r117
+ L r118
+ L r119
+ L r120
+ L r121
+ L r122
+ L r123
+ L r124
+ L r125
+ L r126
+ L r127
+ L r128
+ L r129
+ L r130
+ L r131
+ L r132
+ L r133
+ L r134
+ L r135
+ L r136
+ L r137
+ L r138
+ L r139
+ L r140
+ L r141
+ L r142
+ L r143
+ L r144
+ L r145
+ L r146
+ L r147
+ L r148
+ L r149
+ L r150
+ L r151
+ L r152
+ L r153
+ L r154
+ L r155
+ L r156
+ L r157
+ L r158
+ L r159
+ L r160
+ L r161
+ L r162
+ L r163
+ L r164
+ L r165
+ L r166
+ L r167
+ L r168
+ L r169
+ L r170
+ L r171
+ L r172
+ L r173
+ L r174
+ L r175
+ L r176
+ L r177
+ L r178
+ L r179
+ L r180
+ L r181
+ L r182
+ L r183
+ L r184
+ L r185
+ L r186
+ L r187
+ L r188
+ L r189
+ L r190
+ L r191
+ L r192
+ L r193
+ L r194
+ L r195
+ L r196
+ L r197
+ L r198
+ L r199
+ L r200
+ L r201
+ L r202
+ L r203
+ L r204
+ L r205
+ L r206
+ L r207
+ L r208
+ L r209
+ L r210
+ L r211
+ L r212
+ L r213
+ L r214
+ L r215
+ L r216
+ L r217
+ L r218
+ L r219
+ L r220
+ L r221
+ L r222
+ L r223
+ L r224
+ L r225
+ L r226
+ L r227
+ L r228
+ L r229
+ L r230
+ L r231
+ L r232
+ L r233
+ L r234
+ L r235
+ L r236
+ L r237
+ L r238
+ L r239
+ L r240
+ L r241
+ L r242
+ L r243
+ L r244
+ L r245
+ L r246
+ L r247
+ L r248
+ L r249
+ L r250
+ L r251
+ L r252
+ L r253
+ L r254
+ L r255
+ L r256
+ L r257
+ L r258
+ L r259
+ L r260
+ L r261
+ L r262
+ L r263
+ L r264
+ L r265
+ L r266
+ L r267
+ L r268
+ L r269
+ L r270
+ L r271
+ L r272
+ L r273
+ L r274
+ L r275
+ L r276
+ L r277
+ L r278
+ L r279
+ L r280
+ L r281
+ L r282
+ L r283
+ L r284
+ L r285
+ L r286
+ L r287
+ L r288
+ L r289
+ L r290
+ L r291
+ L r292
+ L r293
+ L r294
+ L r295
+ L r296
+ L r297
+ L r298
+ L r299
+ L r300
+ L r301
+ L r302
+ L r303
+ L r304
+ L r305
+ L r306
+ L r307
+ L r308
+ L r309
+ L r310
+ L r311
+ L r312
+ L r313
+ L r314
+ L r315
+ L r316
+ L r317
+ L r318
+ L r319
+ L r320
+ L r321
+ L r322
+COLUMNS
+ MARKER 'MARKER' 'INTORG'
+ x0 obj 236
+ x0 r30 1000
+ x0 r31 1
+ x0 r32 998
+ x0 r110 -1
+ x0 r232 -1
+ x0 r236 -1
+ x0 r240 -1
+ x0 r318 1
+ x1 obj 236
+ x1 r30 998
+ x1 r32 1000
+ x1 r33 1
+ x1 r35 -1
+ x1 r39 -1
+ x1 r43 -1
+ x1 r312 1
+ x2 obj 226
+ x2 r34 1000
+ x2 r35 1
+ x2 r36 998
+ x2 r57 -1
+ x2 r93 -1
+ x2 r234 -1
+ x2 r244 -1
+ x2 r248 -1
+ x2 r319 1
+ x3 obj 226
+ x3 r31 -1
+ x3 r34 998
+ x3 r36 1000
+ x3 r37 1
+ x3 r39 -1
+ x3 r43 -1
+ x3 r312 1
+ x4 obj 94
+ x4 r16 1
+ x4 r38 1000
+ x4 r39 1
+ x4 r40 998
+ x4 r198 -1
+ x5 obj 94
+ x5 r31 -1
+ x5 r35 -1
+ x5 r38 998
+ x5 r40 1000
+ x5 r41 1
+ x5 r43 -1
+ x5 r312 1
+ x6 obj 123
+ x6 r25 1
+ x6 r42 1000
+ x6 r43 1
+ x6 r44 998
+ x6 r250 -1
+ x7 obj 123
+ x7 r31 -1
+ x7 r35 -1
+ x7 r39 -1
+ x7 r42 998
+ x7 r44 1000
+ x7 r45 1
+ x7 r312 1
+ x8 obj 124
+ x8 r46 1000
+ x8 r47 1
+ x8 r48 998
+ x8 r79 -1
+ x8 r83 -1
+ x8 r87 -1
+ x8 r314 1
+ x9 obj 124
+ x9 r46 998
+ x9 r48 1000
+ x9 r49 1
+ x9 r51 -1
+ x9 r55 -1
+ x9 r59 -1
+ x9 r313 1
+ x10 obj 50
+ x10 r2 1
+ x10 r50 1000
+ x10 r51 1
+ x10 r52 998
+ x10 r81 -1
+ x10 r91 -1
+ x11 obj 50
+ x11 r47 -1
+ x11 r50 998
+ x11 r52 1000
+ x11 r53 1
+ x11 r55 -1
+ x11 r59 -1
+ x11 r313 1
+ x12 obj 82
+ x12 r37 -1
+ x12 r54 1000
+ x12 r55 1
+ x12 r56 998
+ x12 r93 -1
+ x12 r234 -1
+ x12 r244 -1
+ x12 r248 -1
+ x12 r319 1
+ x13 obj 82
+ x13 r47 -1
+ x13 r51 -1
+ x13 r54 998
+ x13 r56 1000
+ x13 r57 1
+ x13 r59 -1
+ x13 r313 1
+ x14 obj 50
+ x14 r23 1
+ x14 r58 1000
+ x14 r59 1
+ x14 r60 998
+ x14 r238 -1
+ x14 r246 -1
+ x14 r309 -1
+ x15 obj 50
+ x15 r47 -1
+ x15 r51 -1
+ x15 r55 -1
+ x15 r58 998
+ x15 r60 1000
+ x15 r61 1
+ x15 r313 1
+ x16 obj 30
+ x16 r62 1000
+ x16 r63 1
+ x16 r64 998
+ x16 r132 -1
+ x16 r136 -1
+ x16 r315 1
+ x17 obj 30
+ x17 r0 1
+ x17 r62 998
+ x17 r64 1000
+ x17 r65 1
+ x17 r67 -1
+ x17 r71 -1
+ x18 obj 64
+ x18 r9 1
+ x18 r66 1000
+ x18 r67 1
+ x18 r68 998
+ x18 r77 -1
+ x18 r204 -1
+ x18 r208 -1
+ x19 obj 64
+ x19 r0 1
+ x19 r63 -1
+ x19 r66 998
+ x19 r68 1000
+ x19 r69 1
+ x19 r71 -1
+ x20 obj 29
+ x20 r26 1
+ x20 r70 1000
+ x20 r71 1
+ x20 r72 998
+ x20 r182 -1
+ x20 r210 -1
+ x20 r258 -1
+ x20 r270 -1
+ x21 obj 29
+ x21 r0 1
+ x21 r63 -1
+ x21 r67 -1
+ x21 r70 998
+ x21 r72 1000
+ x21 r73 1
+ x22 obj 137
+ x22 r9 1
+ x22 r69 -1
+ x22 r74 1000
+ x22 r75 1
+ x22 r76 998
+ x22 r204 -1
+ x22 r208 -1
+ x23 obj 137
+ x23 r1 1
+ x23 r74 998
+ x23 r76 1000
+ x23 r77 1
+ x24 obj 138
+ x24 r2 1
+ x24 r53 -1
+ x24 r78 1000
+ x24 r79 1
+ x24 r80 998
+ x24 r91 -1
+ x25 obj 138
+ x25 r49 -1
+ x25 r78 998
+ x25 r80 1000
+ x25 r81 1
+ x25 r83 -1
+ x25 r87 -1
+ x25 r314 1
+ x26 obj 151
+ x26 r82 1000
+ x26 r83 1
+ x26 r84 998
+ x26 r102 -1
+ x26 r272 -1
+ x26 r320 1
+ x27 obj 151
+ x27 r49 -1
+ x27 r79 -1
+ x27 r82 998
+ x27 r84 1000
+ x27 r85 1
+ x27 r87 -1
+ x27 r314 1
+ x28 obj 119
+ x28 r28 1
+ x28 r86 1000
+ x28 r87 1
+ x28 r88 998
+ x29 obj 119
+ x29 r49 -1
+ x29 r79 -1
+ x29 r83 -1
+ x29 r86 998
+ x29 r88 1000
+ x29 r89 1
+ x29 r314 1
+ x30 obj 92
+ x30 r37 -1
+ x30 r57 -1
+ x30 r90 1000
+ x30 r91 1
+ x30 r92 998
+ x30 r234 -1
+ x30 r244 -1
+ x30 r248 -1
+ x30 r319 1
+ x31 obj 92
+ x31 r2 1
+ x31 r53 -1
+ x31 r81 -1
+ x31 r90 998
+ x31 r92 1000
+ x31 r93 1
+ x32 obj 74
+ x32 r29 1
+ x32 r94 998
+ x33 obj 74
+ x33 r2 1
+ x33 r53 -1
+ x33 r81 -1
+ x33 r91 -1
+ x33 r94 1000
+ x34 obj 29
+ x34 r15 1
+ x34 r95 1000
+ x34 r96 1
+ x34 r97 998
+ x34 r146 -1
+ x35 obj 29
+ x35 r3 1
+ x35 r95 998
+ x35 r97 1000
+ x35 r98 1
+ x35 r100 -1
+ x36 obj 39
+ x36 r85 -1
+ x36 r99 1000
+ x36 r100 1
+ x36 r101 998
+ x36 r272 -1
+ x36 r320 1
+ x37 obj 39
+ x37 r3 1
+ x37 r96 -1
+ x37 r99 998
+ x37 r101 1000
+ x37 r102 1
+ x38 obj 86
+ x38 r6 1
+ x38 r103 1000
+ x38 r104 1
+ x38 r105 998
+ x38 r152 -1
+ x38 r156 -1
+ x38 r160 -1
+ x38 r164 -1
+ x39 obj 86
+ x39 r4 1
+ x39 r103 998
+ x39 r105 1000
+ x39 r106 1
+ x39 r108 -1
+ x39 r112 -1
+ x39 r116 -1
+ x39 r120 -1
+ x39 r124 -1
+ x39 r128 -1
+ x40 obj 203
+ x40 r33 -1
+ x40 r107 1000
+ x40 r108 1
+ x40 r109 998
+ x40 r232 -1
+ x40 r236 -1
+ x40 r240 -1
+ x40 r318 1
+ x41 obj 203
+ x41 r4 1
+ x41 r104 -1
+ x41 r107 998
+ x41 r109 1000
+ x41 r110 1
+ x41 r112 -1
+ x41 r116 -1
+ x41 r120 -1
+ x41 r124 -1
+ x41 r128 -1
+ x42 obj 339
+ x42 r21 1
+ x42 r111 1000
+ x42 r112 1
+ x42 r113 998
+ x42 r293 -1
+ x42 r297 -1
+ x42 r301 -1
+ x43 obj 339
+ x43 r4 1
+ x43 r104 -1
+ x43 r108 -1
+ x43 r111 998
+ x43 r113 1000
+ x43 r114 1
+ x43 r116 -1
+ x43 r120 -1
+ x43 r124 -1
+ x43 r128 -1
+ x44 obj 70
+ x44 r115 1000
+ x44 r116 1
+ x44 r117 998
+ x44 r162 -1
+ x44 r174 -1
+ x44 r266 -1
+ x44 r321 1
+ x45 obj 70
+ x45 r4 1
+ x45 r104 -1
+ x45 r108 -1
+ x45 r112 -1
+ x45 r115 998
+ x45 r117 1000
+ x45 r118 1
+ x45 r120 -1
+ x45 r124 -1
+ x45 r128 -1
+ x46 obj 181
+ x46 r22 1
+ x46 r119 1000
+ x46 r120 1
+ x46 r121 998
+ x46 r178 -1
+ x46 r194 -1
+ x46 r230 -1
+ x46 r295 -1
+ x46 r305 -1
+ x47 obj 181
+ x47 r4 1
+ x47 r104 -1
+ x47 r108 -1
+ x47 r112 -1
+ x47 r116 -1
+ x47 r119 998
+ x47 r121 1000
+ x47 r122 1
+ x47 r124 -1
+ x47 r128 -1
+ x48 obj 95
+ x48 r123 1000
+ x48 r124 1
+ x48 r125 998
+ x48 r166 -1
+ x48 r202 -1
+ x48 r290 -1
+ x48 r322 1
+ x49 obj 95
+ x49 r4 1
+ x49 r104 -1
+ x49 r108 -1
+ x49 r112 -1
+ x49 r116 -1
+ x49 r120 -1
+ x49 r123 998
+ x49 r125 1000
+ x49 r126 1
+ x49 r128 -1
+ x50 obj 236
+ x50 r27 1
+ x50 r127 1000
+ x50 r128 1
+ x50 r129 998
+ x50 r242 -1
+ x50 r274 -1
+ x50 r303 -1
+ x50 r311 -1
+ x51 obj 236
+ x51 r4 1
+ x51 r104 -1
+ x51 r108 -1
+ x51 r112 -1
+ x51 r116 -1
+ x51 r120 -1
+ x51 r124 -1
+ x51 r127 998
+ x51 r129 1000
+ x51 r130 1
+ x52 obj 68
+ x52 r7 1
+ x52 r131 1000
+ x52 r132 1
+ x52 r133 998
+ x52 r168 -1
+ x52 r172 -1
+ x52 r176 -1
+ x52 r180 -1
+ x53 obj 68
+ x53 r65 -1
+ x53 r131 998
+ x53 r133 1000
+ x53 r134 1
+ x53 r136 -1
+ x53 r315 1
+ x54 obj 94
+ x54 r135 1000
+ x54 r136 1
+ x54 r137 998
+ x54 r188 -1
+ x54 r192 -1
+ x54 r317 1
+ x55 obj 94
+ x55 r65 -1
+ x55 r132 -1
+ x55 r135 998
+ x55 r137 1000
+ x55 r138 1
+ x55 r315 1
+ x56 obj 61
+ x56 r139 1000
+ x56 r140 1
+ x56 r141 998
+ x56 r184 -1
+ x56 r316 1
+ x57 obj 61
+ x57 r5 1
+ x57 r139 998
+ x57 r141 1000
+ x57 r142 1
+ x57 r144 -1
+ x57 r148 -1
+ x58 obj 49
+ x58 r15 1
+ x58 r98 -1
+ x58 r143 1000
+ x58 r144 1
+ x58 r145 998
+ x59 obj 49
+ x59 r5 1
+ x59 r140 -1
+ x59 r143 998
+ x59 r145 1000
+ x59 r146 1
+ x59 r148 -1
+ x60 obj 90
+ x60 r18 1
+ x60 r147 1000
+ x60 r148 1
+ x60 r149 998
+ x60 r278 -1
+ x61 obj 90
+ x61 r5 1
+ x61 r140 -1
+ x61 r144 -1
+ x61 r147 998
+ x61 r149 1000
+ x61 r150 1
+ x62 obj 48
+ x62 r14 1
+ x62 r151 1000
+ x62 r152 1
+ x62 r153 998
+ x62 r170 -1
+ x62 r218 -1
+ x62 r254 -1
+ x62 r260 -1
+ x62 r264 -1
+ x62 r268 -1
+ x63 obj 48
+ x63 r6 1
+ x63 r106 -1
+ x63 r151 998
+ x63 r153 1000
+ x63 r154 1
+ x63 r156 -1
+ x63 r160 -1
+ x63 r164 -1
+ x64 obj 115
+ x64 r20 1
+ x64 r155 1000
+ x64 r156 1
+ x64 r157 998
+ x64 r226 -1
+ x64 r262 -1
+ x64 r286 -1
+ x64 r288 -1
+ x65 obj 115
+ x65 r6 1
+ x65 r106 -1
+ x65 r152 -1
+ x65 r155 998
+ x65 r157 1000
+ x65 r158 1
+ x65 r160 -1
+ x65 r164 -1
+ x66 obj 55
+ x66 r118 -1
+ x66 r159 1000
+ x66 r160 1
+ x66 r161 998
+ x66 r174 -1
+ x66 r266 -1
+ x66 r321 1
+ x67 obj 55
+ x67 r6 1
+ x67 r106 -1
+ x67 r152 -1
+ x67 r156 -1
+ x67 r159 998
+ x67 r161 1000
+ x67 r162 1
+ x67 r164 -1
+ x68 obj 86
+ x68 r126 -1
+ x68 r163 1000
+ x68 r164 1
+ x68 r165 998
+ x68 r202 -1
+ x68 r290 -1
+ x68 r322 1
+ x69 obj 86
+ x69 r6 1
+ x69 r106 -1
+ x69 r152 -1
+ x69 r156 -1
+ x69 r160 -1
+ x69 r163 998
+ x69 r165 1000
+ x69 r166 1
+ x70 obj 90
+ x70 r14 1
+ x70 r154 -1
+ x70 r167 1000
+ x70 r168 1
+ x70 r169 998
+ x70 r218 -1
+ x70 r254 -1
+ x70 r260 -1
+ x70 r264 -1
+ x70 r268 -1
+ x71 obj 90
+ x71 r7 1
+ x71 r134 -1
+ x71 r167 998
+ x71 r169 1000
+ x71 r170 1
+ x71 r172 -1
+ x71 r176 -1
+ x71 r180 -1
+ x72 obj 37
+ x72 r118 -1
+ x72 r162 -1
+ x72 r171 1000
+ x72 r172 1
+ x72 r173 998
+ x72 r266 -1
+ x72 r321 1
+ x73 obj 37
+ x73 r7 1
+ x73 r134 -1
+ x73 r168 -1
+ x73 r171 998
+ x73 r173 1000
+ x73 r174 1
+ x73 r176 -1
+ x73 r180 -1
+ x74 obj 249
+ x74 r22 1
+ x74 r122 -1
+ x74 r175 1000
+ x74 r176 1
+ x74 r177 998
+ x74 r194 -1
+ x74 r230 -1
+ x74 r295 -1
+ x74 r305 -1
+ x75 obj 249
+ x75 r7 1
+ x75 r134 -1
+ x75 r168 -1
+ x75 r172 -1
+ x75 r175 998
+ x75 r177 1000
+ x75 r178 1
+ x75 r180 -1
+ x76 obj 73
+ x76 r26 1
+ x76 r73 -1
+ x76 r179 1000
+ x76 r180 1
+ x76 r181 998
+ x76 r210 -1
+ x76 r258 -1
+ x76 r270 -1
+ x77 obj 73
+ x77 r7 1
+ x77 r134 -1
+ x77 r168 -1
+ x77 r172 -1
+ x77 r176 -1
+ x77 r179 998
+ x77 r181 1000
+ x77 r182 1
+ x78 obj 391
+ x78 r12 1
+ x78 r183 1000
+ x78 r184 1
+ x78 r185 998
+ x79 obj 391
+ x79 r142 -1
+ x79 r183 998
+ x79 r185 1000
+ x79 r186 1
+ x79 r316 1
+ x80 obj 231
+ x80 r11 1
+ x80 r187 1000
+ x80 r188 1
+ x80 r189 998
+ x80 r228 -1
+ x81 obj 231
+ x81 r138 -1
+ x81 r187 998
+ x81 r189 1000
+ x81 r190 1
+ x81 r192 -1
+ x81 r317 1
+ x82 obj 163
+ x82 r22 1
+ x82 r122 -1
+ x82 r178 -1
+ x82 r191 1000
+ x82 r192 1
+ x82 r193 998
+ x82 r230 -1
+ x82 r295 -1
+ x82 r305 -1
+ x83 obj 163
+ x83 r138 -1
+ x83 r188 -1
+ x83 r191 998
+ x83 r193 1000
+ x83 r194 1
+ x83 r317 1
+ x84 obj 19
+ x84 r16 1
+ x84 r41 -1
+ x84 r195 1000
+ x84 r196 1
+ x84 r197 998
+ x85 obj 19
+ x85 r8 1
+ x85 r195 998
+ x85 r197 1000
+ x85 r198 1
+ x85 r200 -1
+ x86 obj 15
+ x86 r126 -1
+ x86 r166 -1
+ x86 r199 1000
+ x86 r200 1
+ x86 r201 998
+ x86 r290 -1
+ x86 r322 1
+ x87 obj 15
+ x87 r8 1
+ x87 r196 -1
+ x87 r199 998
+ x87 r201 1000
+ x87 r202 1
+ x88 obj 19
+ x88 r13 1
+ x88 r203 1000
+ x88 r204 1
+ x88 r205 998
+ x88 r214 -1
+ x88 r252 -1
+ x88 r256 -1
+ x89 obj 19
+ x89 r9 1
+ x89 r69 -1
+ x89 r77 -1
+ x89 r203 998
+ x89 r205 1000
+ x89 r206 1
+ x89 r208 -1
+ x90 obj 65
+ x90 r26 1
+ x90 r73 -1
+ x90 r182 -1
+ x90 r207 1000
+ x90 r208 1
+ x90 r209 998
+ x90 r258 -1
+ x90 r270 -1
+ x91 obj 65
+ x91 r9 1
+ x91 r69 -1
+ x91 r77 -1
+ x91 r204 -1
+ x91 r207 998
+ x91 r209 1000
+ x91 r210 1
+ x92 obj 48
+ x92 r13 1
+ x92 r206 -1
+ x92 r211 1000
+ x92 r212 1
+ x92 r213 998
+ x92 r252 -1
+ x92 r256 -1
+ x93 obj 48
+ x93 r10 1
+ x93 r211 998
+ x93 r213 1000
+ x93 r214 1
+ x93 r216 -1
+ x93 r220 -1
+ x93 r224 -1
+ x94 obj 65
+ x94 r14 1
+ x94 r154 -1
+ x94 r170 -1
+ x94 r215 1000
+ x94 r216 1
+ x94 r217 998
+ x94 r254 -1
+ x94 r260 -1
+ x94 r264 -1
+ x94 r268 -1
+ x95 obj 65
+ x95 r10 1
+ x95 r212 -1
+ x95 r215 998
+ x95 r217 1000
+ x95 r218 1
+ x95 r220 -1
+ x95 r224 -1
+ x96 obj 121
+ x96 r19 1
+ x96 r219 1000
+ x96 r220 1
+ x96 r221 998
+ x96 r284 -1
+ x97 obj 121
+ x97 r10 1
+ x97 r212 -1
+ x97 r216 -1
+ x97 r219 998
+ x97 r221 1000
+ x97 r222 1
+ x97 r224 -1
+ x98 obj 120
+ x98 r20 1
+ x98 r158 -1
+ x98 r223 1000
+ x98 r224 1
+ x98 r225 998
+ x98 r262 -1
+ x98 r286 -1
+ x98 r288 -1
+ x99 obj 120
+ x99 r10 1
+ x99 r212 -1
+ x99 r216 -1
+ x99 r220 -1
+ x99 r223 998
+ x99 r225 1000
+ x99 r226 1
+ x100 obj 70
+ x100 r22 1
+ x100 r122 -1
+ x100 r178 -1
+ x100 r194 -1
+ x100 r227 1000
+ x100 r228 1
+ x100 r229 998
+ x100 r295 -1
+ x100 r305 -1
+ x101 obj 70
+ x101 r11 1
+ x101 r190 -1
+ x101 r227 998
+ x101 r229 1000
+ x101 r230 1
+ x102 obj 93
+ x102 r37 -1
+ x102 r57 -1
+ x102 r93 -1
+ x102 r231 1000
+ x102 r232 1
+ x102 r233 998
+ x102 r244 -1
+ x102 r248 -1
+ x102 r319 1
+ x103 obj 93
+ x103 r33 -1
+ x103 r110 -1
+ x103 r231 998
+ x103 r233 1000
+ x103 r234 1
+ x103 r236 -1
+ x103 r240 -1
+ x103 r318 1
+ x104 obj 53
+ x104 r23 1
+ x104 r61 -1
+ x104 r235 1000
+ x104 r236 1
+ x104 r237 998
+ x104 r246 -1
+ x104 r309 -1
+ x105 obj 53
+ x105 r33 -1
+ x105 r110 -1
+ x105 r232 -1
+ x105 r235 998
+ x105 r237 1000
+ x105 r238 1
+ x105 r240 -1
+ x105 r318 1
+ x106 obj 143
+ x106 r27 1
+ x106 r130 -1
+ x106 r239 1000
+ x106 r240 1
+ x106 r241 998
+ x106 r274 -1
+ x106 r303 -1
+ x106 r311 -1
+ x107 obj 143
+ x107 r33 -1
+ x107 r110 -1
+ x107 r232 -1
+ x107 r236 -1
+ x107 r239 998
+ x107 r241 1000
+ x107 r242 1
+ x107 r318 1
+ x108 obj 90
+ x108 r23 1
+ x108 r61 -1
+ x108 r238 -1
+ x108 r243 1000
+ x108 r244 1
+ x108 r245 998
+ x108 r309 -1
+ x109 obj 90
+ x109 r37 -1
+ x109 r57 -1
+ x109 r93 -1
+ x109 r234 -1
+ x109 r243 998
+ x109 r245 1000
+ x109 r246 1
+ x109 r248 -1
+ x109 r319 1
+ x110 obj 261
+ x110 r25 1
+ x110 r45 -1
+ x110 r247 1000
+ x110 r248 1
+ x110 r249 998
+ x111 obj 261
+ x111 r37 -1
+ x111 r57 -1
+ x111 r93 -1
+ x111 r234 -1
+ x111 r244 -1
+ x111 r247 998
+ x111 r249 1000
+ x111 r250 1
+ x111 r319 1
+ x112 obj 43
+ x112 r14 1
+ x112 r154 -1
+ x112 r170 -1
+ x112 r218 -1
+ x112 r251 1000
+ x112 r252 1
+ x112 r253 998
+ x112 r260 -1
+ x112 r264 -1
+ x112 r268 -1
+ x113 obj 43
+ x113 r13 1
+ x113 r206 -1
+ x113 r214 -1
+ x113 r251 998
+ x113 r253 1000
+ x113 r254 1
+ x113 r256 -1
+ x114 obj 59
+ x114 r26 1
+ x114 r73 -1
+ x114 r182 -1
+ x114 r210 -1
+ x114 r255 1000
+ x114 r256 1
+ x114 r257 998
+ x114 r270 -1
+ x115 obj 59
+ x115 r13 1
+ x115 r206 -1
+ x115 r214 -1
+ x115 r252 -1
+ x115 r255 998
+ x115 r257 1000
+ x115 r258 1
+ x116 obj 95
+ x116 r20 1
+ x116 r158 -1
+ x116 r226 -1
+ x116 r259 1000
+ x116 r260 1
+ x116 r261 998
+ x116 r286 -1
+ x116 r288 -1
+ x117 obj 95
+ x117 r14 1
+ x117 r154 -1
+ x117 r170 -1
+ x117 r218 -1
+ x117 r254 -1
+ x117 r259 998
+ x117 r261 1000
+ x117 r262 1
+ x117 r264 -1
+ x117 r268 -1
+ x118 obj 58
+ x118 r118 -1
+ x118 r162 -1
+ x118 r174 -1
+ x118 r263 1000
+ x118 r264 1
+ x118 r265 998
+ x118 r321 1
+ x119 obj 58
+ x119 r14 1
+ x119 r154 -1
+ x119 r170 -1
+ x119 r218 -1
+ x119 r254 -1
+ x119 r260 -1
+ x119 r263 998
+ x119 r265 1000
+ x119 r266 1
+ x119 r268 -1
+ x120 obj 50
+ x120 r26 1
+ x120 r73 -1
+ x120 r182 -1
+ x120 r210 -1
+ x120 r258 -1
+ x120 r267 1000
+ x120 r268 1
+ x120 r269 998
+ x121 obj 50
+ x121 r14 1
+ x121 r154 -1
+ x121 r170 -1
+ x121 r218 -1
+ x121 r254 -1
+ x121 r260 -1
+ x121 r264 -1
+ x121 r267 998
+ x121 r269 1000
+ x121 r270 1
+ x122 obj 129
+ x122 r27 1
+ x122 r130 -1
+ x122 r242 -1
+ x122 r271 1000
+ x122 r272 1
+ x122 r273 998
+ x122 r303 -1
+ x122 r311 -1
+ x123 obj 129
+ x123 r85 -1
+ x123 r102 -1
+ x123 r271 998
+ x123 r273 1000
+ x123 r274 1
+ x123 r320 1
+ x124 obj 101
+ x124 r18 1
+ x124 r150 -1
+ x124 r275 1000
+ x124 r276 1
+ x124 r277 998
+ x125 obj 101
+ x125 r17 1
+ x125 r275 998
+ x125 r277 1000
+ x125 r278 1
+ x125 r280 -1
+ x126 obj 37
+ x126 r24 1
+ x126 r279 1000
+ x126 r280 1
+ x126 r281 998
+ x126 r299 -1
+ x126 r307 -1
+ x127 obj 37
+ x127 r17 1
+ x127 r276 -1
+ x127 r279 998
+ x127 r281 1000
+ x127 r282 1
+ x128 obj 27
+ x128 r20 1
+ x128 r158 -1
+ x128 r226 -1
+ x128 r262 -1
+ x128 r283 1000
+ x128 r284 1
+ x128 r285 998
+ x128 r288 -1
+ x129 obj 27
+ x129 r19 1
+ x129 r222 -1
+ x129 r283 998
+ x129 r285 1000
+ x129 r286 1
+ x130 obj 37
+ x130 r126 -1
+ x130 r166 -1
+ x130 r202 -1
+ x130 r287 1000
+ x130 r288 1
+ x130 r289 998
+ x130 r322 1
+ x131 obj 37
+ x131 r20 1
+ x131 r158 -1
+ x131 r226 -1
+ x131 r262 -1
+ x131 r286 -1
+ x131 r287 998
+ x131 r289 1000
+ x131 r290 1
+ x132 obj 211
+ x132 r28 1
+ x132 r89 -1
+ x132 r291 1000
+ x133 obj 211
+ x133 r29 1
+ x133 r291 998
+ x134 obj 141
+ x134 r22 1
+ x134 r122 -1
+ x134 r178 -1
+ x134 r194 -1
+ x134 r230 -1
+ x134 r292 1000
+ x134 r293 1
+ x134 r294 998
+ x134 r305 -1
+ x135 obj 141
+ x135 r21 1
+ x135 r114 -1
+ x135 r292 998
+ x135 r294 1000
+ x135 r295 1
+ x135 r297 -1
+ x135 r301 -1
+ x136 obj 85
+ x136 r24 1
+ x136 r282 -1
+ x136 r296 1000
+ x136 r297 1
+ x136 r298 998
+ x136 r307 -1
+ x137 obj 85
+ x137 r21 1
+ x137 r114 -1
+ x137 r293 -1
+ x137 r296 998
+ x137 r298 1000
+ x137 r299 1
+ x137 r301 -1
+ x138 obj 138
+ x138 r27 1
+ x138 r130 -1
+ x138 r242 -1
+ x138 r274 -1
+ x138 r300 1000
+ x138 r301 1
+ x138 r302 998
+ x138 r311 -1
+ x139 obj 138
+ x139 r21 1
+ x139 r114 -1
+ x139 r293 -1
+ x139 r297 -1
+ x139 r300 998
+ x139 r302 1000
+ x139 r303 1
+ x140 obj 137
+ x140 r24 1
+ x140 r282 -1
+ x140 r299 -1
+ x140 r304 1000
+ x140 r305 1
+ x140 r306 998
+ x141 obj 137
+ x141 r22 1
+ x141 r122 -1
+ x141 r178 -1
+ x141 r194 -1
+ x141 r230 -1
+ x141 r295 -1
+ x141 r304 998
+ x141 r306 1000
+ x141 r307 1
+ x142 obj 118
+ x142 r27 1
+ x142 r130 -1
+ x142 r242 -1
+ x142 r274 -1
+ x142 r303 -1
+ x142 r308 1000
+ x142 r309 1
+ x142 r310 998
+ x143 obj 118
+ x143 r23 1
+ x143 r61 -1
+ x143 r238 -1
+ x143 r246 -1
+ x143 r308 998
+ x143 r310 1000
+ x143 r311 1
+ MARKER 'MARKER' 'INTEND'
+ x144 r30 1
+ x144 r32 -1
+ x144 r34 1
+ x144 r36 -1
+ x144 r38 1
+ x144 r40 -1
+ x144 r42 1
+ x144 r44 -1
+ x145 r46 1
+ x145 r48 -1
+ x145 r50 1
+ x145 r52 -1
+ x145 r54 1
+ x145 r56 -1
+ x145 r58 1
+ x145 r60 -1
+ x146 r62 1
+ x146 r64 -1
+ x146 r66 1
+ x146 r68 -1
+ x146 r70 1
+ x146 r72 -1
+ x147 r74 1
+ x147 r76 -1
+ x148 r46 -1
+ x148 r48 1
+ x148 r78 1
+ x148 r80 -1
+ x148 r82 1
+ x148 r84 -1
+ x148 r86 1
+ x148 r88 -1
+ x149 r50 -1
+ x149 r52 1
+ x149 r78 -1
+ x149 r80 1
+ x149 r90 1
+ x149 r92 -1
+ x149 r94 -1
+ x150 r95 1
+ x150 r97 -1
+ x150 r99 1
+ x150 r101 -1
+ x151 r103 1
+ x151 r105 -1
+ x151 r107 1
+ x151 r109 -1
+ x151 r111 1
+ x151 r113 -1
+ x151 r115 1
+ x151 r117 -1
+ x151 r119 1
+ x151 r121 -1
+ x151 r123 1
+ x151 r125 -1
+ x151 r127 1
+ x151 r129 -1
+ x152 r62 -1
+ x152 r64 1
+ x152 r131 1
+ x152 r133 -1
+ x152 r135 1
+ x152 r137 -1
+ x153 r139 1
+ x153 r141 -1
+ x153 r143 1
+ x153 r145 -1
+ x153 r147 1
+ x153 r149 -1
+ x154 r103 -1
+ x154 r105 1
+ x154 r151 1
+ x154 r153 -1
+ x154 r155 1
+ x154 r157 -1
+ x154 r159 1
+ x154 r161 -1
+ x154 r163 1
+ x154 r165 -1
+ x155 r131 -1
+ x155 r133 1
+ x155 r167 1
+ x155 r169 -1
+ x155 r171 1
+ x155 r173 -1
+ x155 r175 1
+ x155 r177 -1
+ x155 r179 1
+ x155 r181 -1
+ x156 r139 -1
+ x156 r141 1
+ x156 r183 1
+ x156 r185 -1
+ x157 r135 -1
+ x157 r137 1
+ x157 r187 1
+ x157 r189 -1
+ x157 r191 1
+ x157 r193 -1
+ x158 r195 1
+ x158 r197 -1
+ x158 r199 1
+ x158 r201 -1
+ x159 r66 -1
+ x159 r68 1
+ x159 r74 -1
+ x159 r76 1
+ x159 r203 1
+ x159 r205 -1
+ x159 r207 1
+ x159 r209 -1
+ x160 r211 1
+ x160 r213 -1
+ x160 r215 1
+ x160 r217 -1
+ x160 r219 1
+ x160 r221 -1
+ x160 r223 1
+ x160 r225 -1
+ x161 r187 -1
+ x161 r189 1
+ x161 r227 1
+ x161 r229 -1
+ x162 r30 -1
+ x162 r32 1
+ x162 r107 -1
+ x162 r109 1
+ x162 r231 1
+ x162 r233 -1
+ x162 r235 1
+ x162 r237 -1
+ x162 r239 1
+ x162 r241 -1
+ x163 r34 -1
+ x163 r36 1
+ x163 r54 -1
+ x163 r56 1
+ x163 r90 -1
+ x163 r92 1
+ x163 r231 -1
+ x163 r233 1
+ x163 r243 1
+ x163 r245 -1
+ x163 r247 1
+ x163 r249 -1
+ x164 r183 -1
+ x164 r185 1
+ x165 r203 -1
+ x165 r205 1
+ x165 r211 -1
+ x165 r213 1
+ x165 r251 1
+ x165 r253 -1
+ x165 r255 1
+ x165 r257 -1
+ x166 r151 -1
+ x166 r153 1
+ x166 r167 -1
+ x166 r169 1
+ x166 r215 -1
+ x166 r217 1
+ x166 r251 -1
+ x166 r253 1
+ x166 r259 1
+ x166 r261 -1
+ x166 r263 1
+ x166 r265 -1
+ x166 r267 1
+ x166 r269 -1
+ x167 r95 -1
+ x167 r97 1
+ x167 r143 -1
+ x167 r145 1
+ x168 r38 -1
+ x168 r40 1
+ x168 r195 -1
+ x168 r197 1
+ x169 r82 -1
+ x169 r84 1
+ x169 r99 -1
+ x169 r101 1
+ x169 r271 1
+ x169 r273 -1
+ x170 r275 1
+ x170 r277 -1
+ x170 r279 1
+ x170 r281 -1
+ x171 r147 -1
+ x171 r149 1
+ x171 r275 -1
+ x171 r277 1
+ x172 r219 -1
+ x172 r221 1
+ x172 r283 1
+ x172 r285 -1
+ x173 r155 -1
+ x173 r157 1
+ x173 r223 -1
+ x173 r225 1
+ x173 r259 -1
+ x173 r261 1
+ x173 r283 -1
+ x173 r285 1
+ x173 r287 1
+ x173 r289 -1
+ x174 r94 1
+ x174 r291 1
+ x175 r111 -1
+ x175 r113 1
+ x175 r292 1
+ x175 r294 -1
+ x175 r296 1
+ x175 r298 -1
+ x175 r300 1
+ x175 r302 -1
+ x176 r115 -1
+ x176 r117 1
+ x176 r159 -1
+ x176 r161 1
+ x176 r171 -1
+ x176 r173 1
+ x176 r263 -1
+ x176 r265 1
+ x177 r119 -1
+ x177 r121 1
+ x177 r175 -1
+ x177 r177 1
+ x177 r191 -1
+ x177 r193 1
+ x177 r227 -1
+ x177 r229 1
+ x177 r292 -1
+ x177 r294 1
+ x177 r304 1
+ x177 r306 -1
+ x178 r123 -1
+ x178 r125 1
+ x178 r163 -1
+ x178 r165 1
+ x178 r199 -1
+ x178 r201 1
+ x178 r287 -1
+ x178 r289 1
+ x179 r58 -1
+ x179 r60 1
+ x179 r235 -1
+ x179 r237 1
+ x179 r243 -1
+ x179 r245 1
+ x179 r308 1
+ x179 r310 -1
+ x180 r279 -1
+ x180 r281 1
+ x180 r296 -1
+ x180 r298 1
+ x180 r304 -1
+ x180 r306 1
+ x181 r42 -1
+ x181 r44 1
+ x181 r247 -1
+ x181 r249 1
+ x182 r70 -1
+ x182 r72 1
+ x182 r179 -1
+ x182 r181 1
+ x182 r207 -1
+ x182 r209 1
+ x182 r255 -1
+ x182 r257 1
+ x182 r267 -1
+ x182 r269 1
+ x183 r127 -1
+ x183 r129 1
+ x183 r239 -1
+ x183 r241 1
+ x183 r271 -1
+ x183 r273 1
+ x183 r300 -1
+ x183 r302 1
+ x183 r308 -1
+ x183 r310 1
+ x184 r86 -1
+ x184 r88 1
+ x184 r291 -1
+RHS
+ RHS r0 1
+ RHS r1 1
+ RHS r2 1
+ RHS r3 1
+ RHS r4 1
+ RHS r5 1
+ RHS r6 1
+ RHS r7 1
+ RHS r8 1
+ RHS r9 1
+ RHS r10 1
+ RHS r11 1
+ RHS r12 1
+ RHS r13 1
+ RHS r14 1
+ RHS r15 1
+ RHS r16 1
+ RHS r17 1
+ RHS r18 1
+ RHS r19 1
+ RHS r20 1
+ RHS r21 1
+ RHS r22 1
+ RHS r23 1
+ RHS r24 1
+ RHS r25 1
+ RHS r26 1
+ RHS r27 1
+ RHS r28 1
+ RHS r29 0
+ RHS r30 999
+ RHS r31 0
+ RHS r32 999
+ RHS r33 0
+ RHS r34 999
+ RHS r35 0
+ RHS r36 999
+ RHS r37 0
+ RHS r38 999
+ RHS r39 0
+ RHS r40 999
+ RHS r41 0
+ RHS r42 999
+ RHS r43 0
+ RHS r44 999
+ RHS r45 0
+ RHS r46 999
+ RHS r47 0
+ RHS r48 999
+ RHS r49 0
+ RHS r50 999
+ RHS r51 0
+ RHS r52 999
+ RHS r53 0
+ RHS r54 999
+ RHS r55 0
+ RHS r56 999
+ RHS r57 0
+ RHS r58 999
+ RHS r59 0
+ RHS r60 999
+ RHS r61 0
+ RHS r62 999
+ RHS r63 0
+ RHS r64 999
+ RHS r65 0
+ RHS r66 999
+ RHS r67 0
+ RHS r68 999
+ RHS r69 0
+ RHS r70 999
+ RHS r71 0
+ RHS r72 999
+ RHS r73 0
+ RHS r74 999
+ RHS r75 0
+ RHS r76 999
+ RHS r77 0
+ RHS r78 999
+ RHS r79 0
+ RHS r80 999
+ RHS r81 0
+ RHS r82 999
+ RHS r83 0
+ RHS r84 999
+ RHS r85 0
+ RHS r86 999
+ RHS r87 0
+ RHS r88 999
+ RHS r89 0
+ RHS r90 999
+ RHS r91 0
+ RHS r92 999
+ RHS r93 0
+ RHS r94 999
+ RHS r95 999
+ RHS r96 0
+ RHS r97 999
+ RHS r98 0
+ RHS r99 999
+ RHS r100 0
+ RHS r101 999
+ RHS r102 0
+ RHS r103 999
+ RHS r104 0
+ RHS r105 999
+ RHS r106 0
+ RHS r107 999
+ RHS r108 0
+ RHS r109 999
+ RHS r110 0
+ RHS r111 999
+ RHS r112 0
+ RHS r113 999
+ RHS r114 0
+ RHS r115 999
+ RHS r116 0
+ RHS r117 999
+ RHS r118 0
+ RHS r119 999
+ RHS r120 0
+ RHS r121 999
+ RHS r122 0
+ RHS r123 999
+ RHS r124 0
+ RHS r125 999
+ RHS r126 0
+ RHS r127 999
+ RHS r128 0
+ RHS r129 999
+ RHS r130 0
+ RHS r131 999
+ RHS r132 0
+ RHS r133 999
+ RHS r134 0
+ RHS r135 999
+ RHS r136 0
+ RHS r137 999
+ RHS r138 0
+ RHS r139 999
+ RHS r140 0
+ RHS r141 999
+ RHS r142 0
+ RHS r143 999
+ RHS r144 0
+ RHS r145 999
+ RHS r146 0
+ RHS r147 999
+ RHS r148 0
+ RHS r149 999
+ RHS r150 0
+ RHS r151 999
+ RHS r152 0
+ RHS r153 999
+ RHS r154 0
+ RHS r155 999
+ RHS r156 0
+ RHS r157 999
+ RHS r158 0
+ RHS r159 999
+ RHS r160 0
+ RHS r161 999
+ RHS r162 0
+ RHS r163 999
+ RHS r164 0
+ RHS r165 999
+ RHS r166 0
+ RHS r167 999
+ RHS r168 0
+ RHS r169 999
+ RHS r170 0
+ RHS r171 999
+ RHS r172 0
+ RHS r173 999
+ RHS r174 0
+ RHS r175 999
+ RHS r176 0
+ RHS r177 999
+ RHS r178 0
+ RHS r179 999
+ RHS r180 0
+ RHS r181 999
+ RHS r182 0
+ RHS r183 999
+ RHS r184 0
+ RHS r185 999
+ RHS r186 0
+ RHS r187 999
+ RHS r188 0
+ RHS r189 999
+ RHS r190 0
+ RHS r191 999
+ RHS r192 0
+ RHS r193 999
+ RHS r194 0
+ RHS r195 999
+ RHS r196 0
+ RHS r197 999
+ RHS r198 0
+ RHS r199 999
+ RHS r200 0
+ RHS r201 999
+ RHS r202 0
+ RHS r203 999
+ RHS r204 0
+ RHS r205 999
+ RHS r206 0
+ RHS r207 999
+ RHS r208 0
+ RHS r209 999
+ RHS r210 0
+ RHS r211 999
+ RHS r212 0
+ RHS r213 999
+ RHS r214 0
+ RHS r215 999
+ RHS r216 0
+ RHS r217 999
+ RHS r218 0
+ RHS r219 999
+ RHS r220 0
+ RHS r221 999
+ RHS r222 0
+ RHS r223 999
+ RHS r224 0
+ RHS r225 999
+ RHS r226 0
+ RHS r227 999
+ RHS r228 0
+ RHS r229 999
+ RHS r230 0
+ RHS r231 999
+ RHS r232 0
+ RHS r233 999
+ RHS r234 0
+ RHS r235 999
+ RHS r236 0
+ RHS r237 999
+ RHS r238 0
+ RHS r239 999
+ RHS r240 0
+ RHS r241 999
+ RHS r242 0
+ RHS r243 999
+ RHS r244 0
+ RHS r245 999
+ RHS r246 0
+ RHS r247 999
+ RHS r248 0
+ RHS r249 999
+ RHS r250 0
+ RHS r251 999
+ RHS r252 0
+ RHS r253 999
+ RHS r254 0
+ RHS r255 999
+ RHS r256 0
+ RHS r257 999
+ RHS r258 0
+ RHS r259 999
+ RHS r260 0
+ RHS r261 999
+ RHS r262 0
+ RHS r263 999
+ RHS r264 0
+ RHS r265 999
+ RHS r266 0
+ RHS r267 999
+ RHS r268 0
+ RHS r269 999
+ RHS r270 0
+ RHS r271 999
+ RHS r272 0
+ RHS r273 999
+ RHS r274 0
+ RHS r275 999
+ RHS r276 0
+ RHS r277 999
+ RHS r278 0
+ RHS r279 999
+ RHS r280 0
+ RHS r281 999
+ RHS r282 0
+ RHS r283 999
+ RHS r284 0
+ RHS r285 999
+ RHS r286 0
+ RHS r287 999
+ RHS r288 0
+ RHS r289 999
+ RHS r290 0
+ RHS r291 999
+ RHS r292 999
+ RHS r293 0
+ RHS r294 999
+ RHS r295 0
+ RHS r296 999
+ RHS r297 0
+ RHS r298 999
+ RHS r299 0
+ RHS r300 999
+ RHS r301 0
+ RHS r302 999
+ RHS r303 0
+ RHS r304 999
+ RHS r305 0
+ RHS r306 999
+ RHS r307 0
+ RHS r308 999
+ RHS r309 0
+ RHS r310 999
+ RHS r311 0
+ RHS r312 1
+ RHS r313 1
+ RHS r314 1
+ RHS r315 1
+ RHS r316 1
+ RHS r317 1
+ RHS r318 1
+ RHS r319 1
+ RHS r320 1
+ RHS r321 1
+ RHS r322 1
+BOUNDS
+ LO BND x0 0
+ UP BND x0 1
+ LO BND x1 0
+ UP BND x1 1
+ LO BND x2 0
+ UP BND x2 1
+ LO BND x3 0
+ UP BND x3 1
+ LO BND x4 0
+ UP BND x4 1
+ LO BND x5 0
+ UP BND x5 1
+ LO BND x6 0
+ UP BND x6 1
+ LO BND x7 0
+ UP BND x7 1
+ LO BND x8 0
+ UP BND x8 1
+ LO BND x9 0
+ UP BND x9 1
+ LO BND x10 0
+ UP BND x10 1
+ LO BND x11 0
+ UP BND x11 1
+ LO BND x12 0
+ UP BND x12 1
+ LO BND x13 0
+ UP BND x13 1
+ LO BND x14 0
+ UP BND x14 1
+ LO BND x15 0
+ UP BND x15 1
+ LO BND x16 0
+ UP BND x16 1
+ LO BND x17 0
+ UP BND x17 1
+ LO BND x18 0
+ UP BND x18 1
+ LO BND x19 0
+ UP BND x19 1
+ LO BND x20 0
+ UP BND x20 1
+ LO BND x21 0
+ UP BND x21 1
+ LO BND x22 0
+ UP BND x22 1
+ LO BND x23 0
+ UP BND x23 1
+ LO BND x24 0
+ UP BND x24 1
+ LO BND x25 0
+ UP BND x25 1
+ LO BND x26 0
+ UP BND x26 1
+ LO BND x27 0
+ UP BND x27 1
+ LO BND x28 0
+ UP BND x28 1
+ LO BND x29 0
+ UP BND x29 1
+ LO BND x30 0
+ UP BND x30 1
+ LO BND x31 0
+ UP BND x31 1
+ LO BND x32 0
+ UP BND x32 1
+ LO BND x33 0
+ UP BND x33 1
+ LO BND x34 0
+ UP BND x34 1
+ LO BND x35 0
+ UP BND x35 1
+ LO BND x36 0
+ UP BND x36 1
+ LO BND x37 0
+ UP BND x37 1
+ LO BND x38 0
+ UP BND x38 1
+ LO BND x39 0
+ UP BND x39 1
+ LO BND x40 0
+ UP BND x40 1
+ LO BND x41 0
+ UP BND x41 1
+ LO BND x42 0
+ UP BND x42 1
+ LO BND x43 0
+ UP BND x43 1
+ LO BND x44 0
+ UP BND x44 1
+ LO BND x45 0
+ UP BND x45 1
+ LO BND x46 0
+ UP BND x46 1
+ LO BND x47 0
+ UP BND x47 1
+ LO BND x48 0
+ UP BND x48 1
+ LO BND x49 0
+ UP BND x49 1
+ LO BND x50 0
+ UP BND x50 1
+ LO BND x51 0
+ UP BND x51 1
+ LO BND x52 0
+ UP BND x52 1
+ LO BND x53 0
+ UP BND x53 1
+ LO BND x54 0
+ UP BND x54 1
+ LO BND x55 0
+ UP BND x55 1
+ LO BND x56 0
+ UP BND x56 1
+ LO BND x57 0
+ UP BND x57 1
+ LO BND x58 0
+ UP BND x58 1
+ LO BND x59 0
+ UP BND x59 1
+ LO BND x60 0
+ UP BND x60 1
+ LO BND x61 0
+ UP BND x61 1
+ LO BND x62 0
+ UP BND x62 1
+ LO BND x63 0
+ UP BND x63 1
+ LO BND x64 0
+ UP BND x64 1
+ LO BND x65 0
+ UP BND x65 1
+ LO BND x66 0
+ UP BND x66 1
+ LO BND x67 0
+ UP BND x67 1
+ LO BND x68 0
+ UP BND x68 1
+ LO BND x69 0
+ UP BND x69 1
+ LO BND x70 0
+ UP BND x70 1
+ LO BND x71 0
+ UP BND x71 1
+ LO BND x72 0
+ UP BND x72 1
+ LO BND x73 0
+ UP BND x73 1
+ LO BND x74 0
+ UP BND x74 1
+ LO BND x75 0
+ UP BND x75 1
+ LO BND x76 0
+ UP BND x76 1
+ LO BND x77 0
+ UP BND x77 1
+ LO BND x78 0
+ UP BND x78 1
+ LO BND x79 0
+ UP BND x79 1
+ LO BND x80 0
+ UP BND x80 1
+ LO BND x81 0
+ UP BND x81 1
+ LO BND x82 0
+ UP BND x82 1
+ LO BND x83 0
+ UP BND x83 1
+ LO BND x84 0
+ UP BND x84 1
+ LO BND x85 0
+ UP BND x85 1
+ LO BND x86 0
+ UP BND x86 1
+ LO BND x87 0
+ UP BND x87 1
+ LO BND x88 0
+ UP BND x88 1
+ LO BND x89 0
+ UP BND x89 1
+ LO BND x90 0
+ UP BND x90 1
+ LO BND x91 0
+ UP BND x91 1
+ LO BND x92 0
+ UP BND x92 1
+ LO BND x93 0
+ UP BND x93 1
+ LO BND x94 0
+ UP BND x94 1
+ LO BND x95 0
+ UP BND x95 1
+ LO BND x96 0
+ UP BND x96 1
+ LO BND x97 0
+ UP BND x97 1
+ LO BND x98 0
+ UP BND x98 1
+ LO BND x99 0
+ UP BND x99 1
+ LO BND x100 0
+ UP BND x100 1
+ LO BND x101 0
+ UP BND x101 1
+ LO BND x102 0
+ UP BND x102 1
+ LO BND x103 0
+ UP BND x103 1
+ LO BND x104 0
+ UP BND x104 1
+ LO BND x105 0
+ UP BND x105 1
+ LO BND x106 0
+ UP BND x106 1
+ LO BND x107 0
+ UP BND x107 1
+ LO BND x108 0
+ UP BND x108 1
+ LO BND x109 0
+ UP BND x109 1
+ LO BND x110 0
+ UP BND x110 1
+ LO BND x111 0
+ UP BND x111 1
+ LO BND x112 0
+ UP BND x112 1
+ LO BND x113 0
+ UP BND x113 1
+ LO BND x114 0
+ UP BND x114 1
+ LO BND x115 0
+ UP BND x115 1
+ LO BND x116 0
+ UP BND x116 1
+ LO BND x117 0
+ UP BND x117 1
+ LO BND x118 0
+ UP BND x118 1
+ LO BND x119 0
+ UP BND x119 1
+ LO BND x120 0
+ UP BND x120 1
+ LO BND x121 0
+ UP BND x121 1
+ LO BND x122 0
+ UP BND x122 1
+ LO BND x123 0
+ UP BND x123 1
+ LO BND x124 0
+ UP BND x124 1
+ LO BND x125 0
+ UP BND x125 1
+ LO BND x126 0
+ UP BND x126 1
+ LO BND x127 0
+ UP BND x127 1
+ LO BND x128 0
+ UP BND x128 1
+ LO BND x129 0
+ UP BND x129 1
+ LO BND x130 0
+ UP BND x130 1
+ LO BND x131 0
+ UP BND x131 1
+ LO BND x132 0
+ UP BND x132 1
+ LO BND x133 0
+ UP BND x133 1
+ LO BND x134 0
+ UP BND x134 1
+ LO BND x135 0
+ UP BND x135 1
+ LO BND x136 0
+ UP BND x136 1
+ LO BND x137 0
+ UP BND x137 1
+ LO BND x138 0
+ UP BND x138 1
+ LO BND x139 0
+ UP BND x139 1
+ LO BND x140 0
+ UP BND x140 1
+ LO BND x141 0
+ UP BND x141 1
+ LO BND x142 0
+ UP BND x142 1
+ LO BND x143 0
+ UP BND x143 1
+ LO BND x144 0
+ UP BND x144 40
+ LO BND x145 0
+ UP BND x145 40
+ LO BND x146 0
+ UP BND x146 40
+ LO BND x147 0
+ UP BND x147 40
+ LO BND x148 0
+ UP BND x148 40
+ LO BND x149 0
+ UP BND x149 40
+ LO BND x150 0
+ UP BND x150 40
+ LO BND x151 0
+ UP BND x151 40
+ LO BND x152 0
+ UP BND x152 40
+ LO BND x153 0
+ UP BND x153 40
+ LO BND x154 0
+ UP BND x154 40
+ LO BND x155 0
+ UP BND x155 40
+ LO BND x156 0
+ UP BND x156 40
+ LO BND x157 0
+ UP BND x157 40
+ LO BND x158 0
+ UP BND x158 40
+ LO BND x159 0
+ UP BND x159 40
+ LO BND x160 0
+ UP BND x160 40
+ LO BND x161 0
+ UP BND x161 40
+ LO BND x162 0
+ UP BND x162 40
+ LO BND x163 0
+ UP BND x163 40
+ LO BND x164 0
+ UP BND x164 40
+ LO BND x165 0
+ UP BND x165 40
+ LO BND x166 0
+ UP BND x166 40
+ LO BND x167 0
+ UP BND x167 40
+ LO BND x168 0
+ UP BND x168 40
+ LO BND x169 0
+ UP BND x169 40
+ LO BND x170 0
+ UP BND x170 40
+ LO BND x171 0
+ UP BND x171 40
+ LO BND x172 0
+ UP BND x172 40
+ LO BND x173 0
+ UP BND x173 40
+ FX BND x174 0
+ LO BND x175 0
+ UP BND x175 40
+ LO BND x176 0
+ UP BND x176 40
+ LO BND x177 0
+ UP BND x177 40
+ LO BND x178 0
+ UP BND x178 40
+ LO BND x179 0
+ UP BND x179 40
+ LO BND x180 0
+ UP BND x180 40
+ LO BND x181 0
+ UP BND x181 40
+ LO BND x182 0
+ UP BND x182 40
+ LO BND x183 0
+ UP BND x183 40
+ LO BND x184 0
+ UP BND x184 40
+ENDATA

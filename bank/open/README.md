@@ -503,3 +503,9 @@ model is infeasible, with a stored Farkas proof. 1.16.1 shares all of the faults
   simplex without presolve, are right. The cause is untraced.
 - `wrong-lp-dual-12923793` (LP-187): with dual simplex and presolve off, the reduced cost of `u68973` is off by 1.007e-6, just past
   the tolerance. Parked until LP-185 is traced, since they may share a cause.
+
+`wrong-false-optimal-49a9e5a6` is `steiner-tree-2` (draw 590129, size 3). With one thread, seed 4
+and zero gaps, 1.16.1 claims a lower bound of 2809. The kernel verifies the stored feasible point
+at 2806, obtained by rounding the v0.1 solution. The fork at `c8884b2d9` returns 2806 and passes
+`judge`. The exact reference reached its limit. The point refutes 2809 without proving 2806 optimal.
+Exclude this seed from the exploratory one-thread slowdown comparison.
