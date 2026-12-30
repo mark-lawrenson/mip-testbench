@@ -56,6 +56,9 @@ size = 30
 [family.error-correcting-code]
 size = 2
 
+[family.exact-cover]
+size = 6
+
 [family.fleet-assignment]
 size = 12
 
@@ -65,11 +68,20 @@ size = 1
 [family.hub-location]
 size = 3
 
+[family.interdiction]
+size = 8
+
+[family.latin-square]
+size = 5
+
 [family.logic-design]
 size = 14
 
 [family.operating-rooms]
 size = 3
+
+[family.optical-spectrum]
+size = 1
 
 [family.packing]
 size = 3

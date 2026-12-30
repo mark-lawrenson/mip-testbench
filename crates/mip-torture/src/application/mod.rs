@@ -57,6 +57,7 @@ mod economy_planning;
 mod efficiency_analysis;
 mod energy_system_expansion;
 mod error_correcting_code;
+mod exact_cover;
 mod facility_location;
 mod farm_and_forest;
 mod filter_design;
@@ -69,9 +70,11 @@ mod graph;
 mod grid_expansion;
 mod heat_sources;
 mod hub_location;
+mod interdiction;
 mod job_shop;
 mod kidney_exchange;
 mod labelling_relaxation;
+mod latin_square;
 mod limit_load;
 mod logic_design;
 mod lossy_network;
@@ -87,6 +90,7 @@ mod multicommodity;
 mod network_power_flow;
 mod open_pit;
 mod operating_rooms;
+mod optical_spectrum;
 mod optimal_transport;
 mod packing;
 mod parallel_machines;
@@ -140,7 +144,7 @@ pub const STRESS: [(&str, Family); 3] = [
     ("grid-expansion", grid_expansion::grid_expansion),
 ];
 
-pub const APPLICATIONS: [(&str, Family); 72] = [
+pub const APPLICATIONS: [(&str, Family); 76] = [
     ("air-traffic-flow", air_traffic_flow::air_traffic_flow),
     ("arc-routing", arc_routing::arc_routing),
     ("assembly-line", assembly_line::assembly_line),
@@ -165,14 +169,17 @@ pub const APPLICATIONS: [(&str, Family); 72] = [
     ("districts", districts::districts),
     ("dominating-set", dominating_set::dominating_set),
     ("error-correcting-code", error_correcting_code::error_correcting_code),
+    ("exact-cover", exact_cover::exact_cover),
     ("facility-location", facility_location::facility_location),
     ("fixed-charge-network", fixed_charge_network::fixed_charge_network),
     ("fleet-assignment", fleet_assignment::fleet_assignment),
     ("floor-plan", floor_plan::floor_plan),
     ("generator-maintenance", generator_maintenance::generator_maintenance),
     ("hub-location", hub_location::hub_location),
+    ("interdiction", interdiction::interdiction),
     ("job-shop", job_shop::job_shop),
     ("kidney-exchange", kidney_exchange::kidney_exchange),
+    ("latin-square", latin_square::latin_square),
     ("logic-design", logic_design::logic_design),
     ("lot-sizing", lot_sizing::lot_sizing),
     ("market-split", market_split::market_split),
@@ -180,6 +187,7 @@ pub const APPLICATIONS: [(&str, Family); 72] = [
     ("multicommodity", multicommodity::multicommodity),
     ("open-pit", open_pit::open_pit),
     ("operating-rooms", operating_rooms::operating_rooms),
+    ("optical-spectrum", optical_spectrum::optical_spectrum),
     ("packing", packing::packing),
     ("parallel-machines", parallel_machines::parallel_machines),
     ("partitioning", partitioning::partitioning),
