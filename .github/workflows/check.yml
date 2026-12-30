@@ -1,4 +1,4 @@
-# The hosted check: the harness's own quick check, and a build of the fork with the tests we allow.
+# The hosted check: the harness's own quick check, and a build of the fork with all of its tests.
 # It lives here because the fork's Actions are off: turned on, they would start every workflow
 # upstream has, and those run tests on MIPLIB benchmark files, which no run here may use.
 # Every landing on the fork is followed by a push here, and that push checks the fork's master.
@@ -39,10 +39,6 @@ jobs:
           ref: ${{ inputs.highs_ref || 'master' }}
       - run: git log -1 --format='HiGHS %H %s' | tee -a "$GITHUB_STEP_SUMMARY"
       - run: cmake -S . -B build -DBUILD_TESTING=ON -DALL_TESTS=ON
-      - run: cmake --build build --target highs-bin -j "$(nproc)"
-      # Only these three models. Other tests load files that no run here may use.
-      - run: |
-          allowed='^(flugpl|gt2|dcmulti)--'
-          ctest --test-dir build -N -R "$allowed" | tee selected
-          grep -qx 'Total Tests: 24' selected
-          ctest --test-dir build -R "$allowed" -j "$(nproc)" --output-on-failure
+      - run: cmake --build build -j "$(nproc)"
+      # Upstream's own tests may use any file (the owner, 2026-12-30), so all of them run.
+      - run: ctest --test-dir build -j "$(nproc)" --output-on-failure

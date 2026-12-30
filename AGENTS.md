@@ -499,8 +499,8 @@ when a verdict is believed and how small a gain each mode can see.
   `cargo mutants -p mt-kernel` should leave only equivalent ones.
 - Everything must run on a small sandbox with `./ci`. The hosted check
   (`.github/workflows/check.yml`) runs `./ci quick`, and builds the fork's master and runs
-  its 24 allowed tests, on every push here. It replaces no gate and times nothing. Leave
-  Actions off on the fork: upstream's workflows would run tests on banned files.
+  all of its `ctest`, on every push here. It replaces no gate and times nothing. Leave
+  Actions off on the fork.
 
 ## Known limits
 

@@ -6,7 +6,7 @@ git -C highs.git fetch -q "$PWD/root-side-user.bundle" '+refs/heads/root-side-us
 for n in head sub; do
   c=$(sed -n "s/^${n^^}=//p" COMMITS); [ -n "$c" ] || exit 9
   [ -e bin/trace2-$n ] && continue
-  rm -rf s-$n b-$n; mkdir s-$n; git -C highs.git archive $c | tar x -C s-$n || exit 4; rm -f s-$n/check/instances/sp150x300d.mps*
+  rm -rf s-$n b-$n; mkdir s-$n; git -C highs.git archive $c | tar x -C s-$n || exit 4
   cmake -S s-$n -B b-$n -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_EXAMPLES=OFF -DZLIB=ON -DBUILD_TESTING=OFF > log/cmake-$n.log 2>&1 && ninja -j $J -C b-$n highs > log/build-$n.log 2>&1 || { echo "BUILD $n FAILED"; exit 4; }
   g++ -O2 -std=c++11 -I s-$n/highs -I b-$n -I s-$n/extern trace2.cpp -o bin/trace2-$n.t b-$n/lib/libhighs.a -static-libstdc++ -static-libgcc -lz -lpthread && mv bin/trace2-$n.t bin/trace2-$n || exit 4
 done
