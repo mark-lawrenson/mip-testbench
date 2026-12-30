@@ -172,7 +172,7 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   - `faulty.rs`, `bank.rs`, `main.rs`.
 - `workers/highs-shim/shim.cpp`: the persistent HiGHS worker. It uses only
   `highs_c_api.h`, so it builds against upstream, a fork or a sanitizer build.
-- `batteries/*.toml`: `solvers.toml` names the solvers, `families.toml` the families of `suite`; each other file is a battery.
+- `batteries/*.toml`: `solvers.toml` names the solvers, `families.toml` the families of `suite`, `lp-families.toml` those of linear programs; each other file is a battery.
   `light`, `wide` and `gate` gate a candidate, `bench` times it, `smoke` and `selftest` check
   the harness, `history` runs old HiGHS releases, `scip` runs floating-point SCIP,
   `bench-selftest` checks the benchmark and `speedup-selftest` the verdict on a
@@ -202,6 +202,7 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   `extremes-heavy` draws both larger and `hunts` runs the stored models of the fault hunts;
   `kinds-in-bins` draws items of a few kinds for bins, for a presolve that merges like
   columns, and is apart for the same two transforms;
+  `lp-applications` and `ipx-applications` draw those linear programs at small sizes with proven answers, and gate nothing yet;
   `selftest-corpus/` is the one-file corpus of two trials.
 - `bank/<id>/`: one stored failure: `instance.mps`, `verdict.json`, `repro.sh`.
   `replay` gives the reference, the search and the baseline the limits of the battery

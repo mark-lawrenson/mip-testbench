@@ -1,0 +1,16 @@
+# The families of linear programs that people solve, at small sizes, by primal and dual simplex. A third of the models
+# have a proven optimum, a third are proven infeasible, and of the others a feasible point is known.
+# Exploratory, no gate: on 30 December 2026 upstream and the fork both stopped with an error or without a conclusion on
+# a few of the infeasible models.
+solvers = ["candidate-simplex"]
+lp_only = true
+baseline = "highs-simplex"
+bank = "bank/lp"
+families = ["lp-applications"]
+runs = [2, 3]
+size = 2
+seconds = 300
+cases_per_round = 100
+
+[policy]
+"numerical.*" = "record"

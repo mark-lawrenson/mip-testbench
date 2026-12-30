@@ -1174,6 +1174,25 @@ model is written as well as its numbers, by named choices, and gives a feasible 
 serves other users copies `families.toml` and keeps the families it needs. There it can narrow a choice, as in `only = {room = ["none"]}`, and add
 its users' own models as a family with `files = "path/to/models"`. `suite` takes the path of that copy in place of the name `families`.
 
+**Linear programs.** Their families are in the same directory and in `LP_APPLICATIONS`, and may come with a proof of the optimum, of
+infeasibility or of an unbounded ray. `relax = true` makes linear programs of a family with integers: its models keep their point and
+lose every other proof. `batteries/lp-families.toml` names the ways to solve them, and each is read on the same draws:
+
+```sh
+target/release/mip-torture suite lp-families --rows lp99.jsonl --read 12
+```
+
+Every draw counts, whether anything solves it or not. The last line has all methods together: how many models each side answered, those that
+nothing solved, those where two answers disagree, what failed, which pairs were dropped because both sides hit the limit, and which models
+took the baseline less than 1e9 instructions and so tell little. `score` is a ratio of times with 10 seconds added, over all draws, with an unanswered solve at the limit.
+`score_solved` leaves out what no method solves. Read both on a timing host alone. No change can land on such a suite: its noise isn't measured.
+
+Read speed on `answer = ["drawn"]` alone, as that file does. A `planted` model gets new costs under which its point is proven optimal, and an
+`infeasible` one a budget below that optimum. In `multi-period-dispatch` planted models react somewhat differently to some changes, and the other
+families weren't compared. They serve `run lp-applications` (simplex) and `run ipx-applications` (IPX), which draw all three at small sizes
+and gate nothing yet.
+To add a family end it with `Plan::answered`, name it in `LP_APPLICATIONS`, and give it a size in `batteries/lp-families.toml`.
+
 ### Known answers inside the search (`run checked`)
 
 A wrong cut often leaves the right answer standing, because a heuristic had found it before. HiGHS has a check for this that no

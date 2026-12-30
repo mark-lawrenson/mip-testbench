@@ -1,0 +1,17 @@
+# `lp-applications` for IPX, with and without crossover.
+# Exploratory, no gate, as that one.
+solvers = ["candidate-ipx"]
+lp_only = true
+baseline = "highs-ipx"
+bank = "bank/lp"
+families = ["lp-applications"]
+compare_answers = true
+runs = [2, 3]
+size = 2
+seconds = 300
+cases_per_round = 100
+
+[policy]
+"numerical.*" = "record"
+# As in ipx.toml: the fork says "unknown" where upstream calls a point optimal, sometimes wrongly.
+"incomplete.*" = "record"

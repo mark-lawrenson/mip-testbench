@@ -1094,6 +1094,9 @@ fn suite(context: &Context, name: &str) -> Result<(suite::Suite, suite::Files), 
 /// Finds out which models of the pool of a suite are in: see `suite::fill`.
 fn fill_pool(context: &Context, name: &str) -> Result<bool, String> {
     let (suite, files) = suite(context, name)?;
+    if !suite.method.is_empty() {
+        return Err(format!("{name} is of linear programs, where every draw is in: use `suite {name} --read N`"));
+    }
     let ([base, _], _) = sides(context)?;
     let base = serde_json::from_value(base).map_err(|error| error.to_string())?;
     let lines = in_lab(context, true, context.sandbox.memory_mb, |lab| suite::fill(&suite, &files, lab, &base))?;
@@ -1111,8 +1114,13 @@ fn judge_suite(context: &Context, name: &str) -> Result<bool, String> {
     let experiment: work::Experiment = serde_json::from_value(experiment).map_err(|error| error.to_string())?;
     let own: Vec<&str> = context.flags.get("for").into_iter().flat_map(|names| names.split(',')).collect();
     let read = context.number("read")?.map(|count| count as usize);
+    if !suite.method.is_empty() {
+        let count = read.ok_or("no change lands on linear programs until their noise is measured: use --read N")?;
+        return read_methods(context, name, &suite, &files, [base, change], told, count);
+    }
     let (mut line, lands) =
         in_lab(context, true, context.sandbox.memory_mb, |lab| suite::run(&suite, &files, lab, experiment, told, &own, read))?;
+    line.as_object_mut().map(|line| line.remove("solved"));
     line["suite"] = json!(name);
     line["base"] = base;
     line["change"] = change;
@@ -1122,6 +1130,45 @@ fn judge_suite(context: &Context, name: &str) -> Result<bool, String> {
         append(SUITES, &line.to_string())?;
     }
     Ok(lands)
+}
+
+/// Reads the first models of a suite of linear programs by each of its methods, and then all methods together.
+/// Returns whether every answer passed.
+fn read_methods(
+    context: &Context,
+    name: &str,
+    suite: &suite::Suite,
+    files: &suite::Files,
+    sides: [Value; 2],
+    told: u64,
+    count: usize,
+) -> Result<bool, String> {
+    let mut readings = BTreeMap::new();
+    for (method, options) in &suite.method {
+        // What the flags ask for goes before what the method says, so that a change can be to an option of it.
+        let [base, change] = sides.clone().map(|mut side| {
+            for (key, value) in options.iter().filter(|(key, _)| side["options"].get(key.as_str()).is_none()).collect::<Vec<_>>()
+            {
+                side["options"][key] = json!(value);
+            }
+            side
+        });
+        eprintln!("suite: by the method {method}");
+        let experiment = json!({"corpus": "suite", "seeds": [0], "time_limit": suite.time_limit, "held": true,
+                                "base": base, "arm": {"change": change}});
+        let experiment: work::Experiment = serde_json::from_value(experiment).map_err(|error| error.to_string())?;
+        let read = Some(count);
+        let (mut line, _) =
+            in_lab(context, true, context.sandbox.memory_mb, |lab| suite::run(suite, files, lab, experiment, told, &[], read))?;
+        let solved = line.as_object_mut().and_then(|line| line.remove("solved"));
+        readings.insert(method.clone(), solved.and_then(|solved| solved.as_array().cloned()).unwrap_or_default());
+        (line["suite"], line["method"], line["base"], line["change"]) = (json!(name), json!(method), base, change);
+        println!("{line}");
+    }
+    let panel = suite::panel(&readings, suite.time_limit);
+    println!("{panel}");
+    let clean = |method: &Value| method["failed"].as_array().is_some_and(|sides| sides.iter().all(|side| side == &json!([])));
+    Ok(panel["disagree"] == json!([]) && panel["methods"].as_object().is_some_and(|methods| methods.values().all(clean)))
 }
 
 /// The instances of an experiment, loaded as a battery's are, so that a sealed model is refused here too.

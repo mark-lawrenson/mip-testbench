@@ -1,0 +1,105 @@
+# The families of linear programs, read by each method on the same draws: see "Linear programs" in HARNESS.md.
+#
+#   mip-torture suite lp-families --rows idea.jsonl --read 12
+#
+# It judges nothing yet, since its noise isn't measured. The `draw` is not that of families.toml: with the same one a
+# relaxed family would have the relaxations of the models that judge MIP changes.
+draw = 20261232
+pool = 72
+time_limit = 300
+
+# An optimum with a basis, and one without crossover. The two are never pooled.
+[method.basis]
+solver = "choose"
+run_crossover = "on"
+
+[method.no-crossover]
+solver = "ipm"
+run_crossover = "off"
+
+# Speed is read on costs of the trade alone. The proven answers are for `run lp-applications` and `run ipx-applications`.
+# The sizes put the middle one of three drawn models at 1e9 to 2e10 instructions of HiGHS 1.16.1, where that is possible.
+[family.absolute-regression]
+size = 40
+only = { answer = ["drawn"] }
+
+[family.continuous-multicommodity]
+size = 50
+only = { answer = ["drawn"] }
+
+[family.control-horizon]
+size = 40
+only = { answer = ["drawn"] }
+
+[family.diet-and-blends]
+size = 25
+only = { answer = ["drawn"] }
+
+[family.dynamic-traffic]
+size = 24
+only = { answer = ["drawn"] }
+
+[family.economy-planning]
+size = 8
+only = { answer = ["drawn"] }
+
+# One unit alone is solved at once, whatever the size.
+[family.efficiency-analysis]
+size = 100
+only = { answer = ["drawn"], measured = ["some"] }
+
+[family.farm-and-forest]
+size = 35
+only = { answer = ["drawn"] }
+
+[family.limit-load]
+size = 12
+only = { answer = ["drawn"] }
+
+[family.lossy-network]
+size = 250
+only = { answer = ["drawn"] }
+
+[family.manpower-and-training]
+size = 25
+only = { answer = ["drawn"] }
+
+[family.minimum-cost-flow]
+size = 120
+only = { answer = ["drawn"] }
+
+[family.multi-period-dispatch]
+size = 80
+only = { answer = ["drawn"] }
+
+[family.network-power-flow]
+size = 80
+only = { answer = ["drawn"] }
+
+[family.optimal-transport]
+size = 35
+only = { answer = ["drawn"] }
+
+[family.production-inventory]
+size = 20
+only = { answer = ["drawn"] }
+
+[family.radiotherapy-dose]
+size = 50
+only = { answer = ["drawn"] }
+
+[family.seat-control]
+size = 14
+only = { answer = ["drawn"] }
+
+[family.sparse-recovery]
+size = 35
+only = { answer = ["drawn"] }
+
+[family.two-stage-recourse]
+size = 18
+only = { answer = ["drawn"] }
+
+[family.zero-sum-game]
+size = 50
+only = { answer = ["drawn"] }

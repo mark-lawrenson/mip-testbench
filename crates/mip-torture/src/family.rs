@@ -4,7 +4,7 @@
 //! arranged so that smaller draws give simpler instances, which is what makes a
 //! shrunk failure small: fewer columns and rows, finite bounds, zero coefficients.
 
-use crate::application::APPLICATIONS;
+use crate::application::{APPLICATIONS, LP_APPLICATIONS};
 use crate::case::{Case, Certificates, BLOCK_LIMIT};
 use crate::neighbour::spread;
 use hegel::generators as gs;
@@ -216,7 +216,7 @@ pub const NAMED_FAMILIES: [(&str, Family); 26] = [
 
 /// Every family, by its name.
 pub fn every() -> Vec<(&'static str, Family)> {
-    [&FAMILIES[..], &LP_FAMILIES[..], &NAMED_FAMILIES[..], &APPLICATIONS[..]].concat()
+    [&FAMILIES[..], &LP_FAMILIES[..], &NAMED_FAMILIES[..], &APPLICATIONS[..], &LP_APPLICATIONS[..]].concat()
 }
 
 pub fn fin(value: Q) -> Ext {

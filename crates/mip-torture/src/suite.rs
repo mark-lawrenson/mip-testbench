@@ -14,13 +14,17 @@
 //! - Every solve is a row in a file, and so is whether a model is in. `fill` finds that out for a whole pool,
 //!   and the file then serves all who judge a change on it (`--reuse`).
 
+use crate::application::LP_APPLICATIONS;
 use crate::bank::digest;
-use crate::case::Case;
+use crate::bench::Finish;
+use crate::case::{Case, Certificates};
 use crate::family::{every, Choices, Draw};
 use crate::neighbour::{numbered, spread};
 use crate::screen::{failed, instructions, paired, shown, wrong, Pair};
 use crate::work::{mean, Bench, Experiment, Lab, Reading, Side, Solve};
 use mt_kernel::mps;
+use mt_kernel::num::{from_f64, Ext};
+use mt_kernel::rules::exceeds;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
@@ -62,6 +66,11 @@ const SEED: u64 = 100;
 const SECONDS: f64 = 60.0;
 const WORK: u64 = 1000;
 
+/// A linear program that takes the baseline fewer instructions than this tells little of its speed.
+const LIGHT: f64 = 1e9;
+/// Seconds that are added to each time in the score of a panel.
+const SHIFT: f64 = 10.0;
+
 /// The families that a change is judged on.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -71,6 +80,10 @@ pub struct Suite {
     /// How many models of each family are drawn at once for all who judge a change on them.
     pub pool: u64,
     pub time_limit: f64,
+    /// For linear programs: the options of each way to solve them, by its name. Every draw then counts, whether
+    /// anything solves it or not, since taking those that one method solves would hide where it fails.
+    #[serde(default)]
+    pub method: BTreeMap<String, BTreeMap<String, String>>,
     pub family: BTreeMap<String, Member>,
 }
 
@@ -83,6 +96,9 @@ pub struct Member {
     /// What its named choices are narrowed to, such as `customers = [10, 20]` or `room = ["none"]`.
     #[serde(default)]
     pub only: Choices,
+    /// Whether its integer columns become continuous, which makes a linear program of a model.
+    #[serde(default)]
+    pub relax: bool,
     /// Or a directory of `.mps` files that are the family: each as it is, and then under other costs.
     pub files: Option<String>,
 }
@@ -114,12 +130,18 @@ impl Suite {
             let drawn = known.iter().any(|(known, _)| known == name);
             match (&member.files, member.size) {
                 (Some(_), _) if drawn => return Err(format!("{name} is a generator: give the files another name")),
-                (Some(_), 0) if member.only.is_empty() => {}
-                (Some(_), _) => return Err(format!("{name} is made of files, which have no size and no choices")),
+                (Some(_), 0) if member.only.is_empty() && !member.relax => {}
+                (Some(_), _) => return Err(format!("{name} is made of files, which have no size, no choices and no `relax`")),
+                (None, _) if member.relax && LP_APPLICATIONS.iter().any(|(known, _)| known == name) => {
+                    return Err(format!("{name} has no integer column to relax"))
+                }
                 (None, _) if !drawn => return Err(format!("there is no generator {name}, and it names no files")),
                 (None, size) if size < 1 => return Err(format!("{name} needs a size")),
                 (None, _) => {}
             }
+        }
+        if self.method.is_empty() && self.family.iter().any(|(name, _)| LP_APPLICATIONS.iter().any(|(known, _)| known == name)) {
+            return Err("linear programs need a `method`: they are let in by none of the rules for models with integers".into());
         }
         let some = !self.family.is_empty() && self.pool > OPEN;
         some.then_some(()).ok_or_else(|| format!("a suite needs a family and a pool of more than {OPEN} models"))
@@ -138,7 +160,8 @@ impl Suite {
                 let family = family.ok_or_else(|| format!("there is no generator {name}"))?.1;
                 // A number of its own for each family, so that no two have large models at the same places.
                 let draw = Draw::alone(member.size, spread(self.draw ^ digest(name.bytes()) >> 32, index as usize), &member.only);
-                let case = family(&draw).map_err(|error| format!("{name}-{index}: {error}"))?;
+                let case = family(&draw).and_then(|case| if member.relax { relaxed(case) } else { Ok(case) });
+                let case = case.map_err(|error| format!("{name}-{index}: {error}"))?;
                 (case, draw.choices().map_err(|error| format!("{name}: {error}"))?)
             }
         };
@@ -158,6 +181,14 @@ impl Suite {
         let chosen: Vec<String> = model.choices.iter().map(|(name, value)| format!("{name} = {value}")).collect();
         Ok((mps::write(&model.case.instance)?, chosen.join(", ")))
     }
+}
+
+/// The model without its integers. Its point stays feasible, and is all that is still known: any other proof may
+/// have rested on them.
+fn relaxed(case: Case) -> Result<Case, String> {
+    let mut instance = case.instance;
+    instance.cols.iter_mut().for_each(|col| col.integer = false);
+    Case::certify(&case.family, instance, Certificates { point: case.certificates.point, ..Certificates::default() })
 }
 
 /// Which models of a suite are in, and what is still to be taken of each family.
@@ -213,6 +244,9 @@ impl<'a> Pool<'a> {
 
     /// The models that are in, of these. What is not known yet is solved and added to the rows.
     fn sift(&mut self, models: Vec<Model>) -> Result<Vec<Model>, String> {
+        if !self.suite.method.is_empty() {
+            return Ok(models);
+        }
         let new: Vec<Case> =
             models.iter().filter(|model| !self.known.contains_key(&model.text)).map(|model| model.case.clone()).collect();
         if !new.is_empty() {
@@ -330,6 +364,8 @@ struct Judge<'a> {
     unfinished: [usize; 2],
     /// Why the change is stopped, whatever it saves.
     fault: Option<String>,
+    /// Every solve of each side, for `panel`.
+    solved: Vec<Value>,
 }
 
 impl Judge<'_> {
@@ -364,6 +400,12 @@ impl Judge<'_> {
             self.wrong[side] += rows().filter(|rows| !failed(rows[side]).is_empty() || rows[side]["real"] == false).count();
             self.unfinished[side] += rows().filter(|rows| rows[side]["status"] == "limit").count();
         }
+        let brief = |row: &Value| {
+            let kinds = failed(row);
+            let value = Finish::read(&row["finish"]).map(|finish| finish.value);
+            json!({"status": row["status"], "seconds": row["seconds"], "instructions": row["instructions"], "value": value, "failed": kinds})
+        };
+        self.solved.extend(pairs.iter().map(|pair| json!({"model": pair.file, "sides": [brief(pair.base), brief(pair.new)]})));
         self.counted &= rows().flatten().all(|row| instructions(row).is_some());
         for (index, model) in models.iter().enumerate() {
             let name = bench.name(index);
@@ -470,6 +512,65 @@ fn step_by_step<'a>(
         }
     }
     Ok((logs, says))
+}
+
+/// What the methods of a suite of linear programs did on the same draws, from the `solved` of each reading.
+/// `score` counts every draw, and a solve without an answer at the limit. `score_solved` leaves out the models that
+/// no method of either side solves, for all methods alike. Both are ratios of times, so they mean something on a
+/// quiet timing host alone. What failed is listed, and is no mere timeout.
+pub fn panel(readings: &BTreeMap<String, Vec<Value>>, limit: f64) -> Value {
+    let solves = |readings: &[Value]| -> Vec<(String, [Value; 2])> {
+        let both = |solve: &Value| {
+            (solve["model"].as_str().unwrap_or_default().to_string(), [0, 1].map(|side| solve["sides"][side].clone()))
+        };
+        readings.iter().map(both).collect()
+    };
+    let concluded = |row: &Value| {
+        let failed = row["failed"].as_array().is_some_and(|kinds| !kinds.is_empty());
+        !failed && ["optimal", "infeasible", "unbounded", "infeasible_or_unbounded"].iter().any(|status| row["status"] == *status)
+    };
+    let mut models: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    for (model, sides) in readings.values().flat_map(|readings| solves(readings)) {
+        models.entry(model).or_default().extend(sides.into_iter().filter(|row| concluded(row)));
+    }
+    let none: Vec<&String> = models.iter().filter(|(_, answers)| answers.is_empty()).map(|(model, _)| model).collect();
+    let apart = |answers: &Vec<Value>| {
+        let may = |status: &str| match status {
+            "optimal" => 1,
+            "infeasible" => 2,
+            "unbounded" => 4,
+            _ => 6,
+        };
+        let left = answers.iter().fold(7, |left, row| left & may(row["status"].as_str().unwrap_or_default()));
+        let mut values: Vec<f64> = answers.iter().filter_map(|row| row["value"].as_f64()).collect();
+        values.sort_by(f64::total_cmp);
+        let exact = |value: Option<&f64>| value.and_then(|value| from_f64(*value)).map(Ext::Finite);
+        left == 0 || matches!((exact(values.first()), exact(values.last())), (Some(least), Some(most)) if exceeds(&most, &least))
+    };
+    let disagree: Vec<&String> = models.iter().filter(|(_, answers)| apart(answers)).map(|(model, _)| model).collect();
+    let method = |(name, readings): (&String, &Vec<Value>)| {
+        let solves = solves(readings);
+        let time = |row: &Value| (row["seconds"].as_f64().filter(|_| concluded(row)).unwrap_or(limit).min(limit) + SHIFT).ln();
+        let score = |all: bool| {
+            let logs = solves.iter().filter(|(model, _)| all || !none.contains(&model));
+            let logs: Vec<f64> = logs.map(|(_, [base, new])| time(new) - time(base)).collect();
+            (!logs.is_empty()).then(|| rounded(mean(&logs)))
+        };
+        let named = |wanted: &dyn Fn(&[Value; 2]) -> bool| -> BTreeSet<&String> {
+            solves.iter().filter(|(_, sides)| wanted(sides)).map(|(model, _)| model).collect()
+        };
+        let failed = |row: &Value| row["failed"].as_array().is_some_and(|kinds| !kinds.is_empty());
+        let light =
+            |sides: &[Value; 2]| concluded(&sides[0]) && sides[0]["instructions"].as_f64().is_some_and(|count| count < LIGHT);
+        let answered = [0, 1].map(|side| solves.iter().filter(|(_, sides)| concluded(&sides[side])).count());
+        let faults = [0, 1].map(|side| named(&|sides| failed(&sides[side])));
+        let dropped = named(&|sides| sides.iter().all(|row| row["status"] == "limit"));
+        let line = json!({"solves": solves.len(), "answered": answered, "score": score(true), "score_solved": score(false),
+                          "light": named(&light), "failed": faults, "dropped": dropped});
+        (name.clone(), line)
+    };
+    let methods: serde_json::Map<String, Value> = readings.iter().map(method).collect();
+    json!({"event": "panel", "models": models.len(), "solved_by_none": none, "disagree": disagree, "methods": methods})
 }
 
 /// The rule. `first` is what the change costs on a few models of every family, and `idle` the same where it
@@ -660,7 +761,16 @@ pub fn run(
     let all: Vec<(&str, usize)> = suite.family.keys().map(|name| (name.as_str(), read.unwrap_or(FIRST))).collect();
     let models = pool.take(&all)?;
     let seeds = experiment.seeds.clone();
-    let mut judge = Judge { pool, experiment, seen: Vec::new(), counted: true, wrong: [0; 2], unfinished: [0; 2], fault: None };
+    let mut judge = Judge {
+        pool,
+        experiment,
+        seen: Vec::new(),
+        counted: true,
+        wrong: [0; 2],
+        unfinished: [0; 2],
+        fault: None,
+        solved: Vec::new(),
+    };
     let mut end = None;
     if read.is_none() {
         let before = |index: usize| models[..index].iter().filter(|other| other.family == models[index].family).count();
@@ -671,7 +781,7 @@ pub fn run(
         end = glance(&judge.logs(false, Seen::cost), moved, judge.counted, own);
     }
     if end.is_none() && judge.fault.is_none() {
-        judge = Judge { seen: Vec::new(), counted: true, wrong: [0; 2], unfinished: [0; 2], ..judge };
+        judge = Judge { seen: Vec::new(), solved: Vec::new(), counted: true, wrong: [0; 2], unfinished: [0; 2], ..judge };
         judge.look(&models, &seeds, false)?;
         if read.is_none() && judge.fault.is_none() {
             let (first, idle) = (judge.logs(false, Seen::cost), judge.logs(false, |seen| seen.idle));
@@ -705,6 +815,7 @@ pub fn run(
         verdict == Verdict::Lands
     });
     line["draw"] = json!(suite.draw);
+    line["solved"] = json!(judge.solved);
     line["for"] = json!(own);
     line["rows"] = json!(lab.rows);
     Ok((line, verdict.unwrap_or(true)))
@@ -870,6 +981,60 @@ mod tests {
         assert_eq!(suite.text(&files, "facility-location-3"), suite.text(&files, "facility-location-3"));
         assert_ne!(suite.text(&files, "facility-location-3"), suite.text(&files, "facility-location-4"));
         assert!(suite.text(&files, "unit-commitment-3").is_err());
+    }
+
+    #[test]
+    fn a_relaxed_family_has_the_same_models_without_their_integers() {
+        let suite = |member: Value| -> Suite {
+            serde_json::from_value(json!({"draw": 1, "pool": 20, "time_limit": 5, "family": member})).unwrap()
+        };
+        let whole = suite(json!({"lot-sizing": {"size": 1}}));
+        let relaxed = suite(json!({"lot-sizing": {"size": 1, "relax": true}}));
+        relaxed.check().unwrap();
+        for index in 0..8 {
+            let [mut whole, relaxed] =
+                [&whole, &relaxed].map(|suite| suite.model(&Files::new(), "lot-sizing", index).unwrap().case);
+            assert!(whole.instance.cols.iter().any(|col| col.integer));
+            whole.instance.cols.iter_mut().for_each(|col| col.integer = false);
+            assert_eq!(relaxed.instance, whole.instance);
+            assert_eq!(relaxed.facts.upper, whole.facts.upper);
+        }
+        assert!(suite(json!({"multi-period-dispatch": {"size": 1, "relax": true}}))
+            .check()
+            .unwrap_err()
+            .contains("no integer column"));
+        assert!(suite(json!({"multi-period-dispatch": {"size": 1}})).check().unwrap_err().contains("need a `method`"));
+        assert!(suite(json!({"ours": {"files": "x", "relax": true}})).check().is_err());
+    }
+
+    #[test]
+    fn a_panel_counts_every_draw_and_shows_where_methods_fail_or_disagree() {
+        let row = |status: &str, seconds: f64, value: Value, failed: Value| json!({"status": status, "seconds": seconds, "instructions": 2e9, "value": value, "failed": failed});
+        let fine = |seconds: f64| row("optimal", seconds, json!(5.0), json!([]));
+        let limit = || row("limit", 101.0, Value::Null, json!([]));
+        let solve = |model: &str, base: Value, new: Value| json!({"model": model, "sides": [base, new]});
+        let died = row("died", 0.0, Value::Null, json!(["crash.signal"]));
+        let basis = vec![
+            solve("a", fine(20.0), fine(5.0)),
+            // The change alone solves it, and what the baseline didn't solve costs the limit.
+            solve("b", limit(), fine(12.0)),
+            solve("c", limit(), limit()),
+            solve("d", fine(10.0), died),
+        ];
+        let inner = vec![
+            solve("a", fine(20.0), fine(20.0)),
+            solve("b", limit(), limit()),
+            solve("c", limit(), limit()),
+            solve("d", fine(10.0), row("optimal", 10.0, json!(6.0), json!([]))),
+        ];
+        let line = panel(&[("basis".to_string(), basis), ("inner".to_string(), inner)].into(), 100.0);
+        assert_eq!((&line["models"], &line["solved_by_none"], &line["disagree"]), (&json!(4), &json!(["c"]), &json!(["d"])));
+        let basis = &line["methods"]["basis"];
+        assert_eq!((&basis["answered"], &basis["failed"]), (&json!([2, 2]), &json!([[], ["d"]])));
+        assert_eq!((&basis["dropped"], &line["methods"]["inner"]["dropped"]), (&json!(["c"]), &json!(["b", "c"])));
+        // 15 / 30, 22 / 110, 1 and 110 / 20: the fourth root of their product, and the third without `c`.
+        assert_eq!((&basis["score"], &basis["score_solved"]), (&json!(0.8612), &json!(0.8193)));
+        assert_eq!(line["methods"]["inner"]["score"], json!(1.0));
     }
 
     /// Families with one value for every model, but `scattered` ones that go up and down around it.

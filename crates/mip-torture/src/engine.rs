@@ -3,7 +3,7 @@
 //! The engine holds no mathematics. It moves instances to workers, hands their
 //! replies to the kernel, and applies the battery's policy to the kernel's findings.
 
-use crate::application::APPLICATIONS;
+use crate::application::{APPLICATIONS, LP_APPLICATIONS};
 use crate::bench::{Finish, Finishes};
 use crate::case::{Case, Certificates};
 use crate::exact::{self, Lp};
@@ -647,6 +647,7 @@ fn named<T: Copy>(wanted: &[String], all: &[(&'static str, T)], what: &str) -> R
 fn written_out(families: &[String]) -> Vec<String> {
     let each = |name: &String| match name.as_str() {
         "applications" => APPLICATIONS.iter().map(|(name, _)| name.to_string()).collect(),
+        "lp-applications" => LP_APPLICATIONS.iter().map(|(name, _)| name.to_string()).collect(),
         _ => vec![name.clone()],
     };
     families.iter().flat_map(each).collect()

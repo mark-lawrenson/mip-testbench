@@ -7,45 +7,69 @@
 //!
 //! To add a family write its file, name it in `APPLICATIONS` and give it a size in
 //! `batteries/families.toml`. To take one out, delete the three.
+//!
+//! `LP_APPLICATIONS` has the families without an integer column. Theirs may be infeasible or unbounded, and
+//! may come with a proof of the optimum.
 
 use crate::case::{Case, Certificates};
 use crate::family::{fin, instance, row, Draw, Family};
 use mt_kernel::model::{Col, Row, Sense};
-use mt_kernel::num::{q, Ext, Q};
+use mt_kernel::num::{q, ratio, Ext, Q};
 use num_traits::Zero;
 use std::ops::Range;
 
+mod absolute_regression;
 mod assignment;
 mod batch_process;
 mod bin_packing;
 mod blending;
 mod colouring;
+mod continuous_multicommodity;
+mod control_horizon;
 mod course_timetable;
 mod covering;
 mod cutting_stock;
+mod diet_and_blends;
+mod dynamic_traffic;
+mod economy_planning;
+mod efficiency_analysis;
 mod facility_location;
+mod farm_and_forest;
 mod fixed_charge_network;
 mod generator_maintenance;
 mod graph;
 mod job_shop;
 mod kidney_exchange;
+mod limit_load;
+mod lossy_network;
 mod lot_sizing;
+mod manpower_and_training;
 mod map;
 mod market_split;
 mod median_sites;
+mod minimum_cost_flow;
+mod multi_period_dispatch;
 mod multicommodity;
+mod network_power_flow;
 mod open_pit;
+mod optimal_transport;
 mod parallel_machines;
 mod periodic_timetable;
+mod production_inventory;
 mod project_scheduling;
 mod quadratic_assignment;
+mod radiotherapy_dose;
 mod scenarios;
+mod seat_control;
+mod sparse_recovery;
 mod stable_set;
 mod steiner_tree;
 mod storage_dispatch;
 mod time_indexed;
+mod two_stage_recourse;
 mod unit_commitment;
 mod vehicle_routing;
+mod zero_sum_game;
 
 pub const APPLICATIONS: [(&str, Family); 29] = [
     ("assignment", assignment::assignment),
@@ -78,6 +102,34 @@ pub const APPLICATIONS: [(&str, Family); 29] = [
     ("unit-commitment", unit_commitment::unit_commitment),
     ("vehicle-routing", vehicle_routing::vehicle_routing),
 ];
+
+/// Apart from the others, because a battery that names `applications` takes models with integers.
+pub const LP_APPLICATIONS: [(&str, Family); 21] = [
+    ("absolute-regression", absolute_regression::absolute_regression),
+    ("continuous-multicommodity", continuous_multicommodity::continuous_multicommodity),
+    ("control-horizon", control_horizon::control_horizon),
+    ("diet-and-blends", diet_and_blends::diet_and_blends),
+    ("dynamic-traffic", dynamic_traffic::dynamic_traffic),
+    ("economy-planning", economy_planning::economy_planning),
+    ("efficiency-analysis", efficiency_analysis::efficiency_analysis),
+    ("farm-and-forest", farm_and_forest::farm_and_forest),
+    ("limit-load", limit_load::limit_load),
+    ("lossy-network", lossy_network::lossy_network),
+    ("manpower-and-training", manpower_and_training::manpower_and_training),
+    ("minimum-cost-flow", minimum_cost_flow::minimum_cost_flow),
+    ("multi-period-dispatch", multi_period_dispatch::multi_period_dispatch),
+    ("network-power-flow", network_power_flow::network_power_flow),
+    ("optimal-transport", optimal_transport::optimal_transport),
+    ("production-inventory", production_inventory::production_inventory),
+    ("radiotherapy-dose", radiotherapy_dose::radiotherapy_dose),
+    ("seat-control", seat_control::seat_control),
+    ("sparse-recovery", sparse_recovery::sparse_recovery),
+    ("two-stage-recourse", two_stage_recourse::two_stage_recourse),
+    ("zero-sum-game", zero_sum_game::zero_sum_game),
+];
+
+/// What `Plan::answered` can prove of a linear program.
+const ANSWERS: [&str; 3] = ["drawn", "planted", "infeasible"];
 
 /// A model under construction: its columns, its rows, and the value of each column in a feasible point.
 #[derive(Default)]
@@ -162,8 +214,51 @@ impl Plan {
     }
 
     pub fn case(self, family: &str) -> Result<Case, String> {
-        let instance = instance(Sense::Min, q(0), self.cols, self.rows);
-        Case::certify(family, instance, Certificates { point: Some(self.x), ..Certificates::default() })
+        let point = Some(self.x.clone());
+        self.certified(family, Certificates { point, ..Certificates::default() })
+    }
+
+    /// A linear program with one of `ANSWERS`. `drawn` keeps the costs of the trade, and only the point is known.
+    /// `planted` replaces them by costs under which the point is optimal: a multiplier for each row that is tight
+    /// there and a reduced cost for each column at a bound, which prove it. `infeasible` adds a budget below that
+    /// optimum, so that the same multipliers prove that there is no point.
+    pub fn answered(mut self, draw: &Draw, family: &str, answer: &str) -> Result<Case, String> {
+        if answer == "drawn" {
+            return self.case(family);
+        }
+        let weight = |low: bool, high: bool| q(draw.int(if high { -9 } else { 0 }, if low { 9 } else { 0 }));
+        let mut costs: Vec<Q> = Vec::new();
+        for (col, value) in self.cols.iter().zip(&self.x) {
+            costs.push(weight(col.lower == fin(value.clone()), col.upper == fin(value.clone())));
+        }
+        let mut dual = Vec::new();
+        for row in &self.rows {
+            let value = fin(row.coefs.iter().map(|(col, coef)| coef * &self.x[*col]).sum());
+            let weight = weight(row.lower == value, row.upper == value);
+            row.coefs.iter().for_each(|(col, coef)| costs[*col] += coef * &weight);
+            dual.push(weight);
+        }
+        self.cols.iter_mut().zip(costs).for_each(|(col, cost)| col.cost = cost);
+        let mut certificates = Certificates::default();
+        if answer == "infeasible" {
+            let least: Q = self.cols.iter().zip(&self.x).map(|(col, value)| &col.cost * value).sum();
+            // Far enough below that no sum of tolerances reaches it.
+            let far = (&least).max(&-&least) * ratio(draw.pick(&[1, 10, 100]), 1000);
+            let costs = self.cols.iter().enumerate().map(|(index, col)| (index, col.cost.clone())).collect();
+            self.row(Ext::NegInf, fin((least - far).floor() - q(1)), costs);
+            dual.push(q(-1));
+            certificates.farkas = Some(dual);
+        } else {
+            (certificates.point, certificates.dual) = (Some(self.x.clone()), Some(dual));
+        }
+        let case = self.certified(family, certificates)?;
+        let proven = answer == "infeasible" || case.facts.lower == case.facts.upper;
+        proven.then_some(case).ok_or_else(|| format!("the multipliers don't prove the point of {family} optimal"))
+    }
+
+    /// The model with what its family proves about it, which need not be a point.
+    pub fn certified(self, family: &str, certificates: Certificates) -> Result<Case, String> {
+        Case::certify(family, instance(Sense::Min, q(0), self.cols, self.rows), certificates)
     }
 }
 
@@ -220,6 +315,8 @@ mod tests {
     use super::*;
     use crate::family::{Choices, Draw, Word};
     use crate::neighbour::spread;
+    use crate::transform::{Mapped, TRANSFORMS};
+    use mt_kernel::audit::{audit, Tier};
     use mt_kernel::mps;
 
     /// Every choice narrowed to the value it had.
@@ -231,16 +328,15 @@ mod tests {
 
     #[test]
     fn every_application_has_a_point_and_a_name_for_each_choice() {
-        for (name, family) in APPLICATIONS {
+        for (name, family) in APPLICATIONS.into_iter().chain(LP_APPLICATIONS) {
+            let whole = APPLICATIONS.iter().any(|(known, _)| *known == name);
             for index in 0..24 {
                 let (size, seed, all) = (1 + index as i64 % 2, spread(7, index), Choices::new());
                 let draw = Draw::alone(size, seed, &all);
                 let case = family(&draw).unwrap_or_else(|error| panic!("{name} {index}: {error}"));
                 assert_eq!(case.family, name);
-                assert!(
-                    case.facts.upper.finite().is_some() && case.instance.cols.iter().any(|col| col.integer),
-                    "{name} {index}"
-                );
+                assert_eq!(case.instance.cols.iter().any(|col| col.integer), whole, "{name} {index}");
+                assert!(case.facts.upper.finite().is_some() || !whole, "{name} {index}");
                 assert_eq!(mps::parse(&mps::write(&case.instance).unwrap()).unwrap(), case.instance, "{name} {index}");
                 // A name that stands for two draws, or a draw that a narrowed choice moves, would give another model.
                 let choices = draw.choices().unwrap();
@@ -277,5 +373,76 @@ mod tests {
         assert!(made.contains(&("room", "120".to_string())));
         assert!(narrowed(only("rooms", &[Word::Number(120)])).unwrap_err().contains("no choice \"rooms\""));
         assert!(narrowed(only("room", &[Word::Number(121)])).unwrap_err().contains("none of these values"));
+    }
+
+    #[test]
+    fn a_dispatch_model_proves_what_its_answer_says_and_so_does_every_rewrite_of_it() {
+        for answer in ["planted", "drawn", "infeasible", "unbounded"] {
+            let only = Choices::from([("answer".to_string(), vec![Word::Text(answer.to_string())])]);
+            for index in 0..100 {
+                let draw = Draw::alone(1 + index as i64 % 4, spread(11, index), &only);
+                let case = multi_period_dispatch::multi_period_dispatch(&draw).unwrap();
+                let (lower, upper) = (&case.facts.lower, &case.facts.upper);
+                let proven = match answer {
+                    "planted" => lower == upper && upper.finite().is_some(),
+                    "drawn" => upper.finite().is_some(),
+                    "infeasible" => *lower == Ext::PosInf,
+                    _ => *upper == Ext::NegInf,
+                };
+                assert!(proven, "{answer} {index}: {lower:?} to {upper:?}");
+                let mut mapped = Mapped::identity(case.instance.clone());
+                for (_, transform) in TRANSFORMS {
+                    mapped = transform(mapped, &draw);
+                }
+                assert_eq!(mapped.push(&case.certificates).facts(&mapped.instance).unwrap(), case.facts, "{answer} {index}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_linear_program_proves_the_answer_that_was_asked_for() {
+        for (name, family) in LP_APPLICATIONS.into_iter().filter(|(name, _)| *name != "multi-period-dispatch") {
+            for (answer, index) in ANSWERS.iter().flat_map(|answer| (0..12).map(move |index| (answer, index))) {
+                let only = Choices::from([("answer".to_string(), vec![Word::Text(answer.to_string())])]);
+                let draw = Draw::alone(1 + index as i64 % 3, spread(13, index), &only);
+                let case = family(&draw).unwrap();
+                let (lower, upper) = (&case.facts.lower, &case.facts.upper);
+                let proven = match *answer {
+                    "drawn" => upper.finite().is_some(),
+                    "planted" => lower == upper && upper.finite().is_some(),
+                    _ => *lower == Ext::PosInf,
+                };
+                assert!(proven, "{name} {answer} {index}: {lower:?} to {upper:?}");
+                let mut mapped = Mapped::identity(case.instance.clone());
+                for (_, transform) in TRANSFORMS {
+                    mapped = transform(mapped, &draw);
+                }
+                assert_eq!(
+                    mapped.push(&case.certificates).facts(&mapped.instance).unwrap(),
+                    case.facts,
+                    "{name} {answer} {index}"
+                );
+            }
+        }
+    }
+
+    /// Equal costs alone could leave one optimum.
+    #[test]
+    fn a_planted_dispatch_with_ties_has_a_second_optimum() {
+        let word = |text: &str| vec![Word::Text(text.to_string())];
+        let only = Choices::from([("answer".to_string(), word("planted")), ("ties".to_string(), vec![Word::Flag(true)])]);
+        for index in 0..60 {
+            let case = multi_period_dispatch::multi_period_dispatch(&Draw::alone(2, spread(5, index), &only)).unwrap();
+            let point = case.certificates.point.unwrap();
+            // The plant that sets the first price comes first, and one of the columns after it is its twin.
+            let other = (1..point.len()).any(|twin| {
+                let mut other = point.clone();
+                other[0] += ratio(1, 2);
+                other[twin] -= ratio(1, 2);
+                let audit = audit(&case.instance, &other);
+                audit.tier == Tier::Exact && fin(case.instance.min_form(&audit.objective)) == case.facts.lower
+            });
+            assert!(other, "{index}");
+        }
     }
 }
