@@ -23,8 +23,8 @@
 //   the processors of these perf types (0 where all are alike), if the kernel lets it count.
 //
 // A build of `toolchain/build.sh candidate-checked` has the option mip_debug_solution_file. A request that names it
-// solves a MIP twice: the file gets the first answer, and the second solve ends the process, by an assertion of
-// HiGHS, at the first bound, cut or dropped node that loses this answer. The reply is that of the first solve.
+// solves a MIP twice: the file gets the first answer (`writeKnown`), and the second solve ends the process, by an
+// assertion of HiGHS, at the first bound, cut or dropped node that loses it. The reply is that of the first solve.
 //
 // Everything this process prints is unchecked input to the harness.
 #include <cmath>
@@ -164,6 +164,40 @@ bool isMip(void* highs, HighsInt num_col) {
       return true;
   }
   return false;
+}
+
+// Writes the known solution for the second solve, and returns whether there is one. That is the answer of the first, unless
+// an integer or a row is off: 1e-8 of a binary times a big-M of 1e8 opens a row that is closed at 0, and a row with small
+// coefficients leaves a column 1e-6 short. The search is right to lose what is gained so, and the check inside HiGHS would
+// call that a fault. Then the integers are rounded, and the LP that is left gives the other columns. An exact answer stays
+// as it is, since the LP may take another optimum, one that presolve drops.
+bool writeKnown(void* highs, const std::string& path, const std::vector<double>& x, const std::string& known) {
+  std::vector<HighsInt> integers;
+  bool exact = true;
+  for (size_t col = 0; col < x.size(); col++) {
+    HighsInt integrality = kHighsVarTypeContinuous;
+    if (Highs_getColIntegrality(highs, static_cast<HighsInt>(col), &integrality) != kHighsStatusOk ||
+        integrality != kHighsVarTypeInteger)
+      continue;
+    integers.push_back(static_cast<HighsInt>(col));
+    exact = exact && std::fabs(x[col] - std::round(x[col])) <= 1e-14;
+  }
+  // Rounding breaks a row of large numbers by 1e-9, and less than 1e-8 gains no column 1e-6 but by a coefficient below 0.01.
+  double broken = 0;
+  exact = exact && Highs_getDoubleInfoValue(highs, "max_primal_infeasibility", &broken) == kHighsStatusOk && broken <= 1e-8;
+  if (exact) return Highs_writeSolution(highs, known.c_str()) == kHighsStatusOk && Highs_clearSolver(highs) == kHighsStatusOk;
+  for (const HighsInt col : integers) {
+    const double value = std::round(x[static_cast<size_t>(col)]);
+    Highs_changeColBounds(highs, col, value, value);
+  }
+  Highs_clearIntegrality(highs);
+  double tolerance = 0;
+  Highs_getDoubleOptionValue(highs, "primal_feasibility_tolerance", &tolerance);
+  Highs_setDoubleOptionValue(highs, "primal_feasibility_tolerance", 1e-9);
+  const bool found = Highs_run(highs) == kHighsStatusOk && Highs_getModelStatus(highs) == kHighsModelStatusOptimal &&
+                     Highs_writeSolution(highs, known.c_str()) == kHighsStatusOk;
+  Highs_setDoubleOptionValue(highs, "primal_feasibility_tolerance", tolerance);
+  return found && Highs_readModel(highs, path.c_str()) != kHighsStatusError;
 }
 
 std::string solve(const std::string& path, const std::vector<std::pair<std::string, std::string>>& options,
@@ -328,17 +362,18 @@ std::string solve(const std::string& path, const std::vector<std::pair<std::stri
     }
   }
   if (!known.empty() && status == "optimal" && has_point && isMip(highs, num_col)) {
-    Highs_writeSolution(highs, known.c_str());
-    Highs_clearSolver(highs);
-    setOption(highs, kKnownSolution, known);
-    // The check ends once there is a better point, and symmetry may drop an optimum for its twin.
-    setOption(highs, "mip_heuristic_effort", "0");
-    setOption(highs, "mip_detect_symmetry", "false");
-    // The first solve leaves the second what it didn't use of their time.
+    // The first solve leaves the others what it didn't use of their time.
     double limit = 0;
     Highs_getDoubleOptionValue(highs, "time_limit", &limit);
-    Highs_setDoubleOptionValue(highs, "time_limit", std::fmax(limit - Highs_getRunTime(highs), 0));
-    Highs_run(highs);
+    limit = std::fmax(limit - Highs_getRunTime(highs), 0);
+    Highs_setDoubleOptionValue(highs, "time_limit", limit);
+    if (writeKnown(highs, path, x, known)) {
+      setOption(highs, kKnownSolution, known);
+      // The check ends once there is a better point, and symmetry may drop an optimum for its twin.
+      setOption(highs, "mip_heuristic_effort", "0");
+      setOption(highs, "mip_detect_symmetry", "false");
+      Highs_run(highs);
+    }
     // HiGHS says on this stream that the check is on, and half a line of that would spoil the reply.
     std::fflush(stdout);
   }

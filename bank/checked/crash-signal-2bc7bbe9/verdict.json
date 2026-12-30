@@ -1,0 +1,46 @@
+{
+  "battery": "checked-gain",
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": [
+      "1",
+      "1",
+      "-1",
+      "0",
+      "1",
+      "0"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 6,
+  "detail": "the solver died from signal 6; stderr ends: highs-shim: /home/bench/T-01a2bfab-2bccf/repair/s/highs/mip/HighsDebugSol.cpp:165: void HighsDebugSol::boundChangeAdded(const HighsDomain&, const HighsDomainChange&, bool): Assertion `false' failed.",
+  "family": "big-m",
+  "harness": "0.1.0",
+  "id": "crash-signal-2bc7bbe9",
+  "job": 0,
+  "kind": "crash.signal",
+  "options": {
+    "abs_gap": "0",
+    "mip_debug_solution_file": "known.sol",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "2",
+    "threads": "1",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/checked/crash-signal-2bc7bbe9",
+  "round": 1,
+  "rows": 4,
+  "sandboxed": true,
+  "seed": 9402,
+  "shard": 0,
+  "solver": "candidate-checked",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

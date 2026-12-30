@@ -1246,9 +1246,14 @@ target/release/mip-torture replay bank/checked/<id> --solver candidate-checked
 
 The worker solves each model twice, and the second solve knows the answer of the first. A stop is a finding `crash.signal` that names the check,
 such as `checkCut`. 1.16.1 is asked about each finding, since the check errs now and then: presolve may drop one of several optima.
+Where an integer of the first answer is off, or a row or bound by more than 1e-8, the worker rounds and fixes the integers, and the LP
+that is left gives the known point. Otherwise 1e-8 of a binary under a big-M of 1e8 gains what no exact point has, and the search is right
+to lose that. Without a solution of the LP there is no second solve. The first answer is judged all the same.
 Four faults were planted in 1.16.1, one at a time, and a minute on two threads found each. The check named two: a coefficient of a cut
 that was rounded the wrong way, and a conflict that left out bounds it needed. A clique that was none and a bound from reduced costs
 that was too tight showed by their answers, which are judged as in any battery.
+The fork pays back a coefficient that it rounds up, so there the cut fault does harm only if that guard is off too, and then the check
+names it.
 
 Presolve is not covered: the check begins after it. Run it for a change to cuts, cliques, bounds, conflicts or probing, beside the
 gates and not in place of one.
