@@ -7,7 +7,8 @@ about ten times and not 1 to 5%. On 28 December the owner opened it to all direc
 **For a MIP that needs a tree, none has been found.** Every idea below drops one thing that solvers take for granted. Most of
 them do save a lot on one LP, one node or one file, and lose it again in more nodes or more rounds. **Small MIPs are the
 exception:** most of their time isn't search. One change has landed and saves 28% of the time on small generated
-models (TREE-97). Another saves a quarter alone (HEUR-77) and waits for its tail check.
+models (TREE-97). Another saved a quarter alone (HEUR-77), but TREE-97 takes that
+saving too, so it is parked.
 
 Figures with a line are in the ledger and the entries. The others are exploratory.
 
@@ -26,7 +27,7 @@ Figures with a line are in the ledger and the entries. The others are explorator
 | Branching finds a parity by trying | Elimination finds it (CUT-83) | The whole tree on 1 of 69 files | Parked |
 | An LP is an LP | A flow algorithm for networks (LP-139) | 0.10 to 0.31 of the time | Killed: 1 of 562 files is a network |
 | An objective is one number | One level of it at a time (STR-18) | Not known | Killed: 6 of 570 files have levels, no gain on the two tried |
-| A small MIP is solved like a large one | Feasibility Jump is asked about its budget in time (HEUR-77) | Most of a small solve | **0.757 on `bench`,** waits for its tail check |
+| A small MIP is solved like a large one | Feasibility Jump is asked about its budget in time (HEUR-77) | Most of a small solve | Parked: 0.757 on `bench` alone, 0.997 on top of TREE-97 |
 | The same | One dense tableau closes the whole tree before the root node (TREE-97) | About 0.2 of what the jump repair leaves | **Landed: 0.717 on `bench`,** 0.892 of what the jump repair leaves, no difference shown on MIPLIB-like files |
 
 Arguments written for one model by an AI, the first bet of the artifact, were stopped by the owner before they were measured.

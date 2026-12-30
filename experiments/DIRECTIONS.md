@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 23 | 1 | 25 | 8 | 24 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 9 | 0 | 18 | 2 | 8 | 40 | 77 |
+| [Primal/LNS](#primallns) | 8 | 0 | 19 | 2 | 8 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 88 | 1 | 149 | 31 | 144 | 331 | 744 |
+| All | 87 | 1 | 150 | 31 | 144 | 331 | 744 |
 
 ## Tree size
 
@@ -792,7 +792,7 @@ An entry looks like this:
 | [HEUR-73](directions/primal-lns.md#heur-73--sub-mips-on-idle-threads-beside-the-roots-cut-rounds--active) | Sub-MIPs on idle threads beside the root's cut rounds | Active | Opus 5.6 (thread T-01a29aa5-7fa1), from the coordinator's question about early good solutions |
 | [HEUR-74](directions/primal-lns.md#heur-74--trust-the-fix-all-integral-rens-restricted-optimum-as-the-global-one-without-a-proof--killed) | Trust the fix-all-integral (RENS) restricted optimum as the global one, without a proof | Killed | Opus 5.6 (first-principles hunt), as candidate 1 of the testbench-policed bold work-skips |
 | [HEUR-75](directions/primal-lns.md#heur-75--a-solution-counts-as-strict-only-by-the-exact-miss-of-its-rows--parked) | A solution counts as strict only by the exact miss of its rows | Parked | Opus 5.6 (thread "good solutions fast"), as the repair of a wrong answer that the real-point count found in a diagnostic build |
-| [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--active) | Feasibility Jump is asked about its budget at least once in a budget | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
+| [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--parked) | Feasibility Jump is asked about its budget at least once in a budget | Parked | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--parked) | Give the feasibility pump a limit on its propagation work | Parked | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
 | [HEUR-78](directions/primal-lns.md#heur-78--at-a-loose-gap-one-small-solve-after-the-root-cuts-and-the-search-for-a-plan-only-if-that-fails--landed) | At a loose gap, one small solve after the root cuts, and the search for a plan only if that fails | Landed | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 
