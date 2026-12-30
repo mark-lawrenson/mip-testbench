@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 10 | 0 | 18 | 7 | 10 | 64 | 109 |
+| [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 25 | 0 | 26 | 5 | 30 | 65 | 151 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 83 | 1 | 149 | 27 | 134 | 331 | 725 |
+| All | 82 | 1 | 149 | 27 | 135 | 331 | 725 |
 
 ## Tree size
 
@@ -165,7 +165,7 @@ An entry looks like this:
 | [TREE-94](directions/tree-size.md#tree-94--finish-a-small-subtree-inside-one-dense-tableau-that-its-nodes-share--killed) | Finish a small subtree inside one dense tableau that its nodes share | Killed | Opus 5.6 (first-principles hunt), direction 1 of its slate |
 | [TREE-95](directions/tree-size.md#tree-95--let-the-roots-cut-rounds-end-before-a-restart-when-the-solve-begins-with-a-solution--active) | Let the root's cut rounds end before a restart when the solve begins with a solution | Active | Opus 5.6 (thread on the lessons from FTLC), from a start solution that made solves slower while TREE-93 was measured |
 | [TREE-96](directions/tree-size.md#tree-96--keep-the-old-tree-while-one-side-of-a-model-is-tightened-step-by-step--parked) | Keep the old tree while one side of a model is tightened step by step | Parked | Opus 5.6 (first-principles hunt), direction 5 of its slate, from the last sentence under TREE-93's "Reopen if" |
-| [TREE-97](directions/tree-size.md#tree-97--close-a-small-mip-in-one-dense-tableau-before-the-root-node--active) | Close a small MIP in one dense tableau before the root node | Active | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
+| [TREE-97](directions/tree-size.md#tree-97--close-a-small-mip-in-one-dense-tableau-before-the-root-node--landed) | Close a small MIP in one dense tableau before the root node | Landed | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [TREE-98](directions/tree-size.md#tree-98--count-no-inactive-integers-when-a-restart-leaves-none--landed) | Count no inactive integers when a restart leaves none | Landed | bf8f, from the build that checks casts |
 | [TREE-100](directions/tree-size.md#tree-100--keep-yesterdays-cuts-when-something-breaks--parked) | Keep yesterday's cuts when something breaks | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [TREE-101](directions/tree-size.md#tree-101--count-a-long-walk-of-strong-branching-as-nodes--landed) | Count a long walk of strong branching as nodes | Landed | T-01a2c025 (Opus 5.6), who traced a solve that no node limit ended, and T-01a2c02b (Opus 5.6), who repaired it |
