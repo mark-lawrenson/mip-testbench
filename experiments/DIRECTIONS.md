@@ -65,9 +65,9 @@ An entry looks like this:
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 18 | 2 | 7 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
-| [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
+| [Measurement](#measurement) | 3 | 0 | 4 | 0 | 18 | 4 | 29 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 77 | 1 | 141 | 18 | 121 | 332 | 690 |
+| All | 77 | 1 | 142 | 18 | 121 | 332 | 691 |
 
 ## Tree size
 
@@ -800,6 +800,7 @@ An entry looks like this:
 | [MEAS-27](directions/measurement.md#meas-27--generated-families-that-predict-published-files--active) | Generated families that predict published files | Active | the owner, through the HiGHS Research Space; Opus 5.6 (testbench uplift) designed and ran it |
 | [MEAS-28](directions/measurement.md#meas-28--highss-check-against-a-known-solution-as-a-gate--active) | HiGHS's check against a known solution as a gate | Active | Opus 5.6 (testbench uplift), and the architecture thread for plug-ins |
 | [MEAS-29](directions/measurement.md#meas-29--a-solver-looks-for-the-point-that-a-cut-removes--parked) | A solver looks for the point that a cut removes | Parked | the architecture thread for plug-ins (proof of each cut); Opus 5.6 (testbench uplift) tried it on HiGHS's own cuts |
+| [MEAS-31](directions/measurement.md#meas-31--the-second-timed-build-is-faster-on-long-bench--parked) | The second-timed build is faster on long-bench | Parked | Opus 5.6 (landing checks of CUT-88), from the raw timings of its speed guard |
 
 ## Rust port
 

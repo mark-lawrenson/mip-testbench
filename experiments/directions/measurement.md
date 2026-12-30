@@ -317,3 +317,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Waits for the plug-in design's stage 1.
 - **Reopen if:** A plug-in for cuts is built, or a fault in cuts, cliques, implied bounds or conflicts is hunted.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bccf-d02a-729d-bd89-ff88154413b4), [plug-in design](https://ampcode.com/artifacts/modular-turbohighs-design-cc47a558-d7c7-4e56-bd73-93b8ddc2c8c9); closest entries MEAS-28, MEAS-14, STR-06
+
+### MEAS-31 · The second-timed build is faster on long-bench · Parked
+
+- **Theme:** Measurement
+- **Proposed by:** Opus 5.6 ([landing checks of CUT-88](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b)), from the raw timings of its speed guard
+- **Cross-examined by:** none recorded
+- **Mechanism:** A benchmark times both builds of a pair back to back, and they take turns at going first. If the second solve is faster whichever build it is, a ratio is off as soon as the order isn't balanced, and the interval is wider than the builds make it. The likely cause, not tested: a round of long-bench deals 19 files to 8 jobs, most end early, and the second solve of a long pair has fewer neighbours for the shared cache, the memory and the clock.
+- **Evidence:** One run, `6b962a71a` against `0e98b2967` on t1, 1 thread, 8 jobs, 8 rounds, two builds with equal paths on the 69 files. In all 21 pairs of 30 s or more the second solve was the faster one. The candidate read 0.940 when the baseline went first (10 pairs) and 1.068 when it went first itself (11), so the second solve took 0.938 of the first one's time, and the mean of the two orders is 1.0015. Pairs of 10 to 30 s gave 0.958 (20 pairs), of 1 to 10 s 0.992 (71), and `bench` about 1.003. The jobs were busy for 24 to 42% of each long round, which fits the cause and doesn't prove it. Older raw files have no `first` field, so they can't be read this way.
+- **Decision:** Parked: nobody tests the cause yet. Until then, read `first` in the timing lines of a long reading that is close to its line or has few pairs. `order.py` on c1, `~/T-01a2a9fa-1b40/handout/guard88-read/`, prints both orders and their mean.
+- **Reopen if:** A verdict on long models hangs on a few percent. The test is one build against itself on the same texts, with 8 jobs and with 1. If the effect goes with 1 job, keep the other processors evenly loaded, or time each pair in both orders.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), CUT-88
