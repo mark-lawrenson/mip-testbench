@@ -565,8 +565,8 @@ drawn by T-01a2c5c5 (LP families).
   any of its bounds, so on the way to the optimum the dual objective runs ahead as it does without a point.
 - With the MIP solver the false status stays inside: with crashing days made integer and IPX as its LP solver, it keeps
   the right bound of 1036058.52 and claims nothing (4 settings, untimed).
-- Upstream fails too, so this entry has no skip. LP-162's repair, once changed for LP-180, should move it to
-  `bank/upstream/`.
+- *Repaired* by `2bafb6428` (LP-162): the fork ends "Optimal" at 1036058.52 with presolve and without. The entry stays
+  here, because the exact reference gives up on an LP of this size, so `replay` can't judge it.
 
 `bank/open/crash-error-status-426d6d6e`, `-461612c3`, `-63cd0f22` and `-e8e67308` are infeasible `cost-sharing` LPs of
 7 to 10 free columns, found by T-01a2c5c5 (LP-189). Each has a checked Farkas proof.
@@ -594,6 +594,9 @@ drawn by T-01a2c575 for LP-190.
 - IPX never starts. 1.16.1 and the fork (`6bbc4f17a` to `c2c5befb9`) both do it. With presolve off, simplex finds the
   planted optimum of the first and the third, and ends "Unknown" at that value on the second.
 - *Where:* the activity bounds of a row (`checkRowPrimalInfeasible`) for the first and the third, a row with one column
-  left (`singletonRow`) for the second. The cause isn't traced. PRE-111 (`a1c804c64`) and PRE-112 (`dddf44a1a`) don't
-  cure them; both change checks on integer columns.
+  left (`singletonRow`) for the second. PRE-111 (`a1c804c64`) and PRE-112 (`dddf44a1a`) don't cure them; both change
+  checks on integer columns.
+- *Cause:* an equation loses a small term and nothing records it (the first), an implied bound has no room for its error
+  (the third), and a row is held against a bound that presolve knows to be inexact (the second). LP-197 has a repair,
+  `d92ef25f9`, not landed.
 - Upstream fails too, so these entries have no skip.

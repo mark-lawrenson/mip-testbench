@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 25 | 0 | 26 | 5 | 30 | 65 | 151 |
+| [LP kernel](#lp-kernel) | 31 | 0 | 26 | 9 | 34 | 65 | 165 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
-| [Presolve](#presolve) | 24 | 1 | 25 | 8 | 22 | 25 | 105 |
+| [Presolve](#presolve) | 24 | 1 | 25 | 8 | 23 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 2 | 8 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 82 | 1 | 149 | 27 | 135 | 331 | 725 |
+| All | 88 | 1 | 149 | 31 | 140 | 331 | 740 |
 
 ## Tree size
 
@@ -428,6 +428,20 @@ An entry looks like this:
 | [LP-147](directions/lp-kernel.md#lp-147--exact-multipliers-for-a-proof-that-needs-reduced-costs-of-zero--unexplored) | Exact multipliers for a proof that needs reduced costs of zero | Unexplored | Opus 5.6 (T-01a2c025), from the right answers that PRE-81 loses |
 | [LP-153](directions/lp-kernel.md#lp-153--skip-a-second-lookup-of-unit-leaves-in-hyper-sparse-ftran--landed) | Skip a second lookup of unit leaves in hyper-sparse FTRAN | Landed | GPT-6.3 Astra (T-01a2c511-c8c1) |
 | [LP-196](directions/lp-kernel.md#lp-196--the-node-lp-kernel-solves-the-first-root-lp--active) | The node LP kernel solves the first root LP | Active | Opus 5.6 (T-01a2a085-b626), after the owner asked for a faster root LP |
+| [LP-160](directions/lp-kernel.md#lp-160--a-step-that-reduces-the-objective-gap-is-no-stall--landed) | A step that reduces the objective gap is no stall | Landed | Opus 5.6 (T-01a2c575-833a), from three candidate-only lost answers of `ipx-applications` seed 5301 |
+| [LP-161](directions/lp-kernel.md#lp-161--ipxs-last-multipliers-can-prove-an-lp-infeasible--landed) | IPX's last multipliers can prove an LP infeasible | Landed | Opus 5.6 (T-01a2c575-833a), from ten families of linear programs that end "Unknown" |
+| [LP-162](directions/lp-kernel.md#lp-162--ipx-calls-an-lp-infeasible-only-with-evidence--landed) | IPX calls an LP infeasible only with evidence | Landed | Opus 5.6 (T-01a2c575-833a), from the stored models `831bbd0a` and `010b588b` |
+| [LP-163](directions/lp-kernel.md#lp-163--ipxs-dual-of-96b254de-is-malformed--unexplored) | IPX's dual of `96b254de` is malformed | Unexplored | Opus 5.6 (T-01a2c575-833a) |
+| [LP-164](directions/lp-kernel.md#lp-164--a-point-along-a-ray-gets-the-row-values-of-the-point-itself--active) | A point along a ray gets the row values of the point itself | Active | Opus 5.6 (T-01a2c575-833a), from two "Unbounded" that LP-162 weakened |
+| [LP-165](directions/lp-kernel.md#lp-165--a-point-that-is-good-only-relative-to-the-lp-gets-more-iterations--active) | A point that is good only relative to the LP gets more iterations | Active | Opus 5.6 (T-01a2c575-833a), from the stored model `d67aa85b` |
+| [LP-173](directions/lp-kernel.md#lp-173--a-point-that-misses-rows-where-ipx-solves-the-dual--unexplored) | A point that misses rows where IPX solves the dual | Unexplored | Opus 5.6 (T-01a2c575-833a), from a failure that T-01a2c6b4 sent |
+| [LP-174](directions/lp-kernel.md#lp-174--simplex-ends-without-a-status-on-a-small-dual--unexplored) | Simplex ends without a status on a small dual | Unexplored | Opus 5.6 (T-01a2c575-833a), seen while checking LP-162 |
+| [LP-177](directions/lp-kernel.md#lp-177--presolve-turns-a-row-with-a-tiny-coefficient-into-a-bound--unexplored) | Presolve turns a row with a tiny coefficient into a bound | Unexplored | Opus 5.6 (T-01a2c575-833a), from two misses of LP-161's line; the coordinator (T-01a2c35b) gave it a number of its own |
+| [LP-180](directions/lp-kernel.md#lp-180--ipx-calls-feasible-lps-with-large-entries-infeasible--landed) | IPX calls feasible LPs with large entries infeasible | Landed | T-01a2c5c5, from project-crashing LPs of its families |
+| [LP-189](directions/lp-kernel.md#lp-189--a-failed-kkt-solve-still-shows-the-ray--active) | A failed KKT solve still shows the ray | Active | T-01a2c5c5, from four infeasible `cost-sharing` LPs that end in a solve error |
+| [LP-190](directions/lp-kernel.md#lp-190--rounding-in-the-starting-basis-is-no-proof-that-an-lp-has-no-optimum--active) | Rounding in the starting basis is no proof that an LP has no optimum | Active | Opus 5.6 (T-01a2c575-833a), from planted LPs drawn to check LP-189 |
+| [LP-197](directions/lp-kernel.md#lp-197--presolve-calls-feasible-lps-infeasible-by-what-it-has-lost-itself--active) | Presolve calls feasible LPs infeasible by what it has lost itself | Active | Opus 5.6 (T-01a2c575-833a), from three planted LPs of LP-190's draws |
+| [LP-199](directions/lp-kernel.md#lp-199--simplex-takes-rounding-for-a-proof-that-an-lp-is-infeasible--active) | Simplex takes rounding for a proof that an LP is infeasible | Active | the coordinator (T-01a2c35b), from planted LPs that simplex calls infeasible after LP-197 |
 
 ## Cuts
 
@@ -628,6 +642,7 @@ An entry looks like this:
 | [PRE-105](directions/presolve.md#pre-105--rounding-a-quotient-may-only-loosen-a-continuous-bound--active) | Rounding a quotient may only loosen a continuous bound | Active | bf8f, from `218f5347` and `ac671641` |
 | [PRE-106](directions/presolve.md#pre-106--a-passed-model-that-no-reader-rounded-could-be-charged-less--parked) | A passed model that no reader rounded could be charged less | Parked | Opus 5.6 (T-01a2c025), from the held-back read of PRE-81's landing head by T-01a2a5a4-3e73 |
 | [PRE-107](directions/presolve.md#pre-107--presolve-says-infeasible-on-near-1077-and-near-5613--unexplored) | Presolve says "Infeasible" on `near-1077` and `near-5613` | Unexplored | T-01a2ab16, from the models of MEAS-26 |
+| [PRE-108](directions/presolve.md#pre-108--an-equation-far-from-every-whole-total-proves-a-model-infeasible--landed) | An equation far from every whole total proves a model infeasible | Landed | Opus 5.6 (T-01a2c575-833a), looking for the kind of failure of positions 59 and 129 of the 240-file run |
 | [PRE-109](directions/presolve.md#pre-109--presolves-infeasible-survives-the-doubt-on-a-model-that-also-has-a-ray--unexplored) | Presolve's "Infeasible" survives the doubt on a model that also has a ray | Unexplored | Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses |
 | [PRE-111](directions/presolve.md#pre-111--dont-round-the-side-of-an-inequality-that-rounded-coefficients-hide--active) | Don't round the side of an inequality that rounded coefficients hide | Active | Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26 |
 | [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--active) | A row keeps what a parallel equation leaves in it | Active | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |

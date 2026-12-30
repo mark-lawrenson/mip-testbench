@@ -1533,6 +1533,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
 
+### PRE-108 · An equation far from every whole total proves a model infeasible · Landed
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c575-833a), looking for the kind of failure of positions 59 and 129 of the 240-file run
+- **Cross-examined by:** the coordinator (T-01a2c35b), who asked for a margin for integers that are off by the tolerance
+- **Mechanism:** Presolve can call a model infeasible at the tolerance and not at 100 times the tolerance. HiGHS then doubts the result and solves again without presolve. Since `df405cd56` only the user's limits end that solve, so a proof of 0.1 s becomes a time-out. An equation of integer columns with a common unit can reach only multiples of it. If its side misses each multiple by more than the tolerance, even with every integer off by the tolerance, there is no solution and no doubt. Also called: `equationProvesInfeasible`, `infeasibleInDoubt`, "Solving the MIP again".
+- **Evidence:** On 29 fresh planted siting models (draw 591208, the 29 of 40 that the parent settles within 60 s at 8 threads and three seeds), all 87 solves of the repair end "Infeasible" with no second solve; the parent needed one in 60. The first set (draw 591108) mixed in models too hard for both builds, 17 of its 120 runs, so it was replaced after it had been seen. On it the parent needed a second solve in 69 runs and the repair in none; one run without a doubt, `q40` at seed 1, took 53 s on the parent and ran out of 60 s on the repair. 1,000 near misses whose best point misses the equation by less than the tolerance, integers off by up to 1e-6 in half of them: no "Infeasible" that the parent doesn't give, 38 undecided at the short limit. The 65 stored hunts models it had not been compared on: same status, objective and number of second solves on all. Work of the proofs (draw 591308): 2,400 solves of 400 models, met, no status or bound differs. Real-point kit 4: 0 newly wrong, 0 lost. On master `e9f38b78e`, `light`, `wide`, `edge` and `infeasible` pass; `extremes`, `strays` and `merged` fail on 1, 4 and 1 entries, each shared with master. All 69 permitted files take the same path at 1 and 8 threads.
+- **Decision:** Landed as [`e062917c6`](https://github.com/mark-lawrenson/TurboHiGHS/commit/e062917c6) on 30 December 2026, the same patch as `33bd19d0d` that was checked. *Dropped before it:* another presolve at 5 times the tolerance, which would let a wrong "Infeasible" stand on `r13`, and measuring the miss in the row's own units, which changed none of 52 models. 1.16.1 says "Infeasible" on `r12` and `r13` too, though both have a point within the tolerance. Nothing shows that position 59 took this path, and there is no lead on 129.
+- **Reopen if:** A model with a point that HiGHS accepts ends "Infeasible" by this test.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), MEAS-01, PRE-58
+
 ### PRE-109 · Presolve's "Infeasible" survives the doubt on a model that also has a ray · Unexplored
 
 - **Theme:** Presolve
