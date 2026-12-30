@@ -392,6 +392,13 @@ a fresh draw, against the best build of upstream (`MT_BUILD_PROFILE=best`).
 A result that was seen under an older or stricter line doesn't land by a new reading of the
 same runs. Run fresh seeds under the rules as they are now.
 
+**The plainer rule (the owner, 2026-12-30).** A change with no new wrong answers whose 95%
+interval of time or work over its parent lies wholly below 1.00 lands, unless it costs a lot
+on another family or file, and the cost can't be avoided by having the change turn itself on
+only where it pays. Its ledger row names each such cost. A line written beforehand still says
+what is run and on which seeds, but it asks no more of the interval than this. The owner applied
+it once to HEUR-78 and CUT-56, which had missed stricter lines; other results need fresh runs.
+
 ### Cost removed on a changed path
 
 One exception, set by the HiGHS Research Space on 2026-12-20: a change that removes

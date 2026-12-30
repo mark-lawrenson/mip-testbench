@@ -448,7 +448,7 @@ the one you need [there](HARNESS.md#what-lands-and-on-what-evidence) before you 
 
 | The change | What it needs |
 | --- | --- |
-| Changes the search strategy | `speedup` "faster", or the fixed-round verdict |
+| Changes the search strategy | `speedup` "faster", the fixed-round verdict, or [the plainer rule](HARNESS.md#what-lands-and-on-what-evidence) |
 | Removes cost and changes the path, and a placebo can isolate the saving | [Saving, path and guard](HARNESS.md#cost-removed-on-a-changed-path) |
 | Is a cut or a reduction for one model structure, which the allowed files hardly hold | [Five parts](HARNESS.md#a-cut-or-a-reduction-for-one-model-structure) |
 | Removes cost and nothing else | [Identical counts and fewer instructions](HARNESS.md#gains-of-1-to-5) |
