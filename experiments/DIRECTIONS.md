@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 16 | 3 | 9 | 63 | 100 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
-| [LP kernel](#lp-kernel) | 22 | 0 | 24 | 5 | 21 | 66 | 138 |
+| [LP kernel](#lp-kernel) | 23 | 0 | 24 | 5 | 21 | 66 | 139 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 24 | 3 | 19 | 25 | 95 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 77 | 1 | 141 | 18 | 119 | 332 | 688 |
+| All | 78 | 1 | 141 | 18 | 119 | 332 | 689 |
 
 ## Tree size
 
@@ -400,6 +400,7 @@ An entry looks like this:
 | [LP-142](directions/lp-kernel.md#lp-142--charge-the-bound-of-a-node-lp-for-columns-without-a-bound--active) | Charge the bound of a node LP for columns without a bound | Active | Opus 5.6 (T-01a2bf9a-45d3), from the trace of a false global fixing in LP-118 |
 | [LP-145](directions/lp-kernel.md#lp-145--end-the-search-on-models-whose-only-solutions-are-far-out--unexplored) | End the search on models whose only solutions are far out | Unexplored | Opus 5.6 (T-01a2bf9a-45d3), from two unit cases that no longer ended on the stack of LP-104 and LP-118 |
 | [LP-146](directions/lp-kernel.md#lp-146--find-a-ray-whose-gain-is-below-the-lp-tolerance--active) | Find a ray whose gain is below the LP tolerance | Active | Opus 5.6 (T-01a2bf92-29bd found the text, T-01a2bf9a-45d3 traced it) |
+| [LP-156](directions/lp-kernel.md#lp-156--a-ray-goes-unchecked-when-the-search-ends-infeasible-with-a-solution-in-hand--active) | A ray goes unchecked when the search ends infeasible with a solution in hand | Active | Opus 5.6 (T-01a2bf9a-45d3), from one of 6,000 random solves of the stack of LP-104 and LP-118 |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--parked) | A bound that needs a pivot on a matrix entry of 1e-13 | Parked | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
 | [LP-151](directions/lp-kernel.md#lp-151--simplex-distrusts-an-infeasibility-proof-from-the-postsolved-basis--unexplored) | Simplex distrusts an infeasibility proof from the postsolved basis | Unexplored | bf8f, from two right answers lost on PRE-101 |
