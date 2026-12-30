@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 25 | 0 | 26 | 5 | 30 | 65 | 151 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
-| [Presolve](#presolve) | 23 | 1 | 25 | 7 | 22 | 25 | 103 |
+| [Presolve](#presolve) | 24 | 1 | 25 | 8 | 22 | 25 | 105 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 2 | 8 | 40 | 77 |
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 82 | 1 | 148 | 26 | 134 | 331 | 722 |
+| All | 83 | 1 | 148 | 27 | 134 | 331 | 724 |
 
 ## Tree size
 
@@ -629,6 +629,8 @@ An entry looks like this:
 | [PRE-107](directions/presolve.md#pre-107--presolve-says-infeasible-on-near-1077-and-near-5613--unexplored) | Presolve says "Infeasible" on `near-1077` and `near-5613` | Unexplored | T-01a2ab16, from the models of MEAS-26 |
 | [PRE-109](directions/presolve.md#pre-109--presolves-infeasible-survives-the-doubt-on-a-model-that-also-has-a-ray--unexplored) | Presolve's "Infeasible" survives the doubt on a model that also has a ray | Unexplored | Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses |
 | [PRE-111](directions/presolve.md#pre-111--dont-round-the-side-of-an-inequality-that-rounded-coefficients-hide--active) | Don't round the side of an inequality that rounded coefficients hide | Active | Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26 |
+| [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--active) | A row keeps what a parallel equation leaves in it | Active | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |
+| [PRE-103](directions/presolve.md#pre-103--postsolve-knows-the-side-that-a-dropped-coefficient-needs--unexplored) | Postsolve knows the side that a dropped coefficient needs | Unexplored | the coordinator, from Opus 5.6's (T-01a2c030) trace of a right answer that PRE-83 loses |
 
 ## Conflict analysis
 
