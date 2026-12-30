@@ -473,3 +473,16 @@ end (LP-145). In both, two integer columns without bounds grow together, and the
 x = 250000000 with the objective 69, and x = 50000000000 with the objective 0. The stored points are exact. 1.16.1 and
 `439d7cd3e` say "Infeasible" at default options, which is wrong. The stack of LP-104 and LP-118 (`47bc8ecc5`) makes no
 false claim and runs to any limit tried.
+
+`numerical-tolerance-gain-4598d36d` is `parallel-machines-31` of `families` draw 20261229 (MEAS-30).
+At seed 0 upstream 1.16.1 reports 3174.9494886220464, below 3175 by more than the 0.03175 tolerance.
+The fork at v0.1 reports 3174.9999817057824. Both points passed the check on the rounded integers;
+that check does not certify the objective. Use `sh bank/open/numerical-tolerance-gain-4598d36d/repro.sh`:
+plain `replay` cannot infer the lower bound from the stored feasible point.
+
+To verify 3175, assign each of the nine jobs to one of its eligible machines (rows 0 to 8), at most
+four jobs per machine (rows 9 to 24). There are 732 such assignments. For each machine run its jobs
+without idle time in increasing order of duration divided by weight: placing i before j instead of
+j before i changes the weighted sum by duration(i) × weight(j) − duration(j) × weight(i).
+The least sum over these assignments is 3175. The stored point attains it. The 10000 in the links
+to unchosen slots exceeds every possible busy time, so those links never exclude this schedule.
