@@ -1861,6 +1861,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A solver hands postsolve duals whose sign is noise; then the fix belongs where that solver ends.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [bf9c](https://ampcode.com/threads/T-01a2a085-bf9c-76ca-aeff-e38ce5664ab7), [14f9](https://ampcode.com/threads/T-01a2c6b4-14f9-741c-b93d-467801fe7172), LP-194
 
+### LP-193 · IPX starts again from its own point after it stalls from HiPO's · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** the LP baselines of T-01a2bfc6-cb4c and T-01a2bfc6-9c99, from heat-sources-0, a fork-only lost answer on b3; Opus 5.5 (T-01a2c7ab) traced it
+- **Cross-examined by:** the coordinator read the line before the repair was judged, added part 4 and the cost of the retry, and accepted the change of candidate before anything was judged
+- **Mechanism:** Without crossover, HiPO hands IPX its best iterate when it stops short of the tolerances. IPX started again from its own point only when it had made no iteration from HiPO's. On heat-sources-0, IPX takes about five steps from HiPO's point (with singular-matrix warnings) and then reports no progress, and HiGHS ends Unknown. Which build stalls depends on the OpenBLAS kernels: the fork under SkylakeX (b3, c2), Nehalem and Core2, and upstream under Haswell and Zen. So it is a fault shared with upstream, not a fork-only one. IPX now starts again from its own point after no progress or a failure at any iteration count. An imprecise result still triggers the retry only after 0 iterations.
+- **Evidence:** `6d2f9f2bb` (the repair `d8f2ff29b`, against `e9f38b78e`). (1) heat-sources-0, HiPO without crossover, 1200 s: Optimal under all 8 core types on dan2 and under SkylakeX, Haswell and Zen on c2. The base is Unknown under Nehalem, Core2 and SkylakeX. (2) `work`, 1,000 generated LPs of 4 families × 2 seeds, crossover off and on: sound, nothing moved, iteration ratio 1.0, and the retry never fired. (3) `run hipo` and `run ipx` at seed 70251: 0 failures on both builds. (4) 12 requests over 8 real LPs × default and Nehalem × dan2 and c2, 48 pairs: no answer lost. nb10tb without crossover gains Optimal on c2 under both core types, matching the crossover-on optimum. Where the retry fired on real LPs, it cost 30 to 125 more IPX iterations. A first candidate, which halved the infeasibility instead of the violation in `restartOnAugmented`, did not change the outcome and is parked. Note: `best_violation` takes in the gap, which can fall to zero without progress where the objectives cross.
+- **Decision:** Landed on fork master as `6d2f9f2bb`.
+- **Reopen if:** The cold retry costs a time limit that the warm IPX would have met, or ahuroa (IPX's claim of infeasibility rejected, Unknown on both builds) turns out to need the same retry.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [cb4c](https://ampcode.com/threads/T-01a2bfc6-cb4c-76b1-b5fc-71354ef41865), [9c99](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15)
+
 ### LP-194 · Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 · Active
 
 - **Theme:** LP kernel

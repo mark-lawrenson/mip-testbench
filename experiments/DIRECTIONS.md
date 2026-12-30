@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 31 | 0 | 26 | 9 | 34 | 65 | 165 |
+| [LP kernel](#lp-kernel) | 31 | 0 | 26 | 9 | 35 | 65 | 166 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
 | [Presolve](#presolve) | 24 | 1 | 25 | 8 | 23 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 88 | 1 | 149 | 31 | 140 | 331 | 740 |
+| All | 88 | 1 | 149 | 31 | 141 | 331 | 741 |
 
 ## Tree size
 
@@ -421,6 +421,7 @@ An entry looks like this:
 | [LP-186](directions/lp-kernel.md#lp-186--primal-simplex-stalls-in-phase-1-with-the-perturbation-still-on--active) | Primal simplex stalls in phase 1 with the perturbation still on | Active | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-187](directions/lp-kernel.md#lp-187--a-reduced-cost-just-past-the-tolerance-after-dual-simplex--parked) | A reduced cost just past the tolerance after dual simplex | Parked | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-191](directions/lp-kernel.md#lp-191--without-a-basis-postsolve-moves-a-tiny-dual-off-the-kept-row--landed) | Without a basis, postsolve moves a tiny dual off the kept row | Landed | T-01a2c6b4-14f9, from stockholm in the LP baseline; T-01a2a085-bf9c traced it to the undo steps |
+| [LP-193](directions/lp-kernel.md#lp-193--ipx-starts-again-from-its-own-point-after-it-stalls-from-hipos--landed) | IPX starts again from its own point after it stalls from HiPO's | Landed | the LP baselines of T-01a2bfc6-cb4c and T-01a2bfc6-9c99, from heat-sources-0, a fork-only lost answer on b3; Opus 5.5 (T-01a2c7ab) traced it |
 | [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--active) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Active | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
 | [LP-198](directions/lp-kernel.md#lp-198--a-false-infeasible-that-showed-with-the-dual-simplex-exit-on-a-proof--killed) | A false "Infeasible" that showed with the dual simplex exit on a proof | Killed | T-01a2bf9a-45d3, from the drawn text `dyad-20071` on `a67c27167` |
 | [LP-151](directions/lp-kernel.md#lp-151--a-refined-proof-of-infeasibility-pays-only-for-rounded-coefficients--landed) | A refined proof of infeasibility pays only for rounded coefficients | Landed | bf8f, from two right answers lost on PRE-101 |
