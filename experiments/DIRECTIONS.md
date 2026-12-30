@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 63 | 107 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 2 | 12 | 49 | 84 |
-| [LP kernel](#lp-kernel) | 23 | 0 | 25 | 5 | 28 | 65 | 146 |
+| [LP kernel](#lp-kernel) | 23 | 0 | 26 | 5 | 28 | 64 | 146 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
 | [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 79 | 1 | 146 | 27 | 130 | 331 | 714 |
+| All | 79 | 1 | 147 | 27 | 130 | 330 | 714 |
 
 ## Tree size
 
@@ -328,7 +328,7 @@ An entry looks like this:
 | [LP-52](directions/lp-kernel.md#lp-52--race-simplex-ipx-and-hipo-on-the-root-lp--killed) | Race simplex, IPX and HiPO on the root LP | Killed | Astra 6.3 for the HiPO race; proposer of P17 not recorded |
 | [LP-53](directions/lp-kernel.md#lp-53--force-hipos-augmented-system-on-trex-roots--killed) | Force HiPO's augmented system on trex roots | Killed | Opus 5.5 (HiPO worker) |
 | [LP-54](directions/lp-kernel.md#lp-54--stop-hipo-early-when-it-is-heading-for-ipx--killed) | Stop HiPO early when it is heading for IPX | Killed | Opus 5.5 (HiPO worker) |
-| [LP-55](directions/lp-kernel.md#lp-55--shorten-the-roots-wait-on-the-analytic-centre--killed) | Shorten the root's wait on the analytic centre | Killed | the Profiler thread's P21 item; model not recorded |
+| [LP-55](directions/lp-kernel.md#lp-55--shorten-the-roots-wait-on-the-analytic-centre--parked) | Shorten the root's wait on the analytic centre | Parked | the Profiler thread's P21 item; model not recorded |
 | [LP-56](directions/lp-kernel.md#lp-56--hand-hipos-point-to-crossover-sooner--killed) | Hand HiPO's point to crossover sooner | Killed | Fable 5.2 (third wave) |
 | [LP-57](directions/lp-kernel.md#lp-57--cache-the-symbolic-reach-in-ipx-crossover-solves--killed) | Cache the symbolic reach in IPX crossover solves | Killed | Astra 6.3 (four routes to 2x) |
 | [LP-58](directions/lp-kernel.md#lp-58--safe-dual-bounds-when-an-lp-is-infeasible-after-unscaling--killed) | Safe dual bounds when an LP is infeasible after unscaling | Killed | Neon (gap hunt against COPT and Gurobi) |
