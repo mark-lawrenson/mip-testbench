@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 10 | 0 | 16 | 3 | 8 | 62 | 99 |
+| [Tree size](#tree-size) | 9 | 0 | 16 | 3 | 9 | 62 | 99 |
 | [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 12 | 49 | 83 |
 | [LP kernel](#lp-kernel) | 20 | 0 | 25 | 4 | 21 | 66 | 136 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 14 | 53 | 89 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 3 | 0 | 3 | 0 | 18 | 4 | 28 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 74 | 1 | 142 | 18 | 118 | 331 | 684 |
+| All | 73 | 1 | 142 | 18 | 119 | 331 | 684 |
 
 ## Tree size
 
@@ -169,7 +169,7 @@ An entry looks like this:
 | [TREE-98](directions/tree-size.md#tree-98--count-no-inactive-integers-when-a-restart-leaves-none--landed) | Count no inactive integers when a restart leaves none | Landed | bf8f, from the build that checks casts |
 | [TREE-100](directions/tree-size.md#tree-100--keep-yesterdays-cuts-when-something-breaks--parked) | Keep yesterday's cuts when something breaks | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [TREE-101](directions/tree-size.md#tree-101--count-a-long-walk-of-strong-branching-as-nodes--landed) | Count a long walk of strong branching as nodes | Landed | T-01a2c025 (Opus 5.6), who traced a solve that no node limit ended, and T-01a2c02b (Opus 5.6), who repaired it |
-| [TREE-102](directions/tree-size.md#tree-102--take-a-column-back-to-its-global-bound-in-one-change--active) | Take a column back to its global bound in one change | Active | T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101 |
+| [TREE-102](directions/tree-size.md#tree-102--take-a-column-back-to-its-global-bound-in-one-change--landed) | Take a column back to its global bound in one change | Landed | T-01a2c02b (Opus 5.6), who found it behind an overrun of the time limit while repairing TREE-101 |
 | [TREE-103](directions/tree-size.md#tree-103--end-a-walk-between-two-sides-that-are-far-apart--parked) | End a walk between two sides that are far apart | Parked | T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own |
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
 
