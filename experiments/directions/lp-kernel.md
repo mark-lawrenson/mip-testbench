@@ -1872,6 +1872,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-185
 
+### LP-198 · A false "Infeasible" that showed with the dual simplex exit on a proof · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2bf9a-45d3, from the drawn text `dyad-20071` on `a67c27167`
+- **Cross-examined by:** T-01a2b53e-2312 read the code and showed that taking LP-124 out would hide the fault and not cure it. The coordinator closed the entry into TREE-91
+- **Mechanism:** The false proof is the strip test of TREE-56, `stripEmpty()`, and neither LP-124 nor `HEkk::proofOfPrimalInfeasibility()`. The test starts after 100 closed sides at one node, and takes the coefficients of a proof for whole numbers if they agree to 1e-14. In this text f1 is 5 times f0 up to about 1e-14 in every row, and neither column has a bound. So the test finds no whole point in f0 + 5 f1 and prunes the root at the 102nd closed side. The exact point has f0 = -6700400649 and f1 = 1340080128, where that part of 1e-14 counts. The fault came with `cece0c955` on 22 December 2026 and is in v0.1 (`ed9be6525`). LP-124 only lets enough proofs through to reach the 100. Also called: `dyad-20071`, strip repair.
+- **Evidence:** Limit of 3,000 nodes, one thread, seeds 0 to 9, presolve on and off. `a67c27167` says "Infeasible" in 20 of 20 runs. With the code of TREE-91 (`25bc62f2b`) it does in none, and all stop at the limit with bound -4, which is valid. With only the pruning of the strip test switched off, seed 0 without presolve stops at the limit with -4 too. The simplex accepts 700 false claims on the scaled LP of that run, because it charges a column without a bound at 1e10 and the scaling puts f0 at 1.07e11. All 700 are refused on the unscaled LP. Refusing them at once changed neither the answer nor the iterations.
+- **Decision:** No work under this number. TREE-91 repairs it, and T-01a2bf9a-45d3 lands that with `dyad-20071` as a further check.
+- **Reopen if:** The text ends "Infeasible" on a head that holds TREE-91, or a claim that is false for a point below 1e10 passes on an unscaled LP.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [report](https://ampcode.com/threads/T-01a2bf9a-45d3-7269-9ff3-9898acda7e11), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-56, TREE-91, LP-124
+
 ### LP-151 · A refined proof of infeasibility pays only for rounded coefficients · Landed
 
 - **Theme:** LP kernel
