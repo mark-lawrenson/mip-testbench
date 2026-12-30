@@ -1893,3 +1893,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Open, for T-01a2c025. PRE-81 has landed, so the work can start. Lines are set before any code. The first test is `last-20203`.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, LP-118
+
+### LP-153 · Skip a second lookup of unit leaves in hyper-sparse FTRAN · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** GPT-6.3 Astra (T-01a2c511-c8c1)
+- **Cross-examined by:** The LP lead checked the uncapped pairs and the simplex gate. A shadow solve compared output order, values, marks and work count with the original kernel at 829,410,410 reached pivots.
+- **Mechanism:** Unlike LP-32, keep the same choice of sparse or hyper-sparse solve. In `HFactor::ftranU`, every live original column before the first full pivot has unit diagonal and no outgoing entries. Store each such child by row in its usual postorder slot. Then `solveHyper` can apply the tiny test after all updates without looking up the pivot again. Appended pivots keep the ordinary work count. Only the U traversal decodes the tagged list. Also called: unit leaves.
+- **Evidence:** On 29 LPs at one thread, seed 0, the patch saved 44,805,917,816 instructions (1.2871%). Pooled ratio 0.9871295, paired model bootstrap 95% interval 0.9798434 to 0.9926825. Instructions fell on 28 files and the highest ratio was 1.0002633. All LP answers and iteration counts matched. All 69 MIPs matched status, bounds, nodes and LP iterations at both 1 and 8 threads. Whole-solve MIP instructions at 1 were 0.9997751 of the parent. The [ledger](../README.md#lp153-unit-leaves) gives the builds, counts and gates.
+- **Decision:** Landed as [`9bcd9e793`](https://github.com/mark-lawrenson/TurboHiGHS/commit/9bcd9e79312544e7e586879fe9f9f9d23fff09e9) on identical paths and fewer instructions. The coordinator required no separate MIP suite or timing.
+- **Reopen if:** A shortcut changes the order, tiny test or synthetic work count of a solve.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-c8c1-708d-a2b0-2a05455633d9), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
