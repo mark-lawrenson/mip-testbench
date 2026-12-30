@@ -49,9 +49,17 @@ def execute(*cmd, allow_error=False, **env):
     return proc
 
 
+def commit(described):
+    # HiGHS reports what `git describe --always` prints: the hash alone, or
+    # TAG-N-gHASH when a tag is reachable. The tag alone names no commit.
+    found = re.fullmatch(r'(?:.+-\d+-g)?([a-f0-9]{7,40})', described)
+    return found[1] if found else ''
+
+
 def identity(text):
-    found = re.search(r'(?:git hash: |revision=)([a-f0-9]{7,40})\b', text)
-    check(found and len(revision) >= 7 and (found[1].startswith(revision) or revision.startswith(found[1])),
+    found = re.search(r'(?:git hash: |revision=)([^\s()]+)', text)
+    sha = commit(found[1]) if found else ''
+    check(sha and len(revision) >= 7 and (sha.startswith(revision) or revision.startswith(sha)),
           'missing or wrong solver revision')
 
 
@@ -251,7 +259,8 @@ def release_check():
         old, new = [json.loads(execute(required(key), '-I', here / 'options.py').stdout)
                     for key in ('MT_PREVIOUS_HIGHSPY', 'MT_HIGHSPY')]
         for record, ref in ((old, base), (new, sha)):
-            check(len(record['revision']) >= 7 and ref.startswith(record['revision']) and record['options'],
+            built = commit(record['revision'])
+            check(built and ref.startswith(built) and record['options'],
                   'wrong highspy revision or empty option set')
         before, after = old['options'], new['options']
         changes = {k: [before.get(k), after.get(k)] for k in sorted(before.keys() | after.keys())
