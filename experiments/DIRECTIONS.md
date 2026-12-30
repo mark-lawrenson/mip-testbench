@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 10 | 0 | 17 | 7 | 10 | 64 | 108 |
-| [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 12 | 49 | 84 |
+| [Parallel search](#parallel-search) | 4 | 0 | 19 | 1 | 12 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 24 | 0 | 26 | 5 | 30 | 64 | 149 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
 | [Presolve](#presolve) | 22 | 1 | 25 | 7 | 22 | 25 | 102 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 80 | 1 | 147 | 26 | 134 | 330 | 718 |
+| All | 80 | 1 | 148 | 26 | 134 | 330 | 719 |
 
 ## Tree size
 
@@ -270,6 +270,7 @@ An entry looks like this:
 | [PAR-83](directions/parallel-search.md#par-83--idle-threads-sleep-after-20-µs-instead-of-5-ms--parked) | Idle threads sleep after 20 µs instead of 5 ms | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd), which saw the idle threads of C++ spin |
 | [PAR-84](directions/parallel-search.md#par-84--workers-hear-each-others-pseudocosts-and-upper-bound-live-and-nobody-waits--parked) | Workers hear each other's pseudocosts and upper bound live, and nobody waits | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd); the owner asked for the test |
 | [PAR-85](directions/parallel-search.md#par-85--waiting-threads-give-up-the-processor-when-there-are-more-threads-than-processors--active) | Waiting threads give up the processor when there are more threads than processors | Active | Opus 5.6 (T-01a2c025), from the landing checks of PRE-81 |
+| [PAR-87](directions/parallel-search.md#par-87--switch-off-lanes-during-root-cut-rounds--parked) | Switch off lanes during root cut rounds | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
 
 ## LP kernel
 
