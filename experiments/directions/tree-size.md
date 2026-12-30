@@ -1151,7 +1151,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Evidence:** Exploratory. The portable `infeasible` gate drew `short-day` text `1fa3a753` at seed 128286500, presolve off, 1 thread. At 5 s `9e8e2bcfa` and `8102bd8cf` each missed 8 of 10 solves. At 120 s both proved infeasibility in 564 nodes and 5,406 LP iterations. These counts compare PRE-79 with its parent, not with upstream.
 - **Decision:** Closed into HEUR-76 on 30 December 2026. Keep `8fc6dcf7a`. The pump investigation continues there.
 - **Reopen if:** The slowdown persists with the pump skipped.
-- **Links:** [Owner and bisection](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-79, [HEUR-76](primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--active)
+- **Links:** [Owner and bisection](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-79, [HEUR-76](primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--parked)
 
 ### TREE-114 · A long walk of strong branching ends in a branch · Active
 
