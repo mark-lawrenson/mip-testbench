@@ -2414,3 +2414,15 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Killed for lack of reach. The LP lead cancelled the LP-188 and rejection tests. Partial unrelated draws did not enter the comparison.
 - **Reopen if:** Another source of LPs exposes balance blocks often enough and a method can repair side constraints with sparse solves.
 - **Links:** [Counts and probes](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), LP-70, LP-139.
+
+### LP-240 · Don't search a row again whose entries all failed the pivot threshold · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2bf8f), who wrote `5bfadf81d`; T-01a2c511-dc09 had the same idea for the search for dependent equations alone
+- **Cross-examined by:** T-01a2c6d5, whose counts of LP-182 give the bound. The LP lead asked for the search alone in 0.2, and for the gain before any gate.
+- **Mechanism:** The Markowitz search of `HFactor::buildKernel` looks at the shortest rows first and finds each entry in its column to compare it with the threshold. A row whose entries all fail stays at the head of its list, so every pivot repeats the lookups. Mark when a row failed and when each column last changed, and skip an entry until its column changes. The pivots stay the same.
+- **Evidence:** *Wide form, in every factorisation,* `5bfadf81d` on `22e6bbccc`: pivots, solves and ticks bit for bit the same on 60,000 drawn bases and two power-flow bases (T-01a2bf8f). 129 solves came to 0.987 in the geometric mean, with every status, objective and iteration count the same. On continuous-multicommodity-0 the search for dependent equations falls from 10.60 to 3.53 billion instructions with the same 64 rows, but a default solve without that search gains nothing (1.0417 to 1.0422 billion).
+  *Search alone, on LP-182:* LP-182 leaves the search out of default solves and limits its work, so little is left to save. Over 84 LPs of 34 families, HiPO with crossover, a search for free would bring whole solves to 0.984 by family and 0.979 by LP. Two thirds of it saved, as on continuous-multicommodity-0, gives 0.990 and 0.986. Part of LP-182's costs are estimates, and 381 LPs with a search have no HiPO solve in the table. The largest shares are option-price-bounds-2 at 13% and sparse-recovery-1 at 7.8%.
+- **Decision:** Parked until after 0.2: it needed 0.98. A patch for the search alone on `e4cbd6146` exists and was neither built nor tested.
+- **Reopen if:** LP-182's limit of 500 is raised.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2bf8f](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-182
