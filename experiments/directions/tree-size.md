@@ -1345,3 +1345,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Waits for 0.3 (the coordinator, 2026-12-31). Until then the kernel's self-check allows a miss up to the room.
 - **Reopen if:** Already open. Count first how often a snapshot is taken with a loosened row.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bacb-2498-7447-8678-f2e2cc9b7282), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-146
+
+### TREE-124 · A row is integral only if its numbers in the file are · Active
+
+- **Theme:** Tree size
+- **Proposed by:** the coordinator, from T-01a2c025's two-row files; traced and repaired by Opus 5.6 (T-01a2c030)
+- **Cross-examined by:** nobody yet; a critic reads the diff before it lands
+- **Mechanism:** `runSetup` rounds the sides of a row whose coefficients are integers. A coefficient of 24.000000000000000008 is stored as 24, so the two sides of an equation were rounded past each other and the model ended "Infeasible". The row now counts as integral only if what the reader rounded away says so too.
+- **Evidence:** 300 fresh files of the two-row generator (1000 to 1299) with presolve off: 146 false "Infeasible" before, 0 after, none new. The texts, proofs, paths and gates are those of PRE-112, with which it was run. Seed 75 needs this change together with the one of T-01a2c025 to `boundOfOwnModel()`, which has not landed.
+- **Decision:** On master `6de4ac5cb` it is `dabc87bd1`, on top of PRE-112. It waits for the critic.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-112

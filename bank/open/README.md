@@ -704,3 +704,20 @@ bounded one, and an exact optimum of -3.
   don't move as doubles, and the objective improves. In the numbers of the file they force x = y = 0.
   `statusWithRay()` checks a ray against the doubles only.
 - TREE-125 doesn't change it. That commit distrusts such a ray only in a solve that follows an optimum in doubt.
+`bank/open/wrong-false-infeasible-8dbcd376` is EEEGL-0 9554 of [`farbits.py`](../../experiments/far-columns/farbits.py). Its
+optimum is -1, proven by an exact point at f0 = -1060521122789, f1 = -353507040932.
+
+- 1.16.1 says "Infeasible" with presolve on and off. `master` (`a35bc0858`) ends "Unknown", since it solves again without
+  presolve, but its presolve makes the same false claim first.
+- *Cause:* `isImpliedIntegral()` takes 4.488760484739 f0 + 13.466281454217008 f1 as a row of integers. The ratio of the two
+  misses 3 by 1.8e-15, which over f1 counts for 6e-4, and the side misses an integer by just that. PRE-113 repairs it.
+- The second presolve that checks such a claim runs the same rule at a tolerance of 1e-4, so it repeats any claim that misses
+  by more. On this model `master` escaped by luck: at 1e-4 it took another row as integral first.
+
+`bank/open/wrong-false-infeasible-45745f31` is the same fault in one row, written by hand, with no number of more than 15
+digits: 1.01010101010101 f - 100 g + 101.010101010101 b = 101.009101010101. f = 9.9e12, g = 1e11 and b = 1 meet it exactly.
+
+- 100 counts as 99 times 1.01010101010101, which misses by 1e-14. With presolve on, 1.16.1 and `a35bc0858` with PRE-112 and
+  TREE-124 say "Infeasible". With presolve off both reach the node limit.
+- When PRE-113 lands, both entries move to `bank/upstream/`, each with a skip that names the commit as `fixed`. A skip
+  without it would excuse every false "Infeasible" that upstream shares, in every gate (2026-12-31).

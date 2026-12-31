@@ -56,12 +56,12 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 17 | 9 | 15 | 68 | 117 |
+| [Tree size](#tree-size) | 9 | 0 | 17 | 9 | 15 | 68 | 118 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 33 | 0 | 31 | 10 | 53 | 73 | 200 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 31 | 10 | 48 | 68 | 185 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
+| [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
@@ -70,6 +70,7 @@ An entry looks like this:
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 88 | 2 | 152 | 35 | 173 | 343 | 793 |
 | All | 83 | 2 | 152 | 33 | 168 | 338 | 776 |
+| All | 91 | 2 | 153 | 34 | 173 | 343 | 796 |
 
 ## Tree size
 
@@ -192,6 +193,7 @@ An entry looks like this:
 | [TREE-123](directions/tree-size.md#tree-123--rounding-the-final-bound-turns-a-proven-optimum-into-unknown--landed) | Rounding the final bound turns a proven optimum into Unknown | Landed | c3b4, from `e2c669b6` in `edge`, seed 761230232 |
 | [TREE-146](directions/tree-size.md#tree-146--the-node-lp-kernels-objective-is-wrong-at-an-optimum-after-a-primal-clean-up--unexplored) | The node LP kernel's objective is wrong at an optimum after a primal clean-up | Unexplored | a critic (Opus 5.6) that read the random tests of the node LP kernel for T-01a2bacb |
 | [TREE-147](directions/tree-size.md#tree-147--a-return-to-a-snapshot-doesnt-look-again-at-a-row-that-had-more-room--unexplored) | A return to a snapshot doesn't look again at a row that had more room | Unexplored | Opus 5.6 (T-01a2bacb), from random tests of the node LP kernel |
+| [TREE-124](directions/tree-size.md#tree-124--a-row-is-integral-only-if-its-numbers-in-the-file-are--active) | A row is integral only if its numbers in the file are | Active | the coordinator, from T-01a2c025's two-row files; traced and repaired by Opus 5.6 (T-01a2c030) |
 
 ## Parallel search
 
@@ -698,8 +700,10 @@ An entry looks like this:
 | [PRE-116](directions/presolve.md#pre-116--the-two-bounds-that-an-equation-implies-may-cross-by-their-own-errors--landed) | The two bounds that an equation implies may cross by their own errors | Landed | Opus 5.6 (T-01a2c575-833a), from `h199004/h1369`, which presolve still called infeasible after LP-197 and LP-199 |
 | [PRE-117](directions/presolve.md#pre-117--a-side-takes-over-the-error-of-the-bounds-that-it-absorbs--active) | A side takes over the error of the bounds that it absorbs | Active | Opus 5.6 (T-01a2c575-833a), from the small LPs that PRE-116 leaves |
 | [PRE-118](directions/presolve.md#pre-118--rows-that-are-parallel-up-to-rounding-say-an-lp-is-infeasible--unexplored) | Rows that are parallel up to rounding say an LP is infeasible | Unexplored | Opus 5.6 (T-01a2c575-833a), from `h407` of seed 116002, which 1.16.1 solves |
-| [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--active) | A row keeps what a parallel equation leaves in it | Active | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |
-| [PRE-103](directions/presolve.md#pre-103--postsolve-knows-the-side-that-a-dropped-coefficient-needs--unexplored) | Postsolve knows the side that a dropped coefficient needs | Unexplored | the coordinator, from Opus 5.6's (T-01a2c030) trace of a right answer that PRE-83 loses |
+| [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--parked) | A row keeps what a parallel equation leaves in it | Parked | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |
+| [PRE-103](directions/presolve.md#pre-103--postsolve-knows-the-side-that-a-dropped-coefficient-needs--active) | Postsolve knows the side that a dropped coefficient needs | Active | the coordinator, from Opus 5.6's (T-01a2c030) trace of a right answer that PRE-83 loses |
+| [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
+| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
 
 ## Conflict analysis
 
