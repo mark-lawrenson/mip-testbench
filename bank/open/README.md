@@ -694,3 +694,13 @@ shares the fault, and PRE-124 is its repair (the coordinator, 2026-12-31).
   `master` `a35bc0858`.
 - *Likely cause, not traced:* presolve puts `w` into the last row, so `x` gets the coefficient 3 + 2^-52, stored as 3. `x` has
   no bound, so the lost term has no limit. Without it, 3x - 2y + 2.7z can't be 2.95.
+
+`bank/open/wrong-false-unbounded-f5c96980` is a small model that a reviewer of TREE-125 wrote: two free integer columns, a
+bounded one, and an exact optimum of -3.
+
+- `master` (`6de4ac5cb`) ends it "Unbounded" with presolve on and off. 1.16.1 does so with presolve off, and says
+  "Primal infeasible or unbounded" with it on.
+- *Cause, by reading:* 0.30000000000000000001 and 0.29999999999999999999 are the same double. Along (1, 1) the two rows
+  don't move as doubles, and the objective improves. In the numbers of the file they force x = y = 0.
+  `statusWithRay()` checks a ray against the doubles only.
+- TREE-125 doesn't change it. That commit distrusts such a ray only in a solve that follows an optimum in doubt.
