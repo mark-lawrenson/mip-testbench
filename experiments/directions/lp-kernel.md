@@ -2263,6 +2263,19 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A form shares the changes without the 3% of time, or the owner accepts that cost for the memory.
 - **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), `cc31536e7` on `c84a18b56`
 
+### LP-175 · Race HiPO beside simplex for a cold LP · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6d5), after counts of simplex, IPX and HiPO on the same 116 LPs
+- **Cross-examined by:** the LP lead (T-01a2bfc6), who asked for counts of both methods on one build in place of a projection from old ones
+- **Mechanism:** No single method is best on all LPs, and the choice before the solve is often wrong. With a processor to spare, HiPO and dual simplex start from the same presolved LP, and the first to end with an optimal basis stops the other. In 0.2 simplex is `HEkk`, since LP-188 won't be part of it. The race doesn't search for dependent equations on either side, because the search is a step of the shared presolve and simplex shouldn't pay for it (LP-182).
+- **Evidence:** No valid count yet. Job 0258 on b4 was to count both methods on 59 LPs with LP-188 as the simplex side. Two copies of it wrote the same files from 09:31:52 to 12:40 UTC on 31 December, so its output is void. The count that takes its place is that of T-01a2c575-833a, with `HEkk`.
+  *Known loss:* published-tables-1, where HiPO takes 2.6 times the instructions if nothing drops the dependent equations (one run, seed 0).
+  *Not measured:* how much the two methods slow each other through shared memory, and how fast HiPO stops.
+- **Decision:** Waits for the count with `HEkk`.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [count and race](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), LP-182, LP-188
+
 ### LP-182 · Leave dependent equations to the simplex method · Active
 
 - **Theme:** LP kernel
