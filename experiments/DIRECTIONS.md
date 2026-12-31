@@ -60,6 +60,7 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 33 | 0 | 31 | 10 | 53 | 73 | 200 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 31 | 10 | 48 | 68 | 185 |
+| [LP kernel](#lp-kernel) | 33 | 0 | 32 | 10 | 53 | 73 | 201 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -71,6 +72,7 @@ An entry looks like this:
 | All | 88 | 2 | 152 | 35 | 173 | 343 | 793 |
 | All | 83 | 2 | 152 | 33 | 168 | 338 | 776 |
 | All | 91 | 2 | 153 | 34 | 173 | 343 | 796 |
+| All | 88 | 2 | 153 | 35 | 173 | 343 | 794 |
 
 ## Tree size
 
@@ -490,6 +492,7 @@ An entry looks like this:
 | [LP-241](directions/lp-kernel.md#lp-241--a-new-dual-simplex-core-with-four-rows-to-a-pass-and-an-append-only-update--killed) | A new dual simplex core with four rows to a pass and an append-only update | Killed | Opus 5.6 (T-01a2cb85), after the owner agreed to rebuild the dual simplex core |
 | [LP-167](directions/lp-kernel.md#lp-167--skip-the-forrest-tomlin-updates-a-solve-cant-reach--parked) | Skip the Forrest-Tomlin updates a solve can't reach | Parked | T-01a2c6b3-cd0f |
 | [LP-237](directions/lp-kernel.md#lp-237--bordered-factorisation-for-coupled-recourse-and-networks--killed) | Bordered factorisation for coupled recourse and networks | Killed | T-01a2bfc6 (LP lead), built by T-01a2c54e |
+| [LP-276](directions/lp-kernel.md#lp-276--cross-over-through-the-optimal-face-with-perturbed-costs--parked) | Cross over through the optimal face with perturbed costs | Parked | the LP literature sweep (T-01a2cb86), as its sixth bet, from smart crossover; counted by Opus 5.6 (T-01a2cc0a) |
 
 ## Cuts
 
