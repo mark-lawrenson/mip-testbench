@@ -1392,6 +1392,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** The small tree ends "Optimal" at a value that the search beats by more than the user's gaps.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c02b-817e-70d8-bcba-46fc0b8f9da7), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-97
 
+### TREE-150 · A second solve ends where it has proven the solution of the first · Landed
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2c3b4), from two texts of `strays`, seed 129296000
+- **Cross-examined by:** the coordinator's critic: it found that a node could be given up after presolve had cut off the first solution, and that the solve's own worse incumbent was compared. Both are repaired in the landed head
+- **Mechanism:** The solve with the small matrix values can prove the optimum of the solve before and still lose it, because LPs at huge values prove no objective. On 897b1fbc it split nodes without end although their bound was the optimum (since `8cec9df46`). On 9fbe3edd it gave a node up, and that counted as denying the first solution (since `7379ad710`). Now such a node is given up, and its bound can confirm the first solution, if that solve ended Optimal and the bound doesn't exclude it.
+- **Evidence:** The [ledger](../README.md) has the figures. Both texts end Optimal, and no stored text of 20 strays seeds is lost.
+- **Decision:** Landed as [`c9e60ae8d`](https://github.com/mark-lawrenson/TurboHiGHS/commit/c9e60ae8d09f42f8c27f4ff3717936e8192b2a33) on 1 January 2027.
+- **Reopen if:** an unbounded model ends "Optimal" through this end. Models with exact doubles or from the API have no check for a hidden ray.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-312, TREE-130. Bank: `bank/incomplete-must-solve-897b1fbc`, `-9fbe3edd`
+
 ### TREE-130 · Tiny matrix entries leave a small MIP without an answer · Parked
 
 - **Theme:** Tree size

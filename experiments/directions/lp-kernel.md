@@ -2991,6 +2991,17 @@ Ledger row:
 - **Reopen if:** one of those 144 LPs loses an answer. Then the commit comes out again.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-b7d8](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e). LPs: dan2 `~/handout/limit505/ten/`. Bundles: dan2 `~/handout/lp289/`.
 
+### LP-312 · A model whose file has a ray is never optimal · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c3b4), from unbounded models that T-01a2c030 drew
+- **Cross-examined by:** the coordinator's critic, twice: it found the missing time limit, the number of rounds and a loose unit case, and read the repaired head as clean
+- **Mechanism:** A file number such as 0.2 is no double, so the search works on a model that can lack the ray of the file. The check for such a ray existed but asked only if the solution was proven to meet the file, refused a direction whose rows depend on each other, and missed rows with only small coefficients. Now it always asks, also tries the direction scaled to whole numbers, and scales each row. It needs a proof as before. Also called: `fileHasRay`, `isWholeRay`.
+- **Evidence:** The [ledger](../README.md) has the figures. Wrong "Optimal" on drawn unbounded models falls by about nine tenths, and no bounded model ends "Unbounded". It costs one LP: +2.3% instructions on rentacar and +2.1% on dsbmip. *Still missed:* models with two free columns in a fixed ratio beside tiny values (22 from T-01a2c030). Traced on three: the LP of the directions drops the tiny values and returns a direction that only those values forbid, in every round. `freeSlope()` is the source of the false bound there (T-01a2c030, TREE-130).
+- **Decision:** Landed as [`c3e269681`](https://github.com/mark-lawrenson/TurboHiGHS/commit/c3e2696811aaf7558507bf284746f54f3e24b611) on 1 January 2027, on `31bb81243`. A second look without the columns that have tiny values, `68e485f1c`, ends all 44 runs on those 22 models without "Optimal"; it is not gated yet.
+- **Reopen if:** an unbounded file with rounded numbers ends "Optimal" where 1.16.1 doesn't.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-130, LP-150, TREE-150
+
 ### LP-302 · Simplex refuses proofs of infeasibility for LPs from presolve · Active
 
 - **Theme:** LP kernel

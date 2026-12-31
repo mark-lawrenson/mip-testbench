@@ -56,9 +56,9 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 19 | 68 | 123 |
+| [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 20 | 68 | 124 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 43 | 0 | 41 | 12 | 61 | 76 | 233 |
+| [LP kernel](#lp-kernel) | 43 | 0 | 41 | 12 | 62 | 76 | 234 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
 | [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 99 | 2 | 171 | 36 | 192 | 348 | 848 |
+| All | 99 | 2 | 171 | 36 | 194 | 348 | 850 |
 
 ## Tree size
 
@@ -194,6 +194,7 @@ An entry looks like this:
 | [TREE-124](directions/tree-size.md#tree-124--a-row-is-integral-only-if-its-numbers-in-the-file-are--landed) | A row is integral only if its numbers in the file are | Landed | the coordinator, from T-01a2c025's two-row files; traced and repaired by Opus 5.6 (T-01a2c030) |
 | [TREE-136](directions/tree-size.md#tree-136--a-restart-that-presolve-solves-replaces-a-better-incumbent--active) | A restart that presolve solves replaces a better incumbent | Active | Opus 5.6 (T-01a2c02b), from drawn models with exact optima, while repairing TREE-97 |
 | [TREE-142](directions/tree-size.md#tree-142--the-small-trees-allowance-of-1e-9-loses-an-optimum-when-rows-are-large--landed) | The small tree's allowance of 1e-9 loses an optimum when rows are large | Landed | the coordinator, from bank text d6866d53 |
+| [TREE-150](directions/tree-size.md#tree-150--a-second-solve-ends-where-it-has-proven-the-solution-of-the-first--landed) | A second solve ends where it has proven the solution of the first | Landed | Opus 5.6 (T-01a2c3b4), from two texts of `strays`, seed 129296000 |
 | [TREE-130](directions/tree-size.md#tree-130--tiny-matrix-entries-leave-a-small-mip-without-an-answer--parked) | Tiny matrix entries leave a small MIP without an answer | Parked | the coordinator, from twelve texts of `strays` that the fork loses and 1.16.1 solves |
 | [TREE-135](directions/tree-size.md#tree-135--a-ray-that-refuted-integers-is-tried-again-before-an-lp-is-solved--landed) | A ray that refuted integers is tried again before an LP is solved | Landed | Opus 5.6 (T-01a2c025), from the slow `tree` runs that T-01a2ab16 bisected |
 
@@ -519,6 +520,7 @@ An entry looks like this:
 | [LP-262](directions/lp-kernel.md#lp-262--mehrotras-second-order-step-when-hipos-steps-stay-short--active) | Mehrotra's second-order step when HiPO's steps stay short | Active | the artifact "Commercial LP speed research", as "HiPO finishes without IPX"; taken up by Opus 5.6 (T-01a2cc08) after LP-254, single precision, was killed |
 | [LP-208](directions/lp-kernel.md#lp-208--placeholder-primal-simplex-repair-of-t-01a2cb5f-with-lp-279--active) | Placeholder: primal simplex repair of T-01a2cb5f, with LP-279 | Active | T-01a2cb5f |
 | [LP-289](directions/lp-kernel.md#lp-289--simplex-refuses-a-right-proof-of-infeasibility-with-free-basic-columns--landed) | Simplex refuses a right proof of infeasibility with free basic columns | Landed | T-01a2c6b3-b7d8, who found the LPs; cause and repair by Opus 5.6 (T-01a2c511-dc09) |
+| [LP-312](directions/lp-kernel.md#lp-312--a-model-whose-file-has-a-ray-is-never-optimal--landed) | A model whose file has a ray is never optimal | Landed | Opus 5.6 (T-01a2c3b4), from unbounded models that T-01a2c030 drew |
 | [LP-302](directions/lp-kernel.md#lp-302--simplex-refuses-proofs-of-infeasibility-for-lps-from-presolve--active) | Simplex refuses proofs of infeasibility for LPs from presolve | Active | T-01a2c5c5-a75d, who found the LP; cause and repair by Opus 5.6 (T-01a2c511-dc09) |
 | [LP-303](directions/lp-kernel.md#lp-303--a-capacity-plan-is-proven-infeasible-only-after-many-refusals--active) | A capacity plan is proven infeasible only after many refusals | Active | T-01a2c5c5-a75d, who found the LP; cause by Opus 5.6 (T-01a2c511-dc09) |
 | [LP-304](directions/lp-kernel.md#lp-304--primal-simplex-ends-unknown-on-an-infeasible-production-plan--landed) | Primal simplex ends Unknown on an infeasible production plan | Landed | T-01a2c5c5-a75d; cause by Opus 5.6 (T-01a2c511-dc09) |
