@@ -1312,3 +1312,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** All lines met with `bc8bc12e1` on `de258dd9e`. Landed as [`13bd5397a`](https://github.com/mark-lawrenson/TurboHiGHS/commit/13bd5397a50b38c58c4d452b3b574f52c29da754), the same patch, on top of PRE-102.
 - **Reopen if:** The final bound still reopens a gap the search closed, or advances past a valid bound with a gap allowed.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [ledger](../README.md#tree123), PRE-102
+
+### TREE-146 · The node LP kernel's objective is wrong at an optimum after a primal clean-up · Unexplored
+
+- **Theme:** Tree size
+- **Proposed by:** a critic (Opus 5.6) that read the random tests of the node LP kernel for T-01a2bacb
+- **Cross-examined by:** T-01a2bacb repeated the failure and the repair on one case; none recorded on a MIP
+- **Mechanism:** `primal()` ends with `computePrimal()`, which sums `d[j] * x[j]` into the running objective `z`. PRICE skips fixed columns, so after a pivot their `d` is old and `z` is wrong. The dual simplex goes on from it. A `z` that is too low can miss a cutoff and cost pivots; `z` also sets the room for `sharpen`, and snapshots store it. The repair is `z = trueBound();` after that `computePrimal()`. Two calls in `sharpen` look alike and showed no fault.
+- **Evidence:** `node_lp_check 1 501559` at `3d1775476` (bundle of the thread) reads −44.2 for an optimum of 2.88, whose point and duals agree. It was the only such case in about 124,000. With the repair the case passes, and 5,000 other cases take the same number of pivots. By reading, no path leads to a wrong answer: a cutoff is tested again with `trueBound()`, and the hook computes the objective itself. How often it happens in a MIP is not measured.
+- **Decision:** Waits for 0.3 (the coordinator, 2026-12-31). It changes solver code, so it needs gates of its own.
+- **Reopen if:** Already open. Count first how often `z` and `trueBound()` differ there on the 69 path files.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bacb-2498-7447-8678-f2e2cc9b7282), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-147
+
+### TREE-147 · A return to a snapshot doesn't look again at a row that had more room · Unexplored
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2bacb), from random tests of the node LP kernel
+- **Cross-examined by:** none recorded
+- **Mechanism:** The kernel gives a row that proves nothing the room `rowRoom` (`74843264a`). `restore()` takes that room back, but for a snapshot marked feasible it doesn't compute the row's infeasibility again. So a row that passed only with the room counts as feasible under the smaller tolerance. Also, `primal()` clips a negative step to zero and still puts the leaving variable at its bound, so with a large room the row values drift. The first repair is `setInf()` for the loosened rows after a return; the second is to compute the row values again after a clipped step.
+- **Evidence:** Random tests with a large room failed on both. Looking at the rows again after a return cleared the two cases of the first fault. The second showed with rooms of 0.1 or more. The solver uses about 1e-6, where a row can be off by about that much. On 88,484 recorded node LPs the room changed no bit, so those say nothing about it. The effect on a MIP is not measured.
+- **Decision:** Waits for 0.3 (the coordinator, 2026-12-31). Until then the kernel's self-check allows a miss up to the room.
+- **Reopen if:** Already open. Count first how often a snapshot is taken with a loosened row.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bacb-2498-7447-8678-f2e2cc9b7282), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-146
