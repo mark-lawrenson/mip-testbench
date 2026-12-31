@@ -178,16 +178,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** a rounded point with a fractional integer column is offered
 - **Links:** [thread](https://ampcode.com/threads/T-01a29dd6-f358-7304-b114-64bde0174dcb), [finder](https://ampcode.com/threads/T-01a2a1cf-e2cb-7680-9b44-b1148d0ded46)
 
-### SYM-17 · Replace symmetric continuous columns by one · Unexplored
+### SYM-17 · Replace symmetric continuous columns by one · Killed
 
 - **Theme:** Symmetry
 - **Proposed by:** Opus 5.6 (SCIP comparison)
 - **Cross-examined by:** none recorded
 - **Mechanism:** If every column of an orbit is continuous, the average of a solution over the symmetry group is feasible with the same cost, so all columns of the orbit may be set equal and replaced by one. For integer columns this is wrong: the largest stable set of a six-cycle has 3 nodes, but with all six columns equal each is at most 1/2, so only the empty set is left. SCIP 10.1.0 has no presolver for it either.
 - **Evidence:** None. No scan was made for permitted files with an orbit of continuous columns that presolve leaves.
-- **Decision:** Not counted.
-- **Reopen if:** A text scan finds such orbits on at least four permitted files from two contributors, after HiGHS's presolve.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2a21b-55b5-7716-916d-cbb651c747bf), [report](https://ampcode.com/artifacts/scip-comparison-report-d7fdfb4e-08b3-4ee4-ac05-70708024c0ab), SYM-02, SYM-04, SYM-13
+- **Decision:** Killed as worded on 31 December 2026, by an example and not by a count. The average over the group also averages the integer columns, so the step is wrong when the group moves them. Take binaries x1 and x2 with x1 + x2 = 1, and continuous y1 = x1 and y2 = x2. Swapping both pairs is a symmetry and the orbit of y1 is all continuous, but y1 = y2 leaves no solution. The sound form is on `master` as PRE-35: it merges a class of continuous columns, and takes a class apart if whole values can't be split back.
+- **Reopen if:** Permitted files turn up with orbits of continuous columns that PRE-35 leaves although no integer column moves with them.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a21b-55b5-7716-916d-cbb651c747bf), [report](https://ampcode.com/artifacts/scip-comparison-report-d7fdfb4e-08b3-4ee4-ac05-70708024c0ab), SYM-02, SYM-04, SYM-13, PRE-35
 
 ### SYM-18 · Record a symmetry as soon as it is known · Landed
 

@@ -62,12 +62,12 @@ An entry looks like this:
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
-| [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
+| [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 95 | 2 | 157 | 34 | 175 | 344 | 807 |
+| All | 95 | 2 | 157 | 33 | 175 | 345 | 807 |
 
 ## Tree size
 
@@ -770,7 +770,7 @@ An entry looks like this:
 | [SYM-14](directions/symmetry.md#sym-14--one-strong-branching-test-for-each-orbit--killed) | One strong-branching test for each orbit | Killed | Opus 5.6 (symmetry study) |
 | [SYM-15](directions/symmetry.md#sym-15--copies-of-learned-conflicts-under-symmetry--killed) | Copies of learned conflicts under symmetry | Killed | Opus 5.6 (symmetry study) |
 | [SYM-16](directions/symmetry.md#sym-16--round-the-fractional-column-not-the-branching-column-of-the-orbitope--landed) | Round the fractional column, not the branching column of the orbitope | Landed | upstream's fix; found missing in the fork by T-01a2a1cf-e2cb-7680-9b44-b1148d0ded46 (#3873) |
-| [SYM-17](directions/symmetry.md#sym-17--replace-symmetric-continuous-columns-by-one--unexplored) | Replace symmetric continuous columns by one | Unexplored | Opus 5.6 (SCIP comparison) |
+| [SYM-17](directions/symmetry.md#sym-17--replace-symmetric-continuous-columns-by-one--killed) | Replace symmetric continuous columns by one | Killed | Opus 5.6 (SCIP comparison) |
 | [SYM-18](directions/symmetry.md#sym-18--record-a-symmetry-as-soon-as-it-is-known--landed) | Record a symmetry as soon as it is known | Landed | Opus 5.6 (catalog synthesis) |
 | [SYM-19](directions/symmetry.md#sym-19--refine-a-cell-by-its-touched-vertices-alone--landed) | Refine a cell by its touched vertices alone | Landed | Opus 5.6 (catalog synthesis) |
 
