@@ -640,3 +640,15 @@ family `merged-columns`). With presolve off, simplex ends "Optimal" after 4 iter
 l62926 by 2.03e-4, or 6.1e-6 of its side of 33.125. The fork's master (`a35bc0858`) and 1.16.1 both do it, at one and two threads and at
 gaps of 0 and 1e-4. With presolve on, or with the interior point method, the equation holds. Three other rows have sides of about 1.5e12.
 The cause isn't traced. It has no skip, and it doesn't block a landing (the coordinator, 2026-12-31).
+
+`bank/open/wrong-false-optimal-83a1a625` is a wrong "Optimal" that 1.16.1 shares (TREE-125): 3 integer columns, two of
+them without an upper bound, and 4 rows. It is draw 20369 of the planted `far` models.
+
+- 1.16.1 and `master` (`103de3c3f`) both end it "Optimal" at -2, with presolve on and off. The point c0 =
+  69,528,651,147,857, c1 = 23,176,217,049,285, c2 = 0 meets every row exactly and has objective -69,528,651,147,857.
+- *Cause:* the coefficients of c0 and c1 are rounded when the file is read. Along (3, 1) the rows move by that rounding
+  only, so a proof on the rounded rows can't see the far point. TREE-122 distrusts such a proof only while no solution
+  is known.
+- Repair `637d927c4` of TREE-125, not landed, keeps the distrust beside a solution. It still ends this model "Optimal", at
+  -5 or -29 depending on the options, because `boundOfOwnModel()` calls the root empty: `kSecondOrder` = 1e-9
+  (`HighsLpProof.h`) takes a small reduced cost for zero. With 1e-15 there the wrong "Optimal" is gone.
