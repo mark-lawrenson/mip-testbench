@@ -1,0 +1,30 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 7049,
+  "detail": "the solver reported an error: model-status-4-run--1",
+  "family": "judge:network-power-flow-0",
+  "harness": "0.1.0",
+  "id": "crash-error-status-9dd709b1",
+  "kind": "crash.error-status",
+  "options": {
+    "abs_gap": "0",
+    "random_seed": "1",
+    "rel_gap": "0",
+    "threads": "1",
+    "time_limit": "600"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/crash-error-status-9dd709b1",
+  "rows": 5065,
+  "solver": "candidate",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

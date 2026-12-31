@@ -2323,3 +2323,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Proposed and unowned.
 - **Reopen if:** Already open. Compare cold and warm starts after the same reset on other LPs, checking for lost answers as well as work.
 - **Links:** [counts and proposal](https://ampcode.com/threads/T-01a2c967-07e2-73e7-88cb-0f1ff8d67389), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-09, LP-193
+
+### LP-209 · IPX gives up on a small network LP · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c7ab, from `network-power-flow-0`
+- **Cross-examined by:** T-01a2c575-833a, who traced it
+- **Mechanism:** On `network-power-flow-0` IPX's interior point solve ends with error 306, and HiGHS returns "Solve error". IPX's basis is too ill-conditioned at its tightest pivot tolerance. Crossover on `stability-proofs-1200-2` fails with the same error.
+- **Evidence:** 1.16.1 ends in "Solve error" too. So does the fork at seeds 0 to 8 with `solver=ipx`.
+- **Decision:** No work under this number. LP-216 has the same cause and takes it in.
+- **Reopen if:** LP-216 is dropped.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-216
+
+### LP-216 · Simplex takes over if crossover or IPX fails numerically · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c575-833a), from `stability-proofs-1200-2` and LP-209
+- **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its draws and settled what seed 1 of `network-power-flow-0` means for it
+- **Mechanism:** IPX keeps a basis in its interior point solve and in crossover. If that becomes too ill-conditioned, IPX fails, and HiGHS returned "Solve error", even if the LP was solved and only crossover failed. The status is now "Unknown", and the clean-up with simplex that follows an imprecise solve finishes the LP. It acts only where crossover is allowed. Also called: error 306, `basis_too_ill_conditioned`.
+- **Evidence:** Development data only. `stability-proofs-1200-2` (290,392 rows) with HiPO ends "Optimal" at 0. `network-power-flow-0` with IPX ends "Optimal" at 685839 at seeds 0 and 2 to 8, where the parent ends in "Solve error". **At seed 1 it still ends in "Solve error"**, now from simplex, which is LP-221. The parent ends the same with `solver=ipx` and with `solver=choose`, so nothing is lost. Forced primal simplex (`simplex_strategy = 4`) on this LP is LP-221 too.
+- **Decision:** Open. `fdb9220ad` on `0028ba461`, the same patch as `f28180340` that the line names. The fresh runs of the line haven't started.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-209, LP-221, LP-189
+
+### LP-221 · Primal simplex keeps a weak pivot threshold on a nearly singular basis · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c967, from primal simplex on `network-power-flow-0`; the cause is from Opus 5.6 (T-01a2c575-833a)
+- **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its draws and set the rule for objectives and for changed MIP paths
+- **Mechanism:** Both simplex solvers compare the pivot from the row with the one from the column. If they disagree within ten updates of a factorisation, the dual solver raises the Markowitz threshold of the factor from 0.1 to 0.5. The primal solver only computed the factor again with the old threshold, which on a nearly singular basis was as inaccurate. It then went on from meaningless values until the basis was singular or the time was up. The default solver gets there too, when primal simplex cleans up after the cost perturbation of the dual. The repair lets both use `HEkk::reinvertOnNumericalTrouble()`. 1.16.1 has the fault. Also called: `updateVerify`, `kMaxPivotThreshold`, "Possibly singular basis".
+- **Evidence:** Development data only, on `network-power-flow-0` (5,065 x 7,049). *Default options, seed 1:* dual simplex ends with 291 updates on its factor and an objective of 685843, the clean-up starts with 99 dual infeasibilities, and after 54 iterations the basis is singular: "Solve error", and "Not Set" on 1.16.1. With the repair the clean-up takes 4 iterations and the LP ends "Optimal" at 685839. *Primal simplex, seed 0:* no answer in 1,500 s and 6,683 iterations on the parent, "Optimal" after 6,015 with the repair. Seeds 1 to 3 take 8,554, 7,514 and 7,878 iterations on the parent and 6,166, 6,107 and 6,108 with the repair. *Ruled out:* a fresh factor before the clean-up doesn't cure it, and raising the threshold at a fresh factor as well adds nothing.
+- **Decision:** Open. `c950cae43` on `0028ba461`. The line is accepted, and its fresh runs are waiting for a build. If one of the 69 MIP paths changes, the repair also needs `speedup fast` and `t8` not slower. `40024e4a8` of T-01a2bf8f starts the other simplex algorithm after an error; the second of the two to land repeats seed 1 on top of the first.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [bank](../../bank/lp/open/crash-error-status-9dd709b1), LP-185, LP-110, LP-216

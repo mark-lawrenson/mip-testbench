@@ -32,6 +32,7 @@ None of these entries grants a skip.
 | `incomplete-no-answer-8cbfa3cd` (heat-sources-0, LP-193) | Both restarted HiPO with IPX without crossover. Upstream reached Optimal after 26 HiPO and 28 IPX iterations. The fork returned Unknown after 74 and 8. |
 | `incomplete-no-answer-49dbc2d1` (greenbea) | IPX without crossover returned Unknown on both builds. Upstream also supplied an infeasible point. |
 | `crash-error-status-df331d3c` (l30) | With crossover requested, HiPO skipped crossover and entered dual simplex. Upstream reported Not Set and the fork Solve error. IPX with crossover and direct dual simplex also failed on both builds. Without crossover both interior methods reported primal infeasible or unbounded. |
+| `crash-error-status-9dd709b1` (network-power-flow-0, LP-221) | Default options, `random_seed = 1`, 1 thread. Dual simplex reaches the optimum, and the primal clean-up ends with a singular basis. The fork `fdb9220ad` returned Solve error, upstream 1.16.1 Not Set. A replay drops `random_seed`, so run `highs` itself with it to see the failure. |
 
 The two large repriced inputs below live on b3 in `~/handout/lp-baseline-bank/`.
 Check `sha256sum -c SHA256SUMS` there before replaying with HiPO and crossover off.

@@ -58,16 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 68 | 113 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 26 | 0 | 30 | 10 | 47 | 67 | 180 |
+| [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 47 | 68 | 183 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 21 | 1 | 25 | 9 | 28 | 25 | 109 |
+| [Presolve](#presolve) | 20 | 1 | 25 | 9 | 29 | 25 | 109 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 4 | 0 | 4 | 0 | 19 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 80 | 2 | 152 | 33 | 163 | 337 | 767 |
+| All | 81 | 2 | 152 | 33 | 164 | 338 | 770 |
 
 ## Tree size
 
@@ -461,6 +461,9 @@ An entry looks like this:
 | [LP-212](directions/lp-kernel.md#lp-212--find-a-feasible-point-first-if-presolve-calls-an-lp-unbounded-or-infeasible--active) | Find a feasible point first if presolve calls an LP unbounded or infeasible | Active | Opus 5.6 (T-01a2c6d5), from neos-5018451-chiese, which gained nothing from LP-188 |
 | [LP-214](directions/lp-kernel.md#lp-214--keep-no-room-for-the-zeros-in-a-kernels-snapshot--killed) | Keep no room for the zeros in a kernel's snapshot | Killed | Opus 5.6 (T-01a2c225), from a heap profile of rmine14 |
 | [LP-222](directions/lp-kernel.md#lp-222--a-cold-ipx-start-after-an-early-hipo-reset--unexplored) | A cold IPX start after an early HiPO reset | Unexplored | T-01a2c967, from the restart on neos-4703857-ahuroa |
+| [LP-209](directions/lp-kernel.md#lp-209--ipx-gives-up-on-a-small-network-lp--killed) | IPX gives up on a small network LP | Killed | T-01a2c7ab, from `network-power-flow-0` |
+| [LP-216](directions/lp-kernel.md#lp-216--simplex-takes-over-if-crossover-or-ipx-fails-numerically--active) | Simplex takes over if crossover or IPX fails numerically | Active | Opus 5.6 (T-01a2c575-833a), from `stability-proofs-1200-2` and LP-209 |
+| [LP-221](directions/lp-kernel.md#lp-221--primal-simplex-keeps-a-weak-pivot-threshold-on-a-nearly-singular-basis--active) | Primal simplex keeps a weak pivot threshold on a nearly singular basis | Active | T-01a2c967, from primal simplex on `network-power-flow-0`; the cause is from Opus 5.6 (T-01a2c575-833a) |
 
 ## Cuts
 
@@ -667,7 +670,7 @@ An entry looks like this:
 | [PRE-108](directions/presolve.md#pre-108--an-equation-far-from-every-whole-total-proves-a-model-infeasible--landed) | An equation far from every whole total proves a model infeasible | Landed | Opus 5.6 (T-01a2c575-833a), looking for the kind of failure of positions 59 and 129 of the 240-file run |
 | [PRE-109](directions/presolve.md#pre-109--presolves-infeasible-survives-the-doubt-on-a-model-that-also-has-a-ray--unexplored) | Presolve's "Infeasible" survives the doubt on a model that also has a ray | Unexplored | Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses |
 | [PRE-111](directions/presolve.md#pre-111--dont-round-the-side-of-an-inequality-that-rounded-coefficients-hide--landed) | Don't round the side of an inequality that rounded coefficients hide | Landed | Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26 |
-| [PRE-116](directions/presolve.md#pre-116--the-two-bounds-that-an-equation-implies-may-cross-by-their-own-errors--active) | The two bounds that an equation implies may cross by their own errors | Active | Opus 5.6 (T-01a2c575-833a), from `h199004/h1369`, which presolve still called infeasible after LP-197 and LP-199 |
+| [PRE-116](directions/presolve.md#pre-116--the-two-bounds-that-an-equation-implies-may-cross-by-their-own-errors--landed) | The two bounds that an equation implies may cross by their own errors | Landed | Opus 5.6 (T-01a2c575-833a), from `h199004/h1369`, which presolve still called infeasible after LP-197 and LP-199 |
 | [PRE-117](directions/presolve.md#pre-117--a-side-takes-over-the-error-of-the-bounds-that-it-absorbs--active) | A side takes over the error of the bounds that it absorbs | Active | Opus 5.6 (T-01a2c575-833a), from the small LPs that PRE-116 leaves |
 | [PRE-118](directions/presolve.md#pre-118--rows-that-are-parallel-up-to-rounding-say-an-lp-is-infeasible--unexplored) | Rows that are parallel up to rounding say an LP is infeasible | Unexplored | Opus 5.6 (T-01a2c575-833a), from `h407` of seed 116002, which 1.16.1 solves |
 | [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--active) | A row keeps what a parallel equation leaves in it | Active | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |
