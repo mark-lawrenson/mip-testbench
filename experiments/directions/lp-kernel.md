@@ -2840,13 +2840,36 @@ Ledger row:
 - **Reopen if:** after 0.2. Count it on 64 hard and large LPs with crossover on and off. The kit `stallgap/` (b5 and dan2, in the handout folder of T-01a2c6b3-ff25) has the patch alone and with the stall stop. It is not queued. Its parent `2ba959510` has to become the LP-213 commit that lands.
 - **Links:** [owner](https://ampcode.com/threads/T-01a2c8a9-090d-7527-ac52-31ae65d3ad43), [reader](https://ampcode.com/threads/T-01a2c6b3-ff25-740a-85ff-89e8c62fd43f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-213, LP-255
 
+
 ### LP-255 · A stall stop in HiPO's Krylov solver · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c6b3-ff25, from the refinement traces of nj2 made for LP-225
+- **Cross-examined by:** a critic read the first version, `633f39e59`, and called it not ready: the count of stalled steps survived a restart, and a direction could end before its equations were accurate. Both are changed in the present commit, which no critic has read yet. One risk stays open for the count: a direction can end before the second factorisation has been tried.
+- **Mechanism:** A direction of the Krylov solver ends when the errors of its equations and of the objectives are small. The second is measured by the gap, which can be too small near the optimum for any step to get there, so such a direction runs to its limit (28 steps on nj2). With LP-255 a direction also ends once every row and column error is within the tolerance and the error of the objectives has not fallen by a tenth in three steps. When the second factorisation joins, the count of stalled steps starts again.
+- **Evidence:** No solve has run with the stop yet. The trace of one LP without it, recovered nj2 on LP-213's old `f9697c09c`, crossover off, one thread: 69 steps in 32 directions, 28 of them in one direction whose equations were accurate after the first step and whose objective error stayed near 0.505. Read off that trace, the stop would end it after about 4 steps. The iterates after it would change, so this is an estimate. *Rule, set before the count:* 64 hard and large LPs, crossover on and off, one thread, instructions, against LP-213's final head. Drop it if pooled whole-solve instructions are above 0.95, if a status is lost, if an objective moves by more than 1e-6 · max(1, |objective|), or if any LP gains a residual warning or a relative residual, infeasibility or gap above 1e-7. The result is also shown without its best LP, for large and hard LPs apart, and for the barrier alone.
+- **Decision:** Open. The LP lead, 31 Dec 2026: a count on `2ba959510` can't decide it, because LP-213's new head stops HiPO after 5 iterations without progress, which may already remove the standstills. If the gain is gone there, drop it. The count is due Sat 2 Jan 18:00Z, if LP-213's final hash comes in time.
+- **Reopen if:** not applicable
+- **Links:** fork `2a9105d82` (local, not pushed), [thread](https://ampcode.com/threads/T-01a2c6b3-ff25-740a-85ff-89e8c62fd43f), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-213, LP-262, LP-288
+
+### LP-225 · HiPO steps and vectors (setup and Metis) · Active
 
 - **Theme:** LP kernel
 - **Proposed by:** its owner thread; the number was given by the coordinator
 - **Cross-examined by:** none yet
 - **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
-- **Evidence:** None recorded here yet. Its count on b5 waits for LP-213's final head.
-- **Decision:** Open; due Sat 2 Jan 18:00Z.
+- **Evidence:** None recorded here yet.
+- **Decision:** Open.
 - **Reopen if:** not applicable
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c6b3-ff25-740a-85ff-89e8c62fd43f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c967-07e2-73e7-88cb-0f1ff8d67389), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-262 · Single-precision HiPO factorisation · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** Open.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
