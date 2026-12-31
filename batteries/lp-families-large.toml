@@ -1,0 +1,186 @@
+# Large, hard linear programs: families of lp-families.toml at larger sizes, and those that are only of use when large.
+# See "Linear programs" in HARNESS.md.
+#
+#   mip-torture suite lp-families-large --rows idea.jsonl --read 3
+#
+# It judges nothing. The sizes were set on one build of the fork, fb79ef1c0, by how large and how slow three models of another draw were,
+# never by what a change gains. Draw 20261235 is kept for evaluation: nobody has drawn it.
+draw = 20261234
+pool = 72
+time_limit = 900
+memory_mb = 13312
+
+[method.basis]
+solver = "choose"
+run_crossover = "on"
+
+[method.no-crossover]
+solver = "ipm"
+run_crossover = "off"
+
+# `ipm` is HiPO in a build that has it, and IPX in one that hasn't: give both sides builds of `candidate-hipo` to read HiPO.
+[method.interior-basis]
+solver = "ipm"
+run_crossover = "on"
+
+[family.absolute-regression]
+size = 166
+only = { answer = ["drawn"] }
+
+[family.adams-johnson]
+size = 500
+only = { answer = ["drawn"] }
+
+[family.auction-design]
+size = 131
+only = { answer = ["drawn"] }
+
+[family.budgeted-matching]
+size = 1248
+only = { answer = ["drawn"] }
+
+[family.clustering-bounds]
+size = 2721
+only = { answer = ["drawn"] }
+
+[family.code-decoding]
+size = 2873
+only = { answer = ["drawn"] }
+
+[family.continuous-multicommodity]
+size = 156
+only = { answer = ["drawn"] }
+
+[family.crew-pairing-relaxation]
+size = 150
+only = { answer = ["drawn"] }
+
+[family.dynamic-traffic]
+size = 62
+only = { answer = ["drawn"] }
+
+[family.economy-planning]
+size = 16
+only = { answer = ["drawn"] }
+
+[family.energy-system-expansion]
+size = 2777
+only = { answer = ["drawn"] }
+
+[family.farm-and-forest]
+size = 120
+only = { answer = ["drawn"] }
+
+[family.filter-design]
+size = 67
+only = { answer = ["drawn"] }
+
+[family.flux-balance]
+size = 3000
+only = { answer = ["drawn"] }
+
+[family.groundwater-wells]
+size = 200
+only = { answer = ["drawn"], form = ["equations"], what = ["most water", "demand", "dry pit"] }
+
+[family.heat-sources]
+size = 300
+only = { answer = ["drawn"] }
+
+[family.information-inequalities]
+size = 302
+only = { answer = ["drawn"] }
+
+[family.labelling-relaxation]
+size = 600
+only = { answer = ["drawn"] }
+
+[family.limit-load]
+size = 700
+only = { answer = ["drawn"], directions = ["eight digits"] }
+
+[family.location-privacy]
+size = 22
+only = { answer = ["drawn"] }
+
+[family.manpower-and-training]
+size = 60
+only = { answer = ["drawn"] }
+
+[family.minimum-cost-flow]
+size = 2495
+only = { answer = ["drawn"] }
+
+[family.multi-period-dispatch]
+# "sum so far" grows with the square of the periods: two of eight models took over 10 GB to draw.
+size = 166
+only = { answer = ["drawn"], level_rows = ["balance"] }
+
+[family.network-capacity-plan]
+size = 130
+only = { answer = ["drawn"], costs = ["their own"] }
+
+[family.network-power-flow]
+size = 600
+only = { answer = ["drawn"] }
+
+[family.optimal-transport]
+size = 210
+only = { answer = ["drawn"] }
+
+[family.point-triangulations]
+size = 1200
+only = { answer = ["drawn"] }
+
+[family.polynomial-bounds]
+size = 181
+only = { answer = ["drawn"] }
+
+[family.production-inventory]
+# "sum so far" grows with the square of the periods here too: one of three models had 20 million entries.
+size = 60
+only = { answer = ["drawn"], stock_rows = ["balance"] }
+
+[family.published-tables]
+size = 4876
+only = { answer = ["drawn"] }
+
+[family.pure-pixels]
+size = 3607
+only = { answer = ["drawn"] }
+
+[family.radiotherapy-dose]
+size = 225
+only = { answer = ["drawn"] }
+
+[family.reservoirs-on-a-tree]
+size = 4691
+only = { answer = ["drawn"] }
+
+[family.robust-production-inventory]
+size = 117
+only = { answer = ["drawn"] }
+
+[family.scan-surfaces]
+size = 825
+only = { answer = ["drawn"] }
+
+[family.stability-proofs]
+size = 200
+only = { answer = ["drawn"] }
+
+[family.supply-under-scenarios]
+size = 657
+only = { answer = ["drawn"], costs = ["their own"] }
+
+[family.two-stage-recourse]
+size = 25
+only = { answer = ["drawn"] }
+
+[family.xray-images]
+size = 350
+only = { answer = ["drawn"] }
+
+[family.zero-sum-game]
+size = 105
+only = { answer = ["drawn"] }

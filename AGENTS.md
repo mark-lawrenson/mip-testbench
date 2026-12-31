@@ -147,6 +147,8 @@ target/release/mip-torture run cuts       # no gate: is every single cut right, 
                                           # cliques, implied bounds or conflicts. The fork has to have the option mip_cut_log_file: see HARNESS.md
 target/release/mip-torture run extremes-heavy # background/post-freeze: the same families larger, 30 minutes
 target/release/mip-torture run hunts      # background/post-freeze: 1,058 models that some build got wrong
+target/release/mip-torture run lp-applications # LP solver changed: 5 minutes each, LPs of every application by simplex, `ipx-applications` by IPX and
+                                          # `hipo-applications` by HiPO: see "Which LP families judge" in HARNESS.md
 target/release/mip-torture run gate       # before accepting: 30 minutes, reference and must-solve
 target/release/mip-torture run corpus     # real instances, each once: see "The corpus"
 target/release/mip-torture speedup fast   # is it faster on small models? six minutes
@@ -214,7 +216,7 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   `extremes-heavy` draws both larger and `hunts` runs the stored models of the fault hunts;
   `kinds-in-bins` draws items of a few kinds for bins, for a presolve that merges like
   columns, and is apart for the same two transforms;
-  `lp-applications` and `ipx-applications` draw those linear programs at small sizes with proven answers, and gate nothing yet;
+  `lp-applications`, `ipx-applications` and `hipo-applications` draw those linear programs at small sizes with proven answers, for every change to the LP solvers;
   `products` and `products-t8` gate a change that reads McCormick rows, such as triangle
   cuts, on linearised products of binaries, which no other gate draws;
   `selftest-corpus/` is the one-file corpus of two trials.

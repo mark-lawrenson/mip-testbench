@@ -1,5 +1,5 @@
 # `lp-applications` for IPX, with and without crossover.
-# Exploratory, no gate, as that one.
+# For every change to the LP solvers, as that one.
 solvers = ["candidate-ipx"]
 lp_only = true
 baseline = "highs-ipx"

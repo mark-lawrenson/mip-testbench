@@ -1352,13 +1352,43 @@ infeasibility or of an unbounded ray. `relax = true` makes linear programs of a 
 lose every other proof. `batteries/lp-families.toml` names the ways to solve them, and each is read on the same draws:
 
 ```sh
-target/release/mip-torture suite lp-families --rows lp99.jsonl --read 12
+target/release/mip-torture suite lp-families --rows lp99.jsonl --read 8
 ```
+
+**Which LP families judge.** All of `LP_APPLICATIONS`, since 31 December 2026. The owner: "It's okay if the timing isn't fully perfect and we use
+other sets until then but for this effort we've gotta be using the new testbench setup". An LP change is held against them in two ways:
+
+- *Right answers.* `run lp-applications` (simplex), `run ipx-applications` and, for a build with HiPO, `run hipo-applications`, each with a seed that nobody used.
+- *Work.* Its line counts instructions on fresh models of the families, drawn by a `draw` that the coordinator gives out. Every family weighs the same, the
+  interval is over families, and a family that doesn't answer is named and not dropped. `suite` with that `draw` in a copy of `lp-families.toml` or
+  `lp-families-large.toml` does the solves and prints each family. It gives no verdict until its rule meets its line (MEAS-33).
+
+Seconds are still read on the older sets, until the timing sets of these families are there. Models 8 to 19 of the draws in the two files are kept for the full run
+of the LP work: `--read 8` at most. The older panels stay for development, but a claim that a gain carries over needs these families. This rule ends when the suite's verdict lands.
 
 Every draw counts, whether anything solves it or not. The last line has all methods together: how many models each side answered, those that
 nothing solved, those where two answers disagree, what failed, which pairs were dropped because both sides hit the limit, and which models
 took the baseline less than 1e9 instructions and so tell little. `score` is a ratio of times with 10 seconds added, over all draws, with an unanswered solve at the limit.
-`score_solved` leaves out what no method solves. Read both on a timing host alone.
+`score_solved` leaves out what no method solves. Read both on a timing host alone. Every family weighs the same in them.
+`interval` is where 95% of other draws of families like these would put `score`, and `shifts` has both with 0.001, 1 and 30 seconds added,
+which shows how much the score owes to the shift. `long` names the families with a solve of 10 seconds or more: the others hardly move `score`. A suite file sets the memory of a solve with `memory_mb`.
+Under `families` each family has its own score and the models that only one side answered: `lost` by the change, or `won`.
+Both sides get the same text, and each row has its hash as `text`. `memory` is the ratio of the most memory that the two processes held,
+over the models that both answer. It has the solver and the model in it, so it says little where a solve holds a few megabytes. Unlike a time
+it can be read on a machine that others use.
+
+The methods `no-crossover` and `interior-basis` ask for `ipm`: that is HiPO in a build that has it, and IPX without a word in one that hasn't.
+To read HiPO build both sides with `toolchain/build.sh candidate-hipo` and `baseline-hipo`.
+
+The methods solve on one thread, each solve held on one processor. For what a user gets who names no method, read
+
+```sh
+target/release/mip-torture suite lp-families --rows lp99-defaults.jsonl --read 8 --defaults 8 --jobs 1
+```
+
+It gives HiGHS the number of threads and no other option of a method, and each solve a processor for each thread, on cores of their own where
+there are enough. HiGHS can then choose a method, or race two. Read the score, which is elapsed time, and never the instructions: they add up
+what both methods of a race took. Nothing else may run on the host.
 
 No change can land on such a suite. A rule for a verdict was measured on 41 of the families, and it missed its line by both methods: a change that does nothing
 was stopped in 40% of the resamples by `basis` and in 9% by `no-crossover`, where 5% was allowed. The cause is HiGHS 1.16.1 itself, which gives a wrong
@@ -1368,9 +1398,13 @@ a bulk server, since a crowded machine such as dan2 gave a solve an eighth of th
 
 Read speed on `answer = ["drawn"]` alone, as that file does. A `planted` model gets new costs under which its point is proven optimal, and an
 `infeasible` one a budget below that optimum. In `multi-period-dispatch` planted models react somewhat differently to some changes, and the other
-families weren't compared. They serve `run lp-applications` (simplex) and `run ipx-applications` (IPX), which draw all three at small sizes
-and gate nothing yet.
+families weren't compared. They serve the three `run` batteries above, which draw all three at small sizes.
 To add a family end it with `Plan::answered`, name it in `LP_APPLICATIONS`, and give it a size in `batteries/lp-families.toml`.
+
+`batteries/lp-families-large.toml` has families at larger sizes, up to a few million nonzeros, with a draw of its own.
+Some of its models take minutes by one method or another, so read few of each, on a bulk server. Its sizes were set on one build
+of the fork, by how large and slow three models of another draw were, and never by what a change gains. Draw 20261235 is kept for evaluation:
+don't draw it before a build is frozen.
 
 ### Matched LP instructions to an optimal basis
 

@@ -1,0 +1,13 @@
+# `lp-applications` for HiPO, with and without crossover. Requires a candidate-hipo build.
+solvers = ["candidate-hipo"]
+lp_only = true
+baseline = "highs-hipo"
+bank = "bank/lp"
+families = ["lp-applications"]
+runs = [2, 3]
+size = 2
+seconds = 300
+cases_per_round = 100
+
+[policy]
+"numerical.*" = "record"
