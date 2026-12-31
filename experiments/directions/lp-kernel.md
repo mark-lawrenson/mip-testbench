@@ -2216,6 +2216,18 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [LP gap analysis](https://ampcode.com/artifacts/lp-gap-analysis-07904424-a9bb-4daf-9b97-a445f163cc0c), [push order](https://ampcode.com/threads/T-01a2c6b3-e328-7344-9ec3-0b94d59fb4e4), SYM-17, PRE-35
 
+### LP-257 · Fold for a named interior point solver too · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6d5), asked for by the LP lead (T-01a2bfc6), since users name their solver too
+- **Cross-examined by:** none recorded
+- **Mechanism:** LP-176 folds only if HiGHS chooses the solver. With `solver=hipo` or `ipx` the folded LP goes to that solver, and crossover and simplex end on the LP as read, as before. Without crossover there is no basis to check the answer with. The unfolded point then counts only if it passes the violation and KKT checks of a point that IPM finds for the LP as read; otherwise the usual solve runs. The option `lp_folding` turns folding off. The search now also compares the classes themselves, since two different numbers can have the same code modulo 2^61 - 1.
+  *Differs from* LP-176 in the solvers it holds for and in the solves without a basis.
+- **Evidence:** 48,000 random LPs that repeat blocks: nothing wrong only with folding.
+- **Decision:** Line registered in the [ledger](../README.md).
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-176
+
 ### LP-148 · Release the basis and bound changes when a node is pruned · Landed
 
 - **Theme:** LP kernel
@@ -2256,13 +2268,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Theme:** LP kernel
 - **Proposed by:** T-01a2c511-dc09, who bounded the search by counted work; Opus 5.6 (T-01a2c6d5) for leaving it out of simplex solves
 - **Cross-examined by:** the coordinator and the LP lead refused the first form, which left it out for every solver, since HiPO took 1.13 times the instructions
-- **Mechanism:** Before it reduces an LP, presolve factorises all its equations together with their sides, to find equations that follow from others and drop them. The sides are one dense row, so the factor fills on transport and flow LPs, and only a clock ends the search. A simplex method has no use for it: the slack of a dependent equation stays in the basis, and pricing chooses which equation of a dependent set that is. Now a default solve leaves the search out unless solver selection may choose an interior point method. With `solver=simplex` it stays, and so in the LPs of a MIP, which have that setting (LP-223). Also called: dependent equations, rank reduction, `removeDependentEquations`, `kPresolveRuleDependentEquations`.
+- **Mechanism:** Before it reduces an LP, presolve factorises all its equations together with their sides, to find equations that follow from others and drop them. The sides are one dense row, so the factor fills on transport and flow LPs, and only a clock ends the search. A simplex method has no use for it: the slack of a dependent equation stays in the basis, and pricing chooses which equation of a dependent set that is. IPX works with a basis too and doesn't gain either. HiPO factorises a system in all rows and does. So a default solve and `solver=ipx` leave the search out, unless solver selection may choose an interior point method. With `solver=simplex` it stays, and so in the LPs of a MIP, which have that setting (LP-223). Where it stays, counted work ends it, and each equation is checked against the LP before it goes. Also called: dependent equations, rank reduction, `removeDependentEquations`, `kPresolveRuleDependentEquations`.
   *Differs from* the first form, `5bc7d5e52`, which stopped the search after a fixed amount of counted work for every solver. From the second, `2502360bc`, which left it out with `solver=simplex` too: 18 of 69 MIPs then took another path at one thread. From PRE-85, which checks each equation before it is dropped, and still matters for the interior point methods.
 - **Evidence:** Exploratory: instructions of whole default solves at one thread, on LP-188.
   *Reach:* the search drops something in 19 of the 116 LPs of the baseline as read. In optimal-transport-0 it is 1,242 of 1,246 billion instructions, in minimum-cost-flow-0 1,277 of 1,302.
   *Gain on these 19 files:* **0.737 (0.559 to 0.973)** over seeds 0 to 2, with every answer the same. continuous-multicommodity-0 0.10, ken-13 0.31 and genus-sym-g62-2 0.57. shiftreg5-1 rises to 1.42, vpphard2 to 1.09 and neos-2669500-cust to 1.04, because simplex takes another path. With the costs that the baseline drew, 18 files, seed 0: 0.783 (0.662 to 0.925).
-  *A wrong answer mended:* the search takes a pivot below its tolerance for dependence. In the LP of PRE-85 it drops the equation with the only entry of weight on a free column, and HiGHS says "Unbounded" at an optimum of 150.32. A default solve now says Optimal. **`solver=simplex`, IPX and HiPO keep that fault.**
-  *Left open:* the search still ends by the wall clock where it stays, so presolve can differ between two runs with `solver=simplex`, at the root of a MIP and for an interior point method.
+  *A wrong answer mended:* the search takes a pivot below its tolerance for dependence. In the LP of PRE-85 it drops the equation with the only entry of weight on a free column, and HiGHS says "Unbounded" at an optimum of 150.32. A default solve now says Optimal. The check of each equation now mends it for `solver=simplex` and HiPO too.
+  *IPX and HiPO,* seed 0, LP development panel, one run each: IPX without the search takes 0.870 (0.781 to 0.969) over 34 families. HiPO takes 1.02 without it and 0.96 with a limit of 500 entries of work for each entry, put together from separate solves.
+  *Known loss:* published-tables-1 takes 2.6 times the instructions with HiPO if nothing searches, and 2.5 times with IPX. The race of LP-175 skips the search on both sides in 0.2, so HiPO pays that there.
 - **Decision:** Line registered in the [ledger](../README.md). No timing, since the change only leaves work out.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [first form](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-06, PRE-85, PRE-92
