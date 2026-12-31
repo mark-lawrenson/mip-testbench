@@ -693,3 +693,13 @@ shares the fault (the coordinator, 2026-12-29).
   "Primal infeasible or unbounded", which is right.
 - *Cause:* `HighsMipSolver::statusWithRay()` takes a solution that meets the rows up to rounding as proof that the model has a
   point. The repair planned with PRE-81 covers only rays that the file has and its doubles don't. Here both have it.
+
+`bank/open/wrong-false-infeasible-7c1ce00b` was written by hand while the free step (TREE-112) was reviewed. Upstream
+shares the fault, and PRE-124 is its repair (the coordinator, 2026-12-31).
+
+- `v` is `x` times 2^-26 and `w` is `v` times 2^-26, and the last row is 3x - 2y + 2.7z + w = 2.95. The exact point is
+  x = 2^50, y = 3 * 2^49, z = 1, v = 2^24 and w = 0.25, with an objective of 1.
+- `master` `93ed2fe42` and 1.16.1 say "Infeasible" in presolve. With presolve off 1.16.1 runs to the time limit, and so does
+  `master` `a35bc0858`.
+- *Likely cause, not traced:* presolve puts `w` into the last row, so `x` gets the coefficient 3 + 2^-52, stored as 3. `x` has
+  no bound, so the lost term has no limit. Without it, 3x - 2y + 2.7z can't be 2.95.
