@@ -1434,15 +1434,15 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A solve works on for seconds after its limit in presolve, in a place other than the clean-up of fixed columns (PRE-99).
 - **Links:** [landing checks](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-04, PRE-61, PRE-99
 
-### PRE-99 · The clean-up of fixed columns in the clique table is slow and reads no clock · Active
+### PRE-99 · Mark a changed clique once, not at each column that is fixed in it · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 ([landing checks of PRE-98](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe)), from stacks taken after the limit
 - **Cross-examined by:** none recorded
-- **Mechanism:** Before merging, `cleanupFixed` takes the fixed columns out of the cliques. For each one `markChangedClique` walks every clique that holds it, to mark the unfixed member that is in the fewest cliques. Only the fork does this, since `ccf0ad97f`. Any unfixed member is a valid mark, so look at the first 100 only, and read the clock before each fixed column.
-- **Evidence:** Exploratory, ns1663818, one pair of runs each on a busy machine. With the limit inside the clean-up the solve ended 5.5 s late, and 1.9 s late with the clock. All 22 stacks in the clean-up were in `markChangedClique`. Over a solve with a limit of 600 s it had 108 stacks, one each 0.2 s, and 4 with the cap. Whether merging then searches more is not settled.
-- **Decision:** Open. The code is `03906797c`, not pushed.
-- **Reopen if:** Doesn't apply while it is active.
+- **Mechanism:** Clique merging skips the search for subsets of a set that had none, unless a clique that changed since could be one. For that each change to a clique marks one of its members, and to pick it `markChangedClique` walks the clique. Only the fork does this, since `ccf0ad97f`. A clique with thousands of members was walked again for each member that was fixed. A changed clique now goes on a list, and its member is marked when the marks are read next. It is also marked when the clique is removed: a copy of it can have been added without a mark, because the changed one was there, and the copy stays. Also called: the clean-up of fixed columns in the clique table is slow, `cleanupFixed`.
+- **Evidence:** *ns1663818,* one thread, limit 600 s, a stack every 0.2 s, two runs for each build side by side: 55 and 61 of about 3,010 stacks in the marking on the parent, 1 and 0 with the change. In presolve with a limit of 3,000 s the walks go over 8.0 billion members on the parent and 36 million with the change, and both make 1,973 searches and the same reduced model. *69 development files:* 4,384,700 members on the parent and 2,666,508 with the change, 39% fewer, with the same 83,446 searches skipped and the same reduced models. Those counts and 51,256 random cases without a failure are from a build that also read a clock in the clean-up. The unit case `MIP-clique-merging-subset-of-removed-clique` fails without the mark on removal. The [ledger](../README.md) has the lines.
+- **Decision:** Landed as [`f042eb3c4`](https://github.com/mark-lawrenson/TurboHiGHS/commit/f042eb3c4039c103677af115d7c6ff08c24685a2), all lines met. Two parts of earlier drafts were dropped: a cap of 100 members for each walk (`03906797c`), since the owner's rule forbids chosen sizes, and a clock in the clean-up, which isn't needed once the walks are gone.
+- **Reopen if:** A profile shows `markMember` or the clean-up of fixed columns again.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-61, PRE-98
 
 ### PRE-95 · Bounds that cross by their known error are compared as a difference · Landed

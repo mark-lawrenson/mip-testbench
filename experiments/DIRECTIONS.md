@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 32 | 0 | 30 | 9 | 41 | 67 | 179 |
 | [Cuts](#cuts) | 4 | 1 | 18 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 20 | 1 | 25 | 8 | 27 | 25 | 106 |
+| [Presolve](#presolve) | 19 | 1 | 25 | 8 | 28 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 84 | 2 | 154 | 31 | 154 | 336 | 761 |
+| All | 83 | 2 | 154 | 31 | 155 | 336 | 761 |
 
 ## Tree size
 
@@ -653,7 +653,7 @@ An entry looks like this:
 | [PRE-92](directions/presolve.md#pre-92--what-a-models-equations-say-once-they-are-combined--parked) | What a model's equations say once they are combined | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-93](directions/presolve.md#pre-93--presolve-doesnt-walk-long-lists-once-for-each-column-that-asks--landed) | Presolve doesn't walk long lists once for each column that asks | Landed | Opus 5.6 (afd4), from a scan of presolve times on 715 permitted files against 1.16.1 |
 | [PRE-98](directions/presolve.md#pre-98--presolve-stops-soon-after-its-limit-once-clique-merging-has-stopped--landed) | Presolve stops soon after its limit once clique merging has stopped | Landed | the coordinator (Opus 5.6), from the runs for PRE-04 |
-| [PRE-99](directions/presolve.md#pre-99--the-clean-up-of-fixed-columns-in-the-clique-table-is-slow-and-reads-no-clock--active) | The clean-up of fixed columns in the clique table is slow and reads no clock | Active | Opus 5.6 (landing checks of PRE-98), from stacks taken after the limit |
+| [PRE-99](directions/presolve.md#pre-99--mark-a-changed-clique-once-not-at-each-column-that-is-fixed-in-it--landed) | Mark a changed clique once, not at each column that is fixed in it | Landed | Opus 5.6 (landing checks of PRE-98), from stacks taken after the limit |
 | [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--landed) | Bounds that cross by their known error are compared as a difference | Landed | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
 | [PRE-100](directions/presolve.md#pre-100--a-merged-column-keeps-the-error-of-its-bounds--active) | A merged column keeps the error of its bounds | Active | bf8f, from `merged` at seed 34912132 |
 | [PRE-101](directions/presolve.md#pre-101--when-bounds-cross-count-the-errors-of-both--landed) | When bounds cross, count the errors of both | Landed | bf8f, from c8c0778b in `merged` |
