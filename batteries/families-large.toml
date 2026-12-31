@@ -1,0 +1,228 @@
+# The families again at sizes nearer to published models: does a gain at the usual size hold on larger and harder ones? It judges nothing.
+# See "Judging a change on many families" in HARNESS.md.
+#
+#   mip-torture suite families-large --rows head.jsonl --read 4      hours on four processors, so for a head and not for each change
+#
+# Most sizes are three times those of families.toml and families-next.toml: six times where that left a typical model under two
+# seconds, twice where it gave hundreds of thousands of columns. Hard models select themselves, since one needs 10,000 LP iterations.
+draw = 20270101
+pool = 24
+time_limit = 900
+sieve_seconds = 300
+sieve_iterations = 10000
+
+[family.air-traffic-flow]
+size = 45
+
+[family.arc-routing]
+size = 24
+
+[family.assembly-line]
+size = 6
+
+[family.assignment]
+size = 9
+
+[family.assortment-pricing]
+size = 18
+
+[family.batch-process]
+size = 9
+
+[family.berth-allocation]
+size = 12
+
+[family.bin-packing]
+size = 6
+
+[family.birkhoff-decomposition]
+size = 30
+
+[family.blending]
+size = 6
+
+[family.board]
+size = 9
+
+[family.car-sequencing]
+size = 24
+
+[family.causal-network]
+size = 6
+
+[family.chance-constraints]
+size = 18
+
+[family.closest-string]
+size = 24
+
+[family.colouring]
+size = 9
+
+[family.course-timetable]
+size = 6
+
+[family.covering]
+size = 12
+
+[family.covering-design]
+size = 4
+
+[family.cutting-stock]
+size = 9
+
+[family.cyclic-schedule]
+size = 9
+
+[family.districts]
+size = 6
+
+[family.dominating-set]
+size = 90
+
+[family.error-correcting-code]
+size = 6
+
+[family.facility-location]
+size = 120
+
+[family.fixed-charge-network]
+size = 9
+
+[family.fleet-assignment]
+size = 36
+
+[family.floor-plan]
+size = 3
+
+[family.generator-maintenance]
+size = 24
+
+[family.hub-location]
+size = 6
+
+[family.job-shop]
+size = 9
+
+[family.kidney-exchange]
+size = 12
+
+[family.logic-design]
+size = 84
+
+[family.lot-sizing]
+size = 6
+
+[family.market-split]
+size = 6
+
+[family.median-sites]
+size = 6
+
+[family.multicommodity]
+size = 12
+
+[family.open-pit]
+size = 6
+
+[family.operating-rooms]
+size = 18
+
+[family.packing]
+size = 9
+
+[family.parallel-machines]
+size = 6
+
+[family.partitioning]
+size = 6
+
+[family.periodic-timetable]
+size = 6
+
+[family.personnel-tasks]
+size = 24
+
+[family.pickup-delivery]
+size = 6
+
+[family.power-market]
+size = 90
+
+[family.preference-matching]
+size = 84
+
+[family.prize-tours]
+size = 9
+
+[family.process-synthesis]
+size = 12
+
+[family.project-scheduling]
+size = 9
+
+[family.quadratic-assignment]
+size = 6
+
+[family.robust-selection]
+size = 18
+
+[family.satellite-schedule]
+size = 48
+
+[family.scale-investment]
+size = 36
+
+[family.scenarios]
+size = 12
+
+[family.sequence-gaps]
+size = 3
+
+[family.sequences]
+size = 6
+
+[family.shared-containers]
+size = 6
+
+[family.sparse-regression]
+size = 18
+
+[family.stable-set]
+size = 9
+
+[family.steiner-tree]
+size = 9
+
+[family.storage-dispatch]
+size = 9
+
+[family.switched-control]
+size = 6
+
+[family.table-protection]
+size = 12
+
+[family.time-indexed]
+size = 9
+
+[family.transmission-switching]
+size = 9
+
+[family.travelling-salesman]
+size = 9
+
+[family.tree-network]
+size = 9
+
+[family.truss]
+size = 3
+
+[family.unit-commitment]
+size = 60
+
+[family.vehicle-routing]
+size = 6
+
+[family.wireless-network]
+size = 24

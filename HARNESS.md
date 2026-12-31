@@ -1253,6 +1253,10 @@ waiting less or by touching less memory, since no count shows it. Models that ru
 rule errs is measured for the 72 of `families.toml` alone, so `suite families-next --read 6` shows what a change does to the others and
 judges nothing. They move over once their noise is measured beside the 72. `run checked` and the unit tests draw them already.
 
+**Larger models.** `batteries/families-large.toml` has every family at two to six times its size. A model is in only if it takes 10,000 LP
+iterations and is solved in 300 seconds (`sieve_iterations`, `sieve_seconds`), so the hard ones select themselves. `suite families-large --read 4`
+shows whether a gain lasts at that size. It takes hours and judges nothing: read it once for a head, not for each change.
+
 **A family** is one file in `crates/mip-torture/src/application/`, a line in `APPLICATIONS` and a size in `families.toml`. It draws how a
 model is written as well as its numbers, by named choices, and gives a feasible point that a simple rule of the trade finds. A fork that
 serves other users copies `families.toml` and keeps the families it needs. There it can narrow a choice, as in `only = {room = ["none"]}`, and add

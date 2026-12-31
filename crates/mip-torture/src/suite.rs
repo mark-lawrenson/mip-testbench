@@ -8,7 +8,7 @@
 //!   are there to look into, and no change is judged on them. Which others a change gets follows from the
 //!   change, so nobody picks them.
 //! - A model is in if the build without the change or upstream solves it in a minute, and one of them needs
-//!   `WORK` LP iterations for it. A model that takes no work, or that nobody can solve, tells nothing.
+//!   1,000 LP iterations for it. A suite file can ask for other limits. A model that takes no work, or that nobody can solve, tells nothing.
 //! - A family that stands out after a few models is looked at again on fresh ones, which alone decide.
 //!   Of forty families one always looks good.
 //! - Every solve is a row in a file, and so is whether a model is in. `fill` finds that out for a whole pool,
@@ -60,10 +60,8 @@ const IDLE: f64 = 1.005;
 /// What a change that takes the same path everywhere must save.
 const SAVED: f64 = 0.999;
 
-/// How a model is let in: a seed that no reading uses, the seconds it gets and the LP iterations it needs.
+/// How a model is let in: at a seed that no reading uses.
 const SEED: u64 = 100;
-const SECONDS: f64 = 60.0;
-const WORK: u64 = 1000;
 
 /// A linear program that takes the baseline fewer instructions than this tells little of its speed.
 const LIGHT: f64 = 1e9;
@@ -79,11 +77,24 @@ pub struct Suite {
     /// How many models of each family are drawn at once for all who judge a change on them.
     pub pool: u64,
     pub time_limit: f64,
+    /// A model is in if it is solved in so many seconds, and takes so many LP iterations.
+    #[serde(default = "sieve_seconds")]
+    pub sieve_seconds: f64,
+    #[serde(default = "sieve_iterations")]
+    pub sieve_iterations: u64,
     /// For linear programs: the options of each way to solve them, by its name. Every draw then counts, whether
     /// anything solves it or not, since taking those that one method solves would hide where it fails.
     #[serde(default)]
     pub method: BTreeMap<String, BTreeMap<String, String>>,
     pub family: BTreeMap<String, Member>,
+}
+
+fn sieve_seconds() -> f64 {
+    60.0
+}
+
+fn sieve_iterations() -> u64 {
+    1000
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -207,7 +218,7 @@ struct Pool<'a> {
 
 impl<'a> Pool<'a> {
     fn open(suite: &'a Suite, files: &'a Files, lab: &'a Lab<'a>, base: &Side, change: Option<u64>) -> Result<Pool<'a>, String> {
-        let sieve = json!({"corpus": "pool", "seeds": [SEED], "time_limit": SECONDS, "repeats": 0, "held": !lab.processors.is_empty(),
+        let sieve = json!({"corpus": "pool", "seeds": [SEED], "time_limit": suite.sieve_seconds, "repeats": 0, "held": !lab.processors.is_empty(),
                            "arm": {"upstream": {"solver": "highs"}}});
         let sieve: Experiment = serde_json::from_value(sieve).map_err(|error| error.to_string())?;
         let mut known = HashMap::new();
@@ -257,7 +268,7 @@ impl<'a> Pool<'a> {
                 let rows: Vec<&Value> = [0, 1].iter().filter_map(|setting| bench.row(model, *setting, SEED)).collect();
                 let ended = rows.iter().filter(|row| row["answer"].is_string() && row["status"] != "limit");
                 let seconds = ended.filter_map(|row| row["seconds"].as_f64()).reduce(f64::min);
-                seconds.filter(|_| rows.iter().any(|row| row["lp_iterations"].as_u64() >= Some(WORK)))
+                seconds.filter(|_| rows.iter().any(|row| row["lp_iterations"].as_u64() >= Some(self.suite.sieve_iterations)))
             };
             bench.run((0..count).map(|model| solve(model, 0)).collect())?;
             // Upstream is asked where that hasn't let a model in.
