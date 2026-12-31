@@ -397,6 +397,12 @@ draws come from the seed. Read any failure, replay it and fix it.
 They are constants in `crates/kernel/src/tol.rs`. No option, battery or solver can
 change them, and a change to them is a change to what the gate means: ask first.
 
+A correctness question on which SCIP and Gurobi clearly agree, such as a tolerance or what
+counts as feasible or nonzero, is settled without asking: follow them and cite their published
+documentation in the record ("if any kind of correctness decision is clearly agreed by scip and
+gurobi then we should accept it autonomously", the owner, 2026-12-31). Cite documentation only:
+the rule on Gurobi figures still holds. When they disagree, or their agreement is unclear, ask.
+
 - Row and bound violation: 1e-6. Integrality: 1e-5.
 - A violation above 1e-6 but within 1e-6 x max(1, |violated side|, largest |a_ij x_j|)
   is `numerical.violation` (recorded). Above that it is `wrong.infeasible-point`.
