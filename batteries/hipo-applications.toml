@@ -1,4 +1,5 @@
 # `lp-applications` for HiPO, with and without crossover. Requires a candidate-hipo build.
+# The fork's master fails it, so a failure blocks a change only if its parent gets the stored model right: see "Which LP families judge" in HARNESS.md.
 solvers = ["candidate-hipo"]
 lp_only = true
 baseline = "highs-hipo"

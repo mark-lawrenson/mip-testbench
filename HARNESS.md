@@ -1359,6 +1359,12 @@ target/release/mip-torture suite lp-families --rows lp99.jsonl --read 8
 other sets until then but for this effort we've gotta be using the new testbench setup". An LP change is held against them in two ways:
 
 - *Right answers.* `run lp-applications` (simplex), `run ipx-applications` and, for a build with HiPO, `run hipo-applications`, each with a seed that nobody used.
+  `ipx-applications` has to exit 0. The fork's `master` fails the other two, so give them a `--bank` and then run the parent with the same
+  one: it replays the change's failures first. A failure blocks the landing only if the parent's `replay` line of that model says `"fails":false`. HiPO stops without an answer too often for that, so
+  compare `incomplete.*` in `findings_seen` over `runs` with the parent's at the same seed, and give both in the line.
+  What `master` failed on 31 December (`e286ecae1`): by simplex solve errors on `filter-design`, stops on `shortest-cycles` with `simplex_strategy` 4 and a wrong dual on `flux-balance`,
+  which HiGHS 1.16.1 shares, and a slow proof on `network-capacity-plan`, which it doesn't. By HiPO stops in one solve of 25, half of the stored ones on models without a solution,
+  a point on `gas-network` that misses a row, and a value too high on `filter-design`. 1.16.1 gets those two right. This paragraph ends when `master` passes both.
 - *Work.* Its line counts instructions on fresh models of the families, drawn by a `draw` that the coordinator gives out. Every family weighs the same, the
   interval is over families, and a family that doesn't answer is named and not dropped. `suite` with that `draw` in a copy of `lp-families.toml` or
   `lp-families-large.toml` does the solves and prints each family. It gives no verdict until its rule meets its line (MEAS-33).
