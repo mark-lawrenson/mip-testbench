@@ -1,0 +1,45 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": [
+      "1",
+      "0",
+      "5",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1",
+      "0"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 12,
+  "detail": "claims z* >= -45, but a proven feasible point has objective -46",
+  "family": "two-neighbours",
+  "harness": "0.1.0",
+  "id": "wrong-false-optimal-f459ea14",
+  "kind": "wrong.false-optimal",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "0",
+    "threads": "1",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/upstream/wrong-false-optimal-f459ea14",
+  "rows": 19,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

@@ -299,6 +299,8 @@ something only where the bounds fix its binary, and a tree may also split a set 
 candidate that reads both sections. Upstream 1.16.1 refuses them, so the baseline is upstream on the same model restated
 with binaries (`restate.rs`). Every bound is finite, and a candidate that refuses such a model fails. The trials
 `ignores-set`, `forgets-neighbours`, `drops-indicator` and `reads-backwards` of the self-test show that each mistake is caught.
+Upstream restated and judged as a candidate gave one wrong answer in 297,381 models, by a bug of its own that the fork
+has repaired (`wrong-false-optimal-f459ea14`).
 Floating-point SCIP 10.1.0 reads both sections itself, but it is no yardstick. On 32,953 of these models it gave five
 answers "infeasible" where there is a solution and 21 "optimal" that a proven point beats, and it crashed 23 times. Five
 of the wrong answers were checked by separate code that splits a model into a plain one for each choice: upstream's

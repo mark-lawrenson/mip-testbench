@@ -271,6 +271,17 @@ column (1.00000075 on [1, 2]), cut off the optimum and called the model infeasib
 [[skip]]
 kind = "wrong.false-optimal"
 upstream = "1.16.1"
+entry = "wrong-false-optimal-f459ea14"
+fixed = "b0bb223a4770d645337d49b463d59482c1d60f4a"
+about = """
+12 columns, 19 rows, a maximisation: a model with two SOS2, restated with binaries. "Optimal" at 45 where a
+point of 46 is proven. One thread, presolve choose, feasibility jump off, seed 0; right at seeds 1 and 2 and
+with presolve off. The bound is 46 until the restart at the root and 45 after it. A bisection of the fork
+ends at the repair of `wrong-false-optimal-96ad1462`. Found by `run sets` on its control."""
+
+[[skip]]
+kind = "wrong.false-optimal"
+upstream = "1.16.1"
 entry = "wrong-false-optimal-f7cd796f"
 fixed = "1e69b790983df69b360c4f63313acbfd60fc6ea9"
 about = """
