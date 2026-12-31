@@ -1,0 +1,25 @@
+raw LP iterations, all 96 0.801 (0.725 to 0.884) n 96
+nodes 0.436 (0.346 to 0.550) n 96
+wall, shared server, not a line 0.908 (0.831 to 0.992) n 96
+seconds per LP iteration, S over P 1.133 (1.051 to 1.222) n 96
+parent needs 0 to 3000 LP iterations: iterations 0.877 (0.787 to 0.978) n 41 | wall 0.755 (0.686 to 0.832) n 41 | s per iteration 0.861 (0.806 to 0.920) n 41 | above 1.25: 5
+parent needs 3000 to 30000 LP iterations: iterations 0.813 (0.674 to 0.982) n 29 | wall 1.000 (0.839 to 1.191) n 29 | s per iteration 1.229 (1.089 to 1.387) n 29 | above 1.25: 4
+parent needs 30000 to 1e+12 LP iterations: iterations 0.682 (0.535 to 0.868) n 26 | wall 1.088 (0.906 to 1.307) n 26 | s per iteration 1.597 (1.429 to 1.785) n 26 | above 1.25: 3
+networks on which every solve ends 93 | nodes 0.432 (0.340 to 0.548) n 93 | iterations 0.801 (0.723 to 0.887) n 93
+sums over those networks {'P': {'it': 5222089.4, 'strong': 1043232.6, 'sepa': 444944.2, 'heur': 523355.2, 'rest': 3210557.4, 'wall': 661.18, 'nodes': 97090.6}, 'S': {'it': 4244389.4, 'strong': 810773.4, 'sepa': 551913.0, 'heur': 474076.0, 'rest': 2407627.0, 'wall': 788.1, 'nodes': 66798.2}}
+
+above 1.25 (raw iterations or registered reading)
+on624-9-3   it 2.66 wall 1.67 nodes 3 -> 1 unfinished (0, 0) parent it 1146 rows 359 cols 560 cuts in root LP 247 -> 390 parts {'strong': (325, 44), 'sepa': (506, 1483), 'heur': (128, 46), 'rest': (187, 1685)}
+on621-12-1  it 2.19 wall 1.96 nodes 25 -> 8 unfinished (0, 0) parent it 7924 rows 543 cols 952 cuts in root LP 322 -> 526 parts {'strong': (3818, 7320), 'sepa': (1551, 4936), 'heur': (1034, 2726), 'rest': (1522, 2305)}
+on621-6-3   it 2.12 wall 2.95 nodes 30 -> 10 unfinished (0, 0) parent it 17711 rows 947 cols 1668 cuts in root LP 489 -> 963 parts {'strong': (9841, 19215), 'sepa': (3299, 11170), 'heur': (1672, 4072), 'rest': (2899, 3409)}
+on622-9-1   it 2.06 wall 2.97 nodes 2956 -> 3455 unfinished (0, 0) parent it 200382 rows 1370 cols 2424 cuts in root LP 816 -> 1420 parts {'strong': (73615, 59797), 'sepa': (14023, 52942), 'heur': (28074, 61601), 'rest': (84670, 255202)}
+on623-9-3   it 1.73 wall 2.69 nodes 2683 -> 2682 unfinished (0, 0) parent it 192596 rows 1409 cols 2484 cuts in root LP 856 -> 1561 parts {'strong': (47440, 49270), 'sepa': (18553, 59082), 'heur': (35568, 58047), 'rest': (91036, 178345)}
+on622-6-3   it 1.68 wall 1.35 nodes 5 -> 2 unfinished (0, 0) parent it 1079 rows 369 cols 536 cuts in root LP 243 -> 338 parts {'strong': (286, 97), 'sepa': (448, 644), 'heur': (167, 63), 'rest': (178, 1109)}
+on622-12-2  it 1.67 wall 1.78 nodes 3015 -> 4175 unfinished (0, 0) parent it 107886 rows 830 cols 1372 cuts in root LP 438 -> 686 parts {'strong': (30015, 49619), 'sepa': (7836, 14247), 'heur': (14389, 22421), 'rest': (55647, 92919)}
+on621-9-1   it 1.48 wall 1.67 nodes 26 -> 2 unfinished (0, 0) parent it 6352 rows 509 cols 892 cuts in root LP 267 -> 472 parts {'strong': (3352, 2893), 'sepa': (1199, 2941), 'heur': (810, 1693), 'rest': (991, 1881)}
+on624-12-6  it 1.45 wall 1.03 nodes 1 -> 1 unfinished (0, 0) parent it 1026 rows 441 cols 636 cuts in root LP 316 -> 408 parts {'strong': (66, 0), 'sepa': (478, 684), 'heur': (43, 0), 'rest': (440, 894)}
+on624-9-6   it 1.29 wall 0.78 nodes 1 -> 1 unfinished (0, 0) parent it 638 rows 415 cols 600 cuts in root LP 262 -> 339 parts {'strong': (25, 2), 'sepa': (340, 477), 'heur': (27, 10), 'rest': (245, 368)}
+on622-6-5   it 1.27 wall 0.72 nodes 1 -> 1 unfinished (0, 0) parent it 422 rows 197 cols 304 cuts in root LP 99 -> 140 parts {'strong': (39, 0), 'sepa': (126, 219), 'heur': (48, 0), 'rest': (208, 322)}
+on623-9-1   it 1.26 wall 1.10 nodes 3 -> 1 unfinished (0, 0) parent it 3840 rows 869 cols 1384 cuts in root LP 658 -> 760 parts {'strong': (1031, 74), 'sepa': (1766, 2587), 'heur': (461, 163), 'rest': (582, 2087)}
+on621-12-3  it 1.08 wall 1.62 nodes 5092 -> 4277 unfinished (0, 3) parent it 688093 rows 2105 cols 3756 cuts in root LP 1350 -> 2191 parts {'strong': (73702, 82524), 'sepa': (85113, 104116), 'heur': (64606, 89040), 'rest': (464672, 442713)}
+on622-12-1  it 0.62 wall 1.00 nodes 13006 -> 4260 unfinished (5, 5) parent it 1512217 rows 2179 cols 3888 cuts in root LP 1182 -> 2269 parts {'strong': (133197, 113683), 'sepa': (78727, 72744), 'heur': (286145, 314610), 'rest': (1014149, 457273)}

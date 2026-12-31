@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 14 | 68 | 114 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 68 | 184 |
-| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 15 | 52 | 92 |
+| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 82 | 2 | 152 | 33 | 167 | 338 | 774 |
+| All | 83 | 2 | 151 | 33 | 167 | 338 | 774 |
 
 ## Tree size
 
@@ -529,7 +529,7 @@ An entry looks like this:
 | [CUT-58](directions/cuts.md#cut-58--stop-cutting-at-nodes-once-ten-nodes-cut-rounds-didnt-move-the-bound--killed) | Stop cutting at nodes once ten nodes' cut rounds didn't move the bound | Killed | Opus 5.6 (node selection thread) |
 | [CUT-59](directions/cuts.md#cut-59--cut-from-the-objective-with-the-cutoff-as-its-right-side--unexplored) | Cut from the objective with the cutoff as its right side | Unexplored | Opus 5.6 (SCIP comparison), from SCIP's `sepa_aggregation.c` |
 | [CUT-60](directions/cuts.md#cut-60--rows-times-a-binary-for-linearised-products--reopened) | Rows times a binary, for linearised products | Reopened | Opus 5.6 (dual-bound thread) |
-| [CUT-61](directions/cuts.md#cut-61--rows-for-one-optimal-solution-on-fixed-charge-networks--parked) | Rows for one optimal solution on fixed-charge networks | Parked | Opus 5.6 (dual-bound thread) |
+| [CUT-61](directions/cuts.md#cut-61--rows-for-one-optimal-solution-on-fixed-charge-networks--active) | Rows for one optimal solution on fixed-charge networks | Active | Opus 5.6 (dual-bound thread) |
 | [CUT-62](directions/cuts.md#cut-62--one-row-a-block-from-the-dantzig-wolfe-bound-for-identical-blocks--parked) | One row a block from the Dantzig-Wolfe bound, for identical blocks | Parked | Opus 5.6 (dual-bound thread). The idea is known: Chen, Günlük and Lodi (Operations Research 73(2), 2025) prove that one row a block brings the Dantzig-Wolfe bound back into the LP, Bergner et al. (Mathematical Programming 149, 2015) reformulate general models automatically, and GCG does the whole reformulation as a solver on top of SCIP. HiGHS has none of it. |
 | [CUT-63](directions/cuts.md#cut-63--one-row-a-block-from-the-dantzig-wolfe-bound-for-blocks-of-any-kind--parked) | One row a block from the Dantzig-Wolfe bound, for blocks of any kind | Parked | Opus 5.6 (dual-bound thread). A known idea, with the literature of CUT-62. |
 | [CUT-64](directions/cuts.md#cut-64--order-a-pools-propagated-cuts-by-birth-instead-of-age--killed) | Order a pool's propagated cuts by birth instead of age | Killed | Opus 5.6 (small-win batch), from a hunt through the cut pool |

@@ -1,0 +1,46 @@
+shape                      grid           n 39  iterations 0.683 (0.576 to 0.809)  seconds 0.803 (0.711 to 0.908)  above 1.25: 2, seconds above 1.25: 5
+shape                      map            n 57  iterations 0.893 (0.797 to 1.001)  seconds 0.987 (0.875 to 1.113)  above 1.25: 10, seconds above 1.25: 12
+links                      few            n 33  iterations 0.913 (0.814 to 1.024)  seconds 0.818 (0.734 to 0.911)  above 1.25: 5, seconds above 1.25: 3
+links                      many           n 30  iterations 0.763 (0.602 to 0.966)  seconds 1.054 (0.855 to 1.300)  above 1.25: 5, seconds above 1.25: 8
+links                      some           n 33  iterations 0.734 (0.629 to 0.856)  seconds 0.879 (0.772 to 1.001)  above 1.25: 2, seconds above 1.25: 6
+nodes                      third 1        n 33  iterations 0.830 (0.738 to 0.934)  seconds 0.800 (0.716 to 0.895)  above 1.25: 2, seconds above 1.25: 2
+nodes                      third 2        n 32  iterations 0.793 (0.645 to 0.976)  seconds 0.919 (0.765 to 1.103)  above 1.25: 5, seconds above 1.25: 8
+nodes                      third 3        n 31  iterations 0.778 (0.644 to 0.940)  seconds 1.025 (0.878 to 1.195)  above 1.25: 5, seconds above 1.25: 7
+big_m                      capacity       n 42  iterations 0.836 (0.703 to 0.993)  seconds 0.971 (0.828 to 1.140)  above 1.25: 8, seconds above 1.25: 9
+big_m                      careless       n 33  iterations 0.821 (0.696 to 0.968)  seconds 0.897 (0.814 to 0.988)  above 1.25: 4, seconds above 1.25: 4
+big_m                      least          n 21  iterations 0.707 (0.610 to 0.820)  seconds 0.807 (0.662 to 0.985)  above 1.25: 0, seconds above 1.25: 4
+opening                    100            n 30  iterations 0.693 (0.569 to 0.844)  seconds 0.743 (0.614 to 0.900)  above 1.25: 3, seconds above 1.25: 4
+opening                    1500           n 39  iterations 0.935 (0.822 to 1.063)  seconds 1.015 (0.914 to 1.128)  above 1.25: 7, seconds above 1.25: 9
+opening                    400            n 27  iterations 0.752 (0.620 to 0.912)  seconds 0.964 (0.825 to 1.126)  above 1.25: 2, seconds above 1.25: 4
+towns                      0              n 18  iterations 0.876 (0.733 to 1.045)  seconds 0.903 (0.781 to 1.044)  above 1.25: 3, seconds above 1.25: 2
+towns                      1              n 21  iterations 0.915 (0.755 to 1.109)  seconds 0.970 (0.786 to 1.195)  above 1.25: 4, seconds above 1.25: 6
+towns                      3              n 18  iterations 0.885 (0.702 to 1.116)  seconds 1.100 (0.852 to 1.420)  above 1.25: 3, seconds above 1.25: 4
+towns                      none           n 39  iterations 0.683 (0.576 to 0.809)  seconds 0.803 (0.711 to 0.908)  above 1.25: 2, seconds above 1.25: 5
+density                    3 to 6         n 55  iterations 0.781 (0.699 to 0.872)  seconds 0.848 (0.770 to 0.932)  above 1.25: 4, seconds above 1.25: 8
+density                    6 or more      n 29  iterations 0.759 (0.594 to 0.969)  seconds 1.067 (0.860 to 1.323)  above 1.25: 5, seconds above 1.25: 8
+density                    arcs per node <3 n 12  iterations 1.024 (0.881 to 1.190)  seconds 0.841 (0.716 to 0.988)  above 1.25: 3, seconds above 1.25: 1
+it always on 0.801 (0.725 to 0.885) | chosen on four seeds, read on the fifth 0.749 (0.690 to 0.813) | models losing on all five seeds 11
+wall always on 0.908 (0.830 to 0.992) | chosen on four seeds, read on the fifth 0.823 (0.775 to 0.874) | models losing on all five seeds 10
+on624-9-3 2.66 1.67 {'shape': 'grid', 'links': 'few', 'nodes': '79', 'big_m': 'careless', 'opening': '1500', 'towns': 'none'}
+on621-12-1 2.19 1.96 {'shape': 'map', 'links': 'many', 'nodes': '67', 'big_m': 'capacity', 'opening': '100', 'towns': '1'}
+on621-6-3 2.12 2.95 {'shape': 'map', 'links': 'many', 'nodes': '113', 'big_m': 'capacity', 'opening': '400', 'towns': '3'}
+on622-9-1 2.06 2.97 {'shape': 'map', 'links': 'many', 'nodes': '158', 'big_m': 'capacity', 'opening': '1500', 'towns': '3'}
+on623-9-3 1.73 2.69 {'shape': 'map', 'links': 'many', 'nodes': '167', 'big_m': 'capacity', 'opening': '400', 'towns': '3'}
+on622-6-3 1.68 1.35 {'shape': 'map', 'links': 'few', 'nodes': '101', 'big_m': 'careless', 'opening': '1500', 'towns': '1'}
+on622-12-2 1.67 1.78 {'shape': 'map', 'links': 'some', 'nodes': '144', 'big_m': 'careless', 'opening': '1500', 'towns': '1'}
+on621-9-1 1.48 1.67 {'shape': 'map', 'links': 'many', 'nodes': '63', 'big_m': 'capacity', 'opening': '100', 'towns': '1'}
+on624-12-6 1.45 1.03 {'shape': 'map', 'links': 'few', 'nodes': '123', 'big_m': 'capacity', 'opening': '1500', 'towns': '0'}
+on624-9-6 1.29 0.78 {'shape': 'map', 'links': 'few', 'nodes': '115', 'big_m': 'capacity', 'opening': '1500', 'towns': '0'}
+on622-6-5 1.27 0.72 {'shape': 'grid', 'links': 'few', 'nodes': '45', 'big_m': 'careless', 'opening': '1500', 'towns': 'none'}
+on623-9-1 1.26 1.10 {'shape': 'map', 'links': 'some', 'nodes': '177', 'big_m': 'capacity', 'opening': '100', 'towns': '0'}
+on621-12-3 1.08 1.62 {'shape': 'map', 'links': 'many', 'nodes': '227', 'big_m': 'capacity', 'opening': '400', 'towns': '3'}
+on622-12-1 0.62 1.00 {'shape': 'map', 'links': 'many', 'nodes': '235', 'big_m': 'capacity', 'opening': '1500', 'towns': '3'}
+
+map, many links                           n 24  iterations 0.903 (0.727 to 1.120)  seconds 1.259 (1.040 to 1.523)  above 1.25: 5, seconds above 1.25: 8
+    cuts in the root LP, S over P 1.626 (1.507 to 1.754)
+grid, many links                          n  6  iterations 0.389 (0.223 to 0.677)  seconds 0.519 (0.377 to 0.714)  above 1.25: 0, seconds above 1.25: 0
+    cuts in the root LP, S over P 1.389 (1.155 to 1.670)
+few links, opening 1500                   n 15  iterations 1.063 (0.862 to 1.309)  seconds 0.981 (0.859 to 1.120)  above 1.25: 5, seconds above 1.25: 3
+    cuts in the root LP, S over P 1.354 (1.276 to 1.438)
+all others                                n 57  iterations 0.707 (0.626 to 0.797)  seconds 0.775 (0.701 to 0.857)  above 1.25: 2, seconds above 1.25: 6
+    cuts in the root LP, S over P 1.305 (1.241 to 1.372)

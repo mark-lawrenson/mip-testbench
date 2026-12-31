@@ -1,0 +1,8 @@
+# CUT-61, judging draw: one source, no limits, exact balance. The rows should act.
+draw = 621
+pool = 72
+time_limit = 300
+
+[family.fixed-charge-network]
+size = 12
+only = { shape = ["grid", "map"], flow = ["total"], sources = ["one"], capacity = ["none"], opened = ["arc"], balance = ["equal"], way_in = [false], number = ["any"] }

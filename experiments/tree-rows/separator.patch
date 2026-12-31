@@ -1,0 +1,515 @@
+diff --git a/cmake/sources.cmake b/cmake/sources.cmake
+index 12f8afc9c..c1d488fe3 100644
+--- a/cmake/sources.cmake
++++ b/cmake/sources.cmake
+@@ -405,6 +405,7 @@ set(highs_sources
+     mip/HighsSeparator.cpp
+     mip/HighsSmallTree.cpp
+     mip/HighsSubtourSeparator.cpp
++    mip/HighsTreeFlowSeparator.cpp
+     mip/HighsTableauSeparator.cpp
+     mip/HighsTransformedLp.cpp
+     mip/HighsTreeSearch.cpp
+@@ -575,6 +576,7 @@ set(highs_headers
+     mip/HighsSeparator.h
+     mip/HighsSmallTree.h
+     mip/HighsSubtourSeparator.h
++    mip/HighsTreeFlowSeparator.h
+     mip/HighsTableauSeparator.h
+     mip/HighsTransformedLp.h
+     mip/HighsTreeSearch.h
+diff --git a/highs/meson.build b/highs/meson.build
+index cd97318a5..36f96838b 100644
+--- a/highs/meson.build
++++ b/highs/meson.build
+@@ -289,6 +289,7 @@ _srcs = [
+     'mip/HighsSeparator.cpp',
+     'mip/HighsSmallTree.cpp',
+     'mip/HighsSubtourSeparator.cpp',
++    'mip/HighsTreeFlowSeparator.cpp',
+     'mip/HighsTableauSeparator.cpp',
+     'mip/HighsTransformedLp.cpp',
+     'mip/HighsTreeSearch.cpp',
+diff --git a/highs/mip/HighsMipSolverData.cpp b/highs/mip/HighsMipSolverData.cpp
+index d0b65ef64..eb30b7cca 100644
+--- a/highs/mip/HighsMipSolverData.cpp
++++ b/highs/mip/HighsMipSolverData.cpp
+@@ -1675,7 +1675,7 @@ void HighsMipSolverData::runSetup() {
+   basisTransfer();
+ 
+   numintegercols = integer_cols.size();
+-  detectSymmetries = detectSymmetries && num_binary > 0;
++  detectSymmetries = detectSymmetries && num_binary > 0 && !tree_rows_;
+   numCliqueEntriesAfterPresolve = cliquetable.getNumEntries();
+   HighsInt num_col = mipsolver.numCol();
+   HighsInt num_general_integer = numintegercols - num_binary;
+diff --git a/highs/mip/HighsMipSolverData.h b/highs/mip/HighsMipSolverData.h
+index bbee31f85..1f14e4858 100644
+--- a/highs/mip/HighsMipSolverData.h
++++ b/highs/mip/HighsMipSolverData.h
+@@ -109,6 +109,9 @@ struct HighsMipSolverData {
+   bool analyticCenterComputed;
+   HighsModelStatus analyticCenterStatus;
+   bool detectSymmetries;
++  // The cuts hold at an optimal solution, but not at its symmetric copies in a
++  // model after a restart
++  bool tree_rows_ = false;
+   // set when presolve found that the aggregator loses the symmetry of the
+   // model, and keeps the aggregator off, also after restarts
+   bool aggregatorLosesSymmetry = false;
+diff --git a/highs/mip/HighsSeparation.cpp b/highs/mip/HighsSeparation.cpp
+index c01aff674..2a6efd14a 100644
+--- a/highs/mip/HighsSeparation.cpp
++++ b/highs/mip/HighsSeparation.cpp
+@@ -215,6 +215,18 @@ HighsInt HighsSeparation::separationRound(HighsDomain& propdomain,
+ 
+   if (!addPoolCuts()) return 0;
+ 
++  // Rows that hold at an optimal solution, but not at every feasible point.
++  // They come last, against what the cuts above leave
++  if (&propdomain == &mipdata.getDomain()) {
++    while (lp->scaledOptimal(status) && !lp->getFractionalIntegers().empty() &&
++           treeFlowSeparator.separate(*lp, mipworker_.getCutPool())) {
++      HighsRoundEnd::publishWorkClock();
++      const HighsInt before = ncuts;
++      if (!addPoolCuts()) return 0;
++      if (ncuts == before) break;
++    }
++  }
++
+   return ncuts;
+ }
+ 
+diff --git a/highs/mip/HighsSeparation.h b/highs/mip/HighsSeparation.h
+index 83789e123..fc7b3d45a 100644
+--- a/highs/mip/HighsSeparation.h
++++ b/highs/mip/HighsSeparation.h
+@@ -15,6 +15,7 @@
+ #include "mip/HighsLpRelaxation.h"
+ #include "mip/HighsSeparator.h"
+ #include "mip/HighsSubtourSeparator.h"
++#include "mip/HighsTreeFlowSeparator.h"
+ 
+ class HighsMipSolver;
+ class HighsMipWorker;
+@@ -39,6 +40,7 @@ class HighsSeparation {
+   std::vector<std::unique_ptr<HighsSeparator>> separators;
+   HighsSeparator* modkSeparator = nullptr;
+   HighsSubtourSeparator subtourSeparator;
++  HighsTreeFlowSeparator treeFlowSeparator;
+   HighsCutSet cutset;
+   HighsLpRelaxation* lp;
+ };
+diff --git a/highs/mip/HighsTreeFlowSeparator.cpp b/highs/mip/HighsTreeFlowSeparator.cpp
+new file mode 100644
+index 000000000..fd0335222
+--- /dev/null
++++ b/highs/mip/HighsTreeFlowSeparator.cpp
+@@ -0,0 +1,326 @@
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++/*                                                                       */
++/*    This file is part of the HiGHS linear optimization suite           */
++/*                                                                       */
++/*    Available as open-source under the MIT License                     */
++/*                                                                       */
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++#include "mip/HighsTreeFlowSeparator.h"
++
++#include <algorithm>
++#include <cmath>
++#include <map>
++#include <utility>
++
++#include "mip/HighsCutPool.h"
++#include "mip/HighsLpRelaxation.h"
++#include "mip/HighsMipSolverData.h"
++#include "util/HighsCDouble.h"
++
++bool HighsTreeFlowSeparator::detect(const HighsMipSolver& mipsolver) {
++  const HighsLp& model = *mipsolver.model_;
++  const HighsMipSolverData& mipdata = *mipsolver.mipdata_;
++  const HighsSparseMatrix& A = model.a_matrix_;
++  const HighsInt m = model.num_row_;
++  const HighsInt n = model.num_col_;
++  if (m == 0 || n == 0 || !A.isColwise()) return false;
++  if ((HighsInt)mipdata.ARstart_.size() != m + 1) return false;
++  const auto& start = mipdata.ARstart_;
++  const auto& index = mipdata.ARindex_;
++  const auto& value = mipdata.ARvalue_;
++
++  // No cost is negative. A switch is a binary in one row, a flow starts at 0
++  std::vector<bool> isSwitch(n);
++  for (HighsInt j = 0; j < n; ++j) {
++    if (model.col_cost_[j] < 0 || model.col_lower_[j] != 0) return false;
++    if (model.integrality_[j] == HighsVarType::kContinuous ||
++        model.integrality_[j] == HighsVarType::kImplicitInteger)
++      continue;
++    if (model.col_upper_[j] != 1 || A.start_[j + 1] - A.start_[j] != 1)
++      return false;
++    isSwitch[j] = true;
++  }
++
++  // Each row is x <= u y or balances the flow at a node, with entries of one
++  // size
++  std::vector<HighsInt> switchOf(n, -1), nodeOf(m, -1);
++  std::vector<double> capacity(model.col_upper_);
++  HighsInt numRowNodes = 0;
++  for (HighsInt i = 0; i < m; ++i) {
++    const HighsInt len = start[i + 1] - start[i];
++    HighsInt numSwitches = 0;
++    bool oneSize = true;
++    for (HighsInt k = start[i]; k < start[i + 1]; ++k) {
++      numSwitches += isSwitch[index[k]];
++      oneSize = oneSize && std::fabs(value[k]) == std::fabs(value[start[i]]);
++    }
++    if (numSwitches == 0) {
++      if (len == 0 || !oneSize || model.row_lower_[i] != model.row_upper_[i])
++        return false;
++      nodeOf[i] = numRowNodes++;
++      continue;
++    }
++    if (numSwitches != 1 || len != 2) return false;
++    const HighsInt y = start[i] + (isSwitch[index[start[i]]] ? 0 : 1);
++    const HighsInt x = 2 * start[i] + 1 - y;
++    const double side = value[x] > 0 ? 1.0 : -1.0;
++    const double upper = side > 0 ? model.row_upper_[i] : -model.row_lower_[i];
++    const double lower = side > 0 ? model.row_lower_[i] : -model.row_upper_[i];
++    if (upper != 0 || lower != -kHighsInf || side * value[y] >= 0 ||
++        switchOf[index[x]] != -1)
++      return false;
++    switchOf[index[x]] = index[y];
++    capacity[index[x]] =
++        std::min(capacity[index[x]], std::fabs(value[y] / value[x]));
++  }
++  if (numRowNodes < 2) return false;
++
++  // The nodes a flow is part of. One outside the rows closes the network
++  const HighsInt outside = numRowNodes;
++  struct End {
++    HighsInt node[2] = {-1, -1};
++    double sign[2] = {0.0, 0.0};
++  };
++  std::vector<End> ends(n);
++  bool useOutside = false;
++  for (HighsInt j = 0; j < n; ++j) {
++    if (isSwitch[j]) continue;
++    HighsInt num = 0;
++    for (HighsInt k = A.start_[j]; k < A.start_[j + 1]; ++k) {
++      const HighsInt node = nodeOf[A.index_[k]];
++      if (node == -1) continue;
++      if (num == 2) return false;
++      ends[j].node[num] = node;
++      ends[j].sign[num++] = A.value_[k] > 0 ? 1.0 : -1.0;
++    }
++    if (num == 0) return false;
++    if (num == 1) {
++      ends[j].node[1] = outside;
++      useOutside = true;
++    }
++  }
++
++  // The sign of each row at which every arc leaves one node and enters another
++  std::vector<std::vector<HighsInt>> flowsAt(numRowNodes);
++  std::vector<HighsInt> rowOf(numRowNodes);
++  for (HighsInt i = 0; i < m; ++i) {
++    if (nodeOf[i] == -1) continue;
++    rowOf[nodeOf[i]] = i;
++    flowsAt[nodeOf[i]].assign(index.begin() + start[i],
++                              index.begin() + start[i + 1]);
++  }
++  // The rows that the outside is an end of say which way is in. Without the
++  // outside any sign will do: turned round it is the same network
++  std::vector<double> sign(numRowNodes, 0.0);
++  HighsInt numParts = 0;
++  for (HighsInt first = 0; first < numRowNodes; ++first) {
++    if (sign[first] != 0) continue;
++    if (++numParts > 1) return false;
++    sign[first] = 1.0;
++    std::vector<HighsInt> stack{first};
++    while (!stack.empty()) {
++      const HighsInt v = stack.back();
++      stack.pop_back();
++      for (const HighsInt j : flowsAt[v]) {
++        const End& end = ends[j];
++        if (end.node[1] == outside) continue;
++        const HighsInt here = end.node[0] == v ? 0 : 1;
++        const HighsInt w = end.node[1 - here];
++        const double other = -sign[v] * end.sign[here] * end.sign[1 - here];
++        if (sign[w] == 0) {
++          sign[w] = other;
++          stack.push_back(w);
++        } else if (sign[w] != other)
++          return false;
++      }
++    }
++  }
++
++  num_nodes_ = numRowNodes + useOutside;
++  std::vector<HighsCDouble> balance(num_nodes_, 0.0);
++  HighsCDouble total = 0.0;
++  for (HighsInt v = 0; v < numRowNodes; ++v) {
++    const HighsInt i = rowOf[v];
++    balance[v] = HighsCDouble(model.row_upper_[i]) * sign[v] /
++                 std::fabs(value[start[i]]);
++    total += balance[v];
++  }
++  if (useOutside)
++    balance[outside] = -total;
++  else if (std::fabs(static_cast<double>(total)) > 0)
++    return false;
++
++  // One node has all the supply, or all the demand
++  HighsInt numSupply = 0, numDemand = 0, supply = -1, sink = -1;
++  for (HighsInt v = 0; v < num_nodes_; ++v) {
++    const double b = static_cast<double>(balance[v]);
++    if (b < 0) {
++      ++numSupply;
++      supply = v;
++    } else if (b > 0) {
++      ++numDemand;
++      sink = v;
++    }
++  }
++  if (numSupply == 0 || numDemand == 0) return false;
++  if (numSupply != 1 && numDemand != 1) return false;
++  const bool turn = numSupply != 1;
++  root_ = turn ? sink : supply;
++  demand_.assign(num_nodes_, 0.0);
++  for (HighsInt v = 0; v < num_nodes_; ++v)
++    demand_[v] = static_cast<double>(turn ? -balance[v] : balance[v]);
++  const double most = -demand_[root_];
++
++  for (HighsInt j = 0; j < n; ++j) {
++    if (isSwitch[j]) continue;
++    // No arc limits the flow
++    if (capacity[j] < most) return false;
++    const End& end = ends[j];
++    HighsInt tail = end.node[1], head = end.node[0];
++    if (sign[head] * end.sign[0] < 0) std::swap(tail, head);
++    if (turn) std::swap(tail, head);
++    if (tail == head) return false;
++    arcs_.push_back(Arc{tail, head, j, switchOf[j], {}});
++  }
++  return true;
++}
++
++void HighsTreeFlowSeparator::prepare() {
++  in_.resize(num_nodes_);
++  out_.resize(num_nodes_);
++  std::map<std::pair<HighsInt, HighsInt>, std::vector<HighsInt>> between;
++  for (HighsInt a = 0; a < (HighsInt)arcs_.size(); ++a) {
++    out_[arcs_[a].tail].push_back(a);
++    in_[arcs_[a].head].push_back(a);
++    between[{arcs_[a].tail, arcs_[a].head}].push_back(a);
++  }
++  auto allSwitched = [&](const std::vector<HighsInt>& list) {
++    return std::all_of(list.begin(), list.end(),
++                       [&](HighsInt a) { return arcs_[a].open != -1; });
++  };
++  for (HighsInt v = 0; v < num_nodes_; ++v) {
++    in_switched_.push_back(allSwitched(in_[v]));
++    out_switched_.push_back(allSwitched(out_[v]));
++  }
++  for (Arc& arc : arcs_) {
++    const auto back = between.find({arc.head, arc.tail});
++    if (back != between.end()) arc.back = back->second;
++  }
++
++  // The least demand that flow into a node can lead to. A node with demand
++  // takes its own, whatever comes behind it
++  least_ = demand_;
++  least_[root_] = 0.0;
++  std::vector<HighsInt> order;
++  for (HighsInt v = 0; v < num_nodes_; ++v)
++    if (least_[v] > 0) order.push_back(v);
++  std::stable_sort(order.begin(), order.end(), [&](HighsInt v, HighsInt w) {
++    return demand_[v] < demand_[w];
++  });
++  for (const HighsInt first : order) {
++    std::vector<HighsInt> stack{first};
++    while (!stack.empty()) {
++      const HighsInt v = stack.back();
++      stack.pop_back();
++      for (const HighsInt a : in_[v]) {
++        const HighsInt u = arcs_[a].tail;
++        if (u == root_ || least_[u] > 0) continue;
++        least_[u] = demand_[first];
++        stack.push_back(u);
++      }
++    }
++  }
++  node_done_.assign(num_nodes_, {});
++  arc_done_.assign(arcs_.size(), {});
++}
++
++bool HighsTreeFlowSeparator::separate(const HighsLpRelaxation& lpRelaxation,
++                                      HighsCutPool& cutpool) {
++  const HighsMipSolver& mipsolver = lpRelaxation.getMipSolver();
++  HighsMipSolverData& mipdata = *mipsolver.mipdata_;
++  if (mipsolver.submip) return false;
++  if (!detected_) {
++    detected_ = true;
++    usable_ = !mipdata.tree_rows_ && detect(mipsolver);
++    if (usable_) prepare();
++  }
++  if (!usable_) return false;
++
++  const std::vector<double>& solution = lpRelaxation.getSolution().col_value;
++  bool found = false;
++  std::vector<HighsInt> index;
++  std::vector<double> value;
++  auto put = [&](const HighsInt col, const double coef) {
++    index.push_back(col);
++    value.push_back(coef);
++  };
++  auto add = [&](const double upper) {
++    cutpool.addCut(mipsolver, index.data(), value.data(),
++                   (HighsInt)index.size(), upper, false, true, false);
++    index.clear();
++    value.clear();
++    found = true;
++  };
++  // The switches of a list of arcs, and the sum of their values
++  auto sum = [&](const std::vector<HighsInt>& list) {
++    HighsCDouble total = 0.0;
++    for (const HighsInt a : list)
++      if (arcs_[a].open != -1) total += solution[arcs_[a].open];
++    return static_cast<double>(total);
++  };
++  auto putAll = [&](const std::vector<HighsInt>& list, const double coef) {
++    for (const HighsInt a : list)
++      if (arcs_[a].open != -1) put(arcs_[a].open, coef);
++  };
++
++  std::vector<double> sumIn(num_nodes_), sumOut(num_nodes_);
++  for (HighsInt v = 0; v < num_nodes_; ++v) {
++    sumIn[v] = sum(in_[v]);
++    sumOut[v] = sum(out_[v]);
++    const double most = v == root_ ? 0.0 : 1.0;
++    if (!node_done_[v][0] && sumIn[v] > most + mipdata.feastol) {
++      node_done_[v][0] = true;
++      putAll(in_[v], 1.0);
++      add(most);
++    }
++    if (!node_done_[v][1] && v != root_ && demand_[v] > 0 && in_switched_[v] &&
++        sumIn[v] < 1.0 - mipdata.feastol) {
++      node_done_[v][1] = true;
++      putAll(in_[v], -1.0);
++      add(-1.0);
++    }
++  }
++  for (size_t a = 0; a < arcs_.size(); ++a) {
++    const Arc& arc = arcs_[a];
++    if (arc.open == -1) continue;
++    const double y = solution[arc.open];
++    if (y <= mipdata.feastol) continue;
++    const double back = sum(arc.back);
++    // y <= the sum of the switches of the list, without those of the arcs back
++    auto needs = [&](const HighsInt which, const std::vector<HighsInt>& list,
++                     const double listSum) {
++      if (arc_done_[a][which] || y <= listSum - back + mipdata.feastol) return;
++      arc_done_[a][which] = true;
++      put(arc.open, 1.0);
++      for (const HighsInt b : list)
++        if (std::find(arc.back.begin(), arc.back.end(), b) == arc.back.end())
++          put(arcs_[b].open, -1.0);
++      add(0.0);
++    };
++    if (arc.head != root_ && demand_[arc.head] == 0 && out_switched_[arc.head])
++      needs(0, out_[arc.head], sumOut[arc.head]);
++    if (arc.tail != root_ && in_switched_[arc.tail])
++      needs(1, in_[arc.tail], sumIn[arc.tail]);
++    // The flow is at least the least demand, with the larger coefficient at 1
++    const double carried = arc.head == root_ ? 0.0 : least_[arc.head];
++    if (carried == 0 || arc_done_[a][2]) continue;
++    const double scale = 1.0 / std::max(1.0, carried);
++    if (scale * (carried * y - solution[arc.flow]) <= mipdata.feastol) continue;
++    arc_done_[a][2] = true;
++    put(arc.open, carried * scale);
++    put(arc.flow, -scale);
++    add(0.0);
++  }
++  if (found) mipdata.tree_rows_ = true;
++  return found;
++}
+diff --git a/highs/mip/HighsTreeFlowSeparator.h b/highs/mip/HighsTreeFlowSeparator.h
+new file mode 100644
+index 000000000..6a9ef8b2c
+--- /dev/null
++++ b/highs/mip/HighsTreeFlowSeparator.h
+@@ -0,0 +1,75 @@
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++/*                                                                       */
++/*    This file is part of the HiGHS linear optimization suite           */
++/*                                                                       */
++/*    Available as open-source under the MIT License                     */
++/*                                                                       */
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++/**@file mip/HighsTreeFlowSeparator.h
++ * @brief Rows for networks whose arcs cost money to open
++ */
++#ifndef MIP_HIGHS_TREE_FLOW_SEPARATOR_H_
++#define MIP_HIGHS_TREE_FLOW_SEPARATOR_H_
++
++#include <array>
++#include <vector>
++
++#include "util/HighsInt.h"
++
++class HighsCutPool;
++class HighsLpRelaxation;
++class HighsMipSolver;
++
++/// The whole model sends one good through a network, x <= u y opens an arc,
++/// no cost is negative, one node has all the supply (or all the demand) and no
++/// arc limits the flow. Then some optimal solution sends the flow along a tree
++/// and opens the arcs of the tree alone. Call such a point a tree. The rows
++/// here hold at every tree, but not at every feasible point:
++///
++/// - One open arc enters a node with demand, and at most one any other node.
++/// - An open arc into a node without demand needs an open arc out of it, and
++///   an open arc out of any node but the root needs one in, not counting the
++///   arc back.
++/// - An open arc carries at least the least demand it can lead to.
++///
++/// A symmetry of the model takes trees to trees, so what symmetry handling
++/// does on this model keeps an optimal tree. After a restart the model is
++/// another one, while the cuts from these rows stay. So once a model has got
++/// rows, a later one gets none, and symmetries are not looked for again
++/// (HighsMipSolverData::tree_rows_). An object is for one model.
++class HighsTreeFlowSeparator {
++ public:
++  /// Adds rows that the LP solution violates to the pool. False if there is
++  /// none
++  bool separate(const HighsLpRelaxation& lpRelaxation, HighsCutPool& cutpool);
++
++ private:
++  // An arc from tail to head, seen from the root
++  struct Arc {
++    HighsInt tail;
++    HighsInt head;
++    HighsInt flow;               // column
++    HighsInt open;               // column, or -1 if the arc is always open
++    std::vector<HighsInt> back;  // arcs from head to tail
++  };
++
++  bool detect(const HighsMipSolver& mipsolver);
++  void prepare();
++
++  bool detected_ = false;
++  bool usable_ = false;
++  HighsInt num_nodes_ = 0;
++  HighsInt root_ = -1;
++  std::vector<double> demand_;
++  std::vector<double> least_;
++  std::vector<Arc> arcs_;
++  std::vector<std::vector<HighsInt>> in_;
++  std::vector<std::vector<HighsInt>> out_;
++  std::vector<bool> in_switched_;
++  std::vector<bool> out_switched_;
++  // Rows that are in the pool already
++  std::vector<std::array<bool, 2>> node_done_;
++  std::vector<std::array<bool, 3>> arc_done_;
++};
++
++#endif
