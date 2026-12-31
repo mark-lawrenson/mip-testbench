@@ -39,3 +39,23 @@ Check `sha256sum -c SHA256SUMS` there before replaying with HiPO and crossover o
 
 - `neos-4703857-ahuroa.mps` (`67fa5f5cf72c7620`, SHA256 `0a3574b279c551c3ebeb626cd16c4da5f6fff08565aaf0f1421407dd1ac11277`): upstream reported Infeasible. The kernel accepted an independent rational point with zero violation, proving that claim wrong. The fork restarted with IPX and returned Unknown. Both reported Optimal with crossover on.
 - `nb10tb.mps` (`4c7075726db1e430`, SHA256 `8d507b1715c433b273724b881f0a66175547aace51a51f7d7d3285eb3d43667e`): both restarted with IPX and returned Unknown. Upstream also supplied an infeasible point. With crossover on, upstream hit the limit and the fork restarted and reported Optimal with a numerical violation.
+
+## HiPDLP accepts points outside tolerance (LP-229)
+
+Upstream 1.16.1 and the fork at `a35bc0858` both reported Optimal on these
+development models (draw 20261232, index 0). Both used `solver=hipdlp`, one
+thread, presolve on, crossover off, a 2,000-iteration limit and default
+feasibility tolerances of 1e-7. The kernel rejected these answers even at
+1e-6. HiPDLP tests residual norms relative to the whole cost or right-hand
+side. The final check without a basis also uses relative measures and allows
+up to 100 times the tolerance for a claim of optimality.
+
+| Entry | Model | Failure |
+| --- | --- | --- |
+| `wrong-infeasible-point-c243e48f` | continuous-multicommodity-0 | Row r6679 misses by 5.68944e-4 (scaled 2.49321e-5). The dual also fails. |
+| `wrong-infeasible-point-6e79a010` | multi-period-dispatch-0 | Row r858 misses by 1.79006e-4 (scaled 1.97034e-6). |
+| `wrong-lp-dual-1fa03435` | labelling-relaxation-0 | The reduced cost of x313 differs from cost minus A'y by 2.03264e-6 at scale 2. |
+| `wrong-lp-dual-b9578921` | minimum-cost-flow-0 | The same error is 6.52353e-5 at x5180, scale 10. The reference reached its limit. The dual check needs no reference. |
+
+Replay using `candidate-hipdlp` (the stored solver). Unset `MT_CANDIDATE` for
+the upstream control. These entries grant no skip.
