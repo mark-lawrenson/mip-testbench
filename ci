@@ -214,8 +214,20 @@ step "distributed correctness"
     # solver must know a file again on a later pass, although each file gets fresh processes.
     step "a fitted solver is noticed where files are timed as they are"
     printf 'solvers = ["faulty-drag", "faulty-fitted"]\ncorpus = "%s/models"\nneighbours = []\npasses = 10\n' "$d" >"$d/fitted.toml"
-    expect 0 target/release/mip-torture bench "$d/fitted.toml" --seed 38471 --jobs 1
-    jq -e 'select(.event == "comparison") | .verdict == "faster"' "$d/report"
+    # A few slow solves on a busy host hide the difference, on 31 December 2026 in one run of ten on main. So it gets
+    # five attempts. A solver against itself is "faster" here in 24 runs of 100, though never below 0.937, and the fitted
+    # one was at most 0.863 in 100: hence the 0.9. One attempt will do again once the planted effect is larger.
+    noticed=
+    for attempt in 1 2 3 4 5; do
+        expect 0 target/release/mip-torture bench "$d/fitted.toml" --seed 38471 --jobs 1
+        jq -r --arg attempt "$attempt" 'select(.event == "comparison")
+            | "attempt \($attempt) of 5: \(.verdict), \(.ratio) (\(.low) to \(.high))"' "$d/report"
+        if jq -e 'select(.event == "comparison") | .verdict == "faster" and .ratio < 0.9' "$d/report" >/dev/null; then noticed=1; break; fi
+    done
+    if [ -z "$noticed" ]; then
+        echo "FAIL: the fitted solver was not called faster, at under 0.9, in any of five attempts" >&2
+        exit 1
+    fi
 
     # Counts are the same wherever they are made, so what is measured is that nothing else is.
     step "an experiment on LP work repeats itself, is continued from its rows and sees a wrong answer or an early stop"
