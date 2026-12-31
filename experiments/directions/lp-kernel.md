@@ -2341,7 +2341,8 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   *Panels made from the 116 LPs of the baseline:* with negated costs, 24 LPs, **0.506 (0.309 to 0.829)**. With an empty column that has a cost and no bound, 42 LPs, **0.659 (0.457 to 0.950)**.
   *Costs:* small LPs, where finding the point first costs more than it saves. code-size-bounds-0 rises from 0.07 to 0.75 billion, heat-sources-0 from 0.3 to 0.6, and filter-design-0 with negated costs from 1.3 to 4.4.
   *Answers:* the same status on both panels. Of 7,500 random LPs, 717 take this path: all agree with simplex without presolve, and each "Unbounded" has a feasible point and a ray that passes the test. 312 unit cases pass.
-- **Decision:** Line registered in the [ledger](../README.md). No timing.
+  *Second form,* `708da16b5`: the first lost a right "Unbounded" on l30 with an unbounded empty column. If one column can go to infinity alone, everything nonbasic now stays still but that column and its rows, and if no ray is found the old solve starts from the slack basis. Exploratory, on the same seeds: **0.384 (0.274 to 0.540)** on 38 LPs and **0.334 (0.248 to 0.450)** on 69, and l30 ends "Unbounded" in 2.8 billion instructions against 45. zero-sum-game-0 takes 2.05 and 4.07 times as much.
+- **Decision:** Line of the second form registered in the [ledger](../README.md). No timing.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-182, LP-188
 
