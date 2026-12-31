@@ -29,6 +29,26 @@ Every cost is 0 or 1 and the sides go up to 2e5. Scaling brings the costs to
 3e-5, and simplex ends with a dual infeasibility of 8.1e-8 there and of 2.5e-9
 unscaled. Both are inside the tolerance of 1e-7. This entry grants no skip.
 
+## LP-281: simplex ends Optimal at a wrong value where numbers are far apart
+
+`wrong-false-optimal-ecd892a3` is `wide720000970`, 9 columns, drawn while
+folding was tested. An exactly feasible point has -60, and wrong answers end
+Optimal at -48.541667. The fork and upstream 1.16.1 both do so with dual
+simplex, and only the fork with primal simplex. Counts over `random_seed` 0 to
+199, one thread, the same with presolve on `choose` and `off`:
+
+| | Fork `6c5f48945` | 1.16.1 |
+| --- | --- | --- |
+| Dual simplex, wrong | 180 | 87 |
+| Dual simplex, right | 20 | 35 |
+| Dual simplex, Unknown | 0 | 78 |
+| Primal simplex, wrong | 200 | 0 |
+
+Folding isn't needed for the fault. One row ends with a dual of 2.29e-14 of the
+wrong sign, which over the range of that row is worth 32.6, more than the miss.
+That looks like LP-260, but the repair of LP-260 doesn't cure this model
+(T-01a2c7ab). This entry grants no skip.
+
 ## Simplex says Infeasible where every feasible point is huge
 
 `wrong-false-infeasible-c346dd4a` and `wrong-false-infeasible-c7d78d00` are one
