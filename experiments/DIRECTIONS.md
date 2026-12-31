@@ -59,6 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 18 | 68 | 122 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 56 | 75 | 223 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 29 | 9 | 31 | 25 | 115 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -68,6 +69,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
+| All | 101 | 2 | 158 | 35 | 179 | 346 | 821 |
 
 ## Tree size
 
@@ -425,6 +427,7 @@ An entry looks like this:
 | [LP-145](directions/lp-kernel.md#lp-145--end-the-search-on-models-whose-only-solutions-are-far-out--unexplored) | End the search on models whose only solutions are far out | Unexplored | Opus 5.6 (T-01a2bf9a-45d3), from two unit cases that no longer ended on the stack of LP-104 and LP-118 |
 | [LP-146](directions/lp-kernel.md#lp-146--find-a-ray-whose-gain-is-below-the-lp-tolerance--active) | Find a ray whose gain is below the LP tolerance | Active | Opus 5.6 (T-01a2bf92-29bd found the text, T-01a2bf9a-45d3 traced it) |
 | [LP-156](directions/lp-kernel.md#lp-156--a-ray-goes-unchecked-when-the-search-ends-infeasible-with-a-solution-in-hand--active) | A ray goes unchecked when the search ends infeasible with a solution in hand | Active | Opus 5.6 (T-01a2bf9a-45d3), from one of 6,000 random solves of the stack of LP-104 and LP-118 |
+| [LP-136](directions/lp-kernel.md#lp-136--a-ray-makes-a-model-unbounded-only-if-its-integers-arent-refuted--landed) | A ray makes a model unbounded only if its integers aren't refuted | Landed | Opus 5.6 (thread T-01a2ab16, "good plans quickly"), from an audit of tests that compare rounded row values |
 | [LP-159](directions/lp-kernel.md#lp-159--the-report-prints-another-status-than-highs-returns--landed) | The report prints another status than HiGHS returns | Landed | Opus 5.6 (thread T-01a2ab16, "good plans quickly"), after T-01a2c025 saw the two differ; the coordinator (T-01a2c35b) ordered the repair |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--active) | A bound that needs a pivot on a matrix entry of 1e-13 | Active | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |

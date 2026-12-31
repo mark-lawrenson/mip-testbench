@@ -1761,6 +1761,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Active.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf9a-45d3-7269-9ff3-9898acda7e11), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-104, LP-118, LP-146
 
+### LP-136 · A ray makes a model unbounded only if its integers aren't refuted · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (thread T-01a2ab16, "good plans quickly"), from an audit of tests that compare rounded row values
+- **Cross-examined by:** T-01a2c025 found that a first version called a file without an exact point "Unbounded"
+- **Mechanism:** If the LP has a ray, HiGHS says "Unbounded" once it has a feasible solution. `statusWithRay()` tested that solution by row values rounded to doubles, so a point that misses a side of 4.5e12 by 1.8e-4 passed. It now also asks `integersRefuted()`, which PRE-81 brought: a proof that no solution has these integers, not even within the tolerance, turns the status into "Primal infeasible or unbounded". The condition only takes "Unbounded" away. A first version asked for a real point with these integers instead, and called 82 more models "Unbounded" that have no exact point; it is dropped. Also called: `mip-ray-needs-real-point`.
+- **Evidence:** 4,500 models of MEAS-26 with one more column (cost -1, in no row, no upper bound), presolve off and on, 1 thread, returned status, against master `6c872786f`: wrong "Unbounded" 41 to 1, none newly wrong, no right answer lost, "Unbounded" without an exact point 415 to 385 and none new. The one left is mix-60165, a feasible model whose returned point misses by 1.4e-6. All 41 are with presolve off. The unit case fails without the change. On `6c872786f` MEAS-26 passed and all 69 paths were equal at 1 and 8 threads. The gates had one failure of its own, a `tree-t8` solve of 8.7 s against 5 s, which none of 10 replays reproduced, on the change or on master. On `bc0e80806` the 1,095 unit cases passed at 4, 3, 2 and 1 cores, as did 24 ctests, and all 69 paths were equal at 1 and 8 threads. The coordinator's joint build for the landing passed 199 of 199 ctests.
+- **Decision:** Landed on 1 January 2027 as `a3a369182` on `5d64f32d5`. `unbounded-only-with-feasible-point` passed decimals as doubles, and as doubles its first model has no solution (a row misses by 5.0e-6), so the case now reads them from a file. Such a model, passed as doubles, is now "Primal infeasible or unbounded".
+- **Reopen if:** A ray makes another model unbounded whose integers can be refuted, or a right "Unbounded" is lost.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2ab16-51b9-7525-a156-47144197c8fb), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, MEAS-26
+
 ### LP-159 · The report prints another status than HiGHS returns · Landed
 
 - **Theme:** LP kernel
