@@ -29,6 +29,23 @@ Every cost is 0 or 1 and the sides go up to 2e5. Scaling brings the costs to
 3e-5, and simplex ends with a dual infeasibility of 8.1e-8 there and of 2.5e-9
 unscaled. Both are inside the tolerance of 1e-7. This entry grants no skip.
 
+## Simplex says Infeasible where every feasible point is huge
+
+`wrong-false-infeasible-c346dd4a` and `wrong-false-infeasible-c7d78d00` are one
+drawn LP of 11 rows and 9 columns, seed 505596 of the fuzz run for LP-268. The
+second has its rows and columns multiplied by powers of two and reordered. An
+exactly feasible point has 6.2e10, and one coefficient is 1.5000000015 next to
+exact multiples of 1.5.
+
+Upstream 1.16.1 says Infeasible on both with `solver=simplex` and presolve on.
+On the first, the fork `22e6bbccc` gives no answer with simplex and says
+Infeasible with IPX. With the absolute-value rule (LP-268, `15d22122f`) simplex
+says Infeasible too. The presolved LP is still feasible, and simplex of
+`22e6bbccc` says Infeasible on that LP as well, so the rule doesn't cause the
+claim. On 400 copies of the LP scaled by powers of two, simplex says Infeasible
+176 times without the rule and 166 times with it. Why the proof of
+infeasibility is accepted isn't traced. These entries grant no skip.
+
 ## Expanded development panel
 
 These are exact inputs from the expanded development panel, seed 202612301519,
