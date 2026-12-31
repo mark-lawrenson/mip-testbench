@@ -2216,6 +2216,21 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [LP gap analysis](https://ampcode.com/artifacts/lp-gap-analysis-07904424-a9bb-4daf-9b97-a445f163cc0c), [push order](https://ampcode.com/threads/T-01a2c6b3-e328-7344-9ec3-0b94d59fb4e4), SYM-17, PRE-35
 
+### LP-271 · Fold LPs whose classes hold mirror images · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** the LP literature thread (T-01a2cb86), from folding with reflection symmetries (van der Hulst, [paper](https://arxiv.org/abs/2603.12136)); built by Opus 5.6 (T-01a2cc0a-b8ff)
+- **Cross-examined by:** none recorded; the LP lead took the decision
+- **Mechanism:** LP-176 puts rows and columns in one class only if they agree as they are. Here a member may also agree with the others once it is negated. Each column is taken from the middle of its bounds, or from its only one, so that its mirror image has the same bounds or the opposite one. The paper splits each row and column into two signed copies. One signed key does the same without copies: the mirror image has the negated key, and what is its own mirror image has the key zero, cancels in every sum, and stays in the middle. The folded LP keeps the coordinates of the first member of each class, and unfolding adds an offset and a sign. Also called: mirrored folding, signed folding, R-DRCR, reflection symmetry.
+- **Evidence:** *Reach, limit of one half, 503 files of the LP development panel and the relaxations of the 69 MIPs:* two LPs newly fold through a mirror. scan-surfaces-0, one of 8 draws of its family: 54,729 rows, 105,352 columns and 421,408 nonzeros become 6,344, 13,183 and 48,800. neos-5076235-embley with its costs as read: 63,112, 49,686 and 1,089,564 become 5,880, 21,707 and 439,628. With each column priced by itself it keeps 0.743 of its rows and columns. None of the 69 MIPs newly folds, as read or among the 57 that presolve leaves something of.
+  *A looser limit:* at 0.505 ex3sta1 joins, a true mirror that keeps 0.504 (17,443, 8,156 and 59,419 become 8,797, 4,116 and 29,659), with redrawn costs too. No other LP joins through a mirror up to 0.75, but for embley with other costs. ex3sta1 was never solved with folding.
+  *Not a mirror:* all 8 draws of stability-proofs pass the limit of one half as well, because this change doesn't count their one fixed column. LP-176 leaves them at 0.50001 to 0.50093.
+  *Whole solves, exploratory,* instructions against the parent `6c5f48945`, 1 thread, seeds 0 and 1: scan-surfaces-0 0.184 and 0.198, embley 0.841 and 0.880, pooled 0.353, nearly all of it from scan-surfaces-0. nj2, which folds the same on both, takes 1.024 and 1.027, and ex3sta1, which doesn't fold, 1.0002. The search cost wasn't measured on easy LPs.
+  *Answers:* every solve passed the audit of rows, bounds, duals and gap, and a fresh HiGHS took no pivot from any basis. 30,000 drawn LPs with negated and moved columns and negated rows (seeds 900000 to 929999) end as with simplex.
+- **Decision:** Dropped for 0.2 by the LP lead on 31 December. The line asked for three families or large LPs that newly fold, and there are two. ex3sta1 is in the hard set, which the line didn't count, and joins only at a limit chosen after the result. The code works, so the reach decides, not a fault.
+- **Reopen if:** a user's model or new families show mirrors on three or more, or the limit moves above one half for another reason ([the thread on that limit](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e)).
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cc0a-b8ff-77e6-bab5-7b2270bacc41), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), `492d378b0` on `b4076261f`, solved as `d9b345efc` on `6c5f48945`, not pushed; LP-176, PRE-35
+
 ### LP-148 · Release the basis and bound changes when a node is pruned · Landed
 
 - **Theme:** LP kernel

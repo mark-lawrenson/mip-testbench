@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 15 | 68 | 115 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 68 | 184 |
+| [LP kernel](#lp-kernel) | 28 | 0 | 31 | 10 | 48 | 68 | 185 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 83 | 2 | 151 | 33 | 168 | 338 | 775 |
+| All | 83 | 2 | 152 | 33 | 168 | 338 | 776 |
 
 ## Tree size
 
@@ -455,6 +455,7 @@ An entry looks like this:
 | [LP-197](directions/lp-kernel.md#lp-197--presolve-calls-feasible-lps-infeasible-by-what-it-has-lost-itself--landed) | Presolve calls feasible LPs infeasible by what it has lost itself | Landed | Opus 5.6 (T-01a2c575-833a), from three planted LPs of LP-190's draws |
 | [LP-199](directions/lp-kernel.md#lp-199--simplex-takes-rounding-for-a-proof-that-an-lp-is-infeasible--landed) | Simplex takes rounding for a proof that an LP is infeasible | Landed | the coordinator (T-01a2c35b), from planted LPs that simplex calls infeasible after LP-197, PRE-118 |
 | [LP-176](directions/lp-kernel.md#lp-176--fold-an-lp-whose-rows-and-columns-fall-into-few-classes--active) | Fold an LP whose rows and columns fall into few classes | Active | Opus 5.6 (T-01a2c6d5), from dimension reduction by colour refinement (Grohe, Kersting, Mladenov and Selman, paper) |
+| [LP-271](directions/lp-kernel.md#lp-271--fold-lps-whose-classes-hold-mirror-images--parked) | Fold LPs whose classes hold mirror images | Parked | the LP literature thread (T-01a2cb86), from folding with reflection symmetries (van der Hulst, paper); built by Opus 5.6 (T-01a2cc0a-b8ff) |
 | [LP-148](directions/lp-kernel.md#lp-148--release-the-basis-and-bound-changes-when-a-node-is-pruned--landed) | Release the basis and bound changes when a node is pruned | Landed | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-149](directions/lp-kernel.md#lp-149--join-adjacent-free-spaces-in-the-conflict-and-cut-pools--landed) | Join adjacent free spaces in the conflict and cut pools | Landed | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--parked) | Keep one copy of each distinct bound change in the queue | Parked | Opus 5.6 (T-01a2be4a), from long MIP solves |
