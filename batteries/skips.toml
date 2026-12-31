@@ -256,6 +256,17 @@ seeds 0 to 5, one and eight threads, on upstream 1.16.1 and on the fork at adf21
 presolve off."""
 
 [[skip]]
+kind = "wrong.false-infeasible"
+upstream = "1.16.1"
+entry = "wrong-false-infeasible-b91c1838"
+fixed = "3568e318c93a1535d7a1c3220c97e58c1d96e4a5"
+about = """
+460 columns, 380 rows, a linear program of the family `xray-images`. "Infeasible" where an optimum of
+-5407.55 is proven. The fault of `wrong-false-infeasible-66be8f80`, without integers. Wrong with
+presolve on, on upstream 1.16.1 and on the fork at 6d98c0bd8, the commit before the repair; right with
+presolve off, and with the forcing row rule (6) off."""
+
+[[skip]]
 kind = "wrong.false-optimal"
 upstream = "1.16.1"
 entry = "wrong-false-optimal-96ad1462"
