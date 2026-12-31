@@ -627,3 +627,10 @@ to columns in [0, 1].
 
 - *Cause:* the reader has rounded a coefficient of row r2 to the integer 87. The setup of the search then takes the row for
   an integral one and rounds its side of -99.0000167 to -99 and to -100, which exclude each other.
+
+`incomplete-no-answer-cdf43022` is the model of the fork's unit case `node-lp-kernel-undecided-proof`, whose exact optimum is
+1932477307 / 379100 = 5097.5397. With presolve off, the first version of LP-183 (`fd0049832`) ends "Unknown" at 4 of 10 seeds, seed 0
+among them. 1.16.1 has no answer in 20 s at seed 0. `103de3c3f` with PRE-88 and the repaired LP-183 (`1b2c7b2c8`) are "Optimal" at all ten.
+
+- *Cause:* the row duals are huge, so an LP past the cutoff proves a bound 0.017 short of it. Reduced costs with that bound fix every
+  integer column, and a node with nothing left to branch on is given up.
