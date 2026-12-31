@@ -49,6 +49,25 @@ wrong sign, which over the range of that row is worth 32.6, more than the miss.
 That looks like LP-260, but the repair of LP-260 doesn't cure this model
 (T-01a2c7ab). This entry grants no skip.
 
+## LP-283: HiPO with crossover returns wrong duals
+
+`wrong-lp-dual-8b82ee50` is `radiotherapy-dose-0` of `lp-families.toml`, draw 20261232.
+With `solver=hipo`, crossover on and one thread, the fork `22e6bbccc` says
+Optimal with a valid basis, but at column `x346` the cost, the multipliers and
+the reduced cost miss each other by 860, where the terms are about 1.2e5. The
+point and the objective pass. A count and two fresh runs on b4 gave the same
+residual. They used a PGO build, and another build may take another path.
+
+Upstream 1.16.1 and the branch `b4338f38b` are right with the same options, and
+so is `22e6bbccc` at its defaults. Its log has "Warning: singular matrix" where
+crossover factorizes its first basis. The cause isn't traced. This entry grants
+no skip.
+
+`mip-torture replay` hasn't been seen to reproduce the fault yet. The three
+solves used the count's own runner, which judges with the same kernel. `replay`
+loads the entry, but on dan2 there was no worker of `22e6bbccc`, and replays with
+two other builds were cut off after 58 seconds on the loaded machine.
+
 ## Simplex says Infeasible where every feasible point is huge
 
 `wrong-false-infeasible-c346dd4a` and `wrong-false-infeasible-c7d78d00` are one
