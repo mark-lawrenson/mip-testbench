@@ -1760,15 +1760,15 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Active.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf9a-45d3-7269-9ff3-9898acda7e11), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-104, LP-118, LP-146
 
-### LP-159 · The report prints another status than HiGHS returns · Active
+### LP-159 · The report prints another status than HiGHS returns · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (thread T-01a2ab16, "good plans quickly"), after T-01a2c025 saw the two differ; the coordinator (T-01a2c35b) ordered the repair
 - **Cross-examined by:** none recorded
 - **Mechanism:** If presolve calls a MIP infeasible and the solve without presolve ends with a ray, `solveMip()` turned "Unbounded" into "Primal infeasible or unbounded" after that solve had printed its report. The last solve now knows that the one before it found the MIP infeasible, and `cleanupSolve()` sets the status before it prints. Only output changes. Also called: `was_infeasible_`, `mip-report-has-returned-status`.
-- **Evidence:** 4,500 models of MEAS-26 with one more column (cost -1, in no row, no upper bound), presolve on and off, 1 thread: on master `6664cfc55` the report differs from the returned status in 22 of 9,000 runs, with the change in none, and no returned status changes. The unit case fails on its last line without the change.
-- **Decision:** Lands if units, the 69 paths at 1 and 8 threads, the gates and MEAS-26 are met. The kit of MEAS-26 read the report too, and now reads the returned status.
-- **Reopen if:** Already open.
+- **Evidence:** 4,500 models of MEAS-26 with one more column (cost -1, in no row, no upper bound), presolve on and off, 1 thread: on master `6664cfc55` the report differs from the returned status in 22 of 9,000 runs, with the change in none, and no returned status changes. The unit case fails on its last line without the change. On `6c872786f` the gates had no failure of its own and MEAS-26 passed. On `103de3c3f` the 1,061 unit cases passed at 8, 4, 3, 2 and 1 cores, as did 24 ctests, and all 69 paths were equal at 1 and 8 threads, with pooled instructions of 1.00000.
+- **Decision:** Landed on 31 December 2026 as `22e6bbccc` on `a35bc0858`. The kit of MEAS-26 read the report too, and now reads the returned status.
+- **Reopen if:** The report and the returned status differ again.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2ab16-51b9-7525-a156-47144197c8fb), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), MEAS-26
 
 ### LP-143 · Primal simplex distinguishes bound flips from cycling · Landed
