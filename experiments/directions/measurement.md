@@ -350,3 +350,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Exploratory. The suite is read-only (`--read`), since the verdict missed its line, and neither battery is a gate. The verdict's code is on the branch `lp-verdict`. A new line needs a draw that nobody has seen, and either a baseline without these faults, such as the fork with LP-185 and `a05e92767`, or a rule that can tell a fault of the baseline from one of the change. Speed is read on drawn models alone. The sizes come from 24 draws each.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), [layout](https://ampcode.com/artifacts/lp-family-layout-864c14a6-3d52-46b8-bc31-7acab6eb73f3), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [family thread](https://ampcode.com/threads/T-01a2bfab-c08a-77a4-97b6-20f48bde55f2); closest entries MEAS-27, MEAS-32
+
+### MEAS-34 · Benchmarks on drawn models of every family, sorted by how long they take · Active
+
+- **Theme:** Measurement
+- **Proposed by:** the owner, who asked for timing sets with more randomness that stand for more kinds of model; Opus 5.6 (testbench uplift) built it
+- **Cross-examined by:** the coordinator approved the plan and the reading rule; none recorded for the tool
+- **Mechanism:** Draw models of every open family at one to six times the usual size, solve each once with a build that is on neither side of a comparison, and list those that take minutes and those that take seconds. A verdict draws one listed model of every family a round, by the bytes of the candidate, and writes it anew. Each family counts once, the interval is over families, and it is read once after rounds set beforehand. Also called: `mip-torture sort`, timing pools, `long-bench` from generators.
+- **Evidence:** `corpus/long` is outgrown: 17 of its 19 files take the fork under 12 seconds at eight threads, so `long-bench-t8` had few pairs in its bracket. Of 1,123 drawn models at about three times the usual size 9% take 30 to 300 seconds, so blind draws would waste nine solves in ten.
+- **Decision:** Active. Before a verdict rests on it: the build against itself, the build against itself at another seed, and one pair of builds on lists that each of the two sorted.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bfab-c08a-77a4-97b6-20f48bde55f2), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85); closest entries MEAS-27, MEAS-31

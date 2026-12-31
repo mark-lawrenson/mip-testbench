@@ -65,9 +65,9 @@ An entry looks like this:
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
-| [Measurement](#measurement) | 4 | 0 | 4 | 0 | 19 | 4 | 31 |
+| [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 81 | 2 | 152 | 33 | 167 | 338 | 773 |
+| All | 82 | 2 | 152 | 33 | 167 | 338 | 774 |
 
 ## Tree size
 
@@ -883,6 +883,7 @@ An entry looks like this:
 | [MEAS-31](directions/measurement.md#meas-31--the-second-timed-build-is-faster-on-long-bench--parked) | The second-timed build is faster on long-bench | Parked | Opus 5.6 (landing checks of CUT-88), from the raw timings of its speed guard |
 | [MEAS-32](directions/measurement.md#meas-32--a-stored-failure-that-once-didnt-reproduce--parked) | A stored failure that once didn't reproduce | Parked | Opus 5.6 (LP families), from a run of `./ci quick`; the coordinator asked for the record |
 | [MEAS-33](directions/measurement.md#meas-33--families-of-linear-programs--active) | Families of linear programs | Active | the owner, who asked for the method of MEAS-27 on linear programs; Opus 5.6 (LP families) built it |
+| [MEAS-34](directions/measurement.md#meas-34--benchmarks-on-drawn-models-of-every-family-sorted-by-how-long-they-take--active) | Benchmarks on drawn models of every family, sorted by how long they take | Active | the owner, who asked for timing sets with more randomness that stand for more kinds of model; Opus 5.6 (testbench uplift) built it |
 
 ## Rust port
 

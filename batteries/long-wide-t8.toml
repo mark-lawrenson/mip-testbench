@@ -21,7 +21,7 @@
 # families, and none is already in corpus, corpus-long or the expanded sets. Siblings of
 # benchmark files (the same MIPLIB group) are allowed.
 #
-# Everything else is `long-bench-t8`: the same neighbours, bracket and limits.
+# As in `corpus-bench-t8`, neighbours of the files are timed and not the files. Bracket and limits are those of `long-bench-t8`.
 solvers = ["baseline-t8", "candidate-t8"]
 processors = 8
 memory_mb = 16384

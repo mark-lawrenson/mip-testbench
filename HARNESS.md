@@ -749,6 +749,19 @@ than 60% of the pairs reached the bracket: sort again with a newer build.
 `sort::TIMED` and either `suites = ["path/to/families.toml"]` or `[family.<name>]` tables, and give `sort` its path. The lines on standard output name the
 families: keep them there too, and point `sorted` of a copy of the battery at that file. `speedup` takes the path of the copy as its battery.
 
+**What a verdict can see.** Simulated with the noise of a seed change on small models of 72 families, in instructions, and a gain that
+is the same in every family. Each cell is how often the verdict is "faster":
+
+| Families | Rounds | Does nothing | 3% faster | 5% | 8% | 10% | 15% | Half the interval |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60 | 1 | 2.8% | 9% | 16% | 33% | 49% | 80% | 11% |
+| 60 | 2 | 2.3% | 12% | 27% | 56% | 72% | 96% | 8% |
+| 60 | 4 | 2.7% | 21% | 43% | 82% | 93% | 100% | 6% |
+| 90 | 2 | 2.3% | 13% | 35% | 69% | 86% | 100% | 7% |
+| 90 | 4 | 2.2% | 25% | 61% | 93% | 99% | 100% | 5% |
+
+A gain under 10% is easily missed, so give a larger `--rounds` where one is expected, and set it before the run. The noise of long models may be larger.
+
 ### A verdict needs enough pairs (`not shown`)
 
 The interval of a comparison comes from resampling its instances. One instance resampled is always
