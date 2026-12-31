@@ -534,6 +534,20 @@ There are two routes. The first needs no line beyond what it says here, since it
   and its parts read on fresh seeds for the next batch, never again on the same ones. The
   claim belongs to the batch, and no entry of a part repeats it.
 
+### Solutions found early
+
+A change to a heuristic, to a sub-MIP or to their budgets also has to keep the solutions it finds
+(the owner said on 2026-12-31 that good solutions found early make the solver better and more
+usable). On the runs of its line, on fresh draws:
+
+- On every family where the parent finds solutions, the change finds no fewer: one-sided sign
+  test at 0.05 over the solves that differ.
+- The time to the first solution within 1% of the final one is not worse: its interval is not
+  wholly above 1.
+- Both are reported by family. A speed gain does not make up for a miss of either.
+
+This protects early solutions, which no other line counts, and ends if the owner drops it.
+
 ### The tail check
 
 A change to a heuristic, to a sub-MIP or to their budgets also gets a tail check (the

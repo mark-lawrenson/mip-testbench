@@ -31,6 +31,12 @@ Profile, count, trace, tune and try things on the permitted files without a rule
   jobs that are due. Build on the servers, not on a small orb.
 - **A new rule replaces or shortens an old one,** and says what it protects and when it ends. One that is made in a thread
   for one result ends with that result.
+- **Before any fix lands, one critic tries to break it** (the owner, 2026-12-31, asked whether to add a critic per fix:
+  "sure, and push on how to get the most insane speedup results"). The coordinator gives the landing commit, its line and its parent to one independent agent,
+  which hunts for faults, fitted constants, lost solutions and changed paths. It sees the diff and the line, not the
+  author's reasoning, and reports to the coordinator. It runs untimed and cheap; a server timing follows only if it finds
+  something. The ledger rows of the first ten fixes under this rule record what the critic cost and found, so that
+  the step can be judged. This protects the fork from reviews that hand the author's conclusion back, and ends if the owner drops it.
 
 ## Before you start an experiment
 
