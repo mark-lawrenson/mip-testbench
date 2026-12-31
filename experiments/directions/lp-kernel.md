@@ -1896,6 +1896,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** The text ends "Infeasible" on a head that holds TREE-91, or a claim that is false for a point below 1e10 passes on an unscaled LP.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [report](https://ampcode.com/threads/T-01a2bf9a-45d3-7269-9ff3-9898acda7e11), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-56, TREE-91, LP-124
 
+### LP-201 · Solve LPs with only free rows as unconstrained · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c7ab, from foldfuzz seed 62586.
+- **Mechanism:** When no row has a finite bound, IPX drops every row and cannot factor the empty basis. HiGHS now solves from column bounds and costs alone, computes row activities from the solution, sets row duals to zero and makes every row basic.
+- **Evidence:** The IPX probe returned Solve error on upstream 1.16.1, v0.1 and the parent. The repair returned Optimal at 2 with crossover off and on. The regression test is `ipx-only-free-rows`.
+- **Decision:** Landed as [319969a01](https://github.com/mark-lawrenson/TurboHiGHS/commit/319969a0122e29d1189eebb6a3cb703ab6a8f13a).
+- **Reopen if:** A free row changes the solution or cannot be restored to the basis.
+- **Links:** [Ledger](../README.md), [repair thread](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f).
+
 ### LP-158 · Solve again after every refused proof of infeasibility · Landed
 
 - **Theme:** LP kernel
