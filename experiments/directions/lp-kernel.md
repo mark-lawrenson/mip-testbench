@@ -1812,26 +1812,37 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c226-4d1e-7682-a705-3d6c9033cf8d), [first version](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-64, LP-100, LP-143, TREE-120
 
-### LP-184 · Test the proof of infeasibility before the perturbation is removed · Active
+### LP-172 · Solve again with the other algorithm after a simplex error · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from draw 161, found during the checks of LP-171
+- **Cross-examined by:** the coordinator gave the number and accepted the line
+- **Mechanism:** When simplex failed, for example at a singular basis, HiGHS solved the LP again with the other simplex algorithm only if it had refused a proof of infeasibility before. Otherwise the solve ended with "Solve error". Now every failure of simplex starts the second solve. If that fails too, the error stands. The relaxations of the MIP solver are left out, since it recovers by itself.
+- **Evidence:** Draw 161, an infeasible LP of 43 x 315, ended with "Solve error" with dual simplex and presolve, and so did `gas-network-15` and `-16`, which have an optimum. All three now get their answer. `gas-network-13` doesn't: both algorithms fail on it. Nor does `l30`: the second solve, primal simplex from scratch, meets a singular basis as well, after 71,285 more iterations ([T-01a2c7ab](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f) has it).
+- **Decision:** Landed as [`2881e6d26`](https://github.com/mark-lawrenson/TurboHiGHS/commit/2881e6d2623248e0ff540aec28e6bf664672f5ea) on `93ed2fe42`, with LP-184, LP-185 and the first part of LP-194 on top. The [ledger](../README.md) has the checks.
+- **Reopen if:** An LP ends with "Solve error" although one of the two algorithms solves it.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-158, LP-171
+
+### LP-184 · Test the proof of infeasibility before the perturbation is removed · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
 - **Cross-examined by:** the coordinator gave the number and accepted the line
 - **Mechanism:** Primal simplex starts with slightly perturbed bounds. When phase 1 is optimal under them, it removes the perturbation for good and goes on. Without it every step can have length zero, and an infeasible LP then never ends. The repair tests the proof of infeasibility first. The test uses the bounds of the LP, so it is as strict as before. Also called: `primal-cleanup-shift`, `phase1ProofOfInfeasibility`, stall, cycling.
 - **Evidence:** `0e62fbc4` and `bbec206a` run to any limit on `220f94e39` and on 1.16.1. With the repair they end "Infeasible" after 1,696 and 2,039 iterations, where phase 1 is first optimal (exploratory). The unit case is a generated 7 x 7 image, with 58 iterations against 66 on the parent and a limit of 60. It isn't shrunk from a stored model, since `0e62fbc4` stays at 335 x 679.
-- **Decision:** The line was sent before the deciding runs. It lands on `40024e4a8`, which comes first, if the line is met.
-- **Reopen if:** Already open.
+- **Decision:** Landed as [`681983ded`](https://github.com/mark-lawrenson/TurboHiGHS/commit/681983ded93393d60feb6c5ecf44a08bbdfb1b92) on LP-172. The [ledger](../README.md) has the checks.
+- **Reopen if:** Primal simplex stalls after it has removed the perturbation, with a proof that fails only by rounding.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-143, LP-186
 
-### LP-185 · Refine the primal and dual values when the factor has grown · Active
+### LP-185 · Refine the primal and dual values when the factor has grown · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
 - **Cross-examined by:** the coordinator gave the number and accepted the line, with `run edge`, a count on 66 LPs and a guard on time added
 - **Mechanism:** The entries of the LU factor can grow by many orders of magnitude although each pivot passes the threshold of 0.1. The values of the variables then miss the rows, or the duals miss the costs. HiGHS doesn't notice, since its row values come from the same solve. On the LP of the user the repair measures the error of each solve for the values. Above the feasibility tolerance it refines them with the same factor, and it uses them only if they then meet the tolerance. Also called: iterative refinement, pivot growth, `refineSolve`.
 - **Evidence:** `6b5f8f96`, 7,489 x 1,440, ended "Optimal" with a row off by 0.027. Its basis is right in exact fractions. The factor's entries reach 2e9, and FTRAN goes through values of 3e12. BTRAN has the same fault on `12923793`, `42ca56df`, `4a2b5279` and `798aa4a8`. A pivot threshold of 0.5 removes or shrinks all five errors, which confirms the cause. With the repair all five end right after the same number of iterations (exploratory). 1.16.1 has the fault too.
-- **Decision:** The line was sent before the deciding runs. Where the factor grows past about 1e16 no digit is left, refinement can't help, and the behaviour stays as it was.
-- **Reopen if:** Already open.
+- **Decision:** Landed as [`c7f90cb9e`](https://github.com/mark-lawrenson/TurboHiGHS/commit/c7f90cb9eb685a4055606e0f2cb4c22356fb9a37) on LP-184. It cures LP-187 as well. Where the factor grows past about 1e16 no digit is left, refinement can't help, and the behaviour stays as it was. The [ledger](../README.md) has the checks.
+- **Reopen if:** An "Optimal" answer misses a row or a cost of the user's LP by more than 1e-6. LP-224 looks at the values that refinement can't bring inside the tolerance.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-187
 
 ### LP-186 · Primal simplex stalls in phase 1 with the perturbation still on · Active
@@ -1845,15 +1856,15 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-184, LP-143
 
-### LP-187 · A reduced cost just past the tolerance after dual simplex · Parked
+### LP-187 · A reduced cost just past the tolerance after dual simplex · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** bf8f, from LPs that T-01a2c5c5 drew
 - **Cross-examined by:** the coordinator gave the number
 - **Mechanism:** The same as LP-185: the factor grows, and BTRAN loses the digits of the duals.
 - **Evidence:** `12923793`, 1,663 x 318, dual simplex without presolve: the reduced cost of `u68973` is off by 1.007e-6, where the tolerance is 1e-6. With LP-185's repair the largest error is 5.8e-14 after the same 465 iterations.
-- **Decision:** Goes on as a part of LP-185, whose repair cures it.
-- **Reopen if:** LP-185's repair doesn't land.
+- **Decision:** Cured by LP-185, landed as [`c7f90cb9e`](https://github.com/mark-lawrenson/TurboHiGHS/commit/c7f90cb9eb685a4055606e0f2cb4c22356fb9a37).
+- **Reopen if:** `12923793` misses a cost again.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [drawn by](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-185
 
 ### LP-191 · Without a basis, postsolve moves a tiny dual off the kept row · Landed
@@ -1885,7 +1896,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Cross-examined by:** the coordinator gave the number
 - **Mechanism:** Two causes. On `cb6766b0` the solution gives a row with a basic slack the multiplier zero, but the solve had left 1.7e-13. Times a coefficient of 1.5e7 that is the 2.7e-6 by which a reduced cost misses. On `4ea9966b` and `4680de33` one row multiplier has the wrong sign, by 5.0e-8 and 7.4e-8, which the tolerance of 1e-7 allows. On sides of 1e5 and 1e6 it is worth the whole difference between the objectives.
 - **Evidence:** Without presolve, the duals of `4ea9966b` and `4680de33` give another objective than the point: 7.915991 for 7.911010, and -8.0712 for -8. On `cb6766b0` one reduced cost misses its cost by 2.66e-6, where the tolerance is 1e-6. 1.16.1, `757d99615` and LP-185's `e77567a83` all fail on the three. They are in `bank/open`.
-- **Decision:** A draft for each cause, neither checked. `de83ebb9a` sets the multipliers of basic slacks before LP-185's refinement measures the error. `15b8ad7a4` goes on with primal simplex and a smaller dual tolerance while wrong signs are worth more than the optimality tolerance. A count of what the second one costs comes before its line.
+- **Decision:** The first cause is repaired: [`6de4ac5cb`](https://github.com/mark-lawrenson/TurboHiGHS/commit/6de4ac5cb41f110c60d603cf2b590a06afa1047e), landed on LP-185, sets the multipliers of basic slacks to zero before the refinement measures the error. The second is still open. `52602d7eb` goes on with primal simplex while wrong signs are worth more than the optimality tolerance. Its line is accepted, and one of its unit cases waits for a check against planted faults.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-185
 
@@ -2373,3 +2384,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** No line yet. It needs one on `bench` on a timing host.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-182, PRE-06, PRE-85, PRE-92
+
+### LP-258 · A solution with values that aren't finite is no optimum · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** the critic of LP-185, from reading `refineSolve`
+- **Cross-examined by:** the coordinator gave the number and accepted the line; a critic read three versions
+- **Mechanism:** The entries of a simplex factor can grow beyond the largest double, and values or duals are then infinite or undefined. No comparison with an undefined value holds, so the check of a solution finds no fault. The repair turns such an "Optimal" into "Unknown". The MIP solver takes such a node LP as an error, and duals that aren't finite prove no bound. Also called: NaN, overflow, `lpKktCheck`, `basis-factor-overflow`.
+- **Evidence:** An LP of 330 rows with coefficients of 1 and 9 ends "Optimal" with 3 undefined row duals, and one of 360 rows with 34, presolve off. 1.16.1 and `93ed2fe42` do the same as LP-185's stack. On `2d7389034` undefined duals could have pruned a whole tree, by reading; `9bd0b710c` closes that.
+- **Decision:** `9bd0b710c` on `6de4ac5cb`. Its line was accepted before any run, and its checks are under way. It leaves paths that skip the check, where the parent is no better: `Highs::postsolve` with a basis, QP and `Highs::crossover`. `storeDualInfProof` and `computeBasicDegenerateDuals` don't test for finite sides either.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185
+
+### LP-261 · "Optimal" with duals that refinement can't bring inside the tolerance · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** bf8f, from the count of LP-185
+- **Cross-examined by:** the coordinator gave the number
+- **Mechanism:** Not traced. On `nb10tb` LP-185's refinement brings the largest dual error from 1.3e-3 to 3.3e-7 and gets no further. It then drops these values, since simplex's tolerance is 1e-7. If the rest is the rounding of large terms, LP-224 keeps them. On `neos-565672` the first step only goes from 1.3e-5 to 7.3e-6, so the cause may be another.
+- **Evidence:** "Optimal" on `6de4ac5cb` and on `681983ded`, without LP-185, with the same iterations. `nb10tb`: a dual misses its cost by 1.7e-3 and 7.0e-4 with dual simplex (seeds 168731 and 168733) and by 1.8e-6 with IPX. `neos-565672`: by 1.3e-5 with primal simplex at both seeds. The limit is 1e-6. 1.16.1 hasn't been run on them.
+- **Decision:** An exploratory run of 1.16.1, `6de4ac5cb` and LP-224 comes first. The models go into the bank after it.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185, LP-224
