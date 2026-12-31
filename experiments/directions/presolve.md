@@ -1678,3 +1678,24 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Waits for the correctness push after 0.2.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), PRE-113, TREE-124
+### PRE-124 · Doubt an infeasible model if presolve rounded a far column's term · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2c024 (Opus 5.6), from a model that a critic of TREE-112 wrote
+- **Cross-examined by:** a critic read `6ae96c2ec` (10 minutes: land after a fix) and `d233b4a8c` (6 minutes: land once its cost on infeasible models is measured)
+- **Mechanism:** Presolve computes coefficients in doubles. In a column without a bound the digits that a sum loses can count: 3 + 2^-52 is stored as 3, and with x = 2^50 that is 0.25 of the row. Feasible models then end "Infeasible", in 1.16.1 too. Presolve now notes such a rounding, and an "Infeasible" that follows is solved again without presolve. Also called: chain models, swamped term, `noteRounding()`, `roundedFarTerm`.
+- **Evidence:** `2d9f7dfa1` on PRE-113's `4666e0684`, b1. *Chain models*, exact optimum as judge, seeds 2000 to 2399: 32 wrong against 199, none newly wrong, no right answer lost; the 32 are PRE-126. *Clean:* 1,426 stored models, kit 4, 24 ctests, 600 files of PRE-113. *Units:* 1,091 of 1,092; the other fails on the parent. *Cost:* of 600 infeasible decimal models the parent proves 398, and the change loses 53 of those to a limit or "Unknown". *First version:* `b2718a5b9` refused the steps instead and lost the stored model `incomplete-must-solve-d3a8439f` at 5 of 5 seeds.
+- **Decision:** Parked until the correctness push after 0.2 (the owner's rule, 2026-12-31), because 1.16.1 shares the fault. The coordinator had accepted the 53 lost answers. Head `a1c52adeb`, not pushed; its unit case fails on the parent. The gates and the 69 paths haven't run.
+- **Reopen if:** The correctness push starts. Rebase it on PRE-113 and repeat the chain and decimal models there.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c024-4758-7578-80c2-3c9b9918b9a5), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-70, PRE-113, PRE-126, `bank/open/wrong-false-infeasible-7c1ce00b`
+
+### PRE-126 · A term that presolve rounds away moves the optimum · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2c024 (Opus 5.6), from a model by PRE-124's critic
+- **Cross-examined by:** none recorded
+- **Mechanism:** The rounding of PRE-124 can also leave a worse solution in reach, and then the model ends "Optimal" with a wrong value and bound. Solving again after each such "Optimal" would repair it, but would lose models that presolve solves at once.
+- **Evidence:** `wrong-false-optimal-e2963d1c`: "Optimal" at 100 on `93ed2fe42` and 1.16.1, 3 of 3 seeds each, where 0 is exact. 32 of 400 chain models end this way.
+- **Decision:** Parked with PRE-124.
+- **Reopen if:** The correctness push starts.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c024-4758-7578-80c2-3c9b9918b9a5), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-124, `bank/open/wrong-false-optimal-e2963d1c`

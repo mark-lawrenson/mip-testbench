@@ -173,6 +173,7 @@ An entry looks like this:
 | [TREE-103](directions/tree-size.md#tree-103--end-a-walk-between-two-sides-that-are-far-apart--parked) | End a walk between two sides that are far apart | Parked | T-01a2c025 (Opus 5.6), who traced the texts, and the coordinator, who asked for it as a fault of its own |
 | [TREE-104](directions/tree-size.md#tree-104--finish-a-column-after-eight-strong-branching-tests-finish-none--parked) | Finish a column after eight strong branching tests finish none | Parked | Opus 5.6 (hard-tail thread) |
 | [TREE-111](directions/tree-size.md#tree-111--keep-the-steps-of-a-strong-branching-walk-out-of-the-restart-test--parked) | Keep the steps of a strong branching walk out of the restart test | Parked | T-01a2c024 (Opus 5.6), who traced a planted model that TREE-101 leaves open |
+| [TREE-112](directions/tree-size.md#tree-112--drop-a-node-whose-solutions-a-free-step-brings-nearer-to-the-bounds--landed) | Drop a node whose solutions a free step brings nearer to the bounds | Landed | T-01a2a0a0 (Opus 5.6), who found models that no search ends on, and T-01a2c024 (Opus 5.6), who repaired the rule |
 | [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
 | [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
 | [TREE-115](directions/tree-size.md#tree-115--restart-the-tree-on-trial-and-take-it-back-if-the-new-tree-falls-behind--killed) | Restart the tree on trial, and take it back if the new tree falls behind | Killed | Opus 5.6 (adaptive ideas thread) |
@@ -726,6 +727,10 @@ An entry looks like this:
 | [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--landed) | An equation of two integers allows for the rounding of the file | Landed | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
 | [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--parked) | A ratio that is an integer only as a double proves nothing | Parked | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
 | [PRE-125](directions/presolve.md#pre-125--false-infeasible-answers-of-the-search-on-models-with-long-coefficients--unexplored) | False "Infeasible" answers of the search on models with long coefficients | Unexplored | Opus 5.6 (T-01a2c030), from the drawn models of PRE-113 |
+| [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
+| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
+| [PRE-124](directions/presolve.md#pre-124--doubt-an-infeasible-model-if-presolve-rounded-a-far-columns-term--parked) | Doubt an infeasible model if presolve rounded a far column's term | Parked | T-01a2c024 (Opus 5.6), from a model that a critic of TREE-112 wrote |
+| [PRE-126](directions/presolve.md#pre-126--a-term-that-presolve-rounds-away-moves-the-optimum--parked) | A term that presolve rounds away moves the optimum | Parked | T-01a2c024 (Opus 5.6), from a model by PRE-124's critic |
 
 ## Conflict analysis
 
