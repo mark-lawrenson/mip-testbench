@@ -61,7 +61,7 @@ def main():
     if short: print("NOT COMPLETE:", " ".join(short)); sys.exit(1)
     v = verdict(D)
     for n, x in sorted(v["V"].items(), key=lambda q: q[1]):
-        print(f"{n:32} {math.exp(x):.3f}  " + "  ".join(f"{a.status[:10]} {a.time:.0f}/{b.time:.0f} s, integral {a.integral():.1f}/{b.integral():.1f}, passed {a.passed}, added {b.added}" for a, b in D[n]))
+        print(f"{n:32} {math.exp(x):.3f}  " + "  ".join(f"{(a.status or 'no status')[:10]} {a.time:.0f}/{b.time:.0f} s, integral {a.integral():.1f}/{b.integral():.1f}, passed {a.passed}, added {b.added}" for a, b in D[n]))
     print("LINE 2: %.4f (%.4f to %.4f), " % v["ratio"] + f"without {v['best']} {v['without']:.4f}: {'met' if v['line2'] else 'MISSED'}")
     print("LINE 3: finished pairs %d, %s; lost %s, won %s, other answers %s: %s" % (v["pairs"], "%.4f (%.4f to %.4f)" % v["finished"] if v["finished"] else "none", v["lost"], v["won"], v["differ"], "met" if v["line3"] else "MISSED"))
     for n in R[:5]:

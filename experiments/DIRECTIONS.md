@@ -64,10 +64,10 @@ An entry looks like this:
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 18 | 2 | 8 | 40 | 77 |
-| [Structural](#structural) | 2 | 0 | 8 | 1 | 4 | 3 | 18 |
+| [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 88 | 1 | 149 | 31 | 144 | 331 | 744 |
+| All | 87 | 1 | 150 | 31 | 144 | 331 | 744 |
 
 ## Tree size
 
@@ -816,7 +816,7 @@ An entry looks like this:
 | [STR-14](directions/structural.md#str-14--search-inside-a-sub-mip-around-the-main-mips-solution--parked) | Search inside a sub-MIP around the main MIP's solution | Parked | Opus 5.6 (search control thread), from the logs of STR-13 |
 | [STR-15](directions/structural.md#str-15--let-a-sub-mip-that-is-finding-solutions-go-on--parked) | Let a sub-MIP that is finding solutions go on | Parked | Opus 5.6 (search control thread), from the logs of STR-13 and STR-14 |
 | [STR-16](directions/structural.md#str-16--hold-back-a-kind-of-work-whose-last-calls-brought-nothing--parked) | Hold back a kind of work whose last calls brought nothing | Parked | Opus 5.6 (search control thread), as a ranking of the decisions of STR-11's layer |
-| [STR-17](directions/structural.md#str-17--one-more-heuristic-step-straight-after-one-that-paid--active) | One more heuristic step straight after one that paid | Active | Opus 5.6 (search control thread), from the logs of STR-16, after Mark asked for policies that switch extra work on where it pays |
+| [STR-17](directions/structural.md#str-17--one-more-heuristic-step-straight-after-one-that-paid--parked) | One more heuristic step straight after one that paid | Parked | Opus 5.6 (search control thread), from the logs of STR-16, after Mark asked for policies that switch extra work on where it pays |
 | [STR-18](directions/structural.md#str-18--solve-an-objective-in-levels-one-level-at-a-time--killed) | Solve an objective in levels one level at a time | Killed | Opus 5.6 (first-principles hunt) |
 
 ## Measurement
