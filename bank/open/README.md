@@ -703,3 +703,14 @@ shares the fault, and PRE-124 is its repair (the coordinator, 2026-12-31).
   `master` `a35bc0858`.
 - *Likely cause, not traced:* presolve puts `w` into the last row, so `x` gets the coefficient 3 + 2^-52, stored as 3. `x` has
   no bound, so the lost term has no limit. Without it, 3x - 2y + 2.7z can't be 2.95.
+
+`bank/open/wrong-false-optimal-e2963d1c` was written by the critic of PRE-124 (TurboHiGHS). Upstream shares the fault, which is
+PRE-126 (the coordinator, 2026-12-31).
+
+- It is the chain of `wrong-false-infeasible-7c1ce00b` with a binary `b` that costs 100: the last row is
+  3x - 2y + 2.5z + 0.25b + w = 0.25. The exact point is x = 2^50, y = 3 * 2^49, v = 2^24, w = 0.25 and the rest 0, with an
+  objective of 0, and no cost is negative. So the optimum is 0.
+- `master` `93ed2fe42` and 1.16.1 say "Optimal" at 100 with presolve, at 1 thread and seeds 0 to 2. Without presolve they reach
+  a limit of 10 seconds with a point of 100 and a bound of 0.
+- *Likely cause, not traced:* as in that entry, the coefficient 3 + 2^-52 of `x` is stored as 3. Then only `b` = 1 can meet the
+  row. PRE-124 doubts "Infeasible" alone. Solving again after "Optimal" would lose models that presolve solves.
