@@ -1900,6 +1900,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 
 - **Theme:** LP kernel
 - **Proposed by:** T-01a2c7ab, from foldfuzz seed 62586.
+- **Cross-examined by:** the [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), whose review cleared the hold on f9a02861d.
 - **Mechanism:** When no row has a finite bound, IPX drops every row and cannot factor the empty basis. HiGHS now solves from column bounds and costs alone, computes row activities from the solution, sets row duals to zero and makes every row basic.
 - **Evidence:** The IPX probe returned Solve error on upstream 1.16.1, v0.1 and the parent. The repair returned Optimal at 2 with crossover off and on. The regression test is `ipx-only-free-rows`.
 - **Decision:** Landed as [319969a01](https://github.com/mark-lawrenson/TurboHiGHS/commit/319969a0122e29d1189eebb6a3cb703ab6a8f13a).
