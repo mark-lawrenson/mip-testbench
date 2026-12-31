@@ -2885,3 +2885,25 @@ Ledger row:
 - **Decision:** Open. The count that decides waits for LP-213 on `e286ecae1`: both panels, crossover on and off, own costs and cost number 481516. It lands if at least half of the stalling LPs recover, no answer is lost, the converging LPs are at most 1.01, no large or hard LP is above 1.10 at both costs and no family is above 1.05. If it misses, it waits until after 0.2, without a third form.
 - **Reopen if:** not applicable
 - **Links:** fork `daf4e91d5` (first form, local, not pushed), [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-68, LP-213, LP-254, LP-255
+
+### LP-291 · An interior point answer after crossover isn't checked for wrong dual signs · Unexplored
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c7ab, from an LP that T-01a2cc0a found while testing LP-257
+- **Cross-examined by:** Nobody has tested the proposed change.
+- **Mechanism:** LP-194 and LP-260 go on from an optimal basis if a dual has the wrong sign and is worth too much. That rule runs only after a simplex solve. If crossover ends at an optimal basis by itself, no simplex solve follows, and the answer stands. Apply the same rule to the basis that crossover returns.
+- **Evidence:** One LP, `~/handout/lp257-test/big/seed510029230.mps` on dan2 (56 rows, 109 columns, optimum 24.9936984 by T-01a2cc0a's exact simplex). HiPO with crossover and presolve off ends "Optimal" at 970.135373 on 10 of 10 seeds, with LP-260 (`303708108`) and with its parent `c20ed6088`. The largest dual infeasibility is 1.16e-9, on a row. With presolve on, HiPO is right on all 10 seeds. LP-208 and LP-279 (`2cc03235c`) together with LP-260 don't help. IPX with presolve off is wrong on the parent and right with LP-260. Folding plays no part, since it needs presolve: T-01a2c6d5 (ec6c) gets 970.135 with folding allowed and turned off, on `3dbc4508f`, which has no LP-260.
+- **Decision:** Unexplored, owned by T-01a2c7ab. Not for 0.2, and LP-260 is not widened for it.
+- **Reopen if:** Already open. Count the cost first: every HiPO and IPX solve with crossover would go through the check, and LP-260's count covers only simplex.
+- **Links:** [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), LP-194, LP-257, LP-260
+
+### LP-208 · Placeholder: primal simplex repair of T-01a2cb5f, with LP-279 · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2cb5f
+- **Cross-examined by:** to be filled in by its owner
+- **Mechanism:** to be filled in by its owner; its head with LP-279 is `2cc03235c`
+- **Evidence:** LP-291 names it: with LP-260 it cures the primal simplex case of seed510029230 with presolve off
+- **Decision:** Active; the owner replaces this placeholder
+- **Reopen if:** Already open
+- **Links:** LP-279, LP-260, LP-291

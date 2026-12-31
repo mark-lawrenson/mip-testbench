@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 17 | 9 | 15 | 68 | 118 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 43 | 0 | 36 | 11 | 55 | 75 | 220 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 99 | 2 | 158 | 34 | 177 | 346 | 816 |
+| All | 100 | 2 | 158 | 35 | 177 | 346 | 818 |
 
 ## Tree size
 
@@ -505,7 +505,9 @@ An entry looks like this:
 | [LP-288](directions/lp-kernel.md#lp-288--hipos-krylov-solver-weighs-a-dual-rows-error-by-the-distance-to-the-bound--parked) | HiPO's Krylov solver weighs a dual row's error by the distance to the bound | Parked | T-01a2c8a9, with a trial patch on LP-213's `82ffbc2d5` |
 | [LP-255](directions/lp-kernel.md#lp-255--a-stall-stop-in-hipos-krylov-solver--active) | A stall stop in HiPO's Krylov solver | Active | T-01a2c6b3-ff25, from the refinement traces of nj2 made for LP-225 |
 | [LP-225](directions/lp-kernel.md#lp-225--hipo-steps-and-vectors-setup-and-metis--active) | HiPO steps and vectors (setup and Metis) | Active | its owner thread; the number was given by the coordinator |
-| [LP-262](directions/lp-kernel.md#lp-262--mehrotras-second-order-step-when-hipos-steps-stay-short--active) | Mehrotra's second-order step when HiPO's steps stay short | Active | "Commercial LP speed research"; taken up by Opus 5.6 (T-01a2cc08) |
+| [LP-262](directions/lp-kernel.md#lp-262--mehrotras-second-order-step-when-hipos-steps-stay-short--active) | Mehrotra's second-order step when HiPO's steps stay short | Active | the artifact "Commercial LP speed research", as "HiPO finishes without IPX"; taken up by Opus 5.6 (T-01a2cc08) after LP-254, single precision, was killed |
+| [LP-291](directions/lp-kernel.md#lp-291--an-interior-point-answer-after-crossover-isnt-checked-for-wrong-dual-signs--unexplored) | An interior point answer after crossover isn't checked for wrong dual signs | Unexplored | T-01a2c7ab, from an LP that T-01a2cc0a found while testing LP-257 |
+| [LP-208](directions/lp-kernel.md#lp-208--placeholder-primal-simplex-repair-of-t-01a2cb5f-with-lp-279--active) | Placeholder: primal simplex repair of T-01a2cb5f, with LP-279 | Active | T-01a2cb5f |
 
 ## Cuts
 
