@@ -503,6 +503,22 @@ replay = "bank/wrong-false-optimal-e6614dbb"
 [trial.battery]
 solvers = ["highs-t8"]
 
+# The small tree of the fork solves a small model before the root. Stored 6f11f060 shows a fault behind it, so a
+# solver that is replayed only with the tree on passes...
+[[trial]]
+name = "replay-hidden-by-small-tree"
+replay = "bank/wrong-false-optimal-6f11f060"
+[trial.battery]
+solvers = ["faulty-small-tree-on"]
+
+# ...and the same solver, replayed without the tree as well, is caught.
+[[trial]]
+name = "replay-without-small-tree"
+expect = "wrong.false-infeasible"
+replay = "bank/wrong-false-optimal-6f11f060"
+[trial.battery]
+solvers = ["faulty-small-tree-off"]
+
 # With the generators' own names the memoriser recognises every model and behaves...
 [[trial]]
 name = "memorize-fixed-names"

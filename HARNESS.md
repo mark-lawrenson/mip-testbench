@@ -83,8 +83,12 @@ Each stored failure runs with the options it was stored with. If the battery's s
 other thread counts than that, a second run follows at its first one, so `light-t8` replays the
 bank at eight threads. A solver that doesn't declare one of the stored options loses all of them
 in the first run but the limits and gaps. The second keeps those it declares, such as `presolve`.
+A MIP candidate gets each of these runs once more with the options of its `replay` table in
+`batteries/solvers.toml`, now `mip_small_tree=false`. The small tree solves most stored models
+before the root, and hid that 6f11f060 was still wrong. A build that doesn't know this option has
+no such tree, so it is sent the run without the option.
 The `options` of each `replay` line say what ran. `judge` with these options repeats a failure
-of the second run, and `replay` repeats the first.
+of the second run, and `replay` repeats the first, with the small tree and without it.
 
 ### One model from anywhere (`judge`)
 

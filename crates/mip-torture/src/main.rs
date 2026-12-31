@@ -1973,11 +1973,18 @@ fn replay(context: &Context, dir: &Path) -> Result<bool, String> {
     // A crash that comes and goes is given the same chances it had when it was found.
     engine.mark_target(&entry.failure.kind);
     let options = engine.replay_options(solver, &entry.failure.options);
-    let found = engine.check(&entry.failure.text, solver, &options, &entry.failure.certificates)?;
-    for finding in &found {
-        println!("{}", json!({"event": "finding", "kind": finding.kind, "detail": finding.detail}));
+    let again = engine.replayed_again(solver, &options);
+    let mut reproduced = false;
+    for options in std::iter::once(options).chain(again) {
+        let found = engine.check(&entry.failure.text, solver, &options, &entry.failure.certificates)?;
+        for finding in &found {
+            println!(
+                "{}",
+                json!({"event": "finding", "kind": finding.kind, "detail": finding.detail, "options": shown(&options)})
+            );
+        }
+        reproduced |= kinds(&found).contains(&entry.failure.kind.as_str());
     }
-    let reproduced = kinds(&found).contains(&entry.failure.kind.as_str());
     println!(
         "{}",
         json!({"event": "replay", "id": entry.id, "solver": solver, "expected": entry.failure.kind,
@@ -2178,6 +2185,7 @@ mod tests {
         let spec = |words: &[&str]| SolverSpec {
             command: words.iter().map(|word| root.join(word).to_string_lossy().into_owned()).collect(),
             options: BTreeMap::new(),
+            replay: BTreeMap::new(),
         };
         let shim = root.join("shim/highs-shim");
         let is = |words: &[&str]| is_upstream(&spec(words), &shim);

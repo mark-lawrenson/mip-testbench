@@ -15,7 +15,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 41] = [
+pub const MODES: [&str; 42] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -33,6 +33,8 @@ pub const MODES: [&str; 41] = [
     "known-bug",
     // `false-infeasible`, but only at eight threads.
     "false-infeasible-t8",
+    // `false-infeasible`, but only with the small tree off: with it on, that solves the model first.
+    "small-tree-hides",
     // Reports a solve error on models with three or more columns.
     "error-status",
     // The same on about half of them, by the text of the model, as `known-bug` does.
@@ -305,6 +307,11 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
             }
             _ => {}
         }
+        let small_tree = get(&request.options, "mip_small_tree") != Some("false");
+        if mode == "small-tree-hides" {
+            // The real solver behind it is upstream, which has no such option.
+            request.options.retain(|(key, _)| key != "mip_small_tree");
+        }
         let asked = std::time::Instant::now();
         // Every solver that `fitted` is timed against looks too, so that looking costs none of them more.
         let known = matches!(mode, "drag" | "fitted" | "large-only") && seen.before(signature(&model))?;
@@ -350,6 +357,7 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
         let eight = get(&request.options, "threads") == Some("8");
         match (mode, objective) {
             ("false-infeasible-t8", Some(_)) if columns >= 3 && eight => reply.fields = vec![field("status", "infeasible")],
+            ("small-tree-hides", Some(_)) if columns >= 3 && !small_tree => reply.fields = vec![field("status", "infeasible")],
             ("false-infeasible", Some(_)) if columns >= 3 => reply.fields = vec![field("status", "infeasible")],
             ("known-bug", Some(_)) if columns >= 3 && crate::bank::digest(text.bytes()).is_multiple_of(2) => {
                 reply.fields = vec![field("status", "infeasible")];

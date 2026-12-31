@@ -183,6 +183,10 @@ command = ["{candidate}"]
 threads = ["1", "2", "4"]
 presolve = ["choose", "off"]
 seed = ["0", "1", "2", "3"]
+# Stored failures are replayed without the small tree too: it solves most of them before the root,
+# and so hides a fault that is still there. A build without the option has no such tree.
+[candidate.replay]
+mip_small_tree = "false"
 
 # The candidate with settings weighted for throughput; see highs-fast.
 [candidate-fast]
@@ -192,6 +196,8 @@ threads = ["1", "1", "1", "2"]
 presolve = ["choose", "off"]
 seed = ["0", "1", "2", "3"]
 mip_heuristic_run_feasibility_jump = ["false", "false", "false", "false", "false", "false", "false", "true"]
+[candidate-fast.replay]
+mip_small_tree = "false"
 
 # What `bench`, `corpus-bench` and `long-bench` time the candidate against. A change on
 # top of a fork that is already faster than upstream says nothing by being faster than
@@ -232,6 +238,8 @@ presolve = ["choose", "off"]
 seed = ["0", "1", "2", "3"]
 mip_heuristic_run_feasibility_jump = ["false", "false", "false", "false", "false", "false", "false", "true"]
 mip_debug_solution_file = ["known.sol"]
+[candidate-checked.replay]
+mip_small_tree = "false"
 
 [highs-checked]
 command = ["{toolchain}/shim-checked/highs-shim"]
@@ -264,6 +272,8 @@ command = ["{candidate}"]
 threads = ["8"]
 presolve = ["choose", "off"]
 seed = ["0", "1", "2", "3"]
+[candidate-t8.replay]
+mip_small_tree = "false"
 
 [baseline-t8]
 command = ["{baseline}"]
@@ -290,6 +300,8 @@ presolve = ["off", "choose"]
 seed = ["0", "1", "2", "3"]
 mip_heuristic_effort = ["0", "0", "0", "0.05"]
 mip_heuristic_run_feasibility_jump = ["false"]
+[candidate-tree.replay]
+mip_small_tree = "false"
 
 [candidate-tree-t8]
 command = ["{candidate}"]
@@ -299,6 +311,8 @@ presolve = ["off", "choose"]
 seed = ["0", "1", "2", "3"]
 mip_heuristic_effort = ["0", "0", "0", "0.05"]
 mip_heuristic_run_feasibility_jump = ["false"]
+[candidate-tree-t8.replay]
+mip_small_tree = "false"
 
 # Upstream on another path: `highs` and `highs-t8` with another random seed first, the
 # one a benchmark uses. It is no faster, and `long-seed` and `long-seed-t8` time it against
@@ -429,6 +443,13 @@ mip_heuristic_run_feasibility_jump = ["false"]
 command = ["{self}", "faulty", "false-infeasible-t8", "{toolchain}/shim/highs-shim"]
 [faulty-false-infeasible-t8.options]
 threads = ["8"]
+
+[faulty-small-tree-on]
+command = ["{self}", "faulty", "small-tree-hides", "{toolchain}/shim/highs-shim"]
+[faulty-small-tree-off]
+command = ["{self}", "faulty", "small-tree-hides", "{toolchain}/shim/highs-shim"]
+[faulty-small-tree-off.replay]
+mip_small_tree = "false"
 
 [faulty-known-bug]
 command = ["{self}", "faulty", "known-bug", "{toolchain}/shim/highs-shim"]

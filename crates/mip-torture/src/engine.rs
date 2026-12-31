@@ -72,6 +72,9 @@ pub struct SolverSpec {
     pub command: Vec<String>,
     #[serde(default)]
     pub options: BTreeMap<String, Vec<String>>,
+    /// Options that stored failures are replayed with once more: see `Engine::replayed_again`.
+    #[serde(default)]
+    pub replay: BTreeMap<String, String>,
 }
 
 /// A battery: what to generate, what to run it on, for how long, and what fails.
@@ -1024,7 +1027,19 @@ impl Engine {
             options.push(field("threads", own));
             options
         });
-        std::iter::once(stored).chain(second).collect()
+        let runs: Vec<Fields> = std::iter::once(stored).chain(second).collect();
+        let again: Vec<Fields> = runs.iter().filter_map(|options| self.replayed_again(solver, options)).collect();
+        runs.into_iter().chain(again).collect()
+    }
+
+    /// The options of a replay with those of the solver's `replay` table set. A part of the solver
+    /// that finishes small models by itself hides what is wrong behind it, and most stored
+    /// failures are small. So each is replayed with that part and without it.
+    pub fn replayed_again(&self, solver: &str, options: &Fields) -> Option<Fields> {
+        let (_, spec, _) = self.solvers.iter().find(|(name, _, _)| name == solver)?;
+        let mut again: Fields = options.iter().filter(|(key, _)| !spec.replay.contains_key(key)).cloned().collect();
+        again.extend(spec.replay.iter().map(|(key, value)| field(key, value)));
+        (!spec.replay.is_empty()).then_some(again)
     }
 
     /// Starts every solver process again and has each solve `WARM`, untimed. What a
@@ -2463,7 +2478,11 @@ mod tests {
         let kinds = |x: &str| {
             let reply = format!("status=optimal objective=100000.05 dual_bound=100000.05 x={x}");
             let script = format!("while read verb id rest; do echo done $id {reply}; done");
-            let spec = SolverSpec { command: ["sh", "-c", &script].map(String::from).into(), options: BTreeMap::new() };
+            let spec = SolverSpec {
+                command: ["sh", "-c", &script].map(String::from).into(),
+                options: BTreeMap::new(),
+                replay: BTreeMap::new(),
+            };
             let battery: Battery = toml::from_str("solvers = ['fixed']\nfamilies = ['knapsack']").unwrap();
             let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };
             let mut engine = Engine::new(battery, &BTreeMap::from([("fixed".into(), spec)]), &sandbox).unwrap();
@@ -2542,7 +2561,12 @@ mod tests {
             let mut recorded = vec![field("presolve", "off"), field("time_limit", "5")];
             recorded.extend(threads.map(|threads| field("threads", threads)));
             recorded.extend(jump.cloned());
-            let replays = engine.replays(solver, &recorded);
+            let all = engine.replays(solver, &recorded);
+            let (replays, again) = all.split_at(all.len() / 2);
+            assert!(replays.iter().all(|options| get(options, "mip_small_tree").is_none()));
+            let without_tree =
+                |options: &Fields| options.iter().cloned().chain([field("mip_small_tree", "false")]).collect::<Fields>();
+            assert_eq!(again, replays.iter().map(without_tree).collect::<Vec<_>>());
             let got: Vec<_> = replays.iter().map(|options| (get(options, "threads"), get(options, "presolve"))).collect();
             assert_eq!(got, expected, "{solver} at {threads:?}");
             assert!(replays.iter().all(|options| get(options, "time_limit") == Some("5")));
@@ -2589,7 +2613,11 @@ mod tests {
     fn a_crash_while_shrinking_keeps_both_inputs() {
         let battery: Battery = toml::from_str("solvers = ['broken']\nruns = [1, 1]\nfamilies = ['knapsack']").unwrap();
         let script = "read verb id rest; echo done $id status=error; while read verb id rest; do echo done $id status=crashed signal=11; done";
-        let spec = SolverSpec { command: ["sh", "-c", script].map(String::from).into(), options: BTreeMap::new() };
+        let spec = SolverSpec {
+            command: ["sh", "-c", script].map(String::from).into(),
+            options: BTreeMap::new(),
+            replay: BTreeMap::new(),
+        };
         let specs = BTreeMap::from([("broken".into(), spec)]);
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };
         let mut engine = Engine::new(battery, &specs, &sandbox).unwrap();
@@ -2611,6 +2639,7 @@ mod tests {
         let spec = SolverSpec {
             command: ["sh", "-c", "read request; echo panic >&2; exit 101"].map(String::from).into(),
             options: BTreeMap::new(),
+            replay: BTreeMap::new(),
         };
         let specs = BTreeMap::from([("broken".into(), spec)]);
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };
@@ -2631,7 +2660,11 @@ mod tests {
             "solvers = ['broken']\nbaseline = 'silent'\nregressions = true\nruns = [2, 2]\nfamilies = ['knapsack']",
         )
         .unwrap();
-        let spec = |script: &str| SolverSpec { command: ["sh", "-c", script].map(String::from).into(), options: BTreeMap::new() };
+        let spec = |script: &str| SolverSpec {
+            command: ["sh", "-c", script].map(String::from).into(),
+            options: BTreeMap::new(),
+            replay: BTreeMap::new(),
+        };
         let silent = "while read verb id rest; do echo done $id status=limit; done";
         let specs = BTreeMap::from([("broken".into(), spec("read request; exit 101")), ("silent".into(), spec(silent))]);
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 256, sanitized: None };

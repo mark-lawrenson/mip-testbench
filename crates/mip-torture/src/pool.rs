@@ -114,6 +114,8 @@ pub struct Worker {
     pub peak_mb: Option<u64>,
     /// Bounded excerpt of this request's HiGHS log for LP diagnostics only.
     pub lp_log: Vec<String>,
+    /// Whether the worker has refused `SMALL_TREE`.
+    no_small_tree: bool,
 }
 
 // Per worker, including shrinking. A solver can answer some requests between crashes.
@@ -122,6 +124,8 @@ const MAX_RESPAWNS: u64 = 16;
 /// one that has held this much is started again as soon as it has answered.
 const KEPT_MB: u64 = 1024;
 const MODEL_FILE: &str = "case.mps";
+/// A build without this option has no small tree. Only `false` is left out for it, which asks for just that.
+const SMALL_TREE: &str = "mip_small_tree";
 const STDERR_FILE: &str = "stderr.log";
 static SCRATCH_SERIAL: AtomicU64 = AtomicU64::new(0);
 
@@ -225,6 +229,7 @@ impl Worker {
             place: None,
             peak_mb: None,
             lp_log: Vec::new(),
+            no_small_tree: false,
         })
     }
 
@@ -326,7 +331,12 @@ impl Worker {
         let id = self.serial.to_string();
         self.lp_log.clear();
         let logging = crate::protocol::get(options, "log_file") == Some("/dev/stdout");
-        let request = Request { id: id.clone(), path: MODEL_FILE.into(), options: options.clone() };
+        let sent = options
+            .iter()
+            .filter(|(key, value)| !(self.no_small_tree && key == SMALL_TREE && value == "false"))
+            .cloned()
+            .collect();
+        let request = Request { id: id.clone(), path: MODEL_FILE.into(), options: sent };
         let started = Instant::now();
         // A worker that already died shows up as a closed stream below.
         let _ = writeln!(self.stdin, "{}", request.encode()).and_then(|()| self.stdin.flush());
@@ -344,6 +354,10 @@ impl Worker {
                         // Such a worker has solved nothing. As an error of the solver it would be excused by a baseline
                         // that is as old, and would excuse real errors in its turn.
                         if let Some(option) = crate::protocol::bad_option(&reply.fields) {
+                            if option == SMALL_TREE && crate::protocol::get(options, SMALL_TREE) == Some("false") {
+                                self.no_small_tree = true;
+                                return self.solve(mps, options, deadline);
+                            }
                             let command = self.command.join(" ");
                             return Err(io::Error::other(format!("{command} refused the option {option}: is it an old build?")));
                         }
@@ -443,6 +457,7 @@ mod tests {
         let script = r#"while read verb id path options; do
             case $options in
                 *mt_lp_dual=*) echo "done $id status=error reason=bad-option:mt_lp_dual";;
+                *mip_small_tree=*) echo "done $id status=error reason=bad-option:mip_small_tree";;
                 *) echo "done $id status=error reason=model-status-4-run--1";;
             esac
         done"#;
@@ -450,6 +465,10 @@ mod tests {
         let asked = vec![crate::protocol::field("mt_lp_dual", 1)];
         assert!(worker.ready("", &asked).unwrap_err().to_string().contains("refused the option mt_lp_dual"));
         assert!(worker.solve("", &asked, Duration::from_secs(2)).unwrap_err().to_string().contains("mt_lp_dual"));
+        // Such a build solves without a small tree anyway, but it can't solve with one.
+        let tree = |on: &str| vec![crate::protocol::field("mip_small_tree", on)];
+        assert!(matches!(worker.solve("", &tree("false"), Duration::from_secs(2)).unwrap(), Raw::Reply { .. }));
+        assert!(worker.solve("", &tree("true"), Duration::from_secs(2)).is_err());
         // An error of the solver itself is still an answer to judge.
         assert!(matches!(worker.solve("", &Fields::new(), Duration::from_secs(2)).unwrap(), Raw::Reply { .. }));
     }
