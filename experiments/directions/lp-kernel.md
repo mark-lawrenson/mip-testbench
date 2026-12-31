@@ -2863,13 +2863,24 @@ Ledger row:
 - **Reopen if:** not applicable
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c967-07e2-73e7-88cb-0f1ff8d67389), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
 
-### LP-262 · Single-precision HiPO factorisation · Active
+### LP-262 · Mehrotra's second-order step when HiPO's steps stay short · Active
 
 - **Theme:** LP kernel
-- **Proposed by:** its owner thread; the number was given by the coordinator
-- **Cross-examined by:** none yet
-- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
-- **Evidence:** None recorded here yet.
-- **Decision:** Open.
+- **Proposed by:** the artifact "Commercial LP speed research", as "HiPO finishes without IPX"; taken up by Opus 5.6 (T-01a2cc08) after LP-254, single precision, was killed
+- **Cross-examined by:** no critic yet. The LP lead set the landing rule and turned the first form down.
+- **Mechanism:** HiPO's predictor aims at 1% of mu however short the last step was, and has no second-order term. On some LPs nearly every step is then below 0.1 although each direction is accurate, and HiPO takes hundreds of iterations or restarts with IPX. After three steps in a row below 0.1 HiPO computes a second direction as Mehrotra does, until a step is above 0.5. It does so only with the Krylov solver, and only where the predictor met `kKrylovTol`. LP-68 left a second-order corrector unbuilt.
+- **Evidence:** Exploratory, all on LPs seen before: crossover on, one thread, instructions of whole solves, on LP-213 without its rebase. *First form (after one short step), `daf4e91d5`, on 527 LPs:* 16 of 20 stalling LPs got faster, at 0.58 over their 13 families; project-crashing-1 went from 684 iterations to 42. The 505 others were at 0.994 and no answer was lost. But OEMOF-invest, bmocbd, ahuroa, totara and a pypsa model cost over 10% more at two sets of costs, so it doesn't land. *Present form, a probe of chosen LPs:* those five are at 1.00 or below at their own costs, and five project-crashing LPs still take 0.11 to 0.79. network-power-flow-0 and -4 are no longer cured. The two nb10tb are at 1.20 and 0.83, where the first form had 0.31 and 0.49, and dbic1 at 1.93.
+  *dbic1:* the loss comes from the handover to crossover. IPX tests HiPO's point against `start_crossover_tolerance`. If the point passes at once, IPX does no iteration of its own, and crossover starts from a rougher point. The same two builds at five tolerances (1e-8 is the default):
+
+  | Tolerance | Base: HiPO + IPX iterations | Pivots | Billion instructions | Step: HiPO + IPX iterations | Pivots | Billion instructions | Ratio |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | 1e-6 | 45 + 2 | 47,298 | 178.9 | 46 + 2 | 50,611 | 185.0 | 1.03 |
+  | 1e-7 | 46 + 2 | 29,319 | 165.8 | 47 + 1 | 29,549 | 162.9 | 0.98 |
+  | 1e-8 | 47 + 1 | 24,178 | 137.3 | 48 + 0 | 96,704 | 264.6 | 1.93 |
+  | 1e-9 | 47 + 2 | 26,483 | 143.4 | 48 + 2 | 25,094 | 164.6 | 1.15 |
+  | 1e-10 | 48 + 1 | 24,276 | 142.3 | 49 + 0 | 73,606, then crossover fails | 596.9 | 4.20 |
+
+  Of the base's 496 LPs that reach crossover without a restart, 468 get no IPX iteration either. Six other LPs have runs of both kinds. All six need fewer pivots after an IPX iteration, but often no fewer instructions in total, so forcing one is no general gain.
+- **Decision:** Open. The count that decides waits for LP-213 on `e286ecae1`: both panels, crossover on and off, own costs and cost number 481516. It lands if at least half of the stalling LPs recover, no answer is lost, the converging LPs are at most 1.01, no large or hard LP is above 1.10 at both costs and no family is above 1.05. If it misses, it waits until after 0.2, without a third form.
 - **Reopen if:** not applicable
-- **Links:** [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+- **Links:** fork `daf4e91d5` (first form, local, not pushed), [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-68, LP-213, LP-254, LP-255

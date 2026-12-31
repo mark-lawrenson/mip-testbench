@@ -505,7 +505,7 @@ An entry looks like this:
 | [LP-288](directions/lp-kernel.md#lp-288--hipos-krylov-solver-weighs-a-dual-rows-error-by-the-distance-to-the-bound--parked) | HiPO's Krylov solver weighs a dual row's error by the distance to the bound | Parked | T-01a2c8a9, with a trial patch on LP-213's `82ffbc2d5` |
 | [LP-255](directions/lp-kernel.md#lp-255--a-stall-stop-in-hipos-krylov-solver--active) | A stall stop in HiPO's Krylov solver | Active | T-01a2c6b3-ff25, from the refinement traces of nj2 made for LP-225 |
 | [LP-225](directions/lp-kernel.md#lp-225--hipo-steps-and-vectors-setup-and-metis--active) | HiPO steps and vectors (setup and Metis) | Active | its owner thread; the number was given by the coordinator |
-| [LP-262](directions/lp-kernel.md#lp-262--single-precision-hipo-factorisation--active) | Single-precision HiPO factorisation | Active | its owner thread; the number was given by the coordinator |
+| [LP-262](directions/lp-kernel.md#lp-262--mehrotras-second-order-step-when-hipos-steps-stay-short--active) | Mehrotra's second-order step when HiPO's steps stay short | Active | "Commercial LP speed research"; taken up by Opus 5.6 (T-01a2cc08) |
 
 ## Cuts
 
