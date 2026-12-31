@@ -757,3 +757,21 @@ at about 5e11, and the fork ends "Infeasible".
 `bank/open/incomplete-must-solve-a053a704` came from `wide` in the same check: no answer within the time limit.
 
 - `c8884b2d9` has none either. The cause isn't traced.
+
+Eleven entries `bank/open/wrong-false-infeasible-*` have models of one drawing, each with its number: `d5f486bd` (6),
+`b5771bee` (17), `07fe8ff9` (29), `45258fbd` (30), `4ba9a852` (33), `b50def5c` (34), `cfce5ca3` (56), `3d549a3a` (58),
+`3c301c5a` (62), `45c3988c` (74), `2f75c1cd` (81). They have 5 rows and 5 columns, and PRE-94 has the repair.
+T-01a2bf92-29bd drew them to attack LP-104. 1.16.1 shares all eleven.
+
+- Rows `r0` and `p0` are read as exact multiples of each other, but a coefficient of `p0` has one more digit in the
+  file, up to 1e-12 past what the double holds. Two columns without an upper bound near 1e15 make that digit worth 3
+  to 6 in the row. The planted point meets every row and bound of the file exactly, checked in fractions and by the
+  kernel. The stored model has no point, because `p0` and `r2` exclude each other in it.
+- With presolve, 1.16.1, v0.1, `c8884b2d9` and `d7bd126a0` say "Infeasible" on all eleven at seed 0. Without it the
+  first three still do, and `d7bd126a0` ends without an answer.
+- *Cause in the fork:* presolve's rule 13, parallel rows and columns. With only that rule off, `d7bd126a0` says
+  "Infeasible" on none of the eleven. `r0` and `p0` are the only rows it can merge, and by the result it
+  doesn't count the digit that the reader rounded. The step itself wasn't traced.
+  Rule 13 off changes nothing on 1.16.1.
+- The drawing has 49 more such texts, all with an exact point. 1.16.1, v0.1 and `c8884b2d9` say "Infeasible" on all 49
+  with presolve, and `d7bd126a0` on none.
