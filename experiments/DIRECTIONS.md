@@ -59,15 +59,15 @@ An entry looks like this:
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 67 | 112 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 32 | 0 | 30 | 9 | 41 | 67 | 179 |
-| [Cuts](#cuts) | 4 | 1 | 18 | 2 | 15 | 52 | 92 |
+| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 19 | 1 | 25 | 8 | 28 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
-| [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
+| [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 83 | 2 | 154 | 31 | 155 | 336 | 761 |
+| All | 84 | 2 | 153 | 31 | 156 | 336 | 762 |
 
 ## Tree size
 
@@ -551,7 +551,7 @@ An entry looks like this:
 | [CUT-87](directions/cuts.md#cut-87--row-sums-in-which-the-continuous-columns-cancel-as-source-rows-for-rounding--killed) | Row sums in which the continuous columns cancel, as source rows for rounding | Killed | Opus 5.6 (essay-leads worker), from popso v0.24.0 |
 | [CUT-88](directions/cuts.md#cut-88--add-up-rows-and-cmir-cuts-several-terms-at-a-time-same-path--landed) | Add up rows and cMIR cuts several terms at a time, same path | Landed | Opus 5.6 (thread on ideas outside the node LP kernel), from a profile of the frozen head |
 | [CUT-89](directions/cuts.md#cut-89--a-scaled-value-outside-the-integer-range-is-its-own-floor--landed) | A scaled value outside the integer range is its own floor | Landed | bf8f, from the build that checks casts |
-| [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--parked) | Ask the model's owner for lazy rows before accepting a solution | Parked | Opus 5.6 (first-principles hunt) |
+| [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--active) | Ask the model's owner for lazy rows before accepting a solution | Active | Opus 5.6 (first-principles hunt) |
 | [CUT-91](directions/cuts.md#cut-91--make-yesterdays-cuts-again-from-their-recipes-on-todays-data--parked) | Make yesterday's cuts again from their recipes on today's data | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [CUT-92](directions/cuts.md#cut-92--end-the-root-cut-loop-with-the-first-round-that-doesnt-pay--parked) | End the root cut loop with the first round that doesn't pay | Parked | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
 | [CUT-93](directions/cuts.md#cut-93--the-tableau-separator-stops-where-its-rows-stop-paying--active) | The tableau separator stops where its rows stop paying | Active | Opus 5.6 (adaptive ideas thread), from a profile by call chain: the separator took about 11% of the instructions of a family model at the root, 88% of it after the last row that gave a cut to the LP |
@@ -835,6 +835,7 @@ An entry looks like this:
 | [STR-16](directions/structural.md#str-16--hold-back-a-kind-of-work-whose-last-calls-brought-nothing--parked) | Hold back a kind of work whose last calls brought nothing | Parked | Opus 5.6 (search control thread), as a ranking of the decisions of STR-11's layer |
 | [STR-17](directions/structural.md#str-17--one-more-heuristic-step-straight-after-one-that-paid--parked) | One more heuristic step straight after one that paid | Parked | Opus 5.6 (search control thread), from the logs of STR-16, after Mark asked for policies that switch extra work on where it pays |
 | [STR-18](directions/structural.md#str-18--solve-an-objective-in-levels-one-level-at-a-time--killed) | Solve an objective in levels one level at a time | Killed | Opus 5.6 (first-principles hunt) |
+| [STR-19](directions/structural.md#str-19--cuts-as-plug-ins-each-in-a-folder-of-its-own--landed) | Cuts as plug-ins, each in a folder of its own | Landed | the owner, who asked for a solver that is easy to fork for one kind of model; designed by Opus 5.6 |
 
 ## Measurement
 
