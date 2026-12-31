@@ -2220,7 +2220,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Allocated pool space grows while live row sizes stay level.
 - **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), [landing](https://ampcode.com/threads/T-01a2c225-0341-74ee-af7b-821dedce6c8e), `3531ba8e6` on `6b0d97a12`, before that `c84a18b56` on `65e7e4f07`
 
-### LP-144 · Keep one copy of each distinct bound change in the queue · Active
+### LP-144 · Keep one copy of each distinct bound change in the queue · Parked
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2be4a), from long MIP solves
@@ -2228,6 +2228,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Mechanism:** Store four-byte indices in each open node. Try the last live index for the column and bound type before hashing. Compare bound values bit for bit, reclaim the index at its last use and restore changes in order when a node leaves.
 - **Evidence:** Exploratory, neos-1112782: 11,928 open nodes held 14.7 million 16-byte changes, only 190,404 distinct. At eight threads peak RSS fell from 2,459 to 1,416 MiB against LP-149 on the same path. The queue test caught merged signed zeros, failure to erase a key and reuse of a freed guess. At one thread to 200,000 nodes the previous hash-only version added 0.8764% user instructions on its parent. The revised version adds 0.6550% on its rebased parent, mainly in `SharedChanges::add` and `link_domchgs`. On pb-gfrd-pnc to 1,500 nodes it adds 0.0147%. Against `e99ea47d1` the five changes kept all 69 paths at both one and eight threads, all optimal. At one thread the pooled instruction ratio was 1.00052, highest file 1.0051.
   Timed on c1 (job 3980), neos-1112782, 8 threads, 200,000 nodes, seeds 1 to 3, 12 pairs: the same path in all, 0.658, 0.525 and 0.602 of the peak, and 1.028 (1.013 to 1.043) of the time.
-- **Decision:** Held back. The time missed its line, an interval that ends below 1.02. A second form, `f5151d843` on `62f0c5d7a`, keeps each change beside its use count and waits for a fresh timing, registered in the [ledger](../README.md).
-- **Reopen if:** Most changes are unique and the index costs more than it saves.
+  A second form, `f5151d843` on `62f0c5d7a`, keeps each change beside its use count. Timed on c2, same model and limits, seeds 4 to 9, 24 pairs: the same path in all, 0.537 to 0.655 of the peak at five seeds and 0.800 at seed 5, and 1.032 (1.029 to 1.035) of the time.
+- **Decision:** Out. Both forms cost about 3% of the time on this model, and the lines allowed no slowdown. The second also missed the line of 0.70 for the peak at one seed.
+- **Reopen if:** A form shares the changes without the 3% of time, or the owner accepts that cost for the memory.
 - **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), `cc31536e7` on `c84a18b56`

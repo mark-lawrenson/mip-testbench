@@ -450,7 +450,7 @@ An entry looks like this:
 | [LP-176](directions/lp-kernel.md#lp-176--fold-an-lp-whose-rows-and-columns-fall-into-few-classes--active) | Fold an LP whose rows and columns fall into few classes | Active | Opus 5.6 (T-01a2c6d5), from dimension reduction by colour refinement (Grohe, Kersting, Mladenov and Selman, paper) |
 | [LP-148](directions/lp-kernel.md#lp-148--release-the-basis-and-bound-changes-when-a-node-is-pruned--active) | Release the basis and bound changes when a node is pruned | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-149](directions/lp-kernel.md#lp-149--join-adjacent-free-spaces-in-the-conflict-and-cut-pools--active) | Join adjacent free spaces in the conflict and cut pools | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
-| [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--active) | Keep one copy of each distinct bound change in the queue | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
+| [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--parked) | Keep one copy of each distinct bound change in the queue | Parked | Opus 5.6 (T-01a2be4a), from long MIP solves |
 
 ## Cuts
 
