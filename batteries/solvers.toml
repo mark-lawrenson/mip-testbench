@@ -167,6 +167,16 @@ threads = ["1"]
 presolve = ["choose", "off"]
 run_crossover = ["on", "off"]
 
+# Preserve the first-order solver and its stopping limit on LP bank replays.
+[candidate-hipdlp]
+command = ["{candidate}"]
+[candidate-hipdlp.options]
+solver = ["hipdlp"]
+threads = ["1"]
+presolve = ["on"]
+run_crossover = ["off"]
+pdlp_iteration_limit = ["2000"]
+
 [candidate]
 command = ["{candidate}"]
 [candidate.options]

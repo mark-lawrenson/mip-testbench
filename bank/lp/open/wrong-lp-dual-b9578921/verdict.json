@@ -1,0 +1,34 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 107545,
+  "detail": "x5180: |cost - A'y - reduced cost| = 6.523529833124542e-5, scale 1e1",
+  "family": "judge:minimum-cost-flow-0",
+  "harness": "0.1.0",
+  "id": "wrong-lp-dual-b9578921",
+  "kind": "wrong.lp-dual",
+  "options": {
+    "abs_gap": "0",
+    "mt_lp_dual": "1",
+    "pdlp_iteration_limit": "2000",
+    "presolve": "on",
+    "rel_gap": "0",
+    "run_crossover": "off",
+    "solver": "hipdlp",
+    "threads": "1",
+    "time_limit": "60"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/wrong-lp-dual-b9578921",
+  "rows": 2373,
+  "solver": "candidate-hipdlp",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}
