@@ -2464,3 +2464,27 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Killed at the ceiling. The line wanted at least 10% of a mean solve on the families or on the large LPs. A switch for the few LPs that factorising dominates would need a second set of kernels, and was left out too.
 - **Reopen if:** a change makes HiPO's fronts much larger, so that the kernels come close to half of their instructions in single precision.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [sweep](https://ampcode.com/threads/T-01a2cb86-2e5a-7311-9317-51487843121d), [Krylov solver](https://ampcode.com/threads/T-01a2c8a9-090d-7527-ac52-31ae65d3ad43), [assembling children](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e)
+### LP-239 · Solve a tall LP through its explicit dual, with HiPO as well · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** the LP lead (T-01a2bfc6-9c99), after LP-141; Opus 5.6 (T-01a2c6de) counted it
+- **Cross-examined by:** none recorded
+- **Mechanism:** An LP with far more rows than columns gives HiPO and simplex a smaller basis or factor once it is written as its dual. *Differs from* LP-141, which ran dual simplex alone on MIP roots without equations and recovered no basis: this one takes every method, equations and bounds, and maps the basis back. Also called: explicit dual, tall dualization.
+- **Evidence:** Exploratory, one thread, seed 42.
+  *Factor alone:* on 20 tall LPs the symbolic work of HiPO on the dual is at most half of the better original system on 12, all four draws each of efficiency-analysis, filter-design and zero-sum-game. None of the six native LPs qualifies.
+  *Whole solves on those 12,* parent `a84dc0819`, instructions of the best valid dual over the best valid original among choose, HiPO and simplex, with the dual's construction, the mapping back and a reload: geometric means of 2.247, 1.886 and 1.720. No draw wins, and the lowest ratio is 1.28.
+  *Answers:* the exact audit finds 70 of 72 clean. The two others are the dual of efficiency-analysis-0 under choose and simplex, which is LP-260.
+- **Decision:** Killed by its line. The factor shrinks and the whole solve still takes 1.7 to 2.2 times the instructions.
+- **Reopen if:** a native tall LP has a dual with half the symbolic work or less.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), LP-141, LP-260
+
+### LP-260 · Simplex calls an LP optimal although small dual errors move the objective · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6de), from the exact audit of LP-239
+- **Cross-examined by:** the coordinator (T-01a2c35b) asked for master, 1.16.1 and a bank entry
+- **Mechanism:** Simplex accepts a reduced cost that misses its sign by up to 1e-7, whatever the size of the costs and of the columns. If the costs are tiny after scaling and a column can move by 1e5, such a miss is worth more than the 1e-5 of the objective that a gate allows. Upstream 1.16.1 has the fault. A repair could size the tolerance by the largest scaled cost, or multiply the remaining misses by the primal values before it says "Optimal". Neither has been tried.
+- **Evidence:** The dual of efficiency-analysis-0 (210 x 8,904) ends "Optimal" at -17.790723 on 1.16.1 and on `22e6bbccc`, where the kernel proves a feasible point of -17.789852. A cut-down model of 40 x 110 shows the same, -4.614095 against -4.613223. Its costs are 3e-5 after scaling, and the largest dual infeasibility at the end is 8.1e-8 scaled and 2.5e-9 unscaled. With `dual_feasibility_tolerance = 1e-8` both models end at the right value, as they do with IPX.
+- **Decision:** Open. Banked, and no repair written.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [bank](../../bank/lp/open/wrong-false-optimal-d1715b0b), LP-239
