@@ -731,3 +731,14 @@ PRE-126 (the coordinator, 2026-12-31).
   a limit of 10 seconds with a point of 100 and a bound of 0.
 - *Likely cause, not traced:* as in that entry, the coefficient 3 + 2^-52 of `x` is stored as 3. Then only `b` = 1 can meet the
   row. PRE-124 doubts "Infeasible" alone. Solving again after "Optimal" would lose models that presolve solves.
+
+`bank/open/incomplete-must-solve-aff8ab28` and `-baf35e24` are draws of `strays`. They are LP-285, and 1.16.1 answers both.
+Presolve is off, and so is feasibility jump.
+
+- The first solve, without the smallest entries, ends "Optimal" at the certified optimum. `master` (`0f71119d3`) then solves the
+  model again with them. That solve calls the root LP unbounded, and the MIP ends "Unknown" without a dual bound.
+- The LP isn't unbounded: the multipliers of the stored certificate prove its bound in fractions.
+- *Cause:* the claim comes from the reduced LP that presolve makes of the root LP. The same LP solved without presolve is
+  "Optimal", on both models. On `baf35e24` the claim also goes away if either the search for dependent equations (rule 10) or
+  the aggregator (rule 12) is off. Six rows there add up to nothing but the entries of about 1e-12 in `z91500`. Which step
+  loses what on `aff8ab28` isn't known: its root LP written to a file ends "Optimal" with presolve too.

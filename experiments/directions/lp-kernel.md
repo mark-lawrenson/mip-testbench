@@ -1783,16 +1783,18 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A bound flip still makes the only improving pivot taboo, or a true cycle escapes the check.
 - **Links:** [lines](../visited-state/RULE.md), [thread](https://ampcode.com/threads/T-01a2a085-bf9c-76ca-aeff-e38ce5664ab7), [recheck](https://ampcode.com/threads/T-01a2bfc6-f4a7-76de-88eb-4b5e2150ee5e), [repair](https://github.com/mark-lawrenson/TurboHiGHS/commit/e99ea47d1)
 
-### LP-150 · A bound that needs a pivot on a matrix entry of 1e-13 · Parked
+### LP-150 · A bound that needs a pivot on a matrix entry of 1e-13 · Active
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715`
 - **Cross-examined by:** the coordinator (Opus 5.6), who approved one probe and said to park it if that fails
 - **Mechanism:** The first solve leaves out an entry of 1e-13 and ends "Optimal". `master` solves again with the entry, since it can matter. A column without a bound then has a reduced cost of about 1e-13 where a proof needs zero, and `repairMultipliers()` would have to pivot on an entry that is 1e-13 in exact arithmetic. The solver returns 0 for it, so the node gets no bound and the MIP ends "Unknown". The idea tried: take the duals of the first solve as the multipliers of the proof for the full model. Also called: small matrix values, dropped terms, second solve.
 - **Evidence:** *Exploratory, `0e98b2967`, presolve and feasibility jump off, 1 thread, checked in fractions:* the first solve's duals prove the bound 0 on `c0009715`. On `730f41e3` they prove none: they leave the column without a bound a reduced cost of 1e-13. The model without the entry has many optimal duals there, and only one of them proves a bound with it, so the vertex decides. Solver seeds 0 to 5 take the same path, so this is one run a model. With presolve on both end "Optimal". So does presolve off with feasibility jump on.
-- **Decision:** Parked. The duals of the first solve work on one model of two, and with presolve they belong to the reduced model. LP-125 doesn't help, since a column without any bound leaves no point inside the dual. The answers are lost, not wrong.
-- **Reopen if:** A real model ends "Unknown" after "Solving the MIP again with them", or the basis solves return entries this small.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-103, LP-125
+  *Reopened from 16 lost answers of `strays` on `0f71119d3`:* 10 of them have this cause (022ae568, 0633edce, 19753527, 2b7cb35d, 69fabe3d, 7b4d9600, c2214258, d5abb8ed, d9b19c34, f0843c86). The pivot is 1e-16 to 1e-13 in fractions, and the basis solve returns 0. With the column in quad precision all 10 end "Optimal" at the certified optimum at seeds 0 to 4, and none does without. Two of the others are LP-285, and four look like LP-129.
+  *The repair,* `25afea396` on `e286ecae1`: where nothing can leave in favour of a variable without a bound, and the multipliers prove no bound as they are, the columns are refined in extended precision against the LP, and the search for a pivot is made once more. It cures the 10 and `c0009715`. The first version, `83ce8049d`, also looked again on four stored models whose proof had a bound without it, because a row without a side drops out of the proof. *Exploratory, first version:* `strays` at seeds 150101 and 150102 lost 38 answers of 17,538 cases, and 68 of 22,590 on the parent, 0.72 of its rate (95% interval 0.48 to 1.07), so unresolved. On 166 MIPs (50 corpus, 116 family; 1 thread, at most 300 nodes) the new code never ran, and status, bounds, nodes and LP iterations are the parent's.
+- **Decision:** Active. The coordinator reopened it on 31 December 2026 and asked for a repair that changes no answer where the proof succeeds today. Parked before that, because the duals of the first solve work on one model of two, and with presolve they belong to the reduced model. LP-125 doesn't help, since a column without any bound leaves no point inside the dual. The answers are lost, not wrong.
+- **Reopen if:** Already open.
+- **Links:** [repair](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-103, LP-125, LP-129, LP-285
 
 ### LP-183 · HiGHS, not the kernel, solves a node LP that has to be more exact · Active
 
@@ -2729,3 +2731,13 @@ Ledger row:
 - **Decision:** Repaired in 59220e881 with LP-176.
 - **Reopen if:** not applicable
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+### LP-285 · A second solve that calls a bounded root LP unbounded · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c226-9b19, from two of 16 lost answers of `strays`
+- **Cross-examined by:** the coordinator (T-01a2c35b), who gave the number
+- **Mechanism:** The second solve of a MIP keeps the smallest matrix values. LP presolve reduces its root LP to one that is unbounded, simplex says so, and the MIP ends "Unknown" without a dual bound. Nothing asks whether the LP itself is unbounded. Also called: false unbounded, "LP is unbounded with no basis".
+- **Evidence:** *Exploratory, `0f71119d3`, presolve and feasibility jump off, 1 thread:* `aff8ab28` and `baf35e24` end so. The multipliers of their certificates prove a finite bound in fractions, and the same root LP without presolve ends "Optimal" on both. On `baf35e24` the claim goes away without the search for dependent equations or without the aggregator. 1.16.1 answers both models.
+- **Decision:** Active, to be traced after LP-150. A repair to try: where the claim comes from a reduced LP and no basis is left, solve once more without presolve, as `HighsLpRelaxation::run()` does for an infeasible LP without a ray.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [bank](../../bank/open/README.md), LP-120, LP-150
