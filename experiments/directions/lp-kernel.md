@@ -2545,3 +2545,54 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Closed by LP-185 (`c7f90cb9e`). The LP is too large for a unit test, and the test of LP-185 covers growth with a small one.
 - **Reopen if:** An LP ends this way on a build that has LP-185.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2cb5f-b33a-7492-80fd-45139462e1f8), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185, LP-216, LP-221
+
+### LP-224 · Keep refined values whose rows miss only by their own rounding · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c8a9-090d
+- **Cross-examined by:** none yet; a critic reads it before landing.
+- **Mechanism:** LP-185 drops the refined primal values whenever any row still misses after refinement. LP-224 keeps them if each row that misses does so by no more than the rounding of that row's own terms, as when a side of 4.5e11 passes through a row y = -10 in the elimination and leaves an error of 1e-5 in y.
+- **Evidence:** Commit d4ac8be4a (branch lp-224) on LP-194's first part; not run on 6de4ac5cb yet.
+- **Decision:** Line accepted 31 Dec: the same iterations and objectives on the 116 baseline LPs, pooled instruction interval not wholly above 1.00. Lands as one more commit on the LP stack after a critic.
+- **Reopen if:** —
+- **Links:** [author](https://ampcode.com/threads/T-01a2c8a9-090d-7527-ac52-31ae65d3ad43), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185
+
+### LP-241 · A new dual simplex core with four rows to a pass and an append-only update · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2cb85), after the owner agreed to rebuild the dual simplex core
+- **Cross-examined by:** T-01a2c6b3-cd0f, who built the update and counted it against LP-188's; the LP lead (T-01a2bfc6), who set the condition to stop
+- **Mechanism:** A core of its own behind LP-188's hook, with LP-188's short list, sleeping columns, waiting rows and perturbation by levels. Four things are new. A Forrest-Tomlin update that only appends makes INVERTs rarer. A pass over the matrix prices and solves for up to four leaving rows. The leaving row comes from buckets by merit. The ratio test looks only at candidates within a growing step. Also called: `HighsDualCore`, panels.
+- **Evidence:** Exploratory, one seed, one thread. **The core was never built:** only its data layout was written.
+  *Update:* solves with one right-hand side took 1.24, 1.61 and 1.55 times LP-188's instructions on allcolor58, genus-sym-g62-2 and vpphard2 at LP-188's INVERT times, and 1.57, 2.34 and 2.32 at its own. It meets fewer entries (0.27, 0.59 and 0.80), but the results are mostly dense, so the work goes to places and not to entries. Four right-hand sides at once weren't counted.
+  *INVERT:* 32% of LP-188's ticks on average over the first 12 LPs, by the time stamp counter on dan2. Without a better update, everything else would have to fall to about 0.28 to halve the total.
+  *Four rows to a pass:* in a replay on LP-188's kernel, nine LPs take 0.979 times the pivots at 3.0 pivots a pass. vpphard2 has only 1.5 a pass. On an older kernel allcolor58 took 1.546 times the pivots at 1.57 a pass. What such a pass costs wasn't counted.
+- **Decision:** Stopped on 31 December 2026, before its deciding count of at most half of LP-188's instructions on the first 12 LPs. That line depended on the update, which failed the condition agreed with the LP lead. Nothing landed. This sinks the version with that update, not the parts that don't need one.
+- **Reopen if:** an update that keeps LP-188's dense loops takes fewer instructions for solves and INVERT together. Or a profile shows that INVERT spends its time on passes over all rows, columns and the matrix: on genus-sym-g62-2 one INVERT takes 66.9M ticks for 9,670 entries of L and U. The row from buckets and the bounded ratio test can be tried alone in LP-188's kernel. A new line has to say what the change does to time on a timing server.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb85-93ad-77c6-9cf5-8a3c6083d09a), [update and its count](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), LP-188
+
+### LP-167 · Skip the Forrest-Tomlin updates a solve can't reach · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c6b3-cd0f
+- **Cross-examined by:** T-01a2c511-c8c1 qualified it alone, on builds and a harness of its own.
+- **Mechanism:** `HFactor` groups the Forrest-Tomlin updates by their pivots and input rows, and keeps a bit mask of the groups that a solve can reach. A new nonzero adds its groups as the solve proceeds, so the order of the updates and the synthetic cost stay as they were. Dense solves, incomplete indices and a missing mask take the full sweep. Also called: dependency mask, FT mask.
+- **Evidence:** `c8b956b6d` against `e9f38b78e`, harness `93ec798d`, one thread, seed 167301, no limits. All 36 LPs (29 large, 7 family draws) matched in status, objective, bound, primal and dual hashes and 960,314 iterations. Instructions fell from 3,589,413,052,640 to 3,576,769,285,166: pooled ratio 0.99648, paired model bootstrap 95% interval 0.99274 to 0.99892 (20,000 draws, seed 167301), 24 of 36 lower, worst 1.00145 (nj1), best 0.88219 (neos-4703857-ahuroa). Large 0.99668, families 0.97821. On synthetic systems, 13,200 comparisons with the parent matched, and 384 solves at each index width passed under ASan and UBSan.
+- **Decision:** Met, waits for the first batch after 0.2, with three other LP items the LP lead holds for it. Its line was a bootstrap upper bound below 1 and no LP above 1.01. Still to run, on the batch's base: the 69 MIP paths at 1 and 8 threads, the gates (portable, v3 and the real points), and the CTests and unit tests at 1-6 and 8 CPUs.
+- **Reopen if:** The batch after 0.2 starts. If another item of that batch goes in first, rebase on it and repeat the counts.
+- **Links:** [author](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), [qualification](https://ampcode.com/threads/T-01a2c511-c8c1-708d-a2b0-2a05455633d9), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15)
+
+### LP-237 · Bordered factorisation for coupled recourse and networks · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2bfc6 (LP lead), built by T-01a2c54e
+- **Cross-examined by:** an Opus 5.6 design review, which found that the cut seldom beats both of HiPO's systems
+- **Mechanism:** Hold the few long columns out of the normal equations, factorise the independent blocks that remain, and bring the long columns back through a small Schur complement.
+- **Evidence:** Exploratory, 31 December 2026, one thread, presolve on, crossover off, HiPO of `90bbc7598` (same HiPO sources as `22e6bbccc`). The pilot took 1/2.21 of the instructions of the forced augmented system on five LPs from its own generator, and 1/1.93 of the default on 12 fresh draws from it, two of which fell back. Its test for columns over 32 entries fired on none of the 31 families it reached. It was replaced by a symbolic count: up to three cuts by column length, sparse blocks of any size, and work as flops + 30 × sparse operations + forming the matrix, against the cheaper of the normal equations and the augmented system. **On index 0 of the 55 families it halves that work on 2, both with little to save:** project-crashing (36.2 to 14.7 million) and stability-proofs (260,792 to 121,577). Six more halve it only against HiPO's own choice, where the other system already takes most of the saving. The harness's two-stage-recourse saves 46.7%. The 130 harder LPs of b5 job 5498 weren't run.
+- **Decision:** Killed. It reaches too few LPs. No solver code was changed.
+- **Reopen if:** A permitted set of large scenario or multi-period LPs shows half the work saved after forming the matrix, against the cheaper system.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c54e-f474-73f5-88df-af972c00e2ae), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), LP-09
+
+Ledger row:
+
+| Killed | 2026-12-31 LP-237, a bordered factorisation for LPs whose blocks share a few long columns. Does it halve HiPO's factor work on LPs that aren't from its own generator? | Exploratory symbolic count, no line, one thread, after presolve, against the cheaper of HiPO's two systems, forming the matrix included: 2 of 55 families at index 0, project-crashing (36.2 to 14.7 million) and stability-proofs (260,792 to 121,577), both with little to save. The 130 harder LPs of job 5498 weren't run. Raw: dan2 `~/handout/T-01a2c54e-f474-73f5-88df-af972c00e2ae/symbol/{out,alt}`. |

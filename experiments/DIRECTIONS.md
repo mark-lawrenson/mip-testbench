@@ -56,14 +56,9 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 15 | 68 | 115 |
-| [Tree size](#tree-size) | 8 | 0 | 17 | 9 | 14 | 68 | 116 |
+| [Tree size](#tree-size) | 8 | 0 | 17 | 9 | 15 | 68 | 117 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 28 | 0 | 31 | 10 | 48 | 69 | 186 |
-| [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 69 | 185 |
-| [LP kernel](#lp-kernel) | 30 | 0 | 30 | 10 | 48 | 68 | 186 |
-| [LP kernel](#lp-kernel) | 29 | 0 | 30 | 10 | 48 | 69 | 186 |
-| [LP kernel](#lp-kernel) | 29 | 0 | 30 | 10 | 49 | 68 | 186 |
+| [LP kernel](#lp-kernel) | 33 | 0 | 31 | 10 | 53 | 73 | 200 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -72,12 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 83 | 2 | 152 | 33 | 168 | 339 | 777 |
-| All | 83 | 2 | 151 | 33 | 168 | 339 | 776 |
-| All | 85 | 2 | 151 | 33 | 168 | 338 | 777 |
-| All | 84 | 2 | 151 | 33 | 168 | 339 | 777 |
-| All | 84 | 2 | 151 | 33 | 169 | 338 | 777 |
-| All | 82 | 2 | 152 | 35 | 167 | 338 | 776 |
+| All | 88 | 2 | 152 | 35 | 173 | 343 | 793 |
 
 ## Tree size
 
@@ -487,10 +477,14 @@ An entry looks like this:
 | [LP-254](directions/lp-kernel.md#lp-254--factorise-in-single-precision-inside-hipo--killed) | Factorise in single precision inside HiPO | Killed | the LP literature sweep (T-01a2cb86), as its first bet; counted by Opus 5.6 (T-01a2cc08) |
 | [LP-239](directions/lp-kernel.md#lp-239--solve-a-tall-lp-through-its-explicit-dual-with-hipo-as-well--killed) | Solve a tall LP through its explicit dual, with HiPO as well | Killed | the LP lead (T-01a2bfc6-9c99), after LP-141; Opus 5.6 (T-01a2c6de) counted it |
 | [LP-260](directions/lp-kernel.md#lp-260--simplex-calls-an-lp-optimal-although-small-dual-errors-move-the-objective--active) | Simplex calls an LP optimal although small dual errors move the objective | Active | Opus 5.6 (T-01a2c6de), from the exact audit of LP-239 |
-| [LP-258](directions/lp-kernel.md#lp-258--a-solution-with-values-that-arent-finite-is-no-optimum--active) | A solution with values that aren't finite is no optimum | Active | the critic of LP-185 |
+| [LP-258](directions/lp-kernel.md#lp-258--a-solution-with-values-that-arent-finite-is-no-optimum--active) | A solution with values that aren't finite is no optimum | Active | the critic of LP-185, from reading `refineSolve` |
 | [LP-261](directions/lp-kernel.md#lp-261--optimal-with-duals-that-refinement-cant-bring-inside-the-tolerance--active) | "Optimal" with duals that refinement can't bring inside the tolerance | Active | bf8f, from the count of LP-185 |
 | [LP-229](directions/lp-kernel.md#lp-229--a-first-order-lp-method-on-the-cpu-with-a-basis-from-its-point--active) | A first-order LP method on the CPU, with a basis from its point | Active | the owner, who asked for PDHG as part of the LP work; T-01a2cb5f builds it |
 | [LP-266](directions/lp-kernel.md#lp-266--simplex-gives-up-after-postsolve-on-a-basis-that-is-optimal--landed) | Simplex gives up after postsolve on a basis that is optimal | Landed | Opus 5.6 (T-01a2cb5f), from the review of the joint crossover pushes; T-01a2c511-dc09 traced it to the solve after postsolve |
+| [LP-224](directions/lp-kernel.md#lp-224--keep-refined-values-whose-rows-miss-only-by-their-own-rounding--active) | Keep refined values whose rows miss only by their own rounding | Active | T-01a2c8a9-090d |
+| [LP-241](directions/lp-kernel.md#lp-241--a-new-dual-simplex-core-with-four-rows-to-a-pass-and-an-append-only-update--killed) | A new dual simplex core with four rows to a pass and an append-only update | Killed | Opus 5.6 (T-01a2cb85), after the owner agreed to rebuild the dual simplex core |
+| [LP-167](directions/lp-kernel.md#lp-167--skip-the-forrest-tomlin-updates-a-solve-cant-reach--parked) | Skip the Forrest-Tomlin updates a solve can't reach | Parked | T-01a2c6b3-cd0f |
+| [LP-237](directions/lp-kernel.md#lp-237--bordered-factorisation-for-coupled-recourse-and-networks--killed) | Bordered factorisation for coupled recourse and networks | Killed | T-01a2bfc6 (LP lead), built by T-01a2c54e |
 
 ## Cuts
 
