@@ -2751,3 +2751,26 @@ Ledger row:
 - **Decision:** Killed by its line: drop it if no multiplier reaches 0.85 on the large, the hard or the family LPs. The best is 0.895, on the large ones. The LP lead stopped the count once the families stood near 1.0.
 - **Reopen if:** Something that is known before the solve picks the LPs that gain. 100 takes less than 0.95 of the default on 16 of the 51 LPs and more than 1.05 on 11.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-c8c1-708d-a2b0-2a05455633d9), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85). Raw: dan2 `.amp/in/orb-backup/lp264/` of the thread's checkout.
+
+### LP-263 · Start the crossover of an unfolded LP from the classes · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c6b3, from the count of LPs that fold to more than half; the LP lead (T-01a2bfc6) set the line
+- **Cross-examined by:** none recorded
+- **Mechanism:** After LP-176 unfolds the solution of a small LP, crossover starts again for the whole LP. The classes already say which columns and rows are at a bound. This cleans the unfolded point with those statuses, keeps IPX's crash, and skips its repair and pivots. If that halved the work after unfolding, LPs that keep more than half of their rows and columns could fold too.
+  *Differs from* LP-176, which gives crossover only the point, and from the folding limit 0.505, which changes no work after unfolding.
+- **Evidence:** Commit `1f85d0ca1` (not pushed) over the same base without it, default options, ten LPs chosen beforehand, seeds 0 and 1, one thread, instructions, geometric means. The LP lead's line, set before the count: at most 0.5 of the work after unfolding.
+
+  | LPs | After unfolding | Whole solve |
+  | --- | ---: | ---: |
+  | all ten | 1.116 | 1.063 |
+  | the 8 that fold today | 1.037 | 1.011 |
+  | nb10tb and neos-5018451-chiese, which keep more than half | 1.498 | 1.301 |
+
+  The skipped pivots come back as dual pushes: 171 become 3,712 on neos-5018451-chiese at seed 0. They cost 8.9 billion instructions there, and the skipped pivots saved 2.7 billion. A variant that lets the statuses choose the crash's columns gives 0.972 after unfolding and 0.969 whole. It halves shiftreg5-1 (0.49 and 0.52), but neos-5018451-chiese takes 1.44 of the whole solve. All 70 solves ended Optimal with the parent's objective.
+  *Where the work after unfolding goes,* over 41 LPs that fold today, three seeds, summed: loading 4%, crash 22%, pushes 63%, last simplex solve 11%. The mean of each LP's own shares is 15%, 27%, 33% and 25%. One LP, genus-sym-g62-2, has about half of the total.
+  *Still there to win:* the work after unfolding is about 74% of what a folded solve costs. In job 5441, over LPs that fold today and seeds not seen before, a folded solve takes 0.115 of an unfolded one, and would take 0.030 if nothing followed unfolding (geometric means over 22 family votes). Summed over the 41 LPs it is 69%. This entry closes one way to save it, not the subject.
+  *Not counted:* the variant had no line of its own, and nb10tb's last solve swings between 46 and 306 billion instructions, so two seeds don't settle that LP.
+- **Decision:** Killed by its line on 31 December: it does more work than the parent, where half was asked. The limit 0.51 stays closed, because it was chosen after its figures were seen. The limit 0.505 is a change of its own.
+- **Reopen if:** Another mechanism leaves out the repair and pivots, or the pushes themselves, without turning them into dual pushes. Better constants for this one won't do. For a limit above 0.505, use fresh seeds and at least two families that weren't used to choose it.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-176, LP-257. Raw: dan2 `.amp/in/orb-backup/fold/` of the thread's checkout, `s445/` and `split-5441.txt`.
