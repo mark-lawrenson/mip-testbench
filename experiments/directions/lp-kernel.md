@@ -2956,3 +2956,37 @@ Ledger row:
 - **Decision:** Active; the owner replaces this placeholder
 - **Reopen if:** Already open
 - **Links:** LP-279, LP-260, LP-291
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-289 · Simplex refuses a right proof of infeasibility with free basic columns · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c6b3-b7d8, who found the LPs; cause and repair by Opus 5.6 (T-01a2c511-dc09)
+- **Cross-examined by:** none recorded
+- **Mechanism:** A refined proof can have a tiny multiplier towards an infinite side of a row. The fork set it to zero, so each basic column of the row got a tiny coefficient, and each without a bound is charged as if it could reach 1e10. The repair keeps a multiplier of at most `small_matrix_value` and charges the slack of its row once. The test came in with `bd482a1bab`, after a false "infeasible" on neos-3761878-oglio.
+- **Evidence:** *robust-production-inventory 2c6aab6c, 712 rows:* 1.16.1 says Infeasible, and `614290c45` ends Unknown with default, simplex, IPX and HiPO. Simplex takes the same 907 iterations. The gap of the proof is 0.031. One multiplier of 2.16e-12 cost 0.26 on 12 free columns. *68b09fc7, same family:* no answer from 1.16.1 either. In a scratch build on `f50be6ece` both end Infeasible with simplex, IPX and HiPO (seed 0, one thread). The repair is `df4a753f81` on `e286ecae1`, not pushed. Gates and MIP paths wait on c2, on one build with LP-286.
+- **Decision:** Active. The line, accepted before any solver code: both LPs Infeasible with four methods at three seeds; no more false Infeasible than the parent on 20,000 feasible random LPs, with clean `lp`, `ipx`, `hipo` and `extremes`; the 69 MIP paths identical at 1 and 8 threads; no panel LP loses an answer.
+- **Reopen if:** n/a
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-b7d8](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e). LPs: dan2 `~/handout/limit505/ten/`.
+
+### LP-290 · Primal simplex is slow to prove infeasibility · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c6b3-b7d8, who found the LPs
+- **Cross-examined by:** Opus 5.6 (T-01a2c511-dc09), who ran 1.16.1 on them
+- **Mechanism:** With `simplex_strategy = 4`, primal simplex takes tens of thousands of iterations to prove some small LPs infeasible, where the default method needs about 200. The cause isn't traced.
+- **Evidence:** One thread, 100 seconds, the stored options, iterations of `614290c45` and of 1.16.1:
+
+  | Entry | Fork | 1.16.1 |
+  | --- | --- | --- |
+  | information-inequalities 5c086c13 | Infeasible, 50,250 | Infeasible, 50,265 |
+  | information-inequalities 9629c709 | Infeasible, 67,497 | Infeasible, 67,515 |
+  | information-inequalities 26382320 | Infeasible, 94,411 | Infeasible, 94,416 |
+  | information-inequalities 62c75506 | time limit | time limit |
+  | information-inequalities f0d84e60 | time limit | time limit |
+  | auction-design f7d7b365 | time limit | time limit |
+
+  *filter-design b90d5368, default strategy without presolve:* Unknown on both; on the fork only IPX answers it.
+- **Decision:** Parked: 1.16.1 does the same, so it isn't a loss against upstream.
+- **Reopen if:** A benchmark LP needs primal simplex for such a proof.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-b7d8](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e). LPs: dan2 `~/handout/limit505/ten/`; logs of 1.16.1: dan2 `.amp/in/lp290/` of the thread's checkout.
