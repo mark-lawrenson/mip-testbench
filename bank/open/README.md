@@ -652,3 +652,21 @@ them without an upper bound, and 4 rows. It is draw 20369 of the planted `far` m
 - Repair `637d927c4` of TREE-125, not landed, keeps the distrust beside a solution. It still ends this model "Optimal", at
   -5 or -29 depending on the options, because `boundOfOwnModel()` calls the root empty: `kSecondOrder` = 1e-9
   (`HighsLpProof.h`) takes a small reduced cost for zero. With 1e-15 there the wrong "Optimal" is gone.
+
+`bank/open/wrong-false-optimal-2b561e79`, `-2b11010f` and `-c2826649` are wrong "Optimal" answers with presolve on where
+a far point is better by a bounded amount (PRE-122). The first is draw 30392 of the planted `far` models. The others are
+files 7380 and 7594 of `far2.py`, drawn by T-01a2c025, who found their exact points. `verdict.json` holds each point.
+
+| Entry | "Optimal" at | Exact optimum | Largest value in the point |
+| --- | --- | --- | --- |
+| `2b561e79` | 1 | 0 | 3.7e12 |
+| `2b11010f` | 4 | 0 | 1.5e17, not a double |
+| `c2826649` | 4 | -3 | 1.3e17, not a double |
+
+- `master` (`a35bc0858`) and 1.16.1 end all three so with presolve on. With presolve off, `master` gives no wrong answer
+  within 500 nodes. 1.16.1 finds the optimum of the first, and is wrong on the other two.
+- *Cause:* the two columns without a bound have no cost. The far point pays through a bounded column, and only the digits
+  that were rounded on reading show it. TREE-125 (`6df2802ea`, not landed) doubts an "Optimal" only where the objective
+  improves without end along the rows, so it leaves all three wrong.
+- Doubting every such "Optimal" (`627736f43`, the first version of TREE-125) ends all three at a limit. On 600 other
+  draws it gave up 34 of 404 "Optimal" at 500 nodes, 30 of them on models like these, where the objective is flat.
