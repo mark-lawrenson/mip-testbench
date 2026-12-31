@@ -447,7 +447,7 @@ recorded. Scaling by 20 and rounding up then excludes -2000000015, the only feas
 `bank/open/wrong-false-infeasible-c8c0778b` came from `merged` at seed 1424. It is PRE-101, an LP of 7 columns and 4 rows.
 The stored point (0, 0, 0, 0, 1, 1, 1e10) costs 0. With presolve, `ba19e6b05`, 1.16.1 and even PRE-100 say "Infeasible".
 Without presolve the answer is right. A substitution leaves a lower bound of 1.00054931640625 instead of 1. The equation
-that gives an upper bound of 1 ignores the lower bound's recorded error of 0.1. `13bcdbc51` counts both errors.
+that gives an upper bound of 1 ignores the lower bound's recorded error of 0.1. `03e3bcfe0` on `master` counts both errors and gets it right.
 
 `bank/open/wrong-infeasible-point-7a2294de` came from `merged` at seed 118238810 on `0e98b2967`, the parent of PRE-100.
 With presolve off, the LP ends "Optimal" at a point that misses row `o77348` by 0.001640625, about 2.39e-6 of the largest

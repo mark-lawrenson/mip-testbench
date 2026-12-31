@@ -1445,14 +1445,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Doesn't apply while it is active.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c02c-ad09-74a0-a35c-ff8298c671fe), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-61, PRE-98
 
-### PRE-95 · Bounds that cross by their known error are compared as a difference · Active
+### PRE-95 · Bounds that cross by their known error are compared as a difference · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 ([bf8f](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943)), from the wrong answer 5ec978f8 that the `merged` gate drew
 - **Cross-examined by:** the coordinator accepted the cause, the design and the unit case
 - **Mechanism:** In an LP, `doubletonEq` lets an implied bound cross the other bound of its column by the known error of the implied bound. It looked for a crossing with `stayImplUpper < oldStayLower - primal_feastol`. Next to a bound of 1e8 that difference is rounded, so a crossing of 1.04e-7 looked like none and its error of 1.4e-5 wasn't allowed for. `checkColBounds` takes the difference of the bounds, found more than 1e-7 and called the LP infeasible. `58c20d031` compares the difference in `doubletonEq` too, for both bounds. Also called: 5ec978f8, `stayError`, false infeasible LP.
-- **Evidence:** 5ec978f8 is a drawn LP of 5 columns and 4 rows. `ed9be6525`, `dc788582d` and `439d7cd3e` say "Infeasible" at 5 of 5 seeds with presolve, and 1.16.1 says "Optimal". Exact SCIP 10.1.0 on the file text ends optimal at 0, the value of the stored point, with a point that meets the decimals exactly (the harness's reference settings: separation off, `set exact safedbmethod e`, gaps of zero, seed 0). `e24d8c437` is the first commit with the wrong answer. With the repair the answer is "Optimal", and a variant with one side moved by 0.01 stays "Infeasible", as on 1.16.1. The unit case holds the model and its mirror image, and fails if either bound keeps the old test. Exploratory, on `ed9be6525` at 1 thread and one seed: the 69 permitted files reach this code 29,181 times in 27 files, and no bound crosses the other in any.
-- **Decision:** All lines met. `2c6f5341b` on `ba19e6b05` replaces `58c20d031`. It keeps all 69 paths at 1 and 8 threads. Rebase and check again after PRE-81/83/84. It goes in with PRE-101 and the bank entry of 5ec978f8.
+- **Evidence:** 5ec978f8 is a drawn LP of 5 columns and 4 rows. `ed9be6525`, `dc788582d` and `439d7cd3e` say "Infeasible" at 5 of 5 seeds with presolve, and 1.16.1 says "Optimal". Exact SCIP 10.1.0 on the file text ends optimal at 0, the value of the stored point, with a point that meets the decimals exactly (the harness's reference settings: separation off, `set exact safedbmethod e`, gaps of zero, seed 0). `e24d8c437` is the first commit with the wrong answer. With the repair the answer is "Optimal" at seed 0, and a variant with one side moved by 0.01 stays "Infeasible", as on 1.16.1. At seeds 0 to 9 `03e3bcfe0` ends "Optimal" at four and "Unknown" at six, with presolve on and off, and so has every build since `58c20d031`. The simplex solve after postsolve claims "Infeasible" and refuses its own proof. 1.16.1 ends "Optimal" at all ten with presolve, and "Infeasible" at nine without. So the wrong answer is gone and a lost one remains at some seeds. The unit case holds the model and its mirror image, and fails if either bound keeps the old test. Exploratory, on `ed9be6525` at 1 thread and one seed: the 69 permitted files reach this code 29,181 times in 27 files, and no bound crosses the other in any.
+- **Decision:** Landed as [`cc5cc605a`](https://github.com/mark-lawrenson/TurboHiGHS/commit/cc5cc605ad10902b36dd294e44d5d254617bbf87) on `319969a01`, on `master` since 31 December 2026, with PRE-101 on top. All lines met. The bank entry of 5ec978f8 goes in with it. The [ledger](../README.md) has the checks, and names those not repeated after the last rebase.
 - **Reopen if:** A feasible LP is called infeasible by two bounds that cross by less than their known error.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ledger](../README.md), PRE-101
 
@@ -1467,14 +1467,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** After PRE-81/84, try whether another merge can still reach this rounding. The trial head `22ffb4bc0` refuses the original merge.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ruling](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
 
-### PRE-101 · When bounds cross, count the errors of both · Active
+### PRE-101 · When bounds cross, count the errors of both · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** bf8f, from [c8c0778b](../../bank/open/wrong-false-infeasible-c8c0778b) in `merged`
 - **Cross-examined by:** the coordinator accepted the two lost right answers after the exact check
 - **Mechanism:** Substitution leaves a lower bound of 1.00054931640625 instead of 1, with recorded error 0.1. `doubletonEq` implies an upper bound of 1 and allows only its own error of 1e-14. `13bcdbc51` allows the sum of both errors. The bound with the larger error gives way.
 - **Evidence:** 1.16.1 shares the false "Infeasible". On the drawn LPs the repair corrects 344 false answers but loses two right ones. `near101-331144133-155` and `near101-331144133-731` go from "Infeasible" to "Unknown". Each misses by exactly 0.5 against a recorded error of 3.5. The parent was right by luck. With presolve off both end "Infeasible" at seed 0.
-- **Decision:** All lines met. Wait for PRE-81/83/84, then rebase and check PRE-95 and PRE-101 together. LP-151 does not hold them up.
+- **Decision:** Landed as [`03e3bcfe0`](https://github.com/mark-lawrenson/TurboHiGHS/commit/03e3bcfe0cbdc51c00977143856fc0e5d895174a) on top of PRE-95, on `master` since 31 December 2026. All lines met. LP-151 landed before it and gives both lost right answers back: `03e3bcfe0` gets all 1,500 drawn LPs right, and `103de3c3f`, without the pair, calls 344 of the 1,125 feasible ones "Infeasible". The [ledger](../README.md) has the checks.
 - **Reopen if:** A crossing within the recorded errors still rules out an exact point.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ledger](../README.md), PRE-95, LP-151
 

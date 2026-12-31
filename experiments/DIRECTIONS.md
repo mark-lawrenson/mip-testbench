@@ -60,14 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 32 | 0 | 30 | 9 | 41 | 67 | 179 |
 | [Cuts](#cuts) | 4 | 0 | 18 | 2 | 15 | 53 | 92 |
-| [Presolve](#presolve) | 22 | 1 | 25 | 8 | 25 | 25 | 106 |
+| [Presolve](#presolve) | 20 | 1 | 25 | 8 | 27 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 86 | 1 | 154 | 31 | 152 | 337 | 761 |
+| All | 84 | 1 | 154 | 31 | 154 | 337 | 761 |
 
 ## Tree size
 
@@ -654,9 +654,9 @@ An entry looks like this:
 | [PRE-93](directions/presolve.md#pre-93--presolve-doesnt-walk-long-lists-once-for-each-column-that-asks--landed) | Presolve doesn't walk long lists once for each column that asks | Landed | Opus 5.6 (afd4), from a scan of presolve times on 715 permitted files against 1.16.1 |
 | [PRE-98](directions/presolve.md#pre-98--presolve-stops-soon-after-its-limit-once-clique-merging-has-stopped--landed) | Presolve stops soon after its limit once clique merging has stopped | Landed | the coordinator (Opus 5.6), from the runs for PRE-04 |
 | [PRE-99](directions/presolve.md#pre-99--the-clean-up-of-fixed-columns-in-the-clique-table-is-slow-and-reads-no-clock--active) | The clean-up of fixed columns in the clique table is slow and reads no clock | Active | Opus 5.6 (landing checks of PRE-98), from stacks taken after the limit |
-| [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--active) | Bounds that cross by their known error are compared as a difference | Active | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
+| [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--landed) | Bounds that cross by their known error are compared as a difference | Landed | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
 | [PRE-100](directions/presolve.md#pre-100--a-merged-column-keeps-the-error-of-its-bounds--active) | A merged column keeps the error of its bounds | Active | bf8f, from `merged` at seed 34912132 |
-| [PRE-101](directions/presolve.md#pre-101--when-bounds-cross-count-the-errors-of-both--active) | When bounds cross, count the errors of both | Active | bf8f, from c8c0778b in `merged` |
+| [PRE-101](directions/presolve.md#pre-101--when-bounds-cross-count-the-errors-of-both--landed) | When bounds cross, count the errors of both | Landed | bf8f, from c8c0778b in `merged` |
 | [PRE-94](directions/presolve.md#pre-94--a-proof-that-a-rounded-number-decides-has-to-hold-for-the-decimals--unexplored) | A proof that a rounded number decides has to hold for the decimals | Unexplored | Opus 5.6 (T-01a2c025), from the trace of `54091df4` |
 | [PRE-104](directions/presolve.md#pre-104--the-writer-prints-the-shortest-digits-that-read-back-as-the-same-double--unexplored) | The writer prints the shortest digits that read back as the same double | Unexplored | Opus 5.6 (T-01a2c025), from a finding of T-01a2bf92-29bd |
 | [PRE-105](directions/presolve.md#pre-105--rounding-a-quotient-may-only-loosen-a-continuous-bound--active) | Rounding a quotient may only loosen a continuous bound | Active | bf8f, from `218f5347` and `ac671641` |
