@@ -132,4 +132,16 @@ Regularisation was not tested against the race: a run with HiPO's dual regularis
 
 **Reproduce:** `solver=hipo, presolve=off, run_crossover=off, threads=1`.
 
-**Fix:** fork commit `bf9cb916a`. HiPO also stagnates when, for 50 iterations in a row, neither infeasibility, nor mu, nor the gap falls to 0.9 of its best value. This is the rule that `22defecd7` gave IPX. The unit case `test-hipo-gap-of-rounding` fails without it.
+**Fix:** fork commit `f2bc10f14`. HiPO also stagnates when, for 50 iterations in a row, neither infeasibility, nor mu, nor the gap falls to 0.9 of its best value. This is the rule that `22defecd7` gave IPX. The unit case `test-hipo-gap-of-rounding` fails without it.
+
+## Crossover returns a vertex that misses its equations
+
+**Affects:** upstream HiGHS 1.16.1 and the fork up to `958b2140d`, with IPX or HiPO and crossover on.
+
+**Symptom:** "Optimal" with a valid basis, but with a point or duals that miss the equations. `bank/lp/upstream/wrong-infeasible-point-a9a9498d` has 11 rows and 22 columns. With IPX and without presolve, 1.16.1 returns a point that misses an equation by 4.7e-4, where the side is 110. On radiotherapy-dose-0 of `lp-families.toml` the fork's HiPO returned a reduced cost that was off by 1.7e3, where the terms are about 1.2e5. We have not run 1.16.1 with HiPO on it.
+
+**Cause:** `LpSolver::RunCrossover` in `highs/ipm/ipx/lp_solver.cc` computes the vertex with the factor at hand. If crossover made no pivot, that is the factor of the crash basis. `Basis::CrashFactorize` ignores it when BASICLU reports that factor as unstable (`flag & 1`), where `Basis::Factorize` repeats the factorization with a tighter pivot tolerance. `Model::EvaluateBasicSolution` then looks at bounds and signs only, so nothing sees the miss.
+
+**Reproduce:** `solver=ipx, presolve=off` on that entry. Two smaller misses, 7.0e-6 and 5.1e-6, are in the unit case `crossover-inaccurate-factor` of the fork.
+
+**Fix:** fork commit `978ece2237`. IPX also measures b - Ax and c - A'y - z of the vertex. If one of them misses its tolerance by more than rounding explains, it refines the solution with the same factor, as long as each step at least halves the miss. If the solution still misses, crossover is "imprecise", and simplex cleans up. The unit case fails without it.

@@ -798,7 +798,7 @@ upstream = "1.16.1"
 entry = "wrong-false-infeasible-or-unbounded-7b292a94"
 bank = "bank/lp"
 solver = "highs-hipo"
-fixed = "2ec61e755"
+fixed = "2ec61e755072845bdb0d04c687f9a10d1d54a8d3"
 about = """
 8 columns, 6 rows, `check/instances/hipo-chain-no-ray.lp` of the fork. "Infeasible or unbounded" where
 z* = -177952170.057 is proven. Rows with factors up to 1000 hold columns without an upper bound at 1.2e8, and
@@ -1194,6 +1194,19 @@ about = """
 IPX stops "imprecise" at a relative gap of 1.3e-5, and HiGHS changes "Unknown" to "Optimal".
 IPX, presolve off, crossover off; with either on, or by simplex, the answer is right. The fork
 at 43b7b8e45 gives the same answer. Found by `run ipx` on the fork."""
+
+[[skip]]
+kind = "wrong.infeasible-point"
+upstream = "1.16.1"
+entry = "wrong-infeasible-point-a9a9498d"
+bank = "bank/lp"
+solver = "highs-ipx"
+fixed = "978ece22378c06c0a636d5cdac44336ad3028021"
+about = """
+22 columns, 11 rows. "Optimal" at a point that misses an equation by 4.7e-4 (4.3e-6 scaled). IPX, presolve off,
+crossover on. Crossover starts from a basis whose factor grows by a factor of 16 in each of nine columns, and returned the
+solution that this factor gives. With presolve, without crossover, or by simplex or HiPO, the answer is right. Built after
+LP-283's repair."""
 
 [[skip]]
 kind = "wrong.false-infeasible"
