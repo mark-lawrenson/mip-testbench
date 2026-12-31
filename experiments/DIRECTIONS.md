@@ -59,6 +59,8 @@ An entry looks like this:
 | [Tree size](#tree-size) | 9 | 0 | 17 | 9 | 15 | 68 | 118 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 40 | 0 | 34 | 11 | 55 | 74 | 214 |
+| [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
+| [LP kernel](#lp-kernel) | 37 | 0 | 35 | 10 | 55 | 75 | 212 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -68,6 +70,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 96 | 2 | 156 | 34 | 177 | 345 | 810 |
+| All | 95 | 2 | 157 | 34 | 175 | 345 | 808 |
 
 ## Tree size
 
@@ -500,6 +503,7 @@ An entry looks like this:
 | [LP-287](directions/lp-kernel.md#lp-287--an-lp-that-is-unbounded-along-a-ray-of-tiny-gain-is-called-optimal--unexplored) | An LP that is unbounded along a ray of tiny gain is called optimal | Unexplored | T-01a2c35b, from the critic of LP-260 |
 | [LP-279](directions/lp-kernel.md#lp-279--a-change-under-test-by-the-pdhg-thread--active) | A change under test by the PDHG thread | Active | its owner thread; the number was given by the coordinator |
 | [LP-264](directions/lp-kernel.md#lp-264--perturb-the-costs-more-in-standalone-dual-simplex--killed) | Perturb the costs more in standalone dual simplex | Killed | the LP lead (T-01a2bfc6); Opus 5.6 (T-01a2c511) counted it |
+| [LP-263](directions/lp-kernel.md#lp-263--start-the-crossover-of-an-unfolded-lp-from-the-classes--killed) | Start the crossover of an unfolded LP from the classes | Killed | T-01a2c6b3, from the count of LPs that fold to more than half; the LP lead (T-01a2bfc6) set the line |
 
 ## Cuts
 
