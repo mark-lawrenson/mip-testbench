@@ -1,0 +1,291 @@
+commit 87aade36bc977e17ced87bc0ee642605185712af
+Author: Mark Lawrenson <mark@lawrenson.id.au>
+Date:   Wed Dec 30 23:24:25 2026 +0000
+
+    MIP: rows for products of a binary with every member of a choice
+    
+    Co-authored-by: Amp <amp@ampcode.com>
+    Amp-Thread-ID: https://ampcode.com/threads/T-01a2aac0-80c4-76f1-8e72-65f95648635a
+
+diff --git a/cmake/sources.cmake b/cmake/sources.cmake
+index 12f8afc9c..945f76736 100644
+--- a/cmake/sources.cmake
++++ b/cmake/sources.cmake
+@@ -374,6 +374,7 @@ set(highs_sources
+     lp_data/HighsSolutionDebug.cpp
+     lp_data/HighsSolve.cpp
+     lp_data/HighsStatus.cpp
++    mip/HighsChoiceProductSeparator.cpp
+     mip/HighsCliqueTable.cpp
+     mip/HighsConflictPool.cpp
+     mip/HighsCutGeneration.cpp
+@@ -533,6 +534,7 @@ set(highs_headers
+     mip/feasibilityjump.hh
+     mip/HighsBox.h
+     mip/HighsBoxSearch.h
++    mip/HighsChoiceProductSeparator.h
+     mip/HighsCliqueTable.h
+     mip/HighsConflictPool.h
+     mip/HighsCutGeneration.h
+diff --git a/highs/meson.build b/highs/meson.build
+index cd97318a5..48c0ec141 100644
+--- a/highs/meson.build
++++ b/highs/meson.build
+@@ -258,6 +258,7 @@ _srcs = [
+     'lp_data/HighsSolutionDebug.cpp',
+     'lp_data/HighsSolve.cpp',
+     'lp_data/HighsStatus.cpp',
++    'mip/HighsChoiceProductSeparator.cpp',
+     'mip/HighsCliqueTable.cpp',
+     'mip/HighsConflictPool.cpp',
+     'mip/HighsCutGeneration.cpp',
+diff --git a/highs/mip/HighsChoiceProductSeparator.cpp b/highs/mip/HighsChoiceProductSeparator.cpp
+new file mode 100644
+index 000000000..bdbe21f32
+--- /dev/null
++++ b/highs/mip/HighsChoiceProductSeparator.cpp
+@@ -0,0 +1,154 @@
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++/*                                                                       */
++/*    This file is part of the HiGHS linear optimization suite           */
++/*                                                                       */
++/*    Available as open-source under the MIT License                     */
++/*                                                                       */
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++#include "mip/HighsChoiceProductSeparator.h"
++
++#include <algorithm>
++#include <cmath>
++#include <utility>
++
++#include "mip/HighsCutPool.h"
++#include "mip/HighsLpRelaxation.h"
++#include "mip/HighsMipSolverData.h"
++#include "mip/HighsWorkClock.h"
++#include "util/HighsCDouble.h"
++
++void HighsChoiceProductSeparator::detect(const HighsMipSolver& mipsolver) {
++  const HighsLp& model = *mipsolver.model_;
++  const HighsMipSolverData& mipdata = *mipsolver.mipdata_;
++  const HighsInt m = model.num_row_;
++  const HighsInt n = model.num_col_;
++  if ((HighsInt)mipdata.ARstart_.size() != m + 1) return;
++  const auto& start = mipdata.ARstart_;
++  const auto& index = mipdata.ARindex_;
++  const auto& value = mipdata.ARvalue_;
++  std::vector<bool> isBinary(n);
++  for (HighsInt j = 0; j < n; ++j)
++    isBinary[j] = model.integrality_[j] != HighsVarType::kContinuous &&
++                  model.integrality_[j] != HighsVarType::kImplicitInteger &&
++                  model.col_lower_[j] == 0 && model.col_upper_[j] == 1;
++
++  // x >= k (y + z - 1), once for y and once for z
++  struct Product {
++    HighsInt y;
++    HighsInt z;
++    HighsInt x;
++    double k;
++  };
++  std::vector<Product> products;
++  // Rows of binaries at least one of which is 1
++  std::vector<HighsInt> choices;
++  for (HighsInt i = 0; i < m; ++i) {
++    const HighsInt len = start[i + 1] - start[i];
++    if (len < 2) continue;
++    const double lower = model.row_lower_[i];
++    const double upper = model.row_upper_[i];
++    if (len == 3) {
++      for (const double side : {1.0, -1.0}) {
++        // side * row <= rhs
++        const double rhs = side > 0 ? upper : -lower;
++        for (HighsInt p = 0; p < 3; ++p) {
++          const HighsInt x = start[i] + p;
++          const HighsInt y = start[i] + (p + 1) % 3;
++          const HighsInt z = start[i] + (p + 2) % 3;
++          if (side * value[x] >= 0 || side * value[y] <= 0 ||
++              value[y] != value[z] || rhs != side * value[y] ||
++              model.col_lower_[index[x]] < 0 || !isBinary[index[y]] ||
++              !isBinary[index[z]])
++            continue;
++          const double k = -value[y] / value[x];
++          products.push_back(Product{index[y], index[z], index[x], k});
++          products.push_back(Product{index[z], index[y], index[x], k});
++        }
++      }
++    }
++    const double a = value[start[i]];
++    bool isChoice = (a > 0 ? lower : -upper) == std::fabs(a);
++    for (HighsInt e = start[i]; e < start[i + 1] && isChoice; ++e)
++      isChoice = isBinary[index[e]] && value[e] == a;
++    if (isChoice) choices.push_back(i);
++  }
++  if (products.empty() || choices.empty()) return;
++
++  // Of several products of one pair the one that asks for most
++  std::sort(products.begin(), products.end(),
++            [](const Product& a, const Product& b) {
++              if (a.y != b.y) return a.y < b.y;
++              if (a.z != b.z) return a.z < b.z;
++              if (a.k != b.k) return a.k > b.k;
++              return a.x < b.x;
++            });
++  std::vector<std::vector<HighsInt>> choicesOf(n);
++  for (const HighsInt i : choices)
++    for (HighsInt e = start[i]; e < start[i + 1]; ++e)
++      choicesOf[index[e]].push_back(i);
++
++  std::vector<HighsInt> productWith(n, -1), numWith(m, 0), touched;
++  std::vector<std::pair<HighsInt, double>> row;
++  for (size_t first = 0, last; first < products.size(); first = last) {
++    const HighsInt y = products[first].y;
++    for (last = first; last < products.size() && products[last].y == y;
++         ++last) {
++      const HighsInt z = products[last].z;
++      if (productWith[z] != -1) continue;
++      productWith[z] = static_cast<HighsInt>(last);
++      for (const HighsInt i : choicesOf[z])
++        if (numWith[i]++ == 0) touched.push_back(i);
++    }
++    for (const HighsInt i : touched) {
++      const bool complete = numWith[i] == start[i + 1] - start[i];
++      numWith[i] = 0;
++      if (!complete) continue;
++      row.clear();
++      double least = 1.0;
++      for (HighsInt e = start[i]; e < start[i + 1]; ++e) {
++        const Product& product = products[productWith[index[e]]];
++        row.emplace_back(product.x, product.k);
++        least = std::min(least, product.k);
++      }
++      // Scaled so that no coefficient is above 1. A column that stands for
++      // several products counts once, by the one that asks for least of it
++      const double scale = least;
++      std::sort(row.begin(), row.end());
++      for (size_t e = 0; e < row.size(); ++e) {
++        if (e > 0 && row[e].first == row[e - 1].first) continue;
++        index_.push_back(row[e].first);
++        value_.push_back(-scale / row[e].second);
++      }
++      index_.push_back(y);
++      value_.push_back(scale);
++      start_.push_back(static_cast<HighsInt>(index_.size()));
++    }
++    touched.clear();
++    for (size_t p = first; p < last; ++p) productWith[products[p].z] = -1;
++  }
++}
++
++void HighsChoiceProductSeparator::separate(
++    const HighsLpRelaxation& lpRelaxation, HighsCutPool& cutpool) {
++  const HighsMipSolver& mipsolver = lpRelaxation.getMipSolver();
++  if (!detected_) {
++    detected_ = true;
++    detect(mipsolver);
++  }
++  const std::vector<double>& solution = lpRelaxation.getSolution().col_value;
++  HighsWorkClock::add(HighsWorkClock::kSeparationEntry,
++                      static_cast<int64_t>(index_.size()));
++  for (size_t i = 0; i + 1 < start_.size(); ++i) {
++    HighsCDouble activity = 0.0;
++    for (HighsInt e = start_[i]; e < start_[i + 1]; ++e)
++      activity += value_[e] * solution[index_[e]];
++    if (static_cast<double>(activity) <= mipsolver.mipdata_->feastol) continue;
++    std::vector<HighsInt> index(index_.begin() + start_[i],
++                                index_.begin() + start_[i + 1]);
++    std::vector<double> value(value_.begin() + start_[i],
++                              value_.begin() + start_[i + 1]);
++    cutpool.addCut(mipsolver, index.data(), value.data(),
++                   static_cast<HighsInt>(index.size()), 0.0, false, true,
++                   false);
++  }
++}
+diff --git a/highs/mip/HighsChoiceProductSeparator.h b/highs/mip/HighsChoiceProductSeparator.h
+new file mode 100644
+index 000000000..2417420f5
+--- /dev/null
++++ b/highs/mip/HighsChoiceProductSeparator.h
+@@ -0,0 +1,48 @@
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++/*                                                                       */
++/*    This file is part of the HiGHS linear optimization suite           */
++/*                                                                       */
++/*    Available as open-source under the MIT License                     */
++/*                                                                       */
++/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
++/**@file mip/HighsChoiceProductSeparator.h
++ * @brief Rows for products of binaries with every member of a choice
++ */
++
++#ifndef MIP_HIGHS_CHOICE_PRODUCT_SEPARATOR_H_
++#define MIP_HIGHS_CHOICE_PRODUCT_SEPARATOR_H_
++
++#include <vector>
++
++#include "util/HighsInt.h"
++
++class HighsCutPool;
++class HighsLpRelaxation;
++class HighsMipSolver;
++
++/// A cost that falls due when two binaries are both 1 is often written as
++/// x >= k (y + z - 1) with x >= 0. The LP pays nothing for it while y + z <= 1.
++/// If the model has such a row for y and every z of a set of which at least one
++/// is 1, then y = 1 makes one of them fall due, so the sum of x / k over the set
++/// is at least y.
++///
++/// Where one z of the set has no such row the LP could choose that one, and the
++/// row would say little. So only complete sets count. The structure is looked
++/// for once, on the presolved model.
++class HighsChoiceProductSeparator {
++ public:
++  /// Adds rows that the LP solution violates to the pool
++  void separate(const HighsLpRelaxation& lpRelaxation, HighsCutPool& cutpool);
++
++ private:
++  void detect(const HighsMipSolver& mipsolver);
++
++  bool detected_ = false;
++  // Row i says that value_ times index_ over start_[i] to start_[i + 1] is at
++  // most 0
++  std::vector<HighsInt> start_{0};
++  std::vector<HighsInt> index_;
++  std::vector<double> value_;
++};
++
++#endif
+diff --git a/highs/mip/HighsSeparation.cpp b/highs/mip/HighsSeparation.cpp
+index c01aff674..57023a1fb 100644
+--- a/highs/mip/HighsSeparation.cpp
++++ b/highs/mip/HighsSeparation.cpp
+@@ -213,6 +213,11 @@ HighsInt HighsSeparation::separationRound(HighsDomain& propdomain,
+     }
+   }
+ 
++  if (!atNode) {
++    choiceProductSeparator.separate(*lp, mipworker_.getCutPool());
++    HighsRoundEnd::publishWorkClock();
++  }
++
+   if (!addPoolCuts()) return 0;
+ 
+   return ncuts;
+diff --git a/highs/mip/HighsSeparation.h b/highs/mip/HighsSeparation.h
+index 83789e123..e2afef2f3 100644
+--- a/highs/mip/HighsSeparation.h
++++ b/highs/mip/HighsSeparation.h
+@@ -11,6 +11,7 @@
+ #include <cstdint>
+ #include <vector>
+ 
++#include "mip/HighsChoiceProductSeparator.h"
+ #include "mip/HighsCutPool.h"
+ #include "mip/HighsLpRelaxation.h"
+ #include "mip/HighsSeparator.h"
+@@ -39,6 +40,7 @@ class HighsSeparation {
+   std::vector<std::unique_ptr<HighsSeparator>> separators;
+   HighsSeparator* modkSeparator = nullptr;
+   HighsSubtourSeparator subtourSeparator;
++  HighsChoiceProductSeparator choiceProductSeparator;
+   HighsCutSet cutset;
+   HighsLpRelaxation* lp;
+ };

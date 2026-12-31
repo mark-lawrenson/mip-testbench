@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 5 | 0 | 18 | 1 | 12 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 31 | 0 | 28 | 9 | 37 | 66 | 171 |
-| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
+| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 53 | 90 |
 | [Presolve](#presolve) | 23 | 1 | 25 | 8 | 24 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 86 | 1 | 152 | 31 | 144 | 332 | 746 |
+| All | 86 | 1 | 152 | 31 | 144 | 333 | 747 |
 
 ## Tree size
 
@@ -542,6 +542,7 @@ An entry looks like this:
 | [CUT-89](directions/cuts.md#cut-89--a-scaled-value-outside-the-integer-range-is-its-own-floor--landed) | A scaled value outside the integer range is its own floor | Landed | bf8f, from the build that checks casts |
 | [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--parked) | Ask the model's owner for lazy rows before accepting a solution | Parked | Opus 5.6 (first-principles hunt) |
 | [CUT-91](directions/cuts.md#cut-91--make-yesterdays-cuts-again-from-their-recipes-on-todays-data--parked) | Make yesterday's cuts again from their recipes on today's data | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
+| [CUT-95](directions/cuts.md#cut-95--choice-rows-times-a-state-only-where-every-option-has-its-product--killed) | Choice rows times a state, only where every option has its product | Killed | Opus 5.6 (re-check of old verdicts) |
 
 ## Presolve
 

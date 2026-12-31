@@ -1,0 +1,13 @@
+genus-sym-grafo5708-48 genus -21
+genus-sym-g31-8 genus -23
+genus-g31-8 genus -23
+genus-sym-g62-2 genus -38
+genus-g61-25 genus -40
+mspsphard01i mspsp 35
+mspsphard03i mspsp 30
+msc98-ip msc98 19839497.0058743
+neos-3209462-rhin rhin 12
+neos-506428 n506428 INF
+neos-3755335-nizao nizao 50.0301565326
+neos-4295773-pissa pissa 0.03830719099856019
+bley_xl1 bley 190

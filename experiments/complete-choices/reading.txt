@@ -1,0 +1,17 @@
+genus-sym-grafo5708-48   genus      gap  1.000 (1.000 to 1.000)  ended P 0 S 0 of 5  cuts [1082, 1210, 1064, 826, 1450]  dual P -27 S -27
+genus-sym-g31-8          genus      gap  1.000 (1.000 to 1.000)  ended P 0 S 0 of 5  cuts [764, 862, 676, 650, 844]  dual P -27 S -27
+genus-g31-8              genus      gap  1.000 (1.000 to 1.000)  ended P 0 S 0 of 5  cuts [890, 508, 688, 566, 828]  dual P -27 S -27
+genus-sym-g62-2          genus      gap  1.000 (1.000 to 1.000)  ended P 0 S 0 of 5  cuts [2904, 2632, 2700, 2394, 3066]  dual P -54 S -54
+genus-g61-25             genus      gap  1.000 (1.000 to 1.000)  ended P 0 S 0 of 5  cuts [934, 934, 934, 1248, 934]  dual P -58 S -58
+mspsphard01i             does not count: seeds 5, cuts [0, 0, 0, 0, 0], status {None}
+mspsphard03i             does not count: seeds 5, cuts [0, 0, 0, 0, 0], status {None}
+msc98-ip                 does not count: seeds 5, cuts [0, 0, 0, 0, 0], status {'Time limit reached', 'Optimal'}
+neos-3209462-rhin        rhin       gap  1.000 (1.000 to 1.000)  ended P 0 S 0 of 5  cuts [71, 71, 117, 71, 71]  dual P 0 S 0
+neos-506428              does not count: seeds 5, cuts [0, 0, 0, 0, 0], status {'Time limit reached'}
+neos-3755335-nizao       nizao      it   1.248 (0.977 to 1.594)  ended P 5 S 5 of 5  cuts [5034, 0, 5081, 4956, 4655]  dual P 50.0301565326 S 50.0301565326
+neos-4295773-pissa       pissa      gap  0.952 (0.890 to 1.018)  ended P 0 S 0 of 5  cuts [2222, 7621, 17802, 16126, 16738]  dual P 0.000207762101335 S 0
+bley_xl1                 does not count: seeds 5, cuts [0, 0, 0, 0, 0], status {'Optimal'}
+mean over 4 sources 1.044 (0.861 to 1.266)
+LINE 1 MISSED sources with an interval below 1: []
+LINE 2 met
+at most half on: []

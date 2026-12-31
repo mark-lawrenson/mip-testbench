@@ -1,0 +1,37 @@
+diff --git a/highs/mip/HighsChoiceProductSeparator.cpp b/highs/mip/HighsChoiceProductSeparator.cpp
+index bdbe21f32..db2f0c053 100644
+--- a/highs/mip/HighsChoiceProductSeparator.cpp
++++ b/highs/mip/HighsChoiceProductSeparator.cpp
+@@ -9,6 +9,8 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdio>
++#include <cstdlib>
+ #include <utility>
+ 
+ #include "mip/HighsCutPool.h"
+@@ -134,7 +136,12 @@ void HighsChoiceProductSeparator::separate(
+   if (!detected_) {
+     detected_ = true;
+     detect(mipsolver);
++    if (!mipsolver.submip)
++      printf("Choice products: %d rows, %d entries\n", (int)start_.size() - 1, (int)index_.size());
+   }
++  if (getenv("CP_OFF")) return;
++  static int total = 0;
++  const int before = total;
+   const std::vector<double>& solution = lpRelaxation.getSolution().col_value;
+   HighsWorkClock::add(HighsWorkClock::kSeparationEntry,
+                       static_cast<int64_t>(index_.size()));
+@@ -147,8 +154,10 @@ void HighsChoiceProductSeparator::separate(
+                                 index_.begin() + start_[i + 1]);
+     std::vector<double> value(value_.begin() + start_[i],
+                               value_.begin() + start_[i + 1]);
++    total += !mipsolver.submip;
+     cutpool.addCut(mipsolver, index.data(), value.data(),
+                    static_cast<HighsInt>(index.size()), 0.0, false, true,
+                    false);
+   }
++  if (total != before) printf("Choice product cuts: %d LP %.10g its %d\n", total, lpRelaxation.getObjective(), (int)mipsolver.mipdata_->total_lp_iterations);
+ }
