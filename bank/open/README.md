@@ -603,3 +603,14 @@ drawn by T-01a2c575 for LP-190.
   [0, 1].
 - *Cause:* their rows are multiples of each other in the two columns without a bound, but only as doubles. A tableau cut
   takes them for that and removes the exact point by 1. The second model ends after one node.
+
+`incomplete-no-answer-c6a5e39b` and `incomplete-must-solve-2a1b1b2e` failed with the lazy callback unset
+in CUT-90 (2026-12-31). The first is the text of `bank/extremes/crash-malformed-output-c6a5e39b`.
+The original malformed objective did not recur. The solver now gives no answer with presolve off.
+
+The second represents eight `strays` draws on the portable build (harness `a398c944`, seed 1023412066,
+shard 0): `2a1b1b2e`, `44b6ae23`, `008f338f`, `ceaf31e5`, `7cbb2901`, `2740a909`, `47184311` and
+`69809f89`. The parent `c20d077c5` and the candidate `b8d154236` gave no answer on all nine texts in
+two `candidate-fast` replays each (36 of 36). One parent replay of `008f338f` recorded only `no-answer`,
+without `must-solve`. The coordinator accepted the shared failures for CUT-90. They remain open on master,
+without a skip.
