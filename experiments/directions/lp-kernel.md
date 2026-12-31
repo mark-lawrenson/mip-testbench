@@ -2312,3 +2312,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Killed: more memory and more work in the one state measured.
 - **Reopen if:** The cause of the higher peak is found and repaired, or a long run at 8 threads shows a lower one.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c225-0341-74ee-af7b-821dedce6c8e), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), `c9a818fae` on `3531ba8e6`
+
+### LP-222 · A cold IPX start after an early HiPO reset · Unexplored
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c967, from the restart on neos-4703857-ahuroa
+- **Cross-examined by:** T-01a2bfc6-f4a7 compared the restart logs. Nobody has tested the proposed change.
+- **Mechanism:** When HiPO falls back to an early iterate before handing the LP to IPX without crossover, let IPX choose its own starting point immediately. A slow but successful warm start never triggers the retry in LP-193. LP-09 combined a fresh start with a change to HiPO's choice of linear system. Here that choice stays the same.
+- **Evidence:** Exploratory counts known before the proposal, from T-01a2c967 on `05d905dae`, one thread, presolve on, crossover off. On the recovered ahuroa text, HiPO reset to iteration 4 after 26 iterations and IPX took another 116. HiPO including the restart took 758.5 billion instructions against 274.0 billion for plain IPX. On the `lp-large` text the counts were 886.7 and 265.1 billion. All four solves ended Optimal. Plain IPX skips HiPO entirely, so these counts do not measure the saving from changing the restart alone.
+- **Decision:** Proposed and unowned.
+- **Reopen if:** Already open. Compare cold and warm starts after the same reset on other LPs, checking for lost answers as well as work.
+- **Links:** [counts and proposal](https://ampcode.com/threads/T-01a2c967-07e2-73e7-88cb-0f1ff8d67389), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-09, LP-193
