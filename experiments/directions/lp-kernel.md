@@ -2763,3 +2763,25 @@ Ledger row:
 - **Decision:** Open.
 - **Reopen if:** not applicable
 - **Links:** [thread](https://ampcode.com/threads/T-01a2cb5f-b33a-7492-80fd-45139462e1f8), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-264 · Perturb the costs more in standalone dual simplex · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** the LP lead (T-01a2bfc6); Opus 5.6 (T-01a2c511) counted it
+- **Cross-examined by:** none recorded
+- **Mechanism:** Dual simplex perturbs the costs so that fewer steps are degenerate, and removes the perturbation at the end. `dual_simplex_cost_perturbation_multiplier` sets its size. A larger one might save pivots that master undoes, at the price of a longer clean-up with primal simplex. No solver code was changed.
+- **Evidence:** Master `6de4ac5cb`, default options, one thread, instructions over multiplier 1 at the same seed, three seeds (264001 to 264003), geometric means with 95% intervals:
+
+  | Multiplier | 29 large | 22 hard | 51 together | 50 family LPs, partial |
+  | ---: | ---: | ---: | ---: | ---: |
+  | 0 | 1.089 [0.766, 1.496] | 1.048 [0.991, 1.121] | 1.071 [0.872, 1.295] | not run |
+  | 10 | 0.895 [0.798, 0.993] | 1.009 [0.967, 1.058] | 0.943 [0.875, 1.006] | 1.054 [0.944, 1.257] |
+  | 100 | 0.895 [0.762, 1.037] | 0.973 [0.937, 1.007] | 0.928 [0.841, 1.011] | 1.067 [0.947, 1.288] |
+  | 1000 | 1.095 [0.844, 1.502] | 1.003 [0.945, 1.069] | 1.054 [0.903, 1.262] | not run |
+
+  No answer was lost. An arm that stopped at five times the default's pivots counts with what it had used: 0 on dbic1 (three seeds) and neos-4562542-watut (two), 1000 on nj2 and shiftreg5-1, 10 and 100 on flux-balance-1, 100 on adams-johnson-6. The clean-up grows fast: 3,947 primal pivots at 1, 20,055 at 10, 58,090 at 100 and 819,631 at 1000 on the 51 LPs.
+  *Not counted:* karted and ts-palko, where the default hits the time limit. The families stopped at 50 of 439 LPs, so the ones that take long are missing, and only 10 and 100 ran there.
+  *For other ideas:* the default undoes at least 0.295 of its pivots on the 51 LPs and 0.502 on the 50 (pivots beyond the smaller side of the presolved LP). Primal simplex at one seed beats the default by over a fifth on 4 of 51 and 8 of 50.
+- **Decision:** Killed by its line: drop it if no multiplier reaches 0.85 on the large, the hard or the family LPs. The best is 0.895, on the large ones. The LP lead stopped the count once the families stood near 1.0.
+- **Reopen if:** Something that is known before the solve picks the LPs that gain. 100 takes less than 0.95 of the default on 16 of the 51 LPs and more than 1.05 on 11.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-c8c1-708d-a2b0-2a05455633d9), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85). Raw: dan2 `.amp/in/orb-backup/lp264/` of the thread's checkout.
