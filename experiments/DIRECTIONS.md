@@ -60,6 +60,7 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 56 | 75 | 223 |
+| [LP kernel](#lp-kernel) | 43 | 0 | 38 | 11 | 55 | 75 | 222 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 29 | 9 | 31 | 25 | 115 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
@@ -74,6 +75,7 @@ An entry looks like this:
 | All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
 | All | 101 | 2 | 158 | 35 | 179 | 346 | 821 |
 | All | 102 | 2 | 161 | 35 | 181 | 347 | 828 |
+| All | 100 | 2 | 160 | 34 | 178 | 346 | 820 |
 
 ## Tree size
 
@@ -504,7 +506,7 @@ An entry looks like this:
 | [LP-237](directions/lp-kernel.md#lp-237--bordered-factorisation-for-coupled-recourse-and-networks--killed) | Bordered factorisation for coupled recourse and networks | Killed | T-01a2bfc6 (LP lead), built by T-01a2c54e |
 | [LP-276](directions/lp-kernel.md#lp-276--cross-over-through-the-optimal-face-with-perturbed-costs--parked) | Cross over through the optimal face with perturbed costs | Parked | the LP literature sweep (T-01a2cb86), as its sixth bet, from smart crossover; counted by Opus 5.6 (T-01a2cc0a) |
 | [LP-268](directions/lp-kernel.md#lp-268--one-row-for-an-absolute-value-in-presolve--parked) | One row for an absolute value in presolve | Parked | Opus 5.6 (T-01a2c6de), from LP-249; the LP lead (T-01a2bfc6-9c99) made it a rule on by default |
-| [LP-210](directions/lp-kernel.md#lp-210--ipx-on-ulevimin--active) | IPX on ulevimin | Active | its owner thread; the number was given by the coordinator |
+| [LP-210](directions/lp-kernel.md#lp-210--ipx-without-crossover-ends-unknown-on-ulevimin--parked) | IPX without crossover ends "Unknown" on ulevimin | Parked | T-01a2c7ab, from the 116 baseline LPs; the number was given by the coordinator |
 | [LP-213](directions/lp-kernel.md#lp-213--hipo-converges-where-it-stalls--active) | HiPO converges where it stalls | Active | its owner thread; the number was given by the coordinator |
 | [LP-249](directions/lp-kernel.md#lp-249--the-fault-behind-lp-268--active) | The fault behind LP-268 | Active | its owner thread; the number was given by the coordinator |
 | [LP-265](directions/lp-kernel.md#lp-265--a-change-that-lp-268-builds-on--active) | A change that LP-268 builds on | Active | its owner thread; the number was given by the coordinator |
@@ -512,6 +514,7 @@ An entry looks like this:
 | [LP-282](directions/lp-kernel.md#lp-282--a-second-solve-aborts-on-a-stale-factor-after-folding--landed) | A second solve aborts on a stale factor after folding | Landed | its owner thread; the number was given by the coordinator |
 | [LP-285](directions/lp-kernel.md#lp-285--a-second-solve-that-calls-a-bounded-root-lp-unbounded--active) | A second solve that calls a bounded root LP unbounded | Active | T-01a2c226-9b19, from two of 16 lost answers of `strays` |
 | [LP-287](directions/lp-kernel.md#lp-287--an-lp-that-is-unbounded-along-a-ray-of-tiny-gain-is-called-optimal--unexplored) | An LP that is unbounded along a ray of tiny gain is called optimal | Unexplored | T-01a2c35b, from the critic of LP-260 |
+| [LP-291](directions/lp-kernel.md#lp-291--an-interior-point-answer-after-crossover-isnt-checked-for-wrong-dual-signs--parked) | An interior point answer after crossover isn't checked for wrong dual signs | Parked | T-01a2c7ab, from an LP that T-01a2cc0a found while testing LP-257 |
 | [LP-279](directions/lp-kernel.md#lp-279--a-change-under-test-by-the-pdhg-thread--active) | A change under test by the PDHG thread | Active | its owner thread; the number was given by the coordinator |
 | [LP-264](directions/lp-kernel.md#lp-264--perturb-the-costs-more-in-standalone-dual-simplex--killed) | Perturb the costs more in standalone dual simplex | Killed | the LP lead (T-01a2bfc6); Opus 5.6 (T-01a2c511) counted it |
 | [LP-263](directions/lp-kernel.md#lp-263--start-the-crossover-of-an-unfolded-lp-from-the-classes--killed) | Start the crossover of an unfolded LP from the classes | Killed | T-01a2c6b3, from the count of LPs that fold to more than half; the LP lead (T-01a2bfc6) set the line |
@@ -520,7 +523,6 @@ An entry looks like this:
 | [LP-255](directions/lp-kernel.md#lp-255--a-stall-stop-in-hipos-krylov-solver--active) | A stall stop in HiPO's Krylov solver | Active | T-01a2c6b3-ff25, from the refinement traces of nj2 made for LP-225 |
 | [LP-225](directions/lp-kernel.md#lp-225--hipo-steps-and-vectors-setup-and-metis--active) | HiPO steps and vectors (setup and Metis) | Active | its owner thread; the number was given by the coordinator |
 | [LP-262](directions/lp-kernel.md#lp-262--mehrotras-second-order-step-when-hipos-steps-stay-short--active) | Mehrotra's second-order step when HiPO's steps stay short | Active | the artifact "Commercial LP speed research", as "HiPO finishes without IPX"; taken up by Opus 5.6 (T-01a2cc08) after LP-254, single precision, was killed |
-| [LP-291](directions/lp-kernel.md#lp-291--an-interior-point-answer-after-crossover-isnt-checked-for-wrong-dual-signs--unexplored) | An interior point answer after crossover isn't checked for wrong dual signs | Unexplored | T-01a2c7ab, from an LP that T-01a2cc0a found while testing LP-257 |
 | [LP-208](directions/lp-kernel.md#lp-208--placeholder-primal-simplex-repair-of-t-01a2cb5f-with-lp-279--active) | Placeholder: primal simplex repair of T-01a2cb5f, with LP-279 | Active | T-01a2cb5f |
 
 ## Cuts

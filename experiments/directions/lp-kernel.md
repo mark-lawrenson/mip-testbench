@@ -2710,16 +2710,18 @@ Ledger row:
 - **Reopen if:** LP-272 is repaired. Then, on the final base with LP-265: on fresh random LPs (`scan2.cpp`) the false "Infeasible" claims with the rule are at most 1.05 of the parent's, with the upper end of the 95% interval below 1.10, which takes about 600,000 LPs. This replaces the condition on 638069 (the LP lead). Then run seeds 700000 to 740000 once, where the rule may have no more rule-only wrong or lost answers than the parent, and count the savings on master.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [bank](../../bank/lp/open/wrong-false-infeasible-c346dd4a), LP-249, LP-265, LP-272. Fork commit `c7e6060ed` on LP-265's `f50be6ece`, not pushed.
 
-### LP-210 · IPX on ulevimin · Active
+### LP-210 · IPX without crossover ends "Unknown" on ulevimin · Parked
 
 - **Theme:** LP kernel
-- **Proposed by:** its owner thread; the number was given by the coordinator
-- **Cross-examined by:** none yet
-- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
-- **Evidence:** None recorded here yet.
-- **Decision:** An IPX fault on ulevimin; the critic asked for six more checks in the line.
-- **Reopen if:** not applicable
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+- **Proposed by:** T-01a2c7ab, from the 116 baseline LPs; the number was given by the coordinator
+- **Cross-examined by:** a critic, whose six extra checks went into the line. They ran on an older head, before the last rebase.
+- **Mechanism:** IPX stops when its residuals and the gap of the objectives are small, although single columns can still be far from complementary. Without crossover HiGHS then checks that point, finds the duals wrong and answers "Unknown". The repair, in `iterate.cc` only, lets IPX call a point optimal only if the largest complementarity product `mu_max_` is also at most `optimality_tol_ * costs_measure_`. It adds no constant.
+- **Evidence:** *The fault, one thread, crossover off:* 1.16.1 ends "Unknown" after 72 iterations and the fork `fb79ef1c0` after 80, so the fork is no worse than upstream. With crossover on both are Optimal; 1.16.1 gives -5.1911018614e9. With HiPO and crossover off, 1.16.1 says "Optimal" with a relative dual infeasibility of 5.6e-6, and the fork's HiPO is Optimal within the tolerance.
+  *The repair, `734b12746` on `f042eb3c4`:* ulevimin ends Optimal after 84 iterations. On the 116 baseline LPs with crossover off that is the only status that changes: IPX is Optimal on 116 and not 115. Its iterations go from 3,433 to 3,489 (+1.6%), with 1 to 5 more on 31 LPs. All 1,119 unit cases and 199 ctests pass, and the `ipx` battery has 4 no-answers against 9.
+  *Not run on the last head, `1d36de9e4` on `6de4ac5cb`:* unit cases, ctest, the batteries `ipx`, `light`, `wide` and `tree`, and the 69 MIP paths at 1 and 8 threads.
+- **Decision:** Parked by the LP lead on 31 December 2026, before its last judging. Until the correctness work after 0.2, only faults that make the fork worse than 1.16.1, or that touch the benchmarks, are repaired. This is neither.
+- **Reopen if:** that correctness work starts. Rebase `1d36de9e4`, run what is listed as not run, and judge it by the accepted line in `~/handout/lp210/line.txt`.
+- **Links:** `~/handout/lp210/lp210.bundle` and `critic-116.txt` on dan2, [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-227
 
 ### LP-213 · HiPO converges where it stalls · Active
 
@@ -2797,6 +2799,17 @@ Ledger row:
 - **Decision:** Unexplored, owned by T-01a2c7ab. Not for 0.2.
 - **Reopen if:** Already open. Start with the LPs where LP-260 goes on and doesn't end Optimal, and check their rays exactly. No genuinely bounded LP may become "Unbounded": see the near-rays of LP-279.
 - **Links:** `~/handout/lp287/ray.cpp` on dan2, [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), LP-260, LP-279
+
+### LP-291 · An interior point answer after crossover isn't checked for wrong dual signs · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c7ab, from an LP that T-01a2cc0a found while testing LP-257
+- **Cross-examined by:** Nobody has tested the proposed change.
+- **Mechanism:** LP-194 and LP-260 go on from an optimal basis if a dual has the wrong sign and is worth too much. That rule runs only after a simplex solve. If crossover ends at an optimal basis by itself, no simplex solve follows, and the answer stands. Apply the same rule to the basis that crossover returns.
+- **Evidence:** One LP, `~/handout/lp257-test/big/seed510029230.mps` on dan2 (56 rows, 109 columns, optimum 24.9936984 by T-01a2cc0a's exact simplex). HiPO with crossover and presolve off ends "Optimal" at 970.135373 on 10 of 10 seeds, with LP-260 (`303708108`) and with its parent `c20ed6088`. HiGHS 1.16.1 gives the same wrong value on 10 of 10 seeds with presolve off, and is right on all 10 with it, so the fault is no loss against upstream. There crossover doesn't run and a simplex clean-up ends at 970.135, so its path differs. The largest dual infeasibility on the fork is 1.16e-9, on a row. With presolve on, HiPO is right on all 10 seeds. The LP-279 branch at `2cc03235c` together with LP-260 doesn't help. IPX with presolve off is wrong on the parent and right with LP-260. Folding plays no part, since it needs presolve: T-01a2c6d5 (ec6c) gets 970.135 with folding allowed and turned off, on `3dbc4508f`, which has no LP-260.
+- **Decision:** Parked by the LP lead on 31 December 2026, with no repair written. It is not for 0.2, and LP-260 is not widened for it.
+- **Reopen if:** the correctness work after 0.2 starts. Count the cost first: every HiPO and IPX solve with crossover would go through the check, and LP-260's count covers only simplex.
+- **Links:** [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), LP-194, LP-257, LP-260
 
 ### LP-279 · A change under test by the PDHG thread · Active
 
@@ -2929,17 +2942,6 @@ Ledger row:
 - **Decision:** Open. The count that decides waits for LP-213 on `e286ecae1`: both panels, crossover on and off, own costs and cost number 481516. It lands if at least half of the stalling LPs recover, no answer is lost, the converging LPs are at most 1.01, no large or hard LP is above 1.10 at both costs and no family is above 1.05. If it misses, it waits until after 0.2, without a third form.
 - **Reopen if:** not applicable
 - **Links:** fork `daf4e91d5` (first form, local, not pushed), [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-68, LP-213, LP-254, LP-255
-
-### LP-291 · An interior point answer after crossover isn't checked for wrong dual signs · Unexplored
-
-- **Theme:** LP kernel
-- **Proposed by:** T-01a2c7ab, from an LP that T-01a2cc0a found while testing LP-257
-- **Cross-examined by:** Nobody has tested the proposed change.
-- **Mechanism:** LP-194 and LP-260 go on from an optimal basis if a dual has the wrong sign and is worth too much. That rule runs only after a simplex solve. If crossover ends at an optimal basis by itself, no simplex solve follows, and the answer stands. Apply the same rule to the basis that crossover returns.
-- **Evidence:** One LP, `~/handout/lp257-test/big/seed510029230.mps` on dan2 (56 rows, 109 columns, optimum 24.9936984 by T-01a2cc0a's exact simplex). HiPO with crossover and presolve off ends "Optimal" at 970.135373 on 10 of 10 seeds, with LP-260 (`303708108`) and with its parent `c20ed6088`. The largest dual infeasibility is 1.16e-9, on a row. With presolve on, HiPO is right on all 10 seeds. LP-208 and LP-279 (`2cc03235c`) together with LP-260 don't help. IPX with presolve off is wrong on the parent and right with LP-260. Folding plays no part, since it needs presolve: T-01a2c6d5 (ec6c) gets 970.135 with folding allowed and turned off, on `3dbc4508f`, which has no LP-260.
-- **Decision:** Unexplored, owned by T-01a2c7ab. Not for 0.2, and LP-260 is not widened for it.
-- **Reopen if:** Already open. Count the cost first: every HiPO and IPX solve with crossover would go through the check, and LP-260's count covers only simplex.
-- **Links:** [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), LP-194, LP-257, LP-260
 
 ### LP-208 · Placeholder: primal simplex repair of T-01a2cb5f, with LP-279 · Active
 
