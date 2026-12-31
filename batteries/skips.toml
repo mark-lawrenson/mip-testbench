@@ -1196,6 +1196,20 @@ off, or without any one of the rules free column substitution (8), aggregator (1
 fixing (17), the answer is 326. The fork at 045bc0f87 gives the same answer. Found by `run
 lp` on the fork."""
 
+[[skip]]
+kind = "wrong.false-infeasible"
+upstream = "1.16.1"
+entry = "wrong-false-infeasible-555d7a45"
+bank = "bank/lp"
+solver = ["highs-simplex", "highs-hipo", "highs-hipo-ref", "highs-hipo-ref64", "highs-ipx"]
+fixed = "8c79ac11bbe28fab1f445d5978e37130a18688cb"
+about = """
+541 columns, 1060 rows, a linear program of the family `xray-images`. "Infeasible" where a point of
+-228.294 is proven. Presolve says so, so simplex, HiPO and IPX give the same answer; with the forcing
+row rule (6) off the answer is right. The fork was right after 3568e318c, which repaired that rule,
+wrong again in later builds, among them 28511a094, and right from the commit after that, the repair
+named here. It keeps a substitution from magnifying the rounding error of an equation."""
+
 # LPs on which HiPO ended without an answer near the optimum. Each repair of the fork cures its own
 # LP and neither of the others.
 [[skip]]
