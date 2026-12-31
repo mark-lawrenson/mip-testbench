@@ -2828,3 +2828,25 @@ Ledger row:
 - **Decision:** Parked: after 0.2. Upstream shares the fault, the harness counts it as within tolerance, HiPO pays up to 1.147 on one LP, and the MIP paths are still to run.
 - **Reopen if:** 0.2 is out: it goes in the first batch after it.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), bank entry `numerical-feasible-only-within-tolerance-d5031b69`, LP-265. Bundle: dan2 `~/handout/lp286/lp286-repair.bundle`. Raw: dan2 `.amp/in/orb-backup/lp286/` of the thread's checkout.
+
+### LP-288 · HiPO's Krylov solver weighs a dual row's error by the distance to the bound · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c8a9, with a trial patch on LP-213's `82ffbc2d5`
+- **Cross-examined by:** T-01a2c6b3-ff25, by reading the patch against the code
+- **Mechanism:** `setErrors` in `Krylov.cpp` ends a direction once its errors would change the objectives by less than the gap. It weighs the error of every dual row with x. But the end of `solveKrylov` moves an error that is judged by complementarity to the multiplier of a bound, where it changes the gap by the error times the distance to that bound. Near a large bound the estimate is far too large, and the steps run to their limit. The patch weighs those errors with the distance.
+- **Evidence:** Reported by T-01a2c8a9, not repeated: linear solves of whole runs, crossover on, one thread, without and with the patch: ulevimin 503 and 212 (31.1 and 24.1 billion instructions), world 610 and 602, recovered greenbea 1,034 and 1,023, lp greenbea 1,221 and 1,274, neos-5018451-chiese 2,167 and 2,167. On chiese the errors above the limit sit in the primal rows. T-01a2c6b3-ff25 read the patch against the code: the argument and the signs hold. *Not known:* nj2 and totara against the version without the patch, crossover off, and whether any answer changes. LP-255's stall stop changes the same function. Both patches apply together and pass a syntax check, but nobody has built them together.
+- **Decision:** The LP lead, 31 Dec 2026: a commit of its own after 0.2, and not part of LP-255, whose dates it would cost.
+- **Reopen if:** after 0.2. Count it on 64 hard and large LPs with crossover on and off. The kit `stallgap/` (b5 and dan2, in the handout folder of T-01a2c6b3-ff25) has the patch alone and with the stall stop. It is not queued. Its parent `2ba959510` has to become the LP-213 commit that lands.
+- **Links:** [owner](https://ampcode.com/threads/T-01a2c8a9-090d-7527-ac52-31ae65d3ad43), [reader](https://ampcode.com/threads/T-01a2c6b3-ff25-740a-85ff-89e8c62fd43f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-213, LP-255
+
+### LP-255 · A stall stop in HiPO's Krylov solver · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet. Its count on b5 waits for LP-213's final head.
+- **Decision:** Open; due Sat 2 Jan 18:00Z.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6b3-ff25-740a-85ff-89e8c62fd43f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
