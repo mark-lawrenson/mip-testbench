@@ -614,3 +614,9 @@ shard 0): `2a1b1b2e`, `44b6ae23`, `008f338f`, `ceaf31e5`, `7cbb2901`, `2740a909`
 two `candidate-fast` replays each (36 of 36). One parent replay of `008f338f` recorded only `no-answer`,
 without `must-solve`. The coordinator accepted the shared failures for CUT-90. They remain open on master,
 without a skip.
+`bank/open/wrong-false-infeasible-de001127` is model 1407 of the same drawing. Its exact point, x1 = 24,535,901,295, has
+objective 63.
+
+- **No build of `master` fails on it so far**, at seeds 0 to 31. TREE-138's `78f38338e`, which hasn't landed, ends it
+  "Infeasible" at seed 0 and at no other seed up to 9.
+- *Cause:* the same as above. The path of TREE-138 meets a tableau cut that removes the exact point by 1.
