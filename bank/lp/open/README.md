@@ -1,5 +1,24 @@
 # Open LP findings
 
+## LP-215: HiPO misses a proof from one row
+
+`incomplete-no-answer-9b68fce8` came from `hipo` seed 34960201, job 1, round 86,
+with one thread, presolve and crossover off. HiPO returned Unknown on `b86687e2b`
+and its parent `7b1972210`. Seeds 34960202 and 34960203 replayed the same entry.
+The parent reproduced it on all three checks. This entry grants no skip.
+
+Row `a100029` requires at most 0.4374847412109375. Its minimum from column
+bounds is 0.5625 − 0.125 = 0.4375. The gap is 1/65536, above the allowance
+of 1e-7 × (1 + 1.5) = 2.5e-7. The stored certificate uses this row alone.
+
+In a diagnostic replay on `3c924fb98`, HiPO solved the elastic LP to Optimal
+in 12 iterations. Its multiplier on the first row was −0.999999815, but the
+multipliers on equalities `a100036` and `a100037` were 0.792242 and 0.247576.
+The combined margin was 1.52587507e-5, below the norm-scaled allowance of
+1.93427893e-5. The opposite sign gave a negative margin. HiPO rejected both.
+
+## Expanded development panel
+
 These are exact inputs from the expanded development panel, seed 202612301519,
 with presolve on and eight threads. The observations compare upstream 1.16.1
 with fork c8884b2d9 on the same text. Replay with the indicated worker and
