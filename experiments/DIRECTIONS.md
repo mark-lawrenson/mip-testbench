@@ -70,6 +70,9 @@ An entry looks like this:
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
 | [Presolve](#presolve) | 23 | 1 | 26 | 8 | 30 | 25 | 113 |
 | [Presolve](#presolve) | 22 | 1 | 27 | 8 | 31 | 25 | 114 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 76 | 223 |
+| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
+| [Presolve](#presolve) | 23 | 1 | 26 | 8 | 30 | 25 | 113 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
@@ -83,6 +86,7 @@ An entry looks like this:
 | All | 99 | 2 | 160 | 34 | 179 | 346 | 820 |
 | All | 101 | 2 | 159 | 35 | 180 | 346 | 823 |
 | All | 100 | 2 | 159 | 34 | 177 | 346 | 818 |
+| All | 102 | 2 | 158 | 35 | 178 | 347 | 822 |
 
 ## Tree size
 
@@ -454,6 +458,7 @@ An entry looks like this:
 | [LP-191](directions/lp-kernel.md#lp-191--without-a-basis-postsolve-moves-a-tiny-dual-off-the-kept-row--landed) | Without a basis, postsolve moves a tiny dual off the kept row | Landed | T-01a2c6b4-14f9, from stockholm in the LP baseline; T-01a2a085-bf9c traced it to the undo steps |
 | [LP-193](directions/lp-kernel.md#lp-193--ipx-starts-again-from-its-own-point-after-it-stalls-from-hipos--landed) | IPX starts again from its own point after it stalls from HiPO's | Landed | the LP baselines of T-01a2bfc6-cb4c and T-01a2bfc6-9c99, from heat-sources-0, a fork-only lost answer on b3; Opus 5.5 (T-01a2c7ab) traced it |
 | [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--active) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Active | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
+| [LP-195](directions/lp-kernel.md#lp-195--stop-walking-dense-columns-once-no-checked-equation-is-left--killed) | Stop walking dense columns once no checked equation is left | Killed | GPT-6.3 Astra (T-01a2c511-dc09), from the expanded LP comparison (block 10o) |
 | [LP-198](directions/lp-kernel.md#lp-198--a-false-infeasible-that-showed-with-the-dual-simplex-exit-on-a-proof--killed) | A false "Infeasible" that showed with the dual simplex exit on a proof | Killed | T-01a2bf9a-45d3, from the drawn text `dyad-20071` on `a67c27167` |
 | [LP-201](directions/lp-kernel.md#lp-201--solve-lps-with-only-free-rows-as-unconstrained--landed) | Solve LPs with only free rows as unconstrained | Landed | T-01a2c7ab, from foldfuzz seed 62586. |
 | [LP-158](directions/lp-kernel.md#lp-158--solve-again-after-every-refused-proof-of-infeasibility--landed) | Solve again after every refused proof of infeasibility | Landed | the coordinator, from four infeasible LPs of `lp-applications` that end without an answer |
@@ -758,6 +763,7 @@ An entry looks like this:
 | [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
 | [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
 | [PRE-128](directions/presolve.md#pre-128--enumeration-and-probing-share-one-set-up-and-enumeration-ends-once-it-finds-nothing--active) | Enumeration and probing share one set-up, and enumeration ends once it finds nothing | Active | Opus 5.6 (adaptive ideas thread), from where presolve's instructions go on 116 family models and 63 files |
+| [PRE-127](directions/presolve.md#pre-127--placeholder-a-walk-over-a-changed-column-ends-once-no-equation-is-flagged--active) | Placeholder: a walk over a changed column ends once no equation is flagged | Active | T-01a2bf8f |
 
 ## Conflict analysis
 

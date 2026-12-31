@@ -1913,6 +1913,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-185
 
+### LP-195 · Stop walking dense columns once no checked equation is left · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** GPT-6.3 Astra (T-01a2c511-dc09), from the expanded LP comparison (block 10o)
+- **Cross-examined by:** none recorded for this version; PRE-127, the same repair, has had a critic
+- **Mechanism:** Dual fixing flags an equation that it has checked, and PRE-62 marks its columns. Once the flag clears, the marks of the other columns stay. So `markChangedCol` walked long columns in full although no row was flagged any more. 1.16.1 stops at that point. The repair counts the flagged rows and ends the walk at zero, and keeps PRE-62's marks. Also called: live checked-equation count, zero-live repair, `cf7c68caa`.
+- **Evidence:** Exploratory, on dan2, `cf7c68caa` against its parent `e9f38b78e`. *`absolute-regression-0` 347b603d, 1 thread:* `HPresolve` falls from 93.126 to 4.700 billion instructions. At least 99.66% of the 9.84 billion entries that the parent visits belong to walks that clear nothing. *The 29 LPs of `lp-large`:* pooled ratio 0.99959, worst single LP 1.0015. *Same path:* the reduced models and the ordered reductions are identical on those 30 LPs and at the 69 MIP roots with 1 and 8 threads. 8,885 LP cases solved by both builds show no difference. The full MIP paths, the clean gates and the proof cost never ran for this commit.
+- **Decision:** Closed into PRE-127 on 31 December 2026, which is the same repair (`ed3e7c35d` on `dd5ba7e97`). The idea wasn't disproved. The c1 job 7130 was withdrawn before it started.
+- **Reopen if:** PRE-127 doesn't land.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-127, PRE-62, LP-182
+
 ### LP-198 · A false "Infeasible" that showed with the dual simplex exit on a proof · Killed
 
 - **Theme:** LP kernel

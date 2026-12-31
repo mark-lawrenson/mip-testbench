@@ -1733,3 +1733,13 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Open. It is judged with HEUR-87 and HEUR-89 as one batch.
 - **Reopen if:** A model needs a reduction that enumeration finds only after a call that found nothing.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-6a78-76e6-9137-b40a0c703a1a), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-38, PAR-37, HEUR-87, HEUR-89
+### PRE-127 · Placeholder: a walk over a changed column ends once no equation is flagged · Active
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2bf8f
+- **Cross-examined by:** to be filled in by its owner
+- **Mechanism:** Placeholder until the owner writes the entry, so that the reference of LP-195 resolves. The commit is `ed3e7c35d` on `dd5ba7e97`
+- **Evidence:** to be filled in by its owner; LP-195 has the counts of the same repair
+- **Decision:** Active; the owner replaces this placeholder
+- **Reopen if:** Already open
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-195, PRE-62
