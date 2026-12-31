@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 67 | 112 |
+| [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 68 | 113 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 32 | 0 | 30 | 10 | 41 | 67 | 180 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 15 | 52 | 92 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 84 | 2 | 153 | 32 | 156 | 336 | 763 |
+| All | 84 | 2 | 153 | 32 | 156 | 337 | 764 |
 
 ## Tree size
 
@@ -179,6 +179,7 @@ An entry looks like this:
 | [TREE-117](directions/tree-size.md#tree-117--try-a-light-root-and-tree-first-and-restart-into-the-full-solve--killed) | Try a light root and tree first, and restart into the full solve | Killed | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
 | [TREE-118](directions/tree-size.md#tree-118--heuristics-get-no-head-start-of-10000-lp-iterations--landed) | Heuristics get no head start of 10,000 LP iterations | Landed | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
 | [TREE-119](directions/tree-size.md#tree-119--strong-branching-by-depth--killed) | Strong branching by depth | Killed | Opus 5.5 (branching and node selection worker, T-01a2c6b7), for the owner's request for a big search-strategy gain |
+| [TREE-137](directions/tree-size.md#tree-137--full-reliability-in-the-top-levels-of-the-tree--killed) | Full reliability in the top levels of the tree | Killed | Opus 5.5 (branching and node selection worker, T-01a2c6b7), from the profile of TREE-119 |
 | [TREE-116](directions/tree-size.md#tree-116--keep-cutting-after-a-cold-root-finds-a-solution--parked) | Keep cutting after a cold root finds a solution | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
 | [TREE-120](directions/tree-size.md#tree-120--rounding-at-a-large-objective-offset-leaves-an-optimum-with-an-open-gap--unexplored) | Rounding at a large objective offset leaves an optimum with an open gap | Unexplored | Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer |
 | [TREE-108](directions/tree-size.md#tree-108--close-a-node-if-a-row-of-integer-columns-has-no-whole-number-solution--unexplored) | Close a node if a row of integer columns has no whole-number solution | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |

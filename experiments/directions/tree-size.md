@@ -1223,6 +1223,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Killed by its line, set before the run: LP iterations at most 0.95 with the whole interval below 1.00. It reads 0.999, and instructions 1.016. The reserve draw 81190002 was not used, since it couldn't reach 0.95.
 - **Reopen if:** Something known during the solve tells which models gain from fewer samples deep in the tree, such as job-shop and storage-dispatch, from those whose tree doubles, such as cutting-stock-54. Or the sub-MIP heuristics stop growing their effort with the number of nodes, so a larger tree no longer brings more RINS.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6b7-d5cd-72b4-8ebb-d73ef185dff2), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-08, TREE-13
+
+### TREE-137 · Full reliability in the top levels of the tree · Killed
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.5 (branching and node selection worker, T-01a2c6b7), from the profile of TREE-119
+- **Cross-examined by:** the coordinator, who required that the rule have no chosen constants
+- **Mechanism:** TREE-119's root half, without its deep half. A node is in the top levels when its depth is at most log2(1 + the number of integer columns), the depth at which a balanced tree has as many leaves as the model has integer columns. In the top levels the strong-branching budget no longer lowers the reliability threshold, so `mip_pscost_minreliable` stays as the option sets it. Below that depth the path is master's. The test option `mip_root_levels_full_reliability` was to go before landing. The change is `18a558b61` on `f042eb3c4`, not pushed.
+- **Evidence:** `suite families` at draw 81190002 on b2, harness `a370fead`, 72 families, comparing the same worker with the option on and off. Verdict: "doesn't land". LP iterations, strong branching included, read 0.9995 (0.992 to 1.007). Instructions read 0.999 (0.992 to 1.005), and each LP iteration costs 1.006 (0.992 to 1.021). No wrong answers. Unfinished solves: 1 base, 2 change. On fresh models assignment reads 1.086 (0.997 to 1.183). Other losses: vehicle-routing 1.074, operating-rooms 1.068, truss 1.040. Gains: time-indexed 0.953, parallel-machines 0.959. Most families keep their path, because the budget seldom runs low in the top levels. Rows: b2 `~/T-01a2c6b7/t137/out/rows.jsonl`.
+- **Decision:** Killed by its line, set before the run: LP iterations at most 0.97 with the whole interval below 1.00. With TREE-119, both halves of reliability by depth are now spent.
+- **Reopen if:** The strong-branching budget runs low near the root on a clearly larger share of models, for example after a change that makes strong branching cheaper.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6b7-d5cd-72b4-8ebb-d73ef185dff2), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-119, TREE-13
 ### TREE-116 · Keep cutting after a cold root finds a solution · Parked
 
 - **Theme:** Tree size
