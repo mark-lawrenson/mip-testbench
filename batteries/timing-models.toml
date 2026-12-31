@@ -8,4 +8,4 @@ draw = 20270201
 # In seconds of the timing server. A long model takes at most 250.
 time_limit = 260
 memory_mb = 8192
-suites = ["families", "families-next"]
+suites = ["families"]

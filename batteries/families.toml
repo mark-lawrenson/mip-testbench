@@ -17,6 +17,9 @@ time_limit = 300
 [family.air-traffic-flow]
 size = 15
 
+[family.airline-recovery]
+size = 6
+
 [family.arc-routing]
 size = 4
 
@@ -35,6 +38,9 @@ size = 3
 [family.berth-allocation]
 size = 4
 
+[family.bike-rebalancing]
+size = 2
+
 [family.bin-packing]
 size = 2
 
@@ -47,8 +53,14 @@ size = 2
 [family.board]
 size = 3
 
+[family.breeding-crosses]
+size = 2
+
 [family.car-sequencing]
 size = 4
+
+[family.cash-machines]
+size = 2
 
 [family.causal-network]
 size = 2
@@ -56,11 +68,17 @@ size = 2
 [family.chance-constraints]
 size = 3
 
+[family.chip-tasks]
+size = 1
+
 [family.closest-string]
 size = 4
 
 [family.colouring]
 size = 3
+
+[family.container-stowage]
+size = 2
 
 [family.course-timetable]
 size = 2
@@ -77,6 +95,9 @@ size = 3
 [family.cyclic-schedule]
 size = 3
 
+[family.distribution-grid]
+size = 4
+
 [family.districts]
 size = 2
 
@@ -85,6 +106,12 @@ size = 30
 
 [family.error-correcting-code]
 size = 2
+
+[family.evolution-trees]
+size = 4
+
+[family.exact-cover]
+size = 6
 
 [family.facility-location]
 size = 40
@@ -98,17 +125,47 @@ size = 12
 [family.floor-plan]
 size = 1
 
+[family.freight-blocking]
+size = 3
+
+[family.gate-assignment]
+size = 2
+
+[family.gene-networks]
+size = 4
+
 [family.generator-maintenance]
 size = 4
 
+[family.graph-genus]
+size = 1
+
+[family.group-tests]
+size = 2
+
+[family.guards-attackers]
+size = 1
+
 [family.hub-location]
 size = 3
+
+[family.interdiction]
+size = 8
 
 [family.job-shop]
 size = 3
 
 [family.kidney-exchange]
 size = 4
+
+[family.land-parcels]
+size = 5
+
+[family.latin-square]
+size = 5
+
+[family.local-energy]
+size = 1
 
 [family.logic-design]
 size = 14
@@ -119,17 +176,32 @@ size = 2
 [family.market-split]
 size = 2
 
+[family.matched-pairs]
+size = 15
+
+[family.matrix-products]
+size = 1
+
 [family.median-sites]
 size = 2
 
 [family.multicommodity]
 size = 4
 
+[family.nesting]
+size = 2
+
+[family.network-tolls]
+size = 3
+
 [family.open-pit]
 size = 2
 
 [family.operating-rooms]
 size = 3
+
+[family.optical-spectrum]
+size = 1
 
 [family.packing]
 size = 3
@@ -149,11 +221,20 @@ size = 12
 [family.pickup-delivery]
 size = 2
 
+[family.pipe-routes]
+size = 5
+
+[family.pipeline-batches]
+size = 2
+
 [family.power-market]
 size = 30
 
 [family.preference-matching]
 size = 14
+
+[family.prepacks]
+size = 1
 
 [family.prize-tours]
 size = 3
@@ -161,14 +242,38 @@ size = 3
 [family.process-synthesis]
 size = 6
 
+[family.product-configuration]
+size = 2
+
 [family.project-scheduling]
 size = 3
 
 [family.quadratic-assignment]
 size = 2
 
+[family.quay-cranes]
+size = 2
+
+[family.radiation-apertures]
+size = 2
+
+[family.registers-and-memory]
+size = 2
+
+[family.road-repair]
+size = 6
+
+[family.road-upkeep]
+size = 1
+
+[family.robot-paths]
+size = 1
+
 [family.robust-selection]
 size = 6
+
+[family.rolling-stock]
+size = 3
 
 [family.satellite-schedule]
 size = 16
@@ -178,6 +283,9 @@ size = 12
 
 [family.scenarios]
 size = 6
+
+[family.sensor-placement]
+size = 4
 
 [family.sequence-gaps]
 size = 1
@@ -194,8 +302,14 @@ size = 6
 [family.stable-set]
 size = 3
 
+[family.steel-casting]
+size = 1
+
 [family.steiner-tree]
 size = 3
+
+[family.step-planning]
+size = 2
 
 [family.storage-dispatch]
 size = 3
@@ -206,8 +320,17 @@ size = 2
 [family.table-protection]
 size = 4
 
+[family.teams-and-chances]
+size = 12
+
+[family.technician-teams]
+size = 3
+
 [family.time-indexed]
 size = 3
+
+[family.traffic-signals]
+size = 1
 
 [family.transmission-switching]
 size = 3

@@ -3,7 +3,7 @@
 #
 #   mip-torture suite families-large --rows head.jsonl --read 4      hours on four processors, so for a head and not for each change
 #
-# Most sizes are three times those of families.toml and families-next.toml: six times where that left a typical model under two
+# Most sizes are three times those of families.toml: six times where that left a typical model under two
 # seconds, twice where it gave hundreds of thousands of columns. Hard models select themselves, since one needs 10,000 LP iterations.
 draw = 20270101
 pool = 24
