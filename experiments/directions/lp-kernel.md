@@ -2223,7 +2223,9 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Cross-examined by:** none recorded
 - **Mechanism:** LP-176 folds only if HiGHS chooses the solver. With `solver=hipo` or `ipx` the folded LP goes to that solver, and crossover and simplex end on the LP as read, as before. Without crossover there is no basis to check the answer with. The unfolded point then counts only if it passes the violation and KKT checks of a point that IPM finds for the LP as read; otherwise the usual solve runs. The option `lp_folding` turns folding off. The search now also compares the classes themselves, since two different numbers can have the same code modulo 2^61 - 1.
   *Differs from* LP-176 in the solvers it holds for and in the solves without a basis.
-- **Evidence:** 48,000 random LPs that repeat blocks: nothing wrong only with folding.
+- **Evidence:** `solver=hipo`, one thread, instructions, seed 17701, on 19 LPs of 17 families that fold: **0.110 (0.053 to 0.227)** with crossover and **0.051 (0.021 to 0.127)** without. LPs that don't fold keep their iterations.
+  *Loss:* local-models-0 takes 2.02 without crossover, because HiPO stalls on the folded LP and hands over to IPX.
+  *Answers:* 8,000 random LPs that repeat blocks, each in six settings: nothing wrong only with folding. Duals, bases and rays weren't checked there.
 - **Decision:** Line registered in the [ledger](../README.md).
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-176
