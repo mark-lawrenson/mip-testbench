@@ -39,6 +39,7 @@ mod real;
 mod restate;
 mod screen;
 mod sealed;
+mod sort;
 mod suite;
 mod transform;
 mod work;
@@ -65,6 +66,7 @@ const USAGE: &str =
                          [--base-env K=V,...] [--for FAMILY,...] [--read N] [--jobs J]
        mip-torture pool <suite> --rows FILE [--reuse FILE,...] [--jobs J]
        mip-torture model <suite> <family>-<number>
+       mip-torture sort <sorting> --rows FILE [--reuse FILE,...] [--draws N] [--scale FACTOR] [--part K/N] [--jobs J]
        mip-torture certify <battery> [--seconds S] [--jobs J]
        mip-torture import <file.mps>
        mip-torture permitted < names
@@ -90,8 +92,8 @@ fn main() -> ExitCode {
         Some("import") if args.len() == 2 => restate(&args[1]),
         Some("permitted") if args.len() == 1 => permitted(),
         Some(
-            "run" | "bench" | "speedup" | "work" | "screen" | "suite" | "pool" | "model" | "certify" | "selftest" | "judge"
-            | "replay",
+            "run" | "bench" | "speedup" | "work" | "screen" | "suite" | "pool" | "model" | "sort" | "certify" | "selftest"
+            | "judge" | "replay",
         ) => command(&args),
         _ => Err(USAGE.to_string()),
     };
@@ -495,6 +497,7 @@ fn command(args: &[String]) -> Result<bool, String> {
             print!("{text}");
             Ok(true)
         }
+        ("sort", [name]) => sort_models(&context, name),
         ("certify", [battery]) => certify(&context, battery),
         ("selftest", []) => selftest(&context),
         ("judge", [file]) => judge(&context, Path::new(file)),
@@ -1113,6 +1116,37 @@ fn fill_pool(context: &Context, name: &str) -> Result<bool, String> {
     Ok(true)
 }
 
+/// Sorts drawn models by how long they take, for the benchmarks: see `sort`.
+fn sort_models(context: &Context, name: &str) -> Result<bool, String> {
+    let path =
+        |name: &str| if name.ends_with(".toml") { PathBuf::from(name) } else { PathBuf::from(format!("batteries/{name}.toml")) };
+    let sorting: sort::Sorting = parse(&path(name))?;
+    if !sort::TIMED.contains(&sorting.draw) {
+        return Err(format!("the draw number is one of {:?}, which no other command draws from", sort::TIMED));
+    }
+    let mut families = sorting.family.clone();
+    for suite in &sorting.suites {
+        let suite: suite::Suite = parse(&path(suite))?;
+        families.extend(suite.family);
+    }
+    if let Some((name, _)) = families.iter().find(|(_, member)| member.files.is_some()) {
+        return Err(format!("{name} is a family of files, and only drawn models can be sorted"));
+    }
+    // Machines share the families out between them, since the sizes of a family follow from its own draws.
+    if let Some(part) = context.flags.get("part") {
+        let read = part.split_once('/').and_then(|(part, of)| Some((part.parse::<usize>().ok()?, of.parse::<usize>().ok()?)));
+        let (part, of) = read.filter(|(part, of)| (1..=*of).contains(part)).ok_or("--part needs K/N, such as 1/2")?;
+        let own = |place: usize| place % of == part - 1;
+        families = families.into_iter().enumerate().filter(|(place, _)| own(*place)).map(|(_, family)| family).collect();
+    }
+    let draws = context.number("draws")?.map(|draws| draws as usize);
+    let scale = context.flags.get("scale").map_or(Ok(1.0), |text| text.parse::<f64>());
+    let scale = scale.ok().filter(|scale| *scale > 0.0 && scale.is_finite()).ok_or("--scale needs a factor above 0")?;
+    let lines = in_lab(context, true, sorting.memory_mb, |lab| sort::run(&sorting, &families, lab, draws, scale))?;
+    lines.iter().for_each(|line| println!("{line}"));
+    Ok(true)
+}
+
 /// Judges a change on the families of a suite: see `suite`. `--for` names the families it was written for, and
 /// `--read N` reads N models of every family and judges nothing.
 fn judge_suite(context: &Context, name: &str) -> Result<bool, String> {
@@ -1363,12 +1397,28 @@ fn benchmark(
         println!("{timing}");
     }
     pool.extend(timings);
+    // Between rounds nothing is read but whether the candidate is surely slower, which ends the verdict.
     let width = read.unwrap_or(bench::SURE);
     let mut comparisons = bench::report(&battery.solvers, pool, shift, battery.at_least, seed, width);
     let mut clean = !comparisons.is_empty();
     clean &= pool.iter().all(|timing| timing["states"].as_array().into_iter().flatten().all(|state| state != "failed"));
     if read.is_none() {
-        comparisons.clear();
+        comparisons.retain(|comparison| comparison["verdict"] == "slower");
+    }
+    // Where few pairs are long enough, most of the time goes into models that decide nothing.
+    if battery.sorted.is_some() {
+        let long = |timing: &&Value| {
+            timing["seconds"].as_array().into_iter().flatten().any(|time| time.as_f64() >= Some(battery.at_least))
+        };
+        let share = pool.iter().filter(long).count() as f64 / pool.len().max(1) as f64;
+        if share < bench::STALE {
+            line["stale"] = json!(true);
+            eprintln!(
+                "mip-torture: only {:.0}% of the models of {name} took {} seconds: sort them again",
+                100.0 * share,
+                battery.at_least
+            );
+        }
     }
     for comparison in &mut comparisons {
         clean &= comparison["failed"]["baseline"] == 0 && comparison["failed"]["candidate"] == 0;
@@ -1427,8 +1477,10 @@ fn recorded(context: &Context, files: &str, name: &str, round: u64, seed: u64) -
 /// The batteries of the fast mode: instances that take milliseconds to seconds.
 /// Where a bank keeps the instances of bugs upstream has: `bank/upstream/<id>/`.
 const UPSTREAM: &str = "upstream";
-const FAST: [&str; 2] = ["bench", "corpus-bench"];
-/// The battery of the long mode: neighbours of files that take upstream 20 seconds to minutes.
+const FAST: [&str; 2] = ["bench", "mid-bench"];
+/// Neighbours of real files, which are few and known by now: no battery has to show a speedup there, and none may be slower.
+const REAL: &str = "corpus-bench";
+/// The battery of the long mode: sorted models of every family that take one to four minutes.
 const LONG: &str = "long-bench";
 /// The same three at eight threads, each job held on eight processors: `speedup t8`.
 const FAST_T8: [&str; 2] = ["bench-t8", "corpus-bench-t8"];
@@ -1463,8 +1515,8 @@ const WIDE_T8: &str = "long-wide-t8";
 /// decides nothing.
 fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), String>) -> Result<bool, String> {
     let mut plan: Vec<(&str, bool)> = match names {
-        [] => FAST.iter().map(|name| (*name, false)).chain([(LONG, true)]).collect(),
-        ["fast"] => FAST.iter().map(|name| (*name, true)).collect(),
+        [] => FAST.iter().chain([&REAL]).map(|name| (*name, false)).chain([(LONG, true)]).collect(),
+        ["fast"] => FAST.iter().map(|name| (*name, true)).chain([(REAL, false)]).collect(),
         ["long"] => vec![(LONG, true)],
         ["wide"] => FAST_T8.iter().chain([&LONG_T8]).map(|name| (*name, false)).chain([(WIDE_T8, true)]).collect(),
         ["t8"] => FAST_T8.iter().map(|name| (*name, false)).chain([(LONG_T8, true)]).collect(),
@@ -1552,17 +1604,20 @@ fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), St
         }
         let (mut pool, mut rounds) = (Vec::new(), 0);
         parts.push(loop {
-            let planned = fixed.map(|rounds| if *must_show { rounds } else { 1 });
+            // `--rounds`, or the rounds that the battery says itself. A guard with rounds of its own gets one.
+            let own = context.battery(name)?.rounds;
+            let planned = fixed.or(own).map(|rounds| if *must_show { rounds } else { 1 });
+            let width = if own.is_some() { bench::PLAIN } else { bench::FIXED_WIDTH };
             let read = match planned {
                 None => Some(bench::SURE),
                 Some(_) if !must_show => Some(bench::SURE),
-                Some(planned) => (rounds + 1 == planned).then_some(bench::FIXED_WIDTH),
+                Some(planned) => (rounds + 1 == planned).then_some(width),
             };
             let (clean, comparisons) = benchmark(context, name, seed, rounds, read, false, &mut pool)?;
             rounds += 1;
             let part = bench::Part { battery: name.to_string(), clean, comparisons, must_show: *must_show, rounds };
             match planned {
-                Some(planned) if rounds < planned => continue,
+                Some(planned) if rounds < planned && part.clean && part.comparisons.is_empty() => continue,
                 Some(_) => break part,
                 None if rounds == bench::ROUNDS || !part.open() => break part,
                 None => continue,
@@ -1577,9 +1632,11 @@ fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), St
     let mut line = bench::speedup(&parts);
     line["not_run"] = json!(plan[parts.len()..].iter().map(|(name, _)| name).collect::<Vec<_>>());
     line["held"] = json!(line["held"] == true && parts.len() == plan.len());
-    line["mode"] = json!(if fixed.is_some() { "fixed" } else { "sequential" });
+    // How the batteries that must show it were read.
+    let width = parts.iter().filter(|part| part.must_show).find_map(|part| part.comparisons.first()?["width"].as_f64());
+    line["mode"] = json!(if width.is_some_and(|width| width < bench::SURE) { "fixed" } else { "sequential" });
     line["profile"] = json!(context.profiles[0]);
-    line["width"] = json!(if fixed.is_some() { bench::FIXED_WIDTH } else { bench::SURE });
+    line["width"] = json!(width);
     if let Some(rounds) = fixed {
         line["planned_rounds"] = json!(rounds);
         line["effect"] = json!(effect);
@@ -1939,18 +1996,6 @@ mod tests {
     }
 
     #[test]
-    fn the_wide_long_set_changes_only_the_corpus_and_the_time_it_may_take() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
-        let mut long: toml::Table = parse(&dir.join("long-bench-t8.toml")).unwrap();
-        let mut wide: toml::Table = parse(&dir.join("long-wide-t8.toml")).unwrap();
-        assert_eq!(long.remove("corpus"), Some("{corpus}/long".into()));
-        assert_eq!(wide.remove("corpus"), Some("{corpus}/long-wide".into()));
-        long.remove("seconds");
-        wide.remove("seconds");
-        assert_eq!(wide, long);
-    }
-
-    #[test]
     fn the_alike_battery_changes_only_how_the_large_lps_are_priced() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
         let apart: toml::Table = parse(&dir.join("lp-large.toml")).unwrap();
@@ -1993,12 +2038,12 @@ mod tests {
                 // A benchmark: every job on eight processors, with room for eight threads.
                 assert_eq!(eight.remove("processors"), Some(8.into()), "{name}");
                 assert_eq!(eight["memory_mb"], 16384.into(), "{name}");
-                if !one.contains_key("memory_mb") {
-                    eight.remove("memory_mb");
-                }
+                eight.remove("memory_mb");
+                one.remove("memory_mb");
             }
             if name == "long-bench" {
                 assert_eq!((one.remove("at_least"), eight.remove("at_least")), (Some(30.into()), Some(20.into())));
+                assert_eq!((one.remove("rounds"), eight.remove("rounds")), (Some(2.into()), Some(4.into())));
             }
             assert_eq!(eight, one, "{name}");
         }

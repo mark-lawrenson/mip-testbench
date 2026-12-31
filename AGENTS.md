@@ -90,6 +90,8 @@ target/release/mip-torture suite families --rows FILE [--reuse POOL] [--options 
                                    # a change on models of every family of applications, each family counted once: see HARNESS.md.
                                    # No gate uses it yet. `pool families` finds out which models are in, and
                                    # `model families lot-sizing-3` prints one to look into
+target/release/mip-torture sort timing-models --rows FILE [--draws N] [--scale FACTOR] [--part K/N]
+                                   # which drawn models take minutes and which seconds, for `long-bench` and `mid-bench`: see HARNESS.md
 target/release/mip-torture judge <file.mps> [--options KEY=VALUE,...] [--bank DIR]   # one model from anywhere
 target/release/mip-torture certify <battery>      # store an exact point next to each file of its corpus
 target/release/mip-torture import <file.mps>      # a file from the wild, restated in the strict subset
@@ -148,16 +150,15 @@ target/release/mip-torture run hunts      # background/post-freeze: 1,058 models
 target/release/mip-torture run gate       # before accepting: 30 minutes, reference and must-solve
 target/release/mip-torture run corpus     # real instances, each once: see "The corpus"
 target/release/mip-torture speedup fast   # is it faster on small models? six minutes
-target/release/mip-torture speedup long   # is it faster on models of 30 seconds to minutes? 40 minutes to an hour a round
+target/release/mip-torture speedup long   # is it faster on models of one to four minutes, one of each family a round?
 target/release/mip-torture speedup        # the verdict: faster on the long ones, not slower on the small
 ```
 
-`speedup` is the one verdict on speed, seeded from the bytes of the candidate. `fast`
-is `bench bench` (random instances) and then `bench corpus-bench` (perturbed corpus
-files), and both must say "faster". `long` is `bench long-bench` (perturbed files of
-the long corpus), which must say "faster". Without a mode it runs all three: the two
-fast ones must not say "slower" and the long one must say "faster". Every timed answer
-must pass in each, and it stops at the first battery that does not let the verdict stand.
+`speedup` is the one verdict on speed, seeded from the bytes of the candidate. `fast` wants "faster" on `bench` (fresh small
+models of every family) and on `mid-bench` (sorted models of seconds), and not "slower" on `corpus-bench` (perturbed corpus
+files). `long` wants "faster" on `long-bench` (sorted models of minutes). Without a mode it runs all four: the three fast ones
+must not say "slower" and the long one must say "faster". Every timed answer must pass in each, and it stops at the first
+battery that does not let the verdict stand.
 
 Exit code 0 means nothing failed, 1 that something did, 2 that the harness could not
 do its job. A failure is stored under `bank/` and replayed first by every later run.
@@ -189,7 +190,8 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   speedup. `speedup-noise` asks whether a solver that is different and not faster
   is called faster, and `speedup-slight` whether a small speedup gets its rounds;
   both are for many seeds and not in `./ci`. `corpus` and `corpus-bench` gate and time it on neighbours of the files of
-  `$MT_CORPUS`, `long-bench` times it on neighbours of the files of `$MT_CORPUS/long`,
+  `$MT_CORPUS`, `long-bench` and `mid-bench` time it on drawn models of every family that `mip-torture sort` put on a list by
+  how long they take (`timing-models.jsonl`; `timing-models.toml` says what is sorted, `timing-scale.toml` how fast a server is),
   `bench-fitted` checks that fitting a solver to those files wins nothing, and
   `bench-fitted-control` that the check can see such a solver;
   `fine-scales` draws numbers far apart, which upstream fails on, so it is no gate, only a
@@ -375,10 +377,8 @@ draws come from the seed. Read any failure, replay it and fix it.
   `./ci` now runs a small control.
 - Any `.mps` file can be added. One outside the strict subset is restated by `import`
   on load; one that cannot be is listed under `corpus.refused` in the summary.
-- `$MT_CORPUS/long` is a corpus of its own, for `long-bench` alone: the files upstream
-  does not solve in 20 seconds and solves in five minutes. It has no stored points,
-  and needs none: `long-bench` fixes no column, since that makes of a long model a
-  short one.
+- `$MT_CORPUS/long` is a corpus of its own for `work` and profiles: files that 1.16.1 took 20 seconds to five minutes for. No
+  verdict times it any more, since most of them now take seconds. It has no stored points.
 - `mip-torture certify <battery>` gives each file to the battery's baseline, makes its
   point exact (the reference solves the linear program left when the integers are
   fixed) and stores it when the kernel accepts it. Every load checks it again, so a

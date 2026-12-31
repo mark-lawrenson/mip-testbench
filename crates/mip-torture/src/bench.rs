@@ -221,6 +221,11 @@ impl Finishes {
     }
 }
 
+/// The family of a case: a sorted model is named after its own and its number, as in `drawn:covering-17`.
+fn family(name: &str) -> &str {
+    name.strip_prefix("drawn:").and_then(|name| Some(name.rsplit_once('-')?.0)).unwrap_or(name)
+}
+
 /// What one run counts as, in seconds, and what it was.
 pub fn score(battery: &Battery, run: &crate::engine::Timed) -> (f64, &'static str) {
     let limit = battery.time_limit;
@@ -237,6 +242,8 @@ pub fn line(battery: &Battery, case: &Measured) -> Value {
     let mut line = json!({
         "event": "timing",
         "family": case.family,
+        // What it counts as, where each family counts once.
+        "group": (battery.by_family || battery.sorted.is_some()).then(|| format!("family:{}", family(&case.family))),
         // What was timed, so that two runs can be seen to have timed the same instances or others.
         "instance": format!("{:016x}", case.text),
         "columns": case.cols,
@@ -359,6 +366,12 @@ pub const ROUNDS: u64 = 4;
 /// verdicts of 2 to 20 rounds. At 1.25 times it was 0.28 to 0.88%, too near a ceiling
 /// of 1%, and the plain interval 0.8 to 2.3%. See `experiments/README.md`.
 pub const FIXED_WIDTH: f64 = 1.5;
+/// How a battery that says its own `rounds` is read: "faster" is an interval that is wholly below 1. The families
+/// of such a battery are many, each counts once and nobody has seen their models, so the interval is over what the
+/// verdict is about, and it is read once.
+pub const PLAIN: f64 = 1.0;
+/// Fewer pairs than this in the bracket, and the models of a list have to be sorted again by a newer build.
+pub const STALE: f64 = 0.6;
 
 /// The fewest rounds of a fixed-round verdict.
 pub const FIXED_MIN_ROUNDS: u64 = 2;
@@ -389,7 +402,8 @@ impl Comparison {
     /// What the interval shows when each end is taken `width` times as far from the ratio.
     pub fn shows(&self, width: f64) -> &'static str {
         let end = |end: f64| self.ratio * (end / self.ratio).powf(width);
-        match (end(self.high) < 1.0 - MARGIN, end(self.low) > 1.0 + MARGIN) {
+        let margin = if width == PLAIN { 0.0 } else { MARGIN };
+        match (end(self.high) < 1.0 - margin, end(self.low) > 1.0 + margin) {
             (true, _) => "faster",
             (_, true) => "slower",
             _ => "no difference shown",
@@ -435,22 +449,23 @@ pub fn compare(logs: &[f64], seed: u64) -> Option<Comparison> {
 }
 
 /// What a pair is a pair of. Every draw of a corpus file is a neighbour of the same
-/// instance; a generated case is an instance of its own.
+/// instance, and where families count once so is every model of one; any other generated
+/// case is an instance of its own.
 fn instance(family: &str, index: usize) -> String {
-    if family.starts_with("corpus:") {
+    if family.starts_with("corpus:") || family.starts_with("family:") {
         family.to_string()
     } else {
         index.to_string()
     }
 }
 
-/// One mean log ratio per instance.
-pub fn per_instance(cases: &[(&str, f64)]) -> Vec<f64> {
+/// The mean log ratio of each instance, by its name.
+pub fn per_instance(cases: &[(&str, f64)]) -> BTreeMap<String, f64> {
     let mut groups: BTreeMap<String, Vec<f64>> = BTreeMap::new();
     for (index, (family, log)) in cases.iter().enumerate() {
         groups.entry(instance(family, index)).or_default().push(*log);
     }
-    groups.values().map(|logs| logs.iter().sum::<f64>() / logs.len() as f64).collect()
+    groups.into_iter().map(|(name, logs)| (name, logs.iter().sum::<f64>() / logs.len() as f64)).collect()
 }
 
 fn rounded(value: f64) -> Value {
@@ -498,16 +513,20 @@ pub fn report(solvers: &[String], timings: &[Value], shift: f64, at_least: f64, 
             continue;
         }
         let timings: Vec<&Value> = timings.iter().filter(concluded).filter(long).collect();
-        let compared = |cases: &[&Value]| {
-            let logs: Vec<(&str, f64)> = cases
-                .iter()
-                .map(|timing| {
-                    (timing["family"].as_str().unwrap_or_default(), log_ratio(times(timing, 0), times(timing, candidate), shift))
-                })
-                .collect();
-            compare(&per_instance(&logs), seed)
+        let own = |timing: &&Value| timing["family"].as_str().unwrap_or_default().to_string();
+        let group = |timing: &&Value| timing["group"].as_str().map_or_else(|| own(timing), String::from);
+        let means = |cases: &[&Value], name: &dyn Fn(&&Value) -> String| {
+            let names: Vec<String> = cases.iter().map(name).collect();
+            let logs = cases.iter().map(|timing| log_ratio(times(timing, 0), times(timing, candidate), shift));
+            per_instance(&names.iter().map(String::as_str).zip(logs).collect::<Vec<_>>())
         };
-        let overall = compared(&timings);
+        let compared = |means: &BTreeMap<String, f64>| compare(&means.values().copied().collect::<Vec<_>>(), seed);
+        let every_mean = means(&timings, &group);
+        let overall = compared(&every_mean);
+        // What moves the mean the most, by name.
+        let mut most: Vec<(&String, &f64)> = every_mean.iter().filter(|(name, _)| name.contains(':')).collect();
+        most.sort_by(|(_, one), (_, other)| other.abs().total_cmp(&one.abs()));
+        let most: Vec<Value> = most.iter().take(3).map(|(name, log)| json!([name, rounded(log.exp())])).collect();
         let count = overall.as_ref().map_or(0, |overall| overall.instances);
         let figure = |of: fn(&Comparison) -> f64| overall.as_ref().map_or(Value::Null, |overall| rounded(of(overall)));
         let enough = timings.len() >= FEWEST_PAIRS && count >= FEWEST_INSTANCES;
@@ -515,8 +534,7 @@ pub fn report(solvers: &[String], timings: &[Value], shift: f64, at_least: f64, 
         for (index, timing) in timings.iter().enumerate() {
             let finish = |solver: usize| Finish::read(&timing["finish"][solver]);
             if let (Some(baseline), Some(other)) = (finish(0), finish(candidate)) {
-                let family = timing["family"].as_str().unwrap_or_default();
-                instances.entry(instance(family, index)).or_default().count(baseline, other);
+                instances.entry(instance(&group(timing), index)).or_default().count(baseline, other);
             }
         }
         let mut finishes = Finishes::default();
@@ -524,12 +542,12 @@ pub fn report(solvers: &[String], timings: &[Value], shift: f64, at_least: f64, 
         let mut families: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
         for timing in timings.iter().copied() {
             // Corpus instances are one family each; they are reported together.
-            let family = timing["family"].as_str().unwrap_or_default();
-            families.entry(family.split(':').next().unwrap_or(family).to_string()).or_default().push(timing);
+            let family = own(&timing);
+            families.entry(family.split(':').next().unwrap_or(&family).to_string()).or_default().push(timing);
         }
         let by_family: BTreeMap<&String, Value> = families
             .iter()
-            .filter_map(|(family, cases)| Some((family, cases.len(), compared(cases)?)))
+            .filter_map(|(family, cases)| Some((family, cases.len(), compared(&means(cases, &own))?)))
             .map(|(family, pairs, part)| {
                 let value = json!({"pairs": pairs, "instances": part.instances, "ratio": rounded(part.ratio),
                                    "low": rounded(part.low), "high": rounded(part.high)});
@@ -556,6 +574,7 @@ pub fn report(solvers: &[String], timings: &[Value], shift: f64, at_least: f64, 
             "high": figure(|overall| overall.high),
             "verdict": overall.as_ref().filter(|_| enough).map_or(TOO_FEW, |overall| overall.shows(width)),
             "width": width,
+            "most": most,
             "leaning": overall.as_ref().map_or(TOO_FEW, Comparison::leaning),
             "shift": shift,
             "seconds": {"baseline": total(0), "candidate": total(candidate)},
@@ -650,7 +669,7 @@ pub fn speedup(parts: &[Part]) -> Value {
                     json!({"candidate": of("candidate"), "pairs": of("pairs"), "instances": of("instances"),
                            "ratio": of("ratio"), "low": of("low"), "high": of("high"),
                            "verdict": of("verdict"), "leaning": of("leaning"), "share": share(comparison),
-                           "looser": comparison["finish"]["looser"]})
+                           "width": of("width"), "most": of("most"), "looser": comparison["finish"]["looser"]})
                 })
                 .collect();
             let asked = if part.must_show { "faster" } else { "not slower" };
@@ -695,7 +714,7 @@ mod tests {
             line["parts"][0],
             json!({"battery": "random", "ok": true, "asked": "faster", "rounds": 1, "shown": true, "passed": true, "comparisons": [
             {"candidate": null, "pairs": null, "instances": null, "ratio": null, "low": null, "high": null, "verdict": "faster", "leaning": null, "share": null,
-             "looser": null}]})
+             "width": null, "most": null, "looser": null}]})
         );
         assert_eq!(line["parts"][1]["shown"], false);
     }
@@ -992,12 +1011,29 @@ mod tests {
         // One file four times slower on each of three draws, one generated case four times faster.
         let (slow, fast) = (4f64.ln(), 0.25f64.ln());
         let cases = [("corpus:a", slow), ("knapsack", fast), ("corpus:a", slow), ("corpus:a", slow)];
-        let mut instances = per_instance(&cases);
+        let mut instances: Vec<f64> = per_instance(&cases).into_values().collect();
         instances.sort_by(f64::total_cmp);
         assert_eq!(instances, [fast, slow]);
         assert!((compare(&instances, 1).unwrap().ratio - 1.0).abs() < 1e-12);
         // Generated cases of one family are instances of their own.
         assert_eq!(per_instance(&[("knapsack", slow), ("knapsack", fast)]).len(), 2);
+        // Where families count once, so do two models of one: twice as slow and four times as fast.
+        let family = per_instance(&[("family:covering", 2f64.ln()), ("family:covering", fast), ("family:tours", slow)]);
+        assert_eq!(family.len(), 2);
+        assert!((family["family:covering"] - 0.5f64.sqrt().ln()).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_verdict_with_rounds_of_its_own_reads_the_plain_interval() {
+        let shows = |low: f64, high: f64, width: f64| Comparison { instances: 60, ratio: 0.98, low, high }.shows(width);
+        // Wholly below 1, by less than the margin of the other readings.
+        assert_eq!((shows(0.963, 0.997, PLAIN), shows(0.963, 0.997, SURE)), ("faster", "no difference shown"));
+        assert_eq!(shows(0.95, 1.001, PLAIN), "no difference shown");
+    }
+
+    #[test]
+    fn a_sorted_model_counts_as_its_family() {
+        assert_eq!((family("drawn:bin-packing-17"), family("bin-packing")), ("bin-packing", "bin-packing"));
     }
 
     #[test]

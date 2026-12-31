@@ -15,6 +15,7 @@ use crate::pool::{self, Raw, Sandbox, Worker};
 use crate::protocol::{self, field, get, Fields};
 use crate::restate::linear;
 use crate::sealed::sealed;
+use crate::sort::{listed, Listed};
 use crate::transform::{pull, push, scramble, Link, Mapped, Transform, TRANSFORMS};
 use hegel::{Database, HealthCheck, Hegel, Phase, Settings, TestCase, Verbosity};
 use mt_kernel::audit::{audit, exact_point, Tier};
@@ -148,6 +149,16 @@ pub struct Battery {
     /// corpus files alone takes them in turn, in an order the seed decides.
     #[serde(default)]
     pub corpus: Option<String>,
+    /// Or a list of models that `mip-torture sort` made: the file, and the name of the list in it. A round
+    /// draws one model of each family. No text of theirs is stored, only what it takes to draw them again.
+    #[serde(default)]
+    pub sorted: Option<[String; 2]>,
+    /// Each family counts once in the comparison, however many of its models were timed. Always so with `sorted`.
+    #[serde(default)]
+    pub by_family: bool,
+    /// The rounds of a verdict on this battery, set before anything is timed: it is read once after the last, and
+    /// "faster" is a 95% interval that is wholly below 1. Without it a battery is read as `bench::SURE` says.
+    pub rounds: Option<u64>,
     /// The changes that make a neighbour of a corpus file, each applied to a case with
     /// probability one half: see `neighbour.rs`. A corpus is public, and what keeps a
     /// solver from being fitted to it is that it is never given the files themselves.
@@ -178,6 +189,8 @@ pub struct Battery {
     /// the cuts, the heuristics and the tree.
     #[serde(default = "Battery::default_size")]
     pub size: i64,
+    /// The size of the applications beside the other families, whose models are larger at the same number.
+    pub application_size: Option<i64>,
     #[serde(default = "Battery::all_transforms")]
     pub transforms: Vec<String>,
     /// Whether every run sees fresh random names. Off only to demonstrate what it defeats.
@@ -593,6 +606,8 @@ pub struct Engine {
     /// benchmark does, and who is timed first changes with the round.
     rounds: u64,
     corpus: Vec<Case>,
+    /// The sorted models of each family.
+    sorted: Vec<Vec<Listed>>,
     /// Corpus files that were left out, each with the reason.
     pub refused: Vec<(String, String)>,
     /// The order a battery of corpus files alone takes them in, how many it has
@@ -772,7 +787,11 @@ impl Engine {
                 return Err(format!("corpus {dir} has no instance that can be used\n{}", reasons.join("\n")));
             }
         }
-        let families = match (battery.families.is_empty(), corpus.is_empty()) {
+        let sorted = battery.sorted.as_ref().map_or(Ok(Vec::new()), |[file, list]| listed(file, list))?;
+        if !sorted.is_empty() && (battery.corpus.is_some() || !battery.families.is_empty()) {
+            return Err("a battery of sorted models has neither a corpus nor families".into());
+        }
+        let families = match (battery.families.is_empty(), corpus.is_empty() && sorted.is_empty()) {
             (true, true) => FAMILIES.to_vec(),
             (true, false) => Vec::new(),
             (false, _) => named(&written_out(&battery.families), &every(), "family")?,
@@ -793,13 +812,14 @@ impl Engine {
             culprit: None,
             last: None,
             rounds: 0,
-            order: (0..corpus.len()).collect(),
+            order: (0..corpus.len().max(sorted.len())).collect(),
             turn: 0,
             pinned: 0,
             share: [0, usize::MAX],
             queue: None,
             held: false,
             corpus,
+            sorted,
             refused,
             clock: Vec::new(),
             replied: None,
@@ -824,7 +844,7 @@ impl Engine {
         if self.battery.sample.is_none() {
             self.order.sort_by_key(|index| spread(seed, *index));
         }
-        let share = self.corpus.len().div_ceil(jobs.max(1) as usize);
+        let share = self.order.len().div_ceil(jobs.max(1) as usize);
         self.turn = job as usize * share;
         self.share = [self.turn, self.turn + share * self.battery.passes as usize];
     }
@@ -855,11 +875,11 @@ impl Engine {
         self.families.is_empty() && !self.held && (self.queue.is_some() || self.turn >= self.share[1])
     }
 
-    /// The files of the corpus, how many have a proven bound on their optimum, how
+    /// The files of the corpus, or the families of sorted models, how many have a proven bound on their optimum, how
     /// many this job has taken, and the files that were left out with the reason.
     pub fn corpus(&self) -> (usize, usize, usize, &[(String, String)]) {
         let proven = self.corpus.iter().filter(|case| case.facts.upper != Ext::PosInf || case.facts.lower == Ext::PosInf);
-        (self.corpus.len(), proven.count(), self.turn - self.share[0], &self.refused)
+        (self.order.len(), proven.count(), self.turn - self.share[0], &self.refused)
     }
 
     /// Looks for a better proof about one corpus file than the stored one: the
@@ -1385,9 +1405,9 @@ impl Engine {
     /// there to try odd texts, and generated cases and other LPs are timed on the texts they
     /// always were.
     fn whole(&self, case: &Case) -> bool {
+        let repriced = case.family.starts_with("corpus:") && self.battery.neighbours.iter().any(|name| name == "reprice");
         self.measuring
-            && case.family.starts_with("corpus:")
-            && self.battery.neighbours.iter().any(|name| name == "reprice")
+            && (repriced || !self.sorted.is_empty())
             && (self.battery.alike || case.instance.cols.iter().any(|col| col.integer))
     }
 
@@ -1402,12 +1422,20 @@ impl Engine {
                 self.pinned = self.turn;
                 self.turn += 1;
             }
-            let file = &self.corpus[self.order[self.pinned % self.order.len()]];
+            let place = self.order[self.pinned % self.order.len()];
+            if let Some(models) = self.sorted.get(place) {
+                return models[draw.int(0, models.len() as i64 - 1) as usize].case();
+            }
+            let file = &self.corpus[place];
             return neighbour(file, &self.neighbours, draw, self.whole(file));
         }
         let pick = draw.int(0, (self.families.len() + self.corpus.len()) as i64 - 1) as usize;
         match self.families.get(pick) {
-            Some((_, family)) => family(draw),
+            Some((name, family)) => {
+                let size = self.battery.application_size.filter(|_| APPLICATIONS.iter().any(|(known, _)| known == name));
+                draw.resize(size.unwrap_or(self.battery.size));
+                family(draw)
+            }
             None => {
                 let file = &self.corpus[pick - self.families.len()];
                 neighbour(file, &self.neighbours, draw, self.whole(file))

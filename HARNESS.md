@@ -594,51 +594,32 @@ to finish now stops at the limit. The check asks only about that and is no evide
   battery's bank and that solver (`Engine::shared`). The pair counts as `outside`.
   Everything else fails as before: a kind one build earns alone, or that upstream gets
   right. The `bench-skip-*` trials of `selftest.toml` check each case.
-- `speedup fast` is for what a solver does in milliseconds to seconds. It must show
-  on generated instances and on neighbours of the corpus files. One that only the
-  corpus shows is fitted to the kinds of model the corpus holds; one that only the
-  generator shows, to what it draws; one that shows only on files as they are, to
-  the files. All three fail.
-- `speedup long` is for models that take 30 seconds to minutes, where other code runs
-  than on small ones: the tree, the cuts, restarts. It must show on neighbours of the
-  files of `$MT_CORPUS/long`. No generator here draws such a model, so there is no
-  random half, and what stands against fitting is the neighbours alone and the fast
-  batteries of `speedup`.
-- A neighbour of a long model is often a short one, or one that nobody solves.
-  `long-bench` therefore has a bracket, `at_least = 30`, under a limit of 300 seconds:
-  a pair is compared only if one of the two solvers took 30 seconds or more, and the
-  comparison counts the rest as `outside`. The longer time of the pair decides.
-  Choosing by upstream's time alone would keep the pairs upstream was slow on, and
-  call identical solvers "faster".
+- `speedup fast` is for what a solver does in milliseconds to seconds. It must show on fresh small models (`bench`) and
+  on sorted ones of seconds (`mid-bench`), and must be no slowdown on neighbours of the corpus files.
+- `speedup long` is for models that take one to four minutes, where other code runs than on small ones: the tree, the
+  cuts, restarts. `long-bench` times one sorted model of every family that has any: see
+  [Models for the benchmarks](#models-for-the-benchmarks-mip-torture-sort).
+- Another build is faster or slower on a model than the build that sorted it. `long-bench` therefore has a bracket,
+  `at_least = 30`, under a limit of 300 seconds: a pair is compared only if one of the two solvers took 30 seconds or
+  more, and the comparison counts the rest as `outside`. The longer time of the pair decides. Choosing by upstream's
+  time alone would keep the pairs upstream was slow on, and call identical solvers "faster".
 - In every benchmark, a pair that neither solver concluded on is not compared: it
   says nothing about which is faster, and counted as equal it hides a difference.
   It is `outside` too. An answer that failed counts wherever it was given.
 - `speedup` without a mode is the verdict to climb on: "faster" on the long models,
-  and not "slower" on either fast battery. A speedup on large models alone holds; one
+  and not "slower" on any of the three fast batteries. A speedup on large models alone holds; one
   bought with a slowdown on small ones fails.
 - To ask about one kind of instance alone, name the battery: `speedup corpus-bench`.
-- What the long verdict can see is limited by the solver, not by the clock. Of the 29
-  neighbours of the long set before its MIPLIB benchmark files were dropped, 12 to
-  18 were in the bracket; the 19 files of today put about 10 in a round. Upstream against itself differs by 2% on
-  such a pair. Upstream against upstream with another `random_seed` differs by about
-  30%: it takes another path through the search, as a changed solver does. Read as it
-  is, the 95% interval over a dozen such pairs calls one such solver in thirty "faster".
-- So a difference is believed only when the interval still shows it at twice its
-  width (`bench::SURE`), and `speedup` asks again where that could change its answer.
-  While the interval shows a difference at half its width (`bench::HINT`) that is not
-  believed, the battery is timed for another round, with a seed made of the first
-  one. The rounds are put together and read by the same rule, at most four times
-  (`bench::ROUNDS`). A corpus file counts once, however many rounds drew a neighbour
-  of it. Where a speedup must show, another round is timed only while it leans to
-  "faster"; where it must only not be a slowdown, only while it leans to "slower".
-- What that buys at one thread, from resampling the 95 pairs measured with seven other
-  solver seeds: a seed change alone is called "faster" in under one attempt in a thousand.
-  Those pairs are from before the long files were replaced and like columns priced alike.
-  At eight threads, from 32 pairs on today's files and texts, it is about 4 in 1,000. The
-  rest is from the one-thread pairs.
-  A speedup that changes the path is accepted 15% of the time if it is 10%, half the
-  time at 15%, 84% at 20% and 96% at 25%. One that keeps the path shows at a few
-  percent in one round. A change that does nothing costs 1.3 rounds on average.
+- A battery that says its `rounds`, as `long-bench` (2), `long-bench-t8` (4) and `mid-bench` (2) do, is read once, after the last of
+  them. "Faster" is there a 95% interval that is wholly below 1. Each family counts once, whatever number of its models was
+  timed, and the interval comes from resampling families. A round before the last ends the verdict only if the candidate is surely slower
+  by then. `most` names the three families that move the mean the most: look there first if a verdict surprises.
+- Every other battery is read as it goes: a difference is believed only when the interval still shows it at twice its
+  width (`bench::SURE`), and `speedup` asks again where that could change its answer. While the interval shows a
+  difference at half its width (`bench::HINT`) that is not believed, the battery is timed for another round, with a seed
+  made of the first one. The rounds are put together and read by the same rule, at most four times (`bench::ROUNDS`). A
+  corpus file counts once, however many rounds drew a neighbour of it. Where a speedup must show, another round is
+  timed only while it leans to "faster"; where it must only not be a slowdown, only while it leans to "slower".
 - The same was asked of the binary, on generated instances with 16 pairs a round and
   a solver that is late by another amount on every model (`speedup-noise`,
   `speedup-slight`). Different and not faster: accepted in 1 of 1000 runs, where the
@@ -738,6 +719,36 @@ against itself with another seed left 24 instances of 17,092 on one side alone, 
 
 Most generated instances have small costs and hardly show an open gap: read it on the corpus.
 
+### Models for the benchmarks (`mip-torture sort`)
+
+Two models of one family and size often differ by a factor of six in time, so of models drawn blind nine in ten are over at
+once or never. `sort` solves each draw once, with a build that is on neither side of a comparison, and lists those that
+take minutes (`long`, 45 to 250 seconds) and those that take seconds (`middle`, 2 to 20). `long-bench` and `mid-bench` draw from these lists.
+
+```sh
+MT_CANDIDATE=<the build that sorts> target/release/mip-torture sort timing-models --rows sorted.jsonl --scale 1.4 --jobs 8 >models.jsonl
+target/release/mip-torture sort timing-models --rows sorted.jsonl --draws 10          # stop after ten draws a family; run it again to go on
+target/release/mip-torture sort timing-models --rows sorted-1.jsonl --part 1/4        # a quarter of the families, for one of several servers
+```
+
+**Draws.** A family is drawn at 1, 1.5, 2, 3, 4 and 6 times its usual size: four times each, and then twelve at a time towards the
+sizes that gave long models. It is done with 12 long ones, after 72 draws without any, or after 150. A family with fewer than four on a list is
+left off it. A draw follows from the draw number, the family and its index, so a run that was stopped goes on with the same models.
+
+**Seconds.** They are those of the timing server. `--scale` is how many of its seconds one second here is: solve the 24 models of
+`batteries/timing-scale.toml` on both, and take the median of the ratios. Keep the scale of a host while a run lasts, since later sizes follow
+from it. Nothing here counts instructions, so any server will do. Rows keep the seconds as they were measured.
+
+**The lists** are in `batteries/timing-models.jsonl`, one line for a model: its draw, family, index, size, and a hash of its text. A
+benchmark draws the model again and refuses one whose generator has changed: sort that family again then. `stale` in a `bench` line says that fewer
+than 60% of the pairs reached the bracket: sort again with a newer build.
+
+**Nobody develops on these models.** `suite`, `pool` and `model` refuse their draw numbers, and a new list gets a new number, listed in `sort::TIMED`.
+
+**Families that others must not see** go into a checkout of their own. Write a copy of `batteries/timing-models.toml` there with its own draw number from
+`sort::TIMED` and either `suites = ["path/to/families.toml"]` or `[family.<name>]` tables, and give `sort` its path. The lines on standard output name the
+families: keep them there too, and point `sorted` of a copy of the battery at that file. `speedup` takes the path of the copy as its battery.
+
 ### A verdict needs enough pairs (`not shown`)
 
 The interval of a comparison comes from resampling its instances. One instance resampled is always
@@ -756,7 +767,7 @@ when no pair is in the bracket, and `ratio`, `low` and `high` are still printed 
 
 The `comparison` line has the counts as `pairs` and `instances`, and what is needed as `fewest`. The
 `speedup` line repeats the counts for each battery. A guard that says "not shown" has guarded
-nothing: on a fast machine few of the 19 long files reach 20 seconds.
+nothing.
 
 ### Timing at eight threads (`speedup t8`)
 
@@ -785,7 +796,7 @@ how many rounds each battery that must show the speedup gets. `bench::FIXED` map
 share of pairs in the bracket and the expected speedup to the fewest rounds that show
 it 80% of the time on the 40 files of `long-wide-t8`, and `--effect` exits 2 on a
 battery with another number of files. Each is read once, after its last round, at
-`FIXED_WIDTH` (1.5) times the interval with the 1% `MARGIN`, and with at least
+`FIXED_WIDTH` (1.5) times the interval with the 1% `MARGIN` (a battery with `rounds` of its own keeps its plain interval), and with at least
 `FIXED_MIN_ROUNDS` (2) rounds; a battery that must only not be slower gets one round,
 read at `SURE`, and passes if that has too few pairs for a verdict. No comparison is printed before the last round. The `speedup` line
 records `mode` (`sequential` or `fixed`), `width`, `planned_rounds`, `effect` and

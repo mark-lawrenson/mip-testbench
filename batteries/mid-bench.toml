@@ -1,0 +1,21 @@
+# The benchmark on middle models: as `long-bench`, on the models that took the build that sorted 2 to 20 seconds. It is
+# there because what a solver does in a second is other code than what it does in a minute, and `bench` below it has models
+# of milliseconds. `speedup fast` wants "faster" here, and `speedup` wants no slowdown.
+solvers = ["baseline", "candidate"]
+reference = "scip-exact"
+sorted = ["batteries/timing-models.jsonl", "middle"]
+transforms = ["permute", "scale-rows", "flip-sense"]
+time_limit = 60
+at_least = 1
+rounds = 2
+memory_mb = 8192
+reference_time_limit = 60
+reference_audit = 0
+search = 0
+seconds = 28800
+cases_per_round = 1
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"
+"reference.unavailable" = "record"

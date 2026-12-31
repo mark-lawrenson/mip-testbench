@@ -1,0 +1,23 @@
+# How fast is this server beside the one that times? 24 models of families-large, each solved by the same build on both.
+# See "Models for the benchmarks" in HARNESS.md.
+#
+#   mkdir -p out/scale
+#   for m in $(grep -o '"[a-z-]*-[0-9]*"' batteries/timing-scale.toml | tr -d '"'); do
+#     mip-torture model families-large $m > out/scale/$m.mps; done
+#   MT_CANDIDATE=<the build that sorts> mip-torture work batteries/timing-scale.toml --rows scale-$(hostname).jsonl
+#
+# The factor for `sort --scale` is the median over the models of the seconds there over the seconds here.
+corpus = "out/scale"
+files = [
+    "batch-process-14", "berth-allocation-1", "birkhoff-decomposition-0", "board-2", "causal-network-5",
+    "chance-constraints-17", "covering-1", "covering-design-23", "cyclic-schedule-15", "error-correcting-code-21",
+    "facility-location-15", "fixed-charge-network-2", "floor-plan-12", "generator-maintenance-2", "job-shop-9",
+    "kidney-exchange-0", "lot-sizing-23", "median-sites-1", "open-pit-5", "partitioning-5", "periodic-timetable-6",
+    "power-market-14", "prize-tours-1", "process-synthesis-0",
+]
+seeds = [100]
+repeats = 0
+time_limit = 360
+memory_mb = 8192
+
+[arm.same]

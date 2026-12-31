@@ -21,11 +21,12 @@ use crate::case::{Case, Certificates};
 use crate::family::{every, Choices, Draw};
 use crate::neighbour::{numbered, spread};
 use crate::screen::{failed, instructions, paired, shown, wrong, Pair};
+use crate::sort::TIMED;
 use crate::work::{mean, Bench, Experiment, Lab, Reading, Side, Solve};
 use mt_kernel::mps;
 use mt_kernel::num::{from_f64, Ext};
 use mt_kernel::rules::exceeds;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::fs::OpenOptions;
@@ -97,7 +98,7 @@ fn sieve_iterations() -> u64 {
     1000
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Member {
     /// How large a generator draws, at which a typical model takes seconds.
@@ -128,13 +129,16 @@ struct Model {
     case: Case,
     /// The hash of its text.
     text: String,
-    choices: Vec<(&'static str, String)>,
+    choices: Chosen,
     /// What it took to solve it when it was let in.
     seconds: f64,
 }
 
 impl Suite {
     pub fn check(&self) -> Result<(), String> {
+        if TIMED.contains(&self.draw) {
+            return Err(format!("the models of draw {} are only timed: nobody looks into them or counts on them", self.draw));
+        }
         let known = every();
         for (name, member) in &self.family {
             let drawn = known.iter().any(|(known, _)| known == name);
@@ -160,25 +164,13 @@ impl Suite {
     /// Model `index` of a family. A family of files has each as it is first, and then their neighbours.
     fn model(&self, files: &Files, name: &str, index: u64) -> Result<Model, String> {
         let member = self.family.get(name).ok_or_else(|| format!("the suite has no family {name}"))?;
-        let (mut case, choices) = match files.get(name) {
+        let (case, choices) = match files.get(name) {
             Some(files) => {
                 let (turn, file) = (index / files.len() as u64, &files[index as usize % files.len()]);
                 (if turn == 0 { file.clone() } else { numbered(file, turn)? }, Vec::new())
             }
-            None => {
-                let family = every().into_iter().find(|(known, _)| *known == name);
-                let family = family.ok_or_else(|| format!("there is no generator {name}"))?.1;
-                // A number of its own for each family, so that no two have large models at the same places.
-                let draw = Draw::alone(member.size, spread(self.draw ^ digest(name.bytes()) >> 32, index as usize), &member.only);
-                let case = family(&draw).and_then(|case| if member.relax { relaxed(case) } else { Ok(case) });
-                let case = case.map_err(|error| format!("{name}-{index}: {error}"))?;
-                (case, draw.choices().map_err(|error| format!("{name}: {error}"))?)
-            }
+            None => drawn(self.draw, name, member, index)?,
         };
-        if !files.contains_key(name) {
-            // The name of a model, as `work` reads it.
-            case.family = format!("corpus:{name}-{index}");
-        }
         let text = format!("{:016x}", digest(mps::write(&case.instance)?.bytes()));
         Ok(Model { family: name.to_string(), case, text, choices, seconds: 0.0 })
     }
@@ -191,6 +183,22 @@ impl Suite {
         let chosen: Vec<String> = model.choices.iter().map(|(name, value)| format!("{name} = {value}")).collect();
         Ok((mps::write(&model.case.instance)?, chosen.join(", ")))
     }
+}
+
+/// The words that a generator chose for a model, by what they decide.
+pub type Chosen = Vec<(&'static str, String)>;
+
+/// Model `index` of a generator, and what was chosen for it. It follows from these four alone.
+pub fn drawn(number: u64, name: &str, member: &Member, index: u64) -> Result<(Case, Chosen), String> {
+    let family = every().into_iter().find(|(known, _)| *known == name);
+    let family = family.ok_or_else(|| format!("there is no generator {name}"))?.1;
+    // A number of its own for each family, so that no two have large models at the same places.
+    let draw = Draw::alone(member.size, spread(number ^ digest(name.bytes()) >> 32, index as usize), &member.only);
+    let case = family(&draw).and_then(|case| if member.relax { relaxed(case) } else { Ok(case) });
+    let mut case = case.map_err(|error| format!("{name}-{index}: {error}"))?;
+    // The name of a model, as `work` reads it.
+    case.family = format!("corpus:{name}-{index}");
+    Ok((case, draw.choices().map_err(|error| format!("{name}: {error}"))?))
 }
 
 /// The model without its integers. Its point stays feasible, and is all that is still known: any other proof may
@@ -347,7 +355,7 @@ pub fn fill(suite: &Suite, files: &Files, lab: &Lab, base: &Side) -> Result<Vec<
 struct Seen {
     family: String,
     fresh: bool,
-    choices: Vec<(&'static str, String)>,
+    choices: Chosen,
     moved: bool,
     /// Instructions, or LP iterations where the machine doesn't count any.
     cost: Option<f64>,

@@ -13,7 +13,7 @@ use mt_kernel::cert::{enumerate, Enumerated};
 use mt_kernel::model::{Col, Instance, Row, Sense, Set, When};
 use mt_kernel::num::{approx, from_f64, q, ratio, Ext, Q};
 use num_traits::{Signed, Zero};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::fmt::{Display, Formatter};
@@ -23,7 +23,7 @@ use std::fmt::{Display, Formatter};
 pub type Choices = BTreeMap<String, Vec<Word>>;
 
 /// A value of a named choice, as a suite file writes it.
-#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum Word {
     Flag(bool),
@@ -46,7 +46,7 @@ pub struct Draw<'a> {
     /// Hegel's side of the case. A model that follows its seed alone has none.
     tc: Option<&'a TestCase>,
     /// Multiplies the most columns, rows and blocks a family may draw.
-    size: i64,
+    size: Cell<i64>,
     /// The seed every draw is moved by and how many draws were, in a case that is timed.
     moved: Option<(u64, Cell<usize>)>,
     /// What the named choices are narrowed to, and what each of them was.
@@ -56,7 +56,7 @@ pub struct Draw<'a> {
 
 impl<'a> Draw<'a> {
     pub fn sized(tc: &'a TestCase, size: i64) -> Draw<'a> {
-        Draw { tc: Some(tc), size: size.max(1), moved: None, only: None, named: RefCell::default() }
+        Draw { tc: Some(tc), size: Cell::new(size.max(1)), moved: None, only: None, named: RefCell::default() }
     }
 
     /// Draws that follow `seed` whatever Hegel draws: each is moved around its range
@@ -70,7 +70,18 @@ impl<'a> Draw<'a> {
 
     /// Draws that follow `seed` and nothing else, for a model that has to be drawn again by itself.
     pub fn alone(size: i64, seed: u64, only: &'a Choices) -> Draw<'a> {
-        Draw { tc: None, size: size.max(1), moved: Some((seed, Cell::new(0))), only: Some(only), named: RefCell::default() }
+        Draw {
+            tc: None,
+            size: Cell::new(size.max(1)),
+            moved: Some((seed, Cell::new(0))),
+            only: Some(only),
+            named: RefCell::default(),
+        }
+    }
+
+    /// Draws at another size from here on.
+    pub fn resize(&self, size: i64) {
+        self.size.set(size.max(1));
     }
 
     pub fn int(&self, low: i64, high: i64) -> i64 {
@@ -84,7 +95,7 @@ impl<'a> Draw<'a> {
 
     /// How many of something an instance has: `high` is the most at size 1.
     pub fn count(&self, low: i64, high: i64) -> usize {
-        self.int(low, high * self.size) as usize
+        self.int(low, high * self.size.get()) as usize
     }
 
     pub fn flag(&self) -> bool {
@@ -1041,7 +1052,7 @@ fn out_of_reach<const FAR: bool>(draw: &Draw) -> Result<Case, String> {
 /// So a search that branches elsewhere learns nothing. The proof is the block, enumerated. One case
 /// in four is a twin whose equations have a drawn solution, for the reason that `out_of_reach` has them.
 fn no_split(draw: &Draw) -> Result<Case, String> {
-    let width = (4 * draw.size + draw.int(1, 4)).min(12) as usize;
+    let width = (4 * draw.size.get() + draw.int(1, 4)).min(12) as usize;
     let mut equations: Vec<Vec<i64>> = (0..draw.int(1, 3)).map(|_| (0..width).map(|_| draw.int(1, 99)).collect()).collect();
     for equation in &mut equations {
         equation[width - 1] += equation.iter().sum::<i64>() % 2;
@@ -1709,7 +1720,7 @@ fn placements(draw: &Draw) -> Result<Case, String> {
 fn cumulative(draw: &Draw) -> Result<Case, String> {
     // More than 20 sites, or large ones, would cost the gates their cases: a site has 64
     // points, or 256 or 512 at times, and seldom more than 64 where there are many sites.
-    let sites = draw.int(1, draw.size.min(20)) as usize + draw.int(0, 1) as usize;
+    let sites = draw.int(1, draw.size.get().min(20)) as usize + draw.int(0, 1) as usize;
     let rare = if sites > 2 { 7 } else { 2 };
     let periods = if draw.int(0, rare) == rare { 3 } else { 2 };
     // One row a period, on the items given by their weight and their column of the first period.
@@ -2188,7 +2199,7 @@ fn best_schedule(jobs: &[Job], span: i64) -> Vec<i64> {
 /// harness finds for few jobs, and it needs none to convict: any point that a solver returns is refused.
 /// One case in four is a twin that ends in time.
 fn one_machine<const SHORT: bool>(draw: &Draw) -> Result<Case, String> {
-    let count = (2 * draw.size + draw.int(1, draw.size + 1)).min(13) as usize;
+    let count = (2 * draw.size.get() + draw.int(1, draw.size.get() + 1)).min(13) as usize;
     let grid = draw.pick(&[1, 1, 5]);
     let (setups, tardy, span) = (draw.flag(), draw.flag(), if draw.flag() { draw.int(1, 20) } else { 0 });
     let (tardy, span) = if SHORT { (false, 1) } else { (tardy, span) };
@@ -2339,8 +2350,8 @@ impl Fleet {
 /// is an optimal set of routes, found by dynamic programming. As in `one_machine` it proves an
 /// upper bound only, and that convicts every wrong answer.
 fn tours(draw: &Draw) -> Result<Case, String> {
-    let count = (5 + draw.int(0, 2 * draw.size)).min(11) as usize;
-    let vehicles = (1 + draw.int(0, draw.size)).min(4) as usize;
+    let count = (5 + draw.int(0, 2 * draw.size.get())).min(11) as usize;
+    let vehicles = (1 + draw.int(0, draw.size.get())).min(4) as usize;
     // 0: only the order counts, 1: times without windows, 2: with windows.
     let form = draw.int(0, 2);
     let places: Vec<(i64, i64)> = (0..=count).map(|_| (draw.int(0, 30), draw.int(0, 30))).collect();
