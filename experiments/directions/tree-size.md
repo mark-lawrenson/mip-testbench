@@ -1348,15 +1348,15 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open. Count first how often a snapshot is taken with a loosened row.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bacb-2498-7447-8678-f2e2cc9b7282), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-146
 
-### TREE-124 · A row is integral only if its numbers in the file are · Active
+### TREE-124 · A row is integral only if its numbers in the file are · Landed
 
 - **Theme:** Tree size
 - **Proposed by:** the coordinator, from T-01a2c025's two-row files; traced and repaired by Opus 5.6 (T-01a2c030)
 - **Cross-examined by:** a critic found that LP files whose columns all have bounds weren't protected; it has no further finding on the repair
 - **Mechanism:** `runSetup` rounds the sides of a row whose coefficients are integers. A coefficient of 24.000000000000000008 is stored as 24, so the two sides of an equation were rounded past each other and the model ended "Infeasible". The row now counts as integral only if what the reader rounded away says so too.
 - **Evidence:** 300 fresh files of the two-row generator (1000 to 1299) with presolve off: 146 false "Infeasible" before, 0 after, none new. The texts, proofs, paths and gates are those of PRE-112, with which it was run. *After the critic:* the LP reader keeps what it rounds away, but the MIP solver dropped its copy when every column has bounds and the flag of the MPS reader isn't set. The root now reads the reader's own record. It finds the rows and columns by their original index, because the solve without presolve can merge equal integer columns; that had switched the protection off, also for MPS files. A part of a model that is solved alone has no record either, and a model that falls into parts with presolve off still ended "Infeasible" on `d94dcfd57`; a part now takes the amounts from the model as a whole. These models are in the unit case, with presolve on and off. Of the eight false claims of the search filed as PRE-125, this ends 90, 375 and 636. 45, 242, 367, 518 and 795 stay open there. Seed 75 needs this change together with the one of T-01a2c025 to `boundOfOwnModel()`, which has not landed.
-- **Decision:** On master `1d26b4334` it is `2c80e8cb3`, on top of PRE-112. The line for the repair is set: fuzz seeds 1600 to 2199 (.lp), presolve on and off, against `dabc87bd1`, none newly "Infeasible" and each lost "Optimal" traced and named. It starts once the critic is done, and all landing checks run again.
-- **Reopen if:** not applicable yet
+- **Decision:** Landed as [`e4167e4b9`](https://github.com/mark-lawrenson/TurboHiGHS/commit/e4167e4b996d10a89fdf7ab16caa44cfff0a1685), on top of PRE-112, on `master` since 31 December 2026. It is the patch of `2c80e8cb3`, on which it was judged. The line for the repair is met: on fuzz seeds 1600 to 2199 (.lp), presolve on and off, none is newly "Infeasible" and no "Optimal" is lost.
+- **Reopen if:** A solvable model is still called infeasible because the root rounds the side of a row that is integral only in doubles.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-112
 
 ### TREE-136 · A restart that presolve solves replaces a better incumbent · Active

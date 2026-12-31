@@ -1633,15 +1633,15 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-83, PRE-96
 
-### PRE-112 · An equation of two integers allows for the rounding of the file · Active
+### PRE-112 · An equation of two integers allows for the rounding of the file · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2c030), from false "Infeasible" answers on [`farbits.py`](../far-columns/farbits.py)
-- **Cross-examined by:** nobody yet; a critic reads the diff before it lands
+- **Cross-examined by:** a critic, with TREE-124; no finding is left
 - **Mechanism:** `doubletonEq()` calls an equation of two integer columns infeasible if its side misses every multiple by more than the tolerance. It took the two coefficients as exact if they are multiples of each other as doubles, which they need not be in the file. The change adds the rounding of both coefficients over the bounds of their columns to that tolerance.
 - **Evidence:** *Texts,* with TREE-124, against `a35bc0858`: 12,000 fresh texts (12000 to 14999, four classes) have 0 newly wrong, 1 lost, and 2 false "Infeasible" fewer. *The lost one* is EEEGL-1 13794. At b0 = b1 = 10 the parent falsely refutes the point f0 = 2826891328202, f1 = 5653782656420, which misses by 0.0113 where the rounding hides 0.122. Without that claim the search needs 2,587 nodes instead of 323 and meets the limit of 5,000 in the second solve; with 200,000 nodes it ends "Optimal". Over seeds 0 to 39 both builds are "Optimal" at 16, both stop at 23, and 1 is lost. The coordinator named it. *Proofs* take 1.000 times the LP iterations. The paths are the same at 1 and 8 threads. Kit 4 and the gates pass except `strays`, whose four texts are the parent's.
-- **Decision:** On master `1d26b4334` it is `cccd47f56`. It now charges the rounding of a coefficient that is short as a double as well, if the reader has rounded any number of the model: the presolve that checks a claim repeats one that misses by more than 1e-4. Its critic has no further finding, and the checks run again on this master.
-- **Reopen if:** not applicable yet
+- **Decision:** Landed as [`3ada81595`](https://github.com/mark-lawrenson/TurboHiGHS/commit/3ada81595b3aba04fe209f7c9a5f6c39fcb5c3b2), with TREE-124 on top, on `master` since 31 December 2026. It is the patch of `cccd47f56`, on which it was judged. It also charges the rounding of a coefficient that is short as a double, if the reader has rounded any number of the model: the presolve that checks a claim repeats one that misses by more than 1e-4.
+- **Reopen if:** A solvable equation of two integers is still called infeasible within the rounding of its coefficients.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-124, PRE-113
 
 ### PRE-113 · A ratio that is an integer only as a double proves nothing · Parked
