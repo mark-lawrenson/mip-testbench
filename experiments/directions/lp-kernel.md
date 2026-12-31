@@ -1629,7 +1629,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Long runs of models with many columns still grow with the number of open nodes.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), `136f261b1` on `d4091f3cd`, the same patch as `546576634` on LP-133
 
-### LP-133 · A stored kernel factor keeps only the entries it has · Active
+### LP-133 · A stored kernel factor keeps only the entries it has · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2be4a), from heap profiles of long runs that don't end
@@ -1637,7 +1637,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Mechanism:** The node LP kernel keeps up to 40 snapshots with their factors. A factor that went to the store took along two arrays with room for every nonzero of the matrix, 12 bytes each, of which it uses a few. The limit of 512 MB a kernel goes by the entries in use since `dc4de6811`, so that room was in no count. Now the kernel keeps the two arrays and a stored factor has a copy of its part. Which snapshots are kept doesn't change. Also called: `node-lp-store`, `si` and `sv`.
 - **Evidence:** Exploratory, an orb, 8 threads, seed 0, scpj4scip (a million nonzeros): at 80 s eight kernels store 1,131 MB on the base, 646 MB of it that room, and 490 MB with the change. To 1,000 nodes the path is the same and the peak falls from 2,713 to 2,021 MB. With LP-128 on top, also on the same path: sp97ic to 2,000 nodes 2,361 to 2,046 MB, pb-gfrd-pnc to 1,500 nodes 2,260 to 1,822 MB. 983 unit cases and 24 ctests pass, and the new unit case fails on the old kernel. The base passes 5,000 MB after 135 s. With the change the run gets to 4,846 MB at 142 s, since sub-MIPs up to seven levels deep keep 79 kernels alive by then: that part is open. 1.16.1 nests them by the same rule, without these kernels.
   On c1, scpj4scip, 8 threads, seeds 1 to 3 (job 3970), `1d07e1de4` on `ed279abda`: 0.694, 0.708 and 0.735 of the peak at 1,000 nodes (line 0.85) and 0.851, 0.842 and 0.847 at 4,000, on the same path. In 40 minutes the stored bytes end at 0.97 of their earlier highest value (line 1.1). All 69 paths and the gates pass with LP-128 on top. On large LPs the saving is small: with LP-148, LP-149 and LP-144, rmine14 takes 31,099 against 32,003 MB at the same state.
-- **Decision:** All its lines are met. In the landing queue with LP-148 and LP-149; their checks are in the [ledger](../README.md).
+- **Decision:** All its lines are met. Landed on fork master as `9b7c4b7da`, with LP-148 and LP-149; their checks are in the [ledger](../README.md).
 - **Reopen if:** The stores of the kernels are again far above what `heldBytes` counts.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [landing](https://ampcode.com/threads/T-01a2c225-0341-74ee-af7b-821dedce6c8e), `fc87ccada` on `6c872786f`, before that `1d07e1de4` on `ed279abda`
 
@@ -2198,25 +2198,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [LP gap analysis](https://ampcode.com/artifacts/lp-gap-analysis-07904424-a9bb-4daf-9b97-a445f163cc0c), [push order](https://ampcode.com/threads/T-01a2c6b3-e328-7344-9ec3-0b94d59fb4e4), SYM-17, PRE-35
 
-### LP-148 · Release the basis and bound changes when a node is pruned · Active
+### LP-148 · Release the basis and bound changes when a node is pruned · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2be4a), from long MIP solves
 - **Cross-examined by:** GPT-6.3 Astra (T-01a2bfc8), with the other memory changes
 - **Mechanism:** The queue marked a pruned slot free but kept its basis and bound changes until reuse. Release both at pruning. No search reads a free slot.
 - **Evidence:** Exploratory, sp97ic at eight threads in an orb: 9,005 pruned slots held 651 MB against 188 MB for 3,294 open nodes. The full solve took the same path and peaked at 4,771 MB against 4,920 MB. Upstream 1.16.1 retains these slots too.
-- **Decision:** In the landing queue with LP-133 and LP-149.
+- **Decision:** Landed on fork master as `68fff377d`, with LP-133 and LP-149.
 - **Reopen if:** A wave of pruning leaves memory tied to closed nodes.
 - **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), [landing](https://ampcode.com/threads/T-01a2c225-0341-74ee-af7b-821dedce6c8e), `6b0d97a12` on `fc87ccada`, before that `65e7e4f07` on `294d22820`
 
-### LP-149 · Join adjacent free spaces in the conflict and cut pools · Active
+### LP-149 · Join adjacent free spaces in the conflict and cut pools · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2be4a), from long MIP solves
 - **Cross-examined by:** GPT-6.3 Astra (T-01a2bfc8), with the other memory changes
 - **Mechanism:** Both pools split free spaces when inserting rows. Join adjoining spaces on deletion so longer rows can use them too. A row's position in storage has no part in the search.
 - **Evidence:** Exploratory, sp97ic at eight threads in an orb: the pools near the end took about 959 MB against 1,152 MB. The conflict pool had 1,427 holes against 320,153. Upstream 1.16.1 fragments the pools too.
-- **Decision:** In the landing queue with LP-133 and LP-148. Only the pools' own saving is attributed to joining free spaces.
+- **Decision:** Landed on fork master as `103de3c3f`, with LP-133 and LP-148. Only the pools' own saving is attributed to joining free spaces.
 - **Reopen if:** Allocated pool space grows while live row sizes stay level.
 - **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), [landing](https://ampcode.com/threads/T-01a2c225-0341-74ee-af7b-821dedce6c8e), `3531ba8e6` on `6b0d97a12`, before that `c84a18b56` on `65e7e4f07`
 
