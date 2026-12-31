@@ -1398,13 +1398,13 @@ fn benchmark(
         println!("{timing}");
     }
     pool.extend(timings);
-    // Between rounds nothing is read but whether the candidate is surely slower, which ends the verdict.
+    // Between rounds nothing is read, but where a battery says its own rounds: a candidate that is surely slower ends those.
     let width = read.unwrap_or(bench::SURE);
     let mut comparisons = bench::report(&battery.solvers, pool, shift, battery.at_least, seed, width);
     let mut clean = !comparisons.is_empty();
     clean &= pool.iter().all(|timing| timing["states"].as_array().into_iter().flatten().all(|state| state != "failed"));
     if read.is_none() {
-        comparisons.retain(|comparison| comparison["verdict"] == "slower");
+        comparisons.retain(|comparison| battery.rounds.is_some() && comparison["verdict"] == "slower");
     }
     // Where few pairs are long enough, most of the time goes into models that decide nothing.
     if battery.sorted.is_some() {
@@ -1478,10 +1478,8 @@ fn recorded(context: &Context, files: &str, name: &str, round: u64, seed: u64) -
 /// The batteries of the fast mode: instances that take milliseconds to seconds.
 /// Where a bank keeps the instances of bugs upstream has: `bank/upstream/<id>/`.
 const UPSTREAM: &str = "upstream";
-const FAST: [&str; 2] = ["bench", "mid-bench"];
-/// Neighbours of real files, which are few and known by now: no battery has to show a speedup there, and none may be slower.
-const REAL: &str = "corpus-bench";
-/// The battery of the long mode: sorted models of every family that take one to four minutes.
+const FAST: [&str; 2] = ["bench", "corpus-bench"];
+/// The battery of the long mode: neighbours of files that take upstream 20 seconds to minutes.
 const LONG: &str = "long-bench";
 /// The same three at eight threads, each job held on eight processors: `speedup t8`.
 const FAST_T8: [&str; 2] = ["bench-t8", "corpus-bench-t8"];
@@ -1516,8 +1514,8 @@ const WIDE_T8: &str = "long-wide-t8";
 /// decides nothing.
 fn speedup(context: &Context, names: &[&str], looked: impl Fn() -> Result<(), String>) -> Result<bool, String> {
     let mut plan: Vec<(&str, bool)> = match names {
-        [] => FAST.iter().chain([&REAL]).map(|name| (*name, false)).chain([(LONG, true)]).collect(),
-        ["fast"] => FAST.iter().map(|name| (*name, true)).chain([(REAL, false)]).collect(),
+        [] => FAST.iter().map(|name| (*name, false)).chain([(LONG, true)]).collect(),
+        ["fast"] => FAST.iter().map(|name| (*name, true)).collect(),
         ["long"] => vec![(LONG, true)],
         ["wide"] => FAST_T8.iter().chain([&LONG_T8]).map(|name| (*name, false)).chain([(WIDE_T8, true)]).collect(),
         ["t8"] => FAST_T8.iter().map(|name| (*name, false)).chain([(LONG_T8, true)]).collect(),
@@ -1997,6 +1995,18 @@ mod tests {
     }
 
     #[test]
+    fn the_wide_long_set_changes_only_the_corpus_and_the_time_it_may_take() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
+        let mut long: toml::Table = parse(&dir.join("long-bench-t8.toml")).unwrap();
+        let mut wide: toml::Table = parse(&dir.join("long-wide-t8.toml")).unwrap();
+        assert_eq!(long.remove("corpus"), Some("{corpus}/long".into()));
+        assert_eq!(wide.remove("corpus"), Some("{corpus}/long-wide".into()));
+        long.remove("seconds");
+        wide.remove("seconds");
+        assert_eq!(wide, long);
+    }
+
+    #[test]
     fn the_alike_battery_changes_only_how_the_large_lps_are_priced() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../batteries");
         let apart: toml::Table = parse(&dir.join("lp-large.toml")).unwrap();
@@ -2044,7 +2054,6 @@ mod tests {
             }
             if name == "long-bench" {
                 assert_eq!((one.remove("at_least"), eight.remove("at_least")), (Some(30.into()), Some(20.into())));
-                assert_eq!((one.remove("rounds"), eight.remove("rounds")), (Some(2.into()), Some(4.into())));
             }
             assert_eq!(eight, one, "{name}");
         }

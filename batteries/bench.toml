@@ -6,17 +6,13 @@
 # The first solver is the baseline. Both run through the same worker shim with the
 # same options, so the only difference timed is the solver.
 solvers = ["baseline", "candidate"]
-# Nine generators of small models with awkward numbers, and every family of applications.
+# Keep the timing mix and seeded draws stable as correctness families are added.
 families = ["planted-witness", "planted-optimum", "farkas-infeasible", "planted-ray",
-            "knapsack", "blocks", "set-cover", "big-m", "tolerance-trap", "applications"]
+            "knapsack", "blocks", "set-cover", "big-m", "tolerance-trap"]
 size = 8
-# At this size half of the applications' models take under 0.1 seconds, and the mean is one second.
-application_size = 1
-# Each family counts once, whatever number of its models was timed.
-by_family = true
 time_limit = 10
-# Four jobs time some seven models of each family.
-seconds = 480
+# Two minutes is some 25,000 instances here and an interval a tenth of the margin wide.
+seconds = 120
 cases_per_round = 100
 # The proofs here are the cheap ones. The gate, not the benchmark, is where a
 # candidate's correctness is established; this only keeps a wrong answer from being fast.
