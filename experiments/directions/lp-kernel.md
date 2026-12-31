@@ -2731,7 +2731,7 @@ Ledger row:
 
 | Killed | 2026-12-31 LP-237, a bordered factorisation for LPs whose blocks share a few long columns. Does it halve HiPO's factor work on LPs that aren't from its own generator? | Exploratory symbolic count, no line, one thread, after presolve, against the cheaper of HiPO's two systems, forming the matrix included: 2 of 55 families at index 0, project-crashing (36.2 to 14.7 million) and stability-proofs (260,792 to 121,577), both with little to save. The 130 harder LPs of job 5498 weren't run. Raw: dan2 `~/handout/T-01a2c54e-f474-73f5-88df-af972c00e2ae/symbol/{out,alt}`. |
 
-### LP-270 · HiPO calls an LP dual infeasible only when it has a ray · Active
+### LP-270 · HiPO calls an LP dual infeasible only when it has a ray · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2cb85), from the review of HiPO's Krylov solver, where HiPO called bounded LPs unbounded with and without it
@@ -2743,9 +2743,43 @@ Ledger row:
   *Random LPs, 9,000, crossover off, presolve on and off:* an optimum is right in 8,931 solves against 8,930, an unbounded LP in 3,012 against 2,970. Two LPs that are infeasible by 1e-5 of their terms newly end "Optimal", within the tolerances (41306-211, 41307-140).
   *The critic's LPs with two nearly parallel rows:* the first head called 94 of 400 unbounded ones "Optimal", the parent and the last commit 52.
   *Work:* 1.0000 of the instructions on 60 family LPs.
-- **Decision:** All five parts of the line are met, and the critic's second reading was clean. **The price, which the coordinator accepted:** some right answers become "Unknown" without crossover. On random infeasible LPs 31 are lost and 1 gained. Of the 31, 27 were no proof: HiPO had said "dual infeasible" of an LP without a ray, and that happened to fit an infeasible LP. Four were proofs, which the 50 iterations cut short. On random unbounded LPs none is lost and 42 gained, and on the 6,000 LPs above 5 are lost and 77 gained. One of cd0f's LPs loses "Optimal". The search for a ray adds about half to HiPO's own work on LPs that are unbounded.
-- **Reopen if:** HiPO calls a bounded LP unbounded, or a proof of infeasibility is missed on a real LP because of the 50 iterations. The 66 LPs that the review made infeasible from Netlib and panel models all keep their status. *Not cured:* a ray that gains at most 1e-7 a unit still ends "Optimal", as it does with simplex, and HiPO's own "optimal" isn't held to the residual itself after an unclear search.
+- **Decision:** Landed on fork master as `2ec61e755`. All five parts of the line are met, and the critic's second reading was clean. **The price, which the coordinator accepted:** some right answers become "Unknown" without crossover. On random infeasible LPs 31 are lost and 1 gained. Of the 31, 27 were no proof: HiPO had said "dual infeasible" of an LP without a ray, and that happened to fit an infeasible LP. Four were proofs, which the 50 iterations cut short. On random unbounded LPs none is lost and 42 gained, and on the 6,000 LPs above 5 are lost and 77 gained. One of cd0f's LPs loses "Optimal". The search for a ray adds about half to HiPO's own work on LPs that are unbounded.
+- **Reopen if:** HiPO calls a bounded LP unbounded, or a proof of infeasibility is missed on a real LP because of the 50 iterations. The 66 LPs that the review made infeasible from Netlib and panel models all keep their status. *Not cured:* a ray that gains at most 1e-7 a unit still ends "Optimal", as it does with simplex, and HiPO's own "optimal" isn't held to the residual itself after an unclear search. Where large costs nearly cancel along a direction, HiPO can still take it for a ray: the check lets each row be missed by 1e-7, so a row with entries of 1e-8 can be missed whole. Of 2,965 bounded LPs built for this, crossover off, it calls 86 infeasible or unbounded without presolve and 124 with it (`6de4ac5cb`, before the change: 384 and 179).
 - **Links:** [thread](https://ampcode.com/threads/T-01a2cb85-93ad-77c6-9cf5-8a3c6083d09a), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-cd0f](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), LP-162, LP-193
+
+### LP-283 · Refine the vertex of crossover if it misses its equations · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** a count on the LP families, where HiPO with crossover returned wrong duals for radiotherapy-dose-0; Opus 5.6 (T-01a2cb85) traced and repaired it
+- **Cross-examined by:** a critic, who read three heads. It asked what happens if a second factorization is singular, and what if the second solution misses too, and it found a loop without end where both misses are infinite
+- **Mechanism:** Crossover ends with the solution of its final basis, computed with the factor at hand. Updates wear that factor, and IPX ignores it when BASICLU calls the factor of the crash basis unstable. IPX then looked only at bounds and signs, so it called the point optimal. Now it also measures b - Ax and c - A'y - z. If one of them misses its tolerance, and rounding of the terms can't explain it, IPX refines the solution with the same factor, as long as each step at least halves the miss. If it still misses, crossover is "imprecise" and simplex cleans up from the basis. Also called: iterative refinement, `RefineBasicSolution`, `EvaluateVertexSolution`, `basic_presidual`, `basic_dresidual`, `CrashFactorize`, Maxvol.
+- **Evidence:** One thread, b4, crossover on, HiPO and IPX, presolve on and off, counted on `bbbc0afc3` against `dd5ba7e97`. The last head differs from it only in its base and in when the loop ends if a miss is infinite. *radiotherapy-dose-0, HiPO:* the largest dual residual falls from 1.7e3 to 4.7e-10 in two steps, at the same cost and objective. *402 family LPs, 1,608 solves:* the vertex is refined in 28. One step is enough in the 26 others, and simplex never has to clean up. Of 13 answers that missed by more than 1e-7, ten don't any more, code-size-bounds-7 (IPX, presolve on and off) falls from 7.3e-5 to 1.24e-7, and code-size-bounds-6 (IPX, presolve off) from 0.025 to 8.6e-6, which rounding explains. *38 inputs:* maros-r7 (HiPO, presolve off) goes from 7.0e-6 to 6.8e-12 on a row. *5,932 random LPs and 111 instances:* no status changes. *Cost:* 0.9996 of the instructions on the 28 solves.
+  *What didn't work:* a new factor in place of the refinement (`6de9c47bf`, `289ca91ae`). It missed the equations again in 14 of the 28 solves, and on groundwater-wells-2 it alone took 458 billion instructions, 1.6 times the rest of the solve.
+- **Decision:** Landed on 31 December 2026 as `978ece2237` on `958b2140d`. All four parts of the line are met, the last head repeated the instances, the chains and the 28 family solves against its own parent, and the critic's findings are repaired. *Not cured:* 13 solves of code-size-bounds-0, -3, -6 and -7 miss a row by 1.7e-6 to 0.0116, as on the parent. Terms of 1e11 cancel there, so rounding explains the miss and nothing is refined. polynomial-bounds-2 (HiPO, presolve off) misses by 1.4e-7 for the same reason. *Out of scope:* IPX's `Infnorm` skips NaN, so a vertex with NaN would pass, as before.
+- **Reopen if:** An answer after crossover misses its equations by more than rounding, or simplex has to clean up after a refinement.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb85-93ad-77c6-9cf5-8a3c6083d09a), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185, LP-280
+
+### LP-280 · Wrong duals of HiPO on the augmented system · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** `run hipo` at seeds 27002 and 27003 on `d79e30b19`, during LP-270's line
+- **Cross-examined by:** Opus 5.6 (T-01a2cb85), by a search over the commits
+- **Mechanism:** The fault is LP-227's. HiPO accepted a point whose dual residual was small next to the largest cost of the LP, but not next to the column's own terms. The path into it came with `78dc9adab`. LP-227 holds every column to its own size.
+- **Evidence:** Three `wrong.lp-dual`, all with the augmented system and crossover off: `bec45eca` (seed 27002) misses a reduced cost by 1.93e-6, `eddf8424` (27003) by 1.26e-6 and `64fd7a12` (27003) by 1.11e-6. 1.16.1 and the fork before `78dc9adab` get all three right. On `e286ecae1`, with LP-227, `run hipo` passes at seeds 28001 to 28004.
+- **Decision:** Closed by LP-227 (`e286ecae1`), with no commit of its own. The two texts that LP-227 put into `bank/lp` stand for this fault, so these three aren't stored.
+- **Reopen if:** `run hipo` finds a `wrong.lp-dual` on a build that has LP-227.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb85-93ad-77c6-9cf5-8a3c6083d09a), LP-227, LP-270
+
+### LP-275 · Primal simplex says Unbounded only if the ray gains more than rounding · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** the coordinator, from bounded LPs that primal simplex calls unbounded; Opus 5.6 (T-01a2cb85) built the repair
+- **Cross-examined by:** T-01a2cb5f-b33a, who counted it on LP-279 with draws of its own
+- **Mechanism:** Primal simplex follows a column whose reduced cost is only rounding, finds no row that stops it, and says "Unbounded". The repair compares the gain along that ray, in the original costs, with what rounding of its terms explains. If it is no more, the other simplex solves the LP again. Also called: `rayImprovesObjective`, false "Unbounded".
+- **Evidence:** `4fd197933`, two commits on LP-279's head `cb833d514`, one thread, b4. *4,000 LPs with and without a ray, seeds 79 to 82:* a bounded LP is called unbounded in 0 solves against 125 without presolve, and in 61 against 236 with it. No right answer is lost. With `allow_unbounded_or_infeasible` 3 are left against 127. *Random LPs, seeds 42309 to 42312:* 34 answers gained, none lost. *T-01a2cb5f's count, 1,000 LPs in four settings:* LP-208 gives 133 wrong answers, LP-279 cures 3 of them and this patch 110 more.
+- **Decision:** Parked by the LP lead on 31 December 2026 until the correctness work after 0.2. It needs LP-208 and LP-279 first. *Not run:* 352 of the 439 family LPs, the 69 MIP paths and the batteries.
+- **Reopen if:** The correctness work after 0.2 starts. Rebase on LP-279's successor and repeat the line. What is left with presolve on comes from presolve's rounding in the costs. `HPresolve::costError` has a bound on it that simplex could use.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb85-93ad-77c6-9cf5-8a3c6083d09a), [T-01a2cb5f](https://ampcode.com/threads/T-01a2cb5f-b33a-7492-80fd-45139462e1f8), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-208, LP-279, LP-287
 
 ### LP-276 · Cross over through the optimal face with perturbed costs · Parked
 

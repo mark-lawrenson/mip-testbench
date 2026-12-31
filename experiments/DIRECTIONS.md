@@ -58,15 +58,9 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 5 | 0 | 24 | 8 | 22 | 68 | 127 |
 | [Parallel search](#parallel-search) | 2 | 0 | 19 | 0 | 16 | 49 | 86 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 47 | 12 | 67 | 77 | 247 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 48 | 12 | 70 | 77 | 251 |
 | [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
-| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 16 | 68 | 120 |
-| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 11 | 55 | 75 | 221 |
-| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 22 | 2 | 13 | 41 | 85 |
@@ -78,6 +72,7 @@ An entry looks like this:
 | All | 96 | 1 | 185 | 38 | 208 | 346 | 874 |
 | All | 101 | 2 | 158 | 35 | 178 | 346 | 820 |
 | All | 100 | 2 | 158 | 34 | 177 | 346 | 817 |
+| All | 95 | 1 | 188 | 37 | 212 | 348 | 881 |
 
 ## Tree size
 
@@ -515,7 +510,10 @@ An entry looks like this:
 | [LP-241](directions/lp-kernel.md#lp-241--a-new-dual-simplex-core-with-four-rows-to-a-pass-and-an-append-only-update--killed) | A new dual simplex core with four rows to a pass and an append-only update | Killed | Opus 5.6 (T-01a2cb85), after the owner agreed to rebuild the dual simplex core |
 | [LP-167](directions/lp-kernel.md#lp-167--skip-the-forrest-tomlin-updates-a-solve-cant-reach--parked) | Skip the Forrest-Tomlin updates a solve can't reach | Parked | T-01a2c6b3-cd0f |
 | [LP-237](directions/lp-kernel.md#lp-237--bordered-factorisation-for-coupled-recourse-and-networks--killed) | Bordered factorisation for coupled recourse and networks | Killed | T-01a2bfc6 (LP lead), built by T-01a2c54e |
-| [LP-270](directions/lp-kernel.md#lp-270--hipo-calls-an-lp-dual-infeasible-only-when-it-has-a-ray--active) | HiPO calls an LP dual infeasible only when it has a ray | Active | Opus 5.6 (T-01a2cb85), from the review of HiPO's Krylov solver, where HiPO called bounded LPs unbounded with and without it |
+| [LP-270](directions/lp-kernel.md#lp-270--hipo-calls-an-lp-dual-infeasible-only-when-it-has-a-ray--landed) | HiPO calls an LP dual infeasible only when it has a ray | Landed | Opus 5.6 (T-01a2cb85), from the review of HiPO's Krylov solver, where HiPO called bounded LPs unbounded with and without it |
+| [LP-283](directions/lp-kernel.md#lp-283--refine-the-vertex-of-crossover-if-it-misses-its-equations--landed) | Refine the vertex of crossover if it misses its equations | Landed | a count on the LP families, where HiPO with crossover returned wrong duals for radiotherapy-dose-0; Opus 5.6 (T-01a2cb85) traced and repaired it |
+| [LP-280](directions/lp-kernel.md#lp-280--wrong-duals-of-hipo-on-the-augmented-system--landed) | Wrong duals of HiPO on the augmented system | Landed | `run hipo` at seeds 27002 and 27003 on `d79e30b19`, during LP-270's line |
+| [LP-275](directions/lp-kernel.md#lp-275--primal-simplex-says-unbounded-only-if-the-ray-gains-more-than-rounding--parked) | Primal simplex says Unbounded only if the ray gains more than rounding | Parked | the coordinator, from bounded LPs that primal simplex calls unbounded; Opus 5.6 (T-01a2cb85) built the repair |
 | [LP-276](directions/lp-kernel.md#lp-276--cross-over-through-the-optimal-face-with-perturbed-costs--parked) | Cross over through the optimal face with perturbed costs | Parked | the LP literature sweep (T-01a2cb86), as its sixth bet, from smart crossover; counted by Opus 5.6 (T-01a2cc0a) |
 | [LP-268](directions/lp-kernel.md#lp-268--one-row-for-an-absolute-value-in-presolve--parked) | One row for an absolute value in presolve | Parked | Opus 5.6 (T-01a2c6de), from LP-249; the LP lead (T-01a2bfc6-9c99) made it a rule on by default |
 | [LP-210](directions/lp-kernel.md#lp-210--ipx-without-crossover-ends-unknown-on-ulevimin--parked) | IPX without crossover ends "Unknown" on ulevimin | Parked | T-01a2c7ab, from the 116 baseline LPs; the number was given by the coordinator |
