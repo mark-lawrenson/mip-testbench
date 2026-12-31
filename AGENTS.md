@@ -450,7 +450,8 @@ group (`numerical.*`) or `*` to `fail` or `record`; unlisted kinds fail.
 - `numerical.*`: `violation`, `tolerance-gain`, `feasible-only-within-tolerance`.
 - `incomplete.no-answer` (recorded), and `incomplete.must-solve` (fails): no answer
   where the battery's `baseline` solver, under the same options, concluded in
-  `1 / must_solve_factor` of the time.
+  `1 / must_solve_factor` of the time. An "optimal" of the baseline that only the tolerances
+  allow doesn't count: with its integers no exactly feasible point is worth as much.
 - `lost.optimum`: "optimal" where an exactly feasible point is better by 0.01 or more, but by less
   than the kernel's tolerance, which is a hundred units at 1e7. It is recorded, and it fails only in
   a battery held against upstream where upstream loses nothing on the same text. `lost.slightly` is

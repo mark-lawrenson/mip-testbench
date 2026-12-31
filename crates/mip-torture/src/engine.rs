@@ -323,6 +323,23 @@ fn behind(one: &Ext, other: &Ext) -> bool {
     matches!((one, other), (Ext::Finite(one), Ext::Finite(other)) if one - other > ratio(1, 100_000))
 }
 
+/// Whether only the tolerances allow an answer "optimal": no exactly feasible point with its integers is worth as much.
+/// With a big M such an answer can beat the optimum by any amount, and a run that looks for a real point has not
+/// lost it. An answer counts as real if the exact simplex can't settle it or if the model has over 300 columns or rows.
+fn unreal(instance: &Instance, claim: &Claim) -> bool {
+    let small = instance.cols.len() <= 300 && instance.rows.len() <= 300;
+    let point = claim.point.as_ref().filter(|_| small && claim.status == Status::Optimal);
+    let Some(x) = point.and_then(|x| exact_point(instance, x)) else {
+        return false;
+    };
+    let value = |x: &[Q]| Ext::Finite(instance.min_form(&instance.objective(x)));
+    match exact::polish(instance, &x) {
+        Lp::Optimal { x: real, .. } => exceeds(&value(&real), &value(&x)),
+        Lp::Infeasible { .. } => true,
+        Lp::Unbounded { .. } | Lp::GaveUp => false,
+    }
+}
+
 /// What "optimal" at the point `x`, worth `value` in min-form, lost to the proven point `best`, and
 /// the kind of finding that is. The kernel allows 1e-5 of the objective, which is a hundred units
 /// at 1e7. Nothing is lost where
@@ -1918,7 +1935,10 @@ impl Engine {
             "no conclusion in {given} s, but {name} concluded \"{}\" in {seconds:.3} s with a limit of {budget} s",
             get(&fields, "status").unwrap_or_default()
         );
-        Ok((concluded && seconds <= budget).then(|| finding(MUST_SOLVE, detail)))
+        if !concluded || seconds > budget || protocol::claim(&fields).is_ok_and(|claim| unreal(&run.instance, &claim)) {
+            return Ok(None);
+        }
+        Ok(Some(finding(MUST_SOLVE, detail)))
     }
 
     /// Sends one run to its worker. Process-level failures are findings; a claim is returned for the kernel.
@@ -2299,6 +2319,28 @@ fn learn(instance: &Instance, facts: &mut Facts, offer: Offer) -> Result<(), Fin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_optimum_that_needs_a_fraction_of_a_binary_is_unreal() {
+        // x is worth 1 each, up to 3, and needs y, which costs 10: the optimum is 0. A y of 3e-7 lets x be 3, and the
+        // row holds. With x at 1 or more y has to be 1, and the optimum is 7.
+        let model = |least: i64| {
+            let text = format!(
+                "NAME big\nROWS\n N obj\n L open\nCOLUMNS\n x obj -1\n x open 1\n MARKER 'MARKER' 'INTORG'\n y obj 10\n \
+                 y open -10000000\n MARKER 'MARKER' 'INTEND'\nRHS\nBOUNDS\n LO BND x {least}\n UP BND x 3\n LO BND y 0\n \
+                 UP BND y 1\nENDATA\n"
+            );
+            mps::parse(&text).unwrap()
+        };
+        let claim = |status, x, y| Claim { status, point: Some(vec![x, y]), objective: None, dual_bound: None };
+        assert!(unreal(&model(0), &claim(Status::Optimal, 3.0, 3e-7)));
+        // No point at all has these integers.
+        assert!(unreal(&model(1), &claim(Status::Optimal, 3.0, 3e-7)));
+        assert!(!unreal(&model(1), &claim(Status::Optimal, 3.0, 1.0)));
+        // Off by the tolerance, but a real point is worth as much.
+        assert!(!unreal(&model(1), &claim(Status::Optimal, 3.0, 1.0 - 1e-7)));
+        assert!(!unreal(&model(0), &claim(Status::Limit, 3.0, 3e-7)));
+    }
 
     #[test]
     fn interchangeable_columns_of_an_lp_get_one_new_price_in_lp_large_alike_and_two_in_lp_large() {
