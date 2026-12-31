@@ -2663,3 +2663,69 @@ Ledger row:
 - **Decision:** Parked. The coordinator's condition was a paired rate on 638069 no worse than the parent's on master without LP-272, and it is not met. No condition from the structure of the rows was found that would keep the rule off such LPs, and whether it adds false claims in general is unresolved. The LP lead and the coordinator parked it until after 0.2; it fires on no large LP of the panel.
 - **Reopen if:** LP-272 is repaired. Then, on the final base with LP-265: on fresh random LPs (`scan2.cpp`) the false "Infeasible" claims with the rule are at most 1.05 of the parent's, with the upper end of the 95% interval below 1.10, which takes about 600,000 LPs. This replaces the condition on 638069 (the LP lead). Then run seeds 700000 to 740000 once, where the rule may have no more rule-only wrong or lost answers than the parent, and count the savings on master.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [bank](../../bank/lp/open/wrong-false-infeasible-c346dd4a), LP-249, LP-265, LP-272. Fork commit `c7e6060ed` on LP-265's `f50be6ece`, not pushed.
+
+### LP-210 · IPX on ulevimin · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** An IPX fault on ulevimin; the critic asked for six more checks in the line.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-213 · HiPO converges where it stalls · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** Not landable at 82ffbc2d5: the critic found an unbounded continuation that takes 8 to 20 times the IPM iterations on some unbounded LPs.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c8a9-090d-7527-ac52-31ae65d3ad43), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-249 · The fault behind LP-268 · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** Referred to by LP-268.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-265 · A change that LP-268 builds on · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** The base f50be6ece of LP-268.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-272 · Simplex claims Infeasible on feasible random LPs · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** Out of 0.2; see LP-268.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-282 · A second solve aborts on a stale factor after folding · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** Repaired in 59220e881 with LP-176.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)

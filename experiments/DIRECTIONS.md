@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 17 | 9 | 15 | 68 | 118 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 33 | 0 | 33 | 10 | 53 | 73 | 202 |
+| [LP kernel](#lp-kernel) | 37 | 0 | 35 | 10 | 55 | 73 | 210 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 91 | 2 | 155 | 34 | 173 | 343 | 798 |
+| All | 95 | 2 | 157 | 34 | 175 | 343 | 806 |
 
 ## Tree size
 
@@ -474,7 +474,7 @@ An entry looks like this:
 | [LP-216](directions/lp-kernel.md#lp-216--simplex-takes-over-if-crossover-or-ipx-fails-numerically--active) | Simplex takes over if crossover or IPX fails numerically | Active | Opus 5.6 (T-01a2c575-833a), from `stability-proofs-1200-2` and LP-209 |
 | [LP-221](directions/lp-kernel.md#lp-221--primal-simplex-keeps-a-weak-pivot-threshold-on-a-nearly-singular-basis--active) | Primal simplex keeps a weak pivot threshold on a nearly singular basis | Active | T-01a2c967, from primal simplex on `network-power-flow-0`; the cause is from Opus 5.6 (T-01a2c575-833a) |
 | [LP-223](directions/lp-kernel.md#lp-223--leave-dependent-equations-to-simplex-inside-a-mip-too--active) | Leave dependent equations to simplex inside a MIP too | Active | Opus 5.6 (T-01a2c6d5), split off LP-182 after its path check |
-| [LP-227](directions/lp-kernel.md#lp-227--hold-every-column-of-hipos-point-to-its-own-size--landed) | Hold every column of HiPO's point to its own size | Landed | T-01a2c7ab, from two wrong duals that only the fork gave at `hipo` seed 70261 |
+| [LP-227](directions/lp-kernel.md#lp-227--hold-every-column-of-hipos-point-to-its-own-size--landed) | Hold every column of HiPO's point to its own size | Landed | T-01a2c7ab, from two wrong duals that only the fork gave at `hipo` seed 70261; Opus 5.6 (T-01a2bf9a) traced and repaired them |
 | [LP-236](directions/lp-kernel.md#lp-236--start-dual-simplex-from-shortest-path-forests--killed) | Start dual simplex from shortest-path forests | Killed | GPT-6.3 Astra and Opus 5.6 (T-01a2c511-dc09), from flow blocks in `continuous-multicommodity`. |
 | [LP-240](directions/lp-kernel.md#lp-240--dont-search-a-row-again-whose-entries-all-failed-the-pivot-threshold--parked) | Don't search a row again whose entries all failed the pivot threshold | Parked | Opus 5.6 (T-01a2bf8f), who wrote `5bfadf81d`; T-01a2c511-dc09 had the same idea for the search for dependent equations alone |
 | [LP-254](directions/lp-kernel.md#lp-254--factorise-in-single-precision-inside-hipo--killed) | Factorise in single precision inside HiPO | Killed | the LP literature sweep (T-01a2cb86), as its first bet; counted by Opus 5.6 (T-01a2cc08) |
@@ -489,6 +489,13 @@ An entry looks like this:
 | [LP-167](directions/lp-kernel.md#lp-167--skip-the-forrest-tomlin-updates-a-solve-cant-reach--parked) | Skip the Forrest-Tomlin updates a solve can't reach | Parked | T-01a2c6b3-cd0f |
 | [LP-237](directions/lp-kernel.md#lp-237--bordered-factorisation-for-coupled-recourse-and-networks--killed) | Bordered factorisation for coupled recourse and networks | Killed | T-01a2bfc6 (LP lead), built by T-01a2c54e |
 | [LP-276](directions/lp-kernel.md#lp-276--cross-over-through-the-optimal-face-with-perturbed-costs--parked) | Cross over through the optimal face with perturbed costs | Parked | the LP literature sweep (T-01a2cb86), as its sixth bet, from smart crossover; counted by Opus 5.6 (T-01a2cc0a) |
+| [LP-268](directions/lp-kernel.md#lp-268--one-row-for-an-absolute-value-in-presolve--parked) | One row for an absolute value in presolve | Parked | Opus 5.6 (T-01a2c6de), from LP-249; the LP lead (T-01a2bfc6-9c99) made it a rule on by default |
+| [LP-210](directions/lp-kernel.md#lp-210--ipx-on-ulevimin--active) | IPX on ulevimin | Active | its owner thread; the number was given by the coordinator |
+| [LP-213](directions/lp-kernel.md#lp-213--hipo-converges-where-it-stalls--active) | HiPO converges where it stalls | Active | its owner thread; the number was given by the coordinator |
+| [LP-249](directions/lp-kernel.md#lp-249--the-fault-behind-lp-268--active) | The fault behind LP-268 | Active | its owner thread; the number was given by the coordinator |
+| [LP-265](directions/lp-kernel.md#lp-265--a-change-that-lp-268-builds-on--active) | A change that LP-268 builds on | Active | its owner thread; the number was given by the coordinator |
+| [LP-272](directions/lp-kernel.md#lp-272--simplex-claims-infeasible-on-feasible-random-lps--parked) | Simplex claims Infeasible on feasible random LPs | Parked | its owner thread; the number was given by the coordinator |
+| [LP-282](directions/lp-kernel.md#lp-282--a-second-solve-aborts-on-a-stale-factor-after-folding--landed) | A second solve aborts on a stale factor after folding | Landed | its owner thread; the number was given by the coordinator |
 
 ## Cuts
 
