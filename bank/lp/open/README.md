@@ -89,6 +89,24 @@ simplex says Infeasible 176 times without the rule, 166 times with `15d22122f`
 and 123 times with `0e2adeef6`. Why simplex accepts the proof isn't traced. These
 entries grant no skip.
 
+## Presolve keeps a rounding error that a free column can use (LP-286)
+
+`numerical-feasible-only-within-tolerance-d5031b69` is `41301-804`, a random LP of
+7 rows and 22 columns that T-01a2c8a9 found. It is infeasible, by 1e-5 in exact
+arithmetic. With presolve, HiGHS says Optimal at -4294.4655, and its point misses
+row `r6` by 0.604. The harness counts that as within tolerance, since the terms of
+the row reach 6e15. Upstream 1.16.1 and the fork at `d79e30b19` both do so. Without
+presolve, simplex says Infeasible.
+
+The aggregator's last substitution, column `x21` through row `r3`, cancels `x0` and
+`x2` in `r6` exactly. In doubles they keep -1.17e-7 and -7.7e-9, which is more than
+`small_matrix_value`, so presolve doesn't drop them. Neither column has an upper
+bound, so they make up for any miss of the row. Exactly, the reduced `r6` misses its
+side by 0.13. With the aggregator off, HiGHS says Infeasible.
+
+Replay it with `highs-simplex`, or with `candidate-simplex` for a fork. A solver
+that says Infeasible is right. This entry grants no skip.
+
 ## Expanded development panel
 
 These are exact inputs from the expanded development panel, seed 202612301519,
