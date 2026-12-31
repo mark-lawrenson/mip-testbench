@@ -1,0 +1,100 @@
+099dcab1a2b87097fd3f8e76c4e196872b86577aec775e57ede217b467ef437f  bin/highs
+Thu Dec 31 01:25:41 AM UTC 2026
+==> out/danoint.sep <==
+rc 0
+danoint.mps places 64 binaries 56 demands 8 rows 1 need 56 LP 62.63728 62.63728
+
+
+==> out/dws008-03.sep <==
+rc 0
+dws008-03.mps places 8 binaries 28 demands 3 rows 6 need 7 LP 584.5 2955.2594 2995.7288
+
+
+==> out/dws012-02.sep <==
+rc 0
+dws012-02.mps places 12 binaries 66 demands 2 rows 10 need 11 LP 1469.6 4724.4334 4729.2336
+
+
+==> out/dws012-03.sep <==
+rc 0
+dws012-03.mps places 12 binaries 66 demands 3 rows 10 need 11 LP 1469.6 4724.4334 4729.2336
+
+
+==> out/neos-4322846-ryton.sep <==
+rc 0
+neos-4322846-ryton.mps places 148 binaries 145 demands 4 rows 1 need 4 LP 0.41984836 0.41984836
+
+
+==> out/neos-595904.sep <==
+rc 0
+neos-595904.mps places 45 binaries 1120 demands 3 rows 1 need 20 LP 58881.05 58881.05
+
+
+==> out/newdano.sep <==
+rc 0
+newdano.mps places 64 binaries 56 demands 8 rows 1 need 56 LP 11.724138 11.724138
+
+
+==> out/ns1631475.sep <==
+rc 0
+ns1631475.mps places 15 binaries 210 demands 105 rows 1 need 14 LP 817.19375 817.19375
+
+
+==> out/ns894236.sep <==
+rc 0
+ns894236.mps places 2736 binaries 2520 demands 15 rows 1 need 15 LP 12.305229 12.305229
+
+
+==> out/ns894244.sep <==
+rc 0
+ns894244.mps places 4080 binaries 4080 demands 40 rows 1 need 40 LP 12.326616 12.326616
+
+
+==> out/ns894788.sep <==
+rc 0
+ns894788.mps places 768 binaries 768 demands 15 rows 1 need 15 LP 6.3048017 6.3048017
+
+
+==> out/ns903616.sep <==
+rc 0
+ns903616.mps places 6072 binaries 5588 demands 48 rows 1 need 48 LP 14.750147 14.750147
+
+
+==> out/zib54-UUE.sep <==
+rc 0
+zib54-UUE.mps places 54 binaries 81 demands 32 rows 317 need 41 LP 3875862.9 6260754.4 8548035.7 8823808 8990097.1 9278215.8 9354035.8 9490092.8 9531689.6 9546907.3 9554499.4 9563079.5
+
+Thu Dec 31 01:26:38 AM UTC 2026
+zib54-UUE.mps rows added 317 ok
+neos-595904.mps rows added 1 ok
+ns1631475.mps rows added 1 ok
+neos-4322846-ryton.mps rows added 1 ok
+danoint.mps rows added 1 ok
+newdano.mps rows added 1 ok
+dws008-03.mps rows added 6 ok
+dws012-02.mps rows added 10 ok
+dws012-03.mps rows added 10 ok
+ns894236.mps rows added 1 ok
+ns894244.mps rows added 1 ok
+ns894788.mps rows added 1 ok
+ns903616.mps rows added 1 ok
+rows 130
+zib54-UUE            zib54      0.370 (0.354 to 0.387)  best 10643594 from these runs  dual P 7895573.30867 S 9603650.76817
+neos-595904          n595904    1.000 (1.000 to 1.000)  best 64829.59  dual P 63719.236514 S 63719.236514
+ns1631475            ns1631475  1.000 (1.000 to 1.000)  best 11100  dual P 818 S 818
+neos-4322846-ryton   ryton      1.000 (1.000 to 1.000)  best 0.41984836  dual P 0.419848364 S 0.419848364
+danoint              dano       1.000 (1.000 to 1.000)  best 65.666667  dual P 62.69 S 62.69
+newdano              dano       1.000 (1.000 to 1.000)  best 65.666667  dual P 16.742030071 S 16.742030071
+dws008-03            dws        0.982 (0.961 to 1.004)  best 62831.763  dual P 11017.7569045 S 13060.3775546
+dws012-02            dws        1.001 (0.982 to 1.021)  best 119443.31  dual P 14423.9744904 S 13394.9742035
+dws012-03            dws        1.006 (0.990 to 1.023)  best 139953.4  dual P 17194.9040432 S 14573.124722
+ns894236             ns89       1.000 (1.000 to 1.000)  best 18 from these runs  dual P 14 S 14
+ns894244             ns89       1.000 (1.000 to 1.000)  best 16 from these runs  dual P 15 S 15
+ns894788             does not count: no value known and no point
+ns903616             ns89       1.000 (1.000 to 1.000)  best 20 from these runs  dual P 17 S 17
+sources {'zib54': 0.37, 'n595904': 1.0, 'ns1631475': 1.0, 'ryton': 1.0, 'dano': 1.0, 'dws': 0.997, 'ns89': 1.0}
+LINE 1 MISSED ['zib54']
+LINE 2 met
+LINE 3 met
+Thu Dec 31 01:49:50 AM UTC 2026
+ALL DONE
