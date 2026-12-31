@@ -694,3 +694,40 @@ shares the fault, and PRE-124 is its repair (the coordinator, 2026-12-31).
   `master` `a35bc0858`.
 - *Likely cause, not traced:* presolve puts `w` into the last row, so `x` gets the coefficient 3 + 2^-52, stored as 3. `x` has
   no bound, so the lost term has no limit. Without it, 3x - 2y + 2.7z can't be 2.95.
+
+`bank/open/wrong-false-unbounded-f5c96980` is a small model that a reviewer of TREE-125 wrote: two free integer columns, a
+bounded one, and an exact optimum of -3.
+
+- `master` (`6de4ac5cb`) ends it "Unbounded" with presolve on and off. 1.16.1 does so with presolve off, and says
+  "Primal infeasible or unbounded" with it on.
+- *Cause, by reading:* 0.30000000000000000001 and 0.29999999999999999999 are the same double. Along (1, 1) the two rows
+  don't move as doubles, and the objective improves. In the numbers of the file they force x = y = 0.
+  `statusWithRay()` checks a ray against the doubles only.
+- TREE-125 doesn't change it. That commit distrusts such a ray only in a solve that follows an optimum in doubt.
+`bank/open/wrong-false-infeasible-8dbcd376` is EEEGL-0 9554 of [`farbits.py`](../../experiments/far-columns/farbits.py). Its
+optimum is -1, proven by an exact point at f0 = -1060521122789, f1 = -353507040932.
+
+- 1.16.1 says "Infeasible" with presolve on and off. `master` (`a35bc0858`) ends "Unknown", since it solves again without
+  presolve, but its presolve makes the same false claim first.
+- *Cause:* `isImpliedIntegral()` takes 4.488760484739 f0 + 13.466281454217008 f1 as a row of integers. The ratio of the two
+  misses 3 by 1.8e-15, which over f1 counts for 6e-4, and the side misses an integer by just that. PRE-113 repairs it.
+- The second presolve that checks such a claim runs the same rule at a tolerance of 1e-4, so it repeats any claim that misses
+  by more. On this model `master` escaped by luck: at 1e-4 it took another row as integral first.
+
+`bank/open/wrong-false-infeasible-45745f31` is the same fault in one row, written by hand, with no number of more than 15
+digits: 1.01010101010101 f - 100 g + 101.010101010101 b = 101.009101010101. f = 9.9e12, g = 1e11 and b = 1 meet it exactly.
+
+- 100 counts as 99 times 1.01010101010101, which misses by 1e-14. With presolve on, 1.16.1 and `a35bc0858` with PRE-112 and
+  TREE-124 say "Infeasible". With presolve off both reach the node limit.
+- When PRE-113 lands, both entries move to `bank/upstream/`, each with a skip that names the commit as `fixed`. A skip
+  without it would excuse every false "Infeasible" that upstream shares, in every gate (2026-12-31).
+`bank/open/wrong-false-optimal-e2963d1c` was written by the critic of PRE-124 (TurboHiGHS). Upstream shares the fault, which is
+PRE-126 (the coordinator, 2026-12-31).
+
+- It is the chain of `wrong-false-infeasible-7c1ce00b` with a binary `b` that costs 100: the last row is
+  3x - 2y + 2.5z + 0.25b + w = 0.25. The exact point is x = 2^50, y = 3 * 2^49, v = 2^24, w = 0.25 and the rest 0, with an
+  objective of 0, and no cost is negative. So the optimum is 0.
+- `master` `93ed2fe42` and 1.16.1 say "Optimal" at 100 with presolve, at 1 thread and seeds 0 to 2. Without presolve they reach
+  a limit of 10 seconds with a point of 100 and a bound of 0.
+- *Likely cause, not traced:* as in that entry, the coefficient 3 + 2^-52 of `x` is stored as 3. Then only `b` = 1 can meet the
+  row. PRE-124 doubts "Infeasible" alone. Solving again after "Optimal" would lose models that presolve solves.
