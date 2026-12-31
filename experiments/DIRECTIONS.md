@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 68 | 113 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 47 | 68 | 183 |
+| [LP kernel](#lp-kernel) | 29 | 0 | 30 | 10 | 47 | 68 | 184 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 29 | 25 | 109 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 4 | 0 | 4 | 0 | 19 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 81 | 2 | 152 | 33 | 164 | 338 | 770 |
+| All | 82 | 2 | 152 | 33 | 164 | 338 | 771 |
 
 ## Tree size
 
@@ -464,6 +464,7 @@ An entry looks like this:
 | [LP-209](directions/lp-kernel.md#lp-209--ipx-gives-up-on-a-small-network-lp--killed) | IPX gives up on a small network LP | Killed | T-01a2c7ab, from `network-power-flow-0` |
 | [LP-216](directions/lp-kernel.md#lp-216--simplex-takes-over-if-crossover-or-ipx-fails-numerically--active) | Simplex takes over if crossover or IPX fails numerically | Active | Opus 5.6 (T-01a2c575-833a), from `stability-proofs-1200-2` and LP-209 |
 | [LP-221](directions/lp-kernel.md#lp-221--primal-simplex-keeps-a-weak-pivot-threshold-on-a-nearly-singular-basis--active) | Primal simplex keeps a weak pivot threshold on a nearly singular basis | Active | T-01a2c967, from primal simplex on `network-power-flow-0`; the cause is from Opus 5.6 (T-01a2c575-833a) |
+| [LP-223](directions/lp-kernel.md#lp-223--leave-dependent-equations-to-simplex-inside-a-mip-too--active) | Leave dependent equations to simplex inside a MIP too | Active | Opus 5.6 (T-01a2c6d5), split off LP-182 after its path check |
 
 ## Cuts
 
