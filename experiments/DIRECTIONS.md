@@ -59,6 +59,8 @@ An entry looks like this:
 | [Tree size](#tree-size) | 9 | 0 | 17 | 9 | 15 | 68 | 118 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 37 | 0 | 35 | 10 | 55 | 73 | 210 |
+| [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 14 | 49 | 85 |
+| [LP kernel](#lp-kernel) | 33 | 0 | 33 | 10 | 53 | 73 | 202 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -68,6 +70,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 95 | 2 | 157 | 34 | 175 | 343 | 806 |
+| All | 90 | 2 | 155 | 34 | 174 | 343 | 798 |
 
 ## Tree size
 
@@ -271,7 +274,7 @@ An entry looks like this:
 | [PAR-74](directions/parallel-search.md#par-74--run-a-trees-first-sub-mip-beside-the-tree-and-hand-its-solution-over-later--killed) | Run a tree's first sub-MIP beside the tree and hand its solution over later | Killed | Opus 5.6 (solo-worker wall thread) |
 | [PAR-75](directions/parallel-search.md#par-75--run-a-trees-later-sub-mips-one-at-a-time-on-a-thread-of-their-own--killed) | Run a tree's later sub-MIPs one at a time on a thread of their own | Killed | Opus 5.6 (8-thread coordinator thread), for the Space's request of 2026-12-24 |
 | [PAR-76](directions/parallel-search.md#par-76--search-on-beside-a-sub-mip-as-if-it-finds-nothing-and-throw-that-work-away-if-it-does--killed) | Search on beside a sub-MIP as if it finds nothing, and throw that work away if it does | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), for the Space's request of 2026-12-24 |
-| [PAR-77](directions/parallel-search.md#par-77--idle-threads-take-separator-rows-inside-sub-mips-and-small-rounds-too--active) | Idle threads take separator rows inside sub-MIPs and small rounds too | Active | Opus 5.6 (idle-thread work-sharing thread), for the Space's request of 2026-12-24 |
+| [PAR-77](directions/parallel-search.md#par-77--idle-threads-take-separator-rows-inside-sub-mips-and-small-rounds-too--landed) | Idle threads take separator rows inside sub-MIPs and small rounds too | Landed | Opus 5.6 (idle-thread work-sharing thread), for the Space's request of 2026-12-24 |
 | [PAR-78](directions/parallel-search.md#par-78--stop-proving-and-race-eight-searches-when-only-a-solution-is-missing--killed) | Stop proving and race eight searches when only a solution is missing | Killed | Opus 5.6 (new adaptive mechanisms thread) |
 | [PAR-79](directions/parallel-search.md#par-79--real-prices-for-the-main-threads-work-at-the-root-so-that-large-models-dont-wait-for-lanes--killed) | Real prices for the main thread's work at the root, so that large models don't wait for lanes | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), after HEUR-59 had failed at its count |
 | [PAR-80](directions/parallel-search.md#par-80--count-highss-simplex-at-the-root-by-its-own-work-where-that-is-less-than-its-rows--parked) | Count HiGHS's simplex at the root by its own work where that is less than its rows | Parked | Opus 5.6 (new adaptive mechanisms thread), from logs of slow roots |
