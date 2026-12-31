@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 17 | 9 | 15 | 68 | 118 |
-| [Parallel search](#parallel-search) | 3 | 0 | 18 | 1 | 14 | 49 | 85 |
+| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 40 | 0 | 34 | 11 | 55 | 74 | 214 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
@@ -67,8 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 97 | 2 | 156 | 35 | 176 | 344 | 810 |
-| All | 95 | 2 | 157 | 33 | 175 | 345 | 807 |
+| All | 96 | 2 | 156 | 34 | 177 | 345 | 810 |
 
 ## Tree size
 
@@ -267,7 +266,7 @@ An entry looks like this:
 | [PAR-69](directions/parallel-search.md#par-69--idle-threads-take-the-separator-rows-on-todays-exact-path--parked) | Idle threads take the separator rows on today's exact path | Parked | Opus 5.6 (solo-worker wall thread), for the Space's request of 2026-12-23 |
 | [PAR-70](directions/parallel-search.md#par-70--open-the-tree-on-idle-threads-while-the-root-still-cuts--killed) | Open the tree on idle threads while the root still cuts | Killed | Opus 5.6 (solo-worker wall thread), for the Space's request of 2026-12-23 |
 | [PAR-71](directions/parallel-search.md#par-71--rolling-epochs-without-a-round-barrier-with-live-plunges--killed) | Rolling epochs without a round barrier, with live plunges | Killed | Opus 5.6 (8-thread coordinator thread), for the Space's request of 2026-12-24 |
-| [PAR-72](directions/parallel-search.md#par-72--idle-cores-solve-the-next-strong-branching-trials-from-one-fixed-start--active) | Idle cores solve the next strong-branching trials from one fixed start | Active | Opus 5.6 (structural LP-engine thread, Brief B), as the repaired strong-branching half of PAR-55 |
+| [PAR-72](directions/parallel-search.md#par-72--idle-cores-solve-the-next-strong-branching-trials-from-one-fixed-start--landed) | Idle cores solve the next strong-branching trials from one fixed start | Landed | Opus 5.6 (structural LP-engine thread, Brief B), as the repaired strong-branching half of PAR-55 |
 | [PAR-73](directions/parallel-search.md#par-73--idle-cores-race-each-node-lp-with-other-pivot-rules--parked) | Idle cores race each node LP with other pivot rules | Parked | Opus 5.6 (structural LP-engine thread) |
 | [PAR-74](directions/parallel-search.md#par-74--run-a-trees-first-sub-mip-beside-the-tree-and-hand-its-solution-over-later--killed) | Run a tree's first sub-MIP beside the tree and hand its solution over later | Killed | Opus 5.6 (solo-worker wall thread) |
 | [PAR-75](directions/parallel-search.md#par-75--run-a-trees-later-sub-mips-one-at-a-time-on-a-thread-of-their-own--killed) | Run a tree's later sub-MIPs one at a time on a thread of their own | Killed | Opus 5.6 (8-thread coordinator thread), for the Space's request of 2026-12-24 |

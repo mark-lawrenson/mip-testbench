@@ -772,7 +772,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** On other files a scheduler that never waits, with the node queue played, leaves at most 0.80 of the path.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a528-d80b-7147-ac03-73c78a720d29), PAR-01, PAR-17, PAR-28, PAR-49, PAR-51, PAR-55, PAR-57
 
-### PAR-72 · Idle cores solve the next strong-branching trials from one fixed start · Active
+### PAR-72 · Idle cores solve the next strong-branching trials from one fixed start · Landed
 
 - **Theme:** Parallel search
 - **Proposed by:** Opus 5.6 (structural LP-engine thread, Brief B), as the repaired strong-branching half of PAR-55
