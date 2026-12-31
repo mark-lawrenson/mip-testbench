@@ -620,3 +620,10 @@ objective 63.
 - **No build of `master` fails on it so far**, at seeds 0 to 31. TREE-138's `78f38338e`, which hasn't landed, ends it
   "Infeasible" at seed 0 and at no other seed up to 9.
 - *Cause:* the same as above. The path of TREE-138 meets a tableau cut that removes the exact point by 1.
+
+`bank/open/wrong-false-infeasible-8e92068a` is a feasible model that `master` (`c20d077c5`) ends "Infeasible" with presolve
+off (PRE-121). Its exact point, x0 = 316,175,766,041, has objective 0. It is model 2062 of `farshift.py`, rewritten exactly
+to columns in [0, 1].
+
+- *Cause:* the reader has rounded a coefficient of row r2 to the integer 87. The setup of the search then takes the row for
+  an integral one and rounds its side of -99.0000167 to -99 and to -100, which exclude each other.
