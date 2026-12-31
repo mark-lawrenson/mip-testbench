@@ -2428,6 +2428,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-182, PRE-06, PRE-85, PRE-92
 
+### LP-227 · Hold every column of HiPO's point to its own size · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c7ab, from two wrong duals that only the fork gave at `hipo` seed 70261; Opus 5.6 (T-01a2bf9a) traced and repaired them
+- **Cross-examined by:** the coordinator (T-01a2c35b), who took chosen constants out of the line before its draws, and a critic, who read the diff twice
+- **Mechanism:** Before HiPO stops as optimal it asks HiGHS's KKT check, which divides the dual residual of a column by 1 + the largest active cost of the whole LP. A column with small terms could then miss c - A'y = z by far more than the tolerance. `checkTerminationKkt` now holds every column to 1e-7 of its own largest term, as `7aa8655ec` did for rows. Where IPX refines the point and a column fails, the second refinement counts the costs in its tolerance too. Also called: `maxScaledDualResidual`, `wrong.lp-dual`.
+- **Evidence:** *First bad commit:* `78dc9adab`, for both texts. It gave the refinement the right sign of the primal regularisation, and so moved the path into iterations with raised pivots that spoil the duals near the optimum. The check had the hole before, so the commit stays. *Line, all met,* `ac2de0137` against `a35bc0858`, on fresh draws: `run hipo` at ten seeds has 7 wrong duals on the parent and no failure on the repair. In 14,400 paired runs the parent has 95 wrong duals and the repair none, with no status changed. The iteration ratio is 1.0003 (1.0000 to 1.0006) on plain models and 1.0055 (1.0040 to 1.0071) with costs scaled by 1e4 to 1e6. The numbers are in the [ledger](../README.md#lp227).
+- **Decision:** Landed on fork master as `e286ecae1`, with both texts in `bank/lp`. *Not cured:* HiPO still takes a dual step along a direction that has blown up, up to 1e251. The check catches the point, and the iterations are wasted. On the two texts alone, refining with the static 1e-12 in place of the factor's own regularisation avoided it. T-01a2c8a9 (LP-213) has the details. *A limit:* IPX has one tolerance for rows and columns, so a column that fails among costs of 1e6 asks for about 1e-13 on the rows.
+- **Reopen if:** An LP loses its answer because the check refuses a point and IPX can't reach the tighter tolerance.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf9a-007d-77ba-804d-02005f5f78b1), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-213, LP-210, LP-193
+
 ### LP-236 · Start dual simplex from shortest-path forests · Killed
 
 - **Theme:** LP kernel
