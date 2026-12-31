@@ -14,8 +14,8 @@
   "kind": "crash.error-status",
   "options": {
     "abs_gap": "0",
-    "random_seed": "1",
     "rel_gap": "0",
+    "seed": "1",
     "threads": "1",
     "time_limit": "600"
   },
