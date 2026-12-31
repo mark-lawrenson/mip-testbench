@@ -160,3 +160,15 @@ pivots, which is the likely reason, but this is not traced.
 It is seed 340003130 of ec6c's LPs for LP-176. Folding is not needed for the
 fault: `6de4ac5cb` has none. Replay it with `--solver candidate-simplex`, since
 plain `candidate` drops the stored method. This entry grants no skip.
+
+## A ray along which the objective falls too little to see (LP-287)
+
+`wrong-false-optimal-c605ea59` (17 rows, 9 columns) and `wrong-false-optimal-64abed66` (9 rows, 8 columns)
+are unbounded. Their stored rays are exact, and the objective falls along them by 5e-8 of its largest term.
+With `solver=hipo`, crossover on, presolve off and `allow_unbounded_or_infeasible=true`, upstream 1.16.1 and
+the fork at `2ec61e755` (LP-270) both say Optimal. At the final vertex the only dual of the wrong sign is
+1.7e-9 and 7.2e-10, where 1e-7 is allowed. Simplex and IPX stop there too.
+
+Its parent said "Primal infeasible or unbounded", because it passed on a claim of HiPO's for which
+there was no proof. Without that option, which a replay leaves out, it says Optimal as well. The LPs are
+`rays.py` 62-745 and 63-1548. These entries grant no skip.

@@ -1,0 +1,57 @@
+NAME m
+OBJSENSE
+    MIN
+ROWS
+ N obj
+ L r0
+ L r1
+ L r2
+ L r3
+ L r4
+ L r5
+COLUMNS
+ c0 obj -0.46999999999999997
+ c0 r5 1
+ c1 obj -8.4000000000000004
+ c1 r2 1
+ c1 r4 -1000
+ c1 r5 -617
+ c2 obj -0.79000000000000004
+ c2 r0 1
+ c2 r3 -1
+ c3 obj -1.3
+ c3 r4 1
+ c4 obj 0.20000000000000001
+ c4 r0 -10
+ c4 r1 -650
+ c5 r0 -1
+ c6 r1 1
+ c6 r2 -312
+ c6 r3 -752
+ c7 r3 1
+ c7 r4 -490
+RHS
+ RHS r0 0
+ RHS r1 0
+ RHS r2 0
+ RHS r3 0
+ RHS r4 0
+ RHS r5 0
+BOUNDS
+ LO BND c0 0
+ PL BND c0
+ LO BND c1 0
+ PL BND c1
+ LO BND c2 0
+ PL BND c2
+ LO BND c3 0
+ PL BND c3
+ LO BND c4 0
+ UP BND c4 0.28000000000000003
+ LO BND c5 0
+ UP BND c5 7.9000000000000004
+ LO BND c6 0
+ PL BND c6
+ LO BND c7 0
+ PL BND c7
+ENDATA

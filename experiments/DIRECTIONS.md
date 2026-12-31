@@ -61,6 +61,12 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 44 | 0 | 47 | 12 | 67 | 77 | 247 |
 | [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
+| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 16 | 68 | 120 |
+| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 11 | 55 | 75 | 221 |
+| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
+| [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 22 | 2 | 13 | 41 | 85 |
@@ -68,6 +74,9 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 95 | 1 | 187 | 37 | 209 | 348 | 877 |
+| All | 96 | 1 | 185 | 38 | 208 | 346 | 874 |
+| All | 101 | 2 | 158 | 35 | 178 | 346 | 820 |
+| All | 100 | 2 | 158 | 34 | 177 | 346 | 817 |
 
 ## Tree size
 
@@ -505,6 +514,7 @@ An entry looks like this:
 | [LP-241](directions/lp-kernel.md#lp-241--a-new-dual-simplex-core-with-four-rows-to-a-pass-and-an-append-only-update--killed) | A new dual simplex core with four rows to a pass and an append-only update | Killed | Opus 5.6 (T-01a2cb85), after the owner agreed to rebuild the dual simplex core |
 | [LP-167](directions/lp-kernel.md#lp-167--skip-the-forrest-tomlin-updates-a-solve-cant-reach--parked) | Skip the Forrest-Tomlin updates a solve can't reach | Parked | T-01a2c6b3-cd0f |
 | [LP-237](directions/lp-kernel.md#lp-237--bordered-factorisation-for-coupled-recourse-and-networks--killed) | Bordered factorisation for coupled recourse and networks | Killed | T-01a2bfc6 (LP lead), built by T-01a2c54e |
+| [LP-270](directions/lp-kernel.md#lp-270--hipo-calls-an-lp-dual-infeasible-only-when-it-has-a-ray--active) | HiPO calls an LP dual infeasible only when it has a ray | Active | Opus 5.6 (T-01a2cb85), from the review of HiPO's Krylov solver, where HiPO called bounded LPs unbounded with and without it |
 | [LP-276](directions/lp-kernel.md#lp-276--cross-over-through-the-optimal-face-with-perturbed-costs--parked) | Cross over through the optimal face with perturbed costs | Parked | the LP literature sweep (T-01a2cb86), as its sixth bet, from smart crossover; counted by Opus 5.6 (T-01a2cc0a) |
 | [LP-268](directions/lp-kernel.md#lp-268--one-row-for-an-absolute-value-in-presolve--parked) | One row for an absolute value in presolve | Parked | Opus 5.6 (T-01a2c6de), from LP-249; the LP lead (T-01a2bfc6-9c99) made it a rule on by default |
 | [LP-210](directions/lp-kernel.md#lp-210--ipx-without-crossover-ends-unknown-on-ulevimin--parked) | IPX without crossover ends "Unknown" on ulevimin | Parked | T-01a2c7ab, from the 116 baseline LPs; the number was given by the coordinator |
