@@ -1245,13 +1245,13 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
 
-### TREE-121 · With two threads the search ends after its time limit on a small model · Active
+### TREE-121 · With two threads the search ends after its time limit on a small model · Landed
 
 - **Theme:** Tree size
 - **Proposed by:** the coordinator, from the `merged` gate of PRE-81
 - **Cross-examined by:** the coordinator gave it its number
-- **Mechanism:** Not known. With 2 threads the search ends late, and with one it doesn't. Closest entries: PRE-61, where one thread reads no clock for long stretches, and PAR-85, where waiting threads take processor time.
+- **Mechanism:** With several threads the workers keep the solutions that they find until their round ends, and one thread then checks them all in `HighsTreeSearch::syncSolutions()`. Here that is 2,121 solutions a round, and each misses the model and costs two LPs to repair, 1.2 to 1.6 s in all. Nothing read the clock there. With one thread the search ends in time. **The repair:** once the time is up and there is a feasible solution, the rest are passed over. The search has closed their nodes, so the dual bound may not pass the objective of any of them. Closest entries: PRE-61, where one thread reads no clock for long stretches, and PAR-85, where waiting threads take processor time.
 - **Evidence:** [`limit-time-exceeded-4e531334`](../../bank/open/limit-time-exceeded-4e531334/), 4 columns and 2 rows. On `757d99615` with 2 threads and a limit of 2 s it ends at 2.1 to 2.6 s on b1. A gate on a loaded machine got its answer after 4.5 s. With one thread it ends at 2.0 s. The build after `e07a32ac1`, which changes only presolve, is late as well. `c8884b2d9` solves the model in one node and never gets into this search.
-- **Decision:** Open, for T-01a2c025. The next step is a trace of where the time goes.
-- **Reopen if:** not applicable yet
+- **Decision:** Landed as [`0e61e131f`](https://github.com/mark-lawrenson/TurboHiGHS/commit/0e61e131fad251a505dc4a29cf64615130951e5c) on `103de3c3f`, on top of PRE-82, on `master` since 31 December 2026. Lines met, accepted before the deciding run. The [ledger](../README.md) has the checks. *Tried first, without effect:* a clock check on the list of solutions still to repair, which is empty here.
+- **Reopen if:** a search with several threads still ends more than a tenth of a second after its limit because of the solutions of a round.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-83, PAR-85, PRE-61

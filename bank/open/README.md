@@ -552,7 +552,7 @@ PRE-81, PRE-83 and PRE-84. Nobody owns it (the coordinator, 29 December 2026).
 `bank/open/limit-time-exceeded-4e531334` is a text of `merged`: 2 rows, 4 columns, and an optimum that the kernel proves. Two faults meet in it.
 
 - *Late (TREE-121):* with two threads and a limit of 2 seconds `757d99615` ends after 2.1 to 2.6 seconds on b1. A gate on a loaded machine
-  got its answer after 4.5 seconds. With one thread it ends in time. The cause isn't traced. `replay` can say `reproduced: false`, since the harness allows some lateness.
+  got its answer after 4.5 seconds. With one thread it ends in time. `0e61e131f` cures it: the time went into repairing the solutions of a round. `replay` can say `reproduced: false`, since the harness allows some lateness.
 - *No proof (PRE-83, accepted):* `c8884b2d9` ends "Optimal" after one node. Since `e07a32ac1` presolve leaves more to the search, which
   has the right value and runs to the limit. With presolve off `757d99615` is "Optimal" at once.
 

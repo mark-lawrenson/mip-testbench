@@ -1276,16 +1276,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** a sum of inexact terms loses its error when it rounds to an integer, or a model that `c8884b2d9` gets right ends wrong
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), PRE-69, PRE-75, PRE-80
 
-### PRE-82 · A model solved in parts forgets that the reader rounded an integer · Active
+### PRE-82 · A model solved in parts forgets that the reader rounded an integer · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** T-01a2a5a4-3e73, from the review of LP-113
 - **Cross-examined by:** Opus 5.6 (T-01a2a1b4-04ec) reproduced it
 - **Mechanism:** The reader marks a model if an integer of the text isn't a double. A bound from such an integer isn't exact, and domain propagation gives it room. A model that falls into parts without a common row is solved part by part, and `HighsIndependentParts::extract` didn't copy the mark. The repair copies it, in one line.
 - **Evidence:** Two copies of the model of unit case `bound-from-rounded-integer`, each with 60 more binaries, end "Infeasible" without presolve on `0f2b11d60` and on the shipping head `ed9be6525`. The optimum is 2. With the repair they end at 2 at 1 and 8 threads.
-- **Decision:** The coordinator gave it its own number on 2026-12-28. It was to land before LP-113, as `e6bad69c7` on `0f2b11d60`. **It never reached `master`.** `757d99615` still ends the two copies "Infeasible" with presolve off, at seeds 0 to 2, and "Optimal" at 2 with presolve. So does `c8884b2d9`. Lines: the unit case fails on the base and passes with the repair, and LP-113's paths, units, ctests and gates, which run on both together, have no failure that the base lacks.
-- **Reopen if:** not applicable yet
-- **Links:** [thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), LP-113
+- **Decision:** Landed as [`520a6b680`](https://github.com/mark-lawrenson/TurboHiGHS/commit/520a6b680fa7dabf5a576d420dd55102fc878482) on `103de3c3f`, on `master` since 31 December 2026. Lines met. The coordinator gave it its own number on 2026-12-28, to land before LP-113, but it never reached `master` then: `757d99615` still ended the two copies "Infeasible" with presolve off. The line of 30 December was accepted before its checks ran. The [ledger](../README.md) has them.
+- **Reopen if:** a model that falls into parts gets a wrong answer that the same model in one part does not.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [first thread](https://ampcode.com/threads/T-01a2a1b4-04ec-76bb-b1fe-42ddd070ee4c), [review](https://ampcode.com/threads/T-01a2a5a4-3e73-700a-a8ce-02a55a11bf8b), [first coordinator](https://ampcode.com/threads/T-01a29a57-9cde-7724-b009-6bfc0d86208f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-113
 
 ### PRE-83 · A cancelled coefficient goes only if its term is within the tolerance over the column's bounds · Landed
 
