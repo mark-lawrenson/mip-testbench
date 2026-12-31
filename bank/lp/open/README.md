@@ -69,6 +69,11 @@ Check `sha256sum -c SHA256SUMS` there before replaying with HiPO and crossover o
 - `neos-4703857-ahuroa.mps` (`67fa5f5cf72c7620`, SHA256 `0a3574b279c551c3ebeb626cd16c4da5f6fff08565aaf0f1421407dd1ac11277`): upstream reported Infeasible. The kernel accepted an independent rational point with zero violation, proving that claim wrong. The fork restarted with IPX and returned Unknown. Both reported Optimal with crossover on.
 - `nb10tb.mps` (`4c7075726db1e430`, SHA256 `8d507b1715c433b273724b881f0a66175547aace51a51f7d7d3285eb3d43667e`): both restarted with IPX and returned Unknown. Upstream also supplied an infeasible point. With crossover on, upstream hit the limit and the fork restarted and reported Optimal with a numerical violation.
 
+A third large input lives on b4 in `~/T-01a2bfc6-cb4c-76b1-b5fc-71354ef41865/replay-farm-and-forest-0/`, with the
+options, the log and the verdicts. Check `sha256sum -c SHA256SUMS` there. It grants no skip.
+
+- `farm-and-forest-0` of `lp-families.toml`, draw 20261232 (SHA256 `1075428343e615fbe1a29255b451e51c022c8d7b33c17b3b505f86ff8a77552b`): `wrong.infeasible-point`. With HiPO, crossover off and one thread upstream says Optimal at a point that misses row `r23382` by 1.9e-5, where 1e-6 is allowed. Three runs gave the same point. HiPO stagnated, and HiGHS accepted the solution. The fork `22e6bbccc` is right with the same options.
+
 ## HiPDLP accepts points outside tolerance (LP-229)
 
 Upstream 1.16.1 and the fork at `a35bc0858` both reported Optimal on these
