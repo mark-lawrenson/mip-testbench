@@ -60,7 +60,7 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
+| [Presolve](#presolve) | 21 | 1 | 27 | 9 | 30 | 25 | 113 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
@@ -68,6 +68,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 101 | 2 | 158 | 35 | 178 | 346 | 820 |
+| All | 98 | 2 | 159 | 35 | 177 | 346 | 817 |
 
 ## Tree size
 
@@ -723,7 +724,8 @@ An entry looks like this:
 | [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--parked) | A row keeps what a parallel equation leaves in it | Parked | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |
 | [PRE-103](directions/presolve.md#pre-103--postsolve-knows-the-side-that-a-dropped-coefficient-needs--active) | Postsolve knows the side that a dropped coefficient needs | Active | the coordinator, from Opus 5.6's (T-01a2c030) trace of a right answer that PRE-83 loses |
 | [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
-| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
+| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--parked) | A ratio that is an integer only as a double proves nothing | Parked | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
+| [PRE-125](directions/presolve.md#pre-125--false-infeasible-answers-of-the-search-on-models-with-long-coefficients--unexplored) | False "Infeasible" answers of the search on models with long coefficients | Unexplored | Opus 5.6 (T-01a2c030), from the drawn models of PRE-113 |
 
 ## Conflict analysis
 
