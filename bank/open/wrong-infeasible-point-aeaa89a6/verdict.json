@@ -1,0 +1,50 @@
+{
+  "battery": "merged",
+  "certificates": {
+    "dual": [
+      "0",
+      "2",
+      "2",
+      "0"
+    ],
+    "farkas": null,
+    "point": [
+      "6",
+      "279999999997/4",
+      "304444445/2",
+      "-5599999995/8",
+      "-1/4",
+      "-17/8"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 6,
+  "detail": "worst at l62926: violation 2.0345052083328707e-4 (scaled 6.141902515721874e-6), integrality 0e0",
+  "family": "merged-columns",
+  "harness": "0.1.0",
+  "id": "wrong-infeasible-point-aeaa89a6",
+  "job": 8,
+  "kind": "wrong.infeasible-point",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "off",
+    "rel_gap": "0",
+    "seed": "1",
+    "threads": "2",
+    "time_limit": "2"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-infeasible-point-aeaa89a6",
+  "round": 9,
+  "rows": 4,
+  "sandboxed": true,
+  "seed": 876283410531652847,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

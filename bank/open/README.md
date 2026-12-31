@@ -634,3 +634,9 @@ among them. 1.16.1 has no answer in 20 s at seed 0. `103de3c3f` with PRE-88 and 
 
 - *Cause:* the row duals are huge, so an LP past the cutoff proves a bound 0.017 short of it. Reduced costs with that bound fix every
   integer column, and a node with nothing left to branch on is given up.
+
+`wrong-infeasible-point-aeaa89a6` is a linear program, 6 columns and 4 rows, that `merged` drew once (seed 876283410531652847,
+family `merged-columns`). With presolve off, simplex ends "Optimal" after 4 iterations at a point that misses equation
+l62926 by 2.03e-4, or 6.1e-6 of its side of 33.125. The fork's master (`a35bc0858`) and 1.16.1 both do it, at one and two threads and at
+gaps of 0 and 1e-4. With presolve on, or with the interior point method, the equation holds. Three other rows have sides of about 1.5e12.
+The cause isn't traced. It has no skip, and it doesn't block a landing (the coordinator, 2026-12-31).
