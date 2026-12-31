@@ -573,6 +573,43 @@ to finish now stops at the limit. The check asks only about that and is no evide
   fewer when most files are bad always or never. A file that goes from 10% bad solves to 90%
   is caught 92% of the time, one that goes from 20% to 80% in 55%.
 
+### Reproducing a landing
+
+A landing is believed only for the build that was judged. These steps catch a measurement of
+the wrong build and a check that can't fail (agreed with the coordinator on 2026-12-31, after
+the first reproduction of TREE-122, HEUR-78 and CUT-56). They last until the owner changes them.
+
+- **Every landing, at push, by the coordinator.** `git diff <parent> <landed>` outside `check/`
+  equals the judged commit's own diff. Compare the diff, not the patch-id: a test file that
+  conflicts on a rebase changes the patch-id alone. The row names the base each check ran on,
+  the checks that weren't repeated on the landed base, and the harness commit of each
+  registered result. A timing row quotes the Githash line of both workers.
+- **An important landing, by a reproducer.** A landing is important when it claims a speedup,
+  is a release, milestone or tagged build, conflicted on its rebase, or was checked on another
+  base while `master` moved by a commit in the same directories (`highs/mip`, presolve,
+  `lp_data`, `ipm`). A rebase across unrelated files needs only the step above. The coordinator
+  queues `NNNN-repro-<landing>` on b1 or b5 at push. A thread that didn't judge the change
+  rebuilds it from a fresh clone, checks each worker's Githash, and uses the harness commit that
+  judged it. It reruns the landing's own line on its named models, on fresh seeds where the line
+  allows; `light`, `tree`, `wide` and `infeasible` at a fresh seed; the unit cases (built with
+  `-DALL_TESTS=ON`, since `FAST_BUILD` leaves `unit_tests` out) and the 24 ctests; and
+  `toolchain/path69.py` at one thread against the parent.
+- **Controls that must fail.** The parent fails a repair's own line. A planted build, the
+  landing with `computeNewUpperLimit` pruning at a gap of at least 2%, fails `light` and `tree`.
+  It also differs from the landing in `path69.py`, once for each harness version. A control
+  that passes means the check is broken, and nothing lands on it until that is found.
+- **A speed claim.** No second timing: the claim's own timing, with its line set beforehand and
+  each worker's Githash quoted, is the reproduction. Run `speedup fast` with the planted build
+  once per harness version and timing host; it has to exit 1.
+- **The record.** The ledger row says "Reproduced: <thread>, met" or "missed". A mismatch goes
+  to the coordinator before anything else lands on that base.
+
+The first run gives the cost. The builds took 5 minutes of 16 threads for six libraries, so a
+loaded dan2 is no place for them. For each landing, the four gates and the planted `light` and
+`tree` take about 20 minutes on 4 processors, `path69.py` at one thread about 40 minutes on 3,
+and the landing's own line up to 40 minutes: 1.5 to 2 hours, about 6 processor-hours, untimed.
+That is about two landings a day.
+
 ## Benchmarking modes and workflows
 
 ### How `speedup` and `bench` decide
