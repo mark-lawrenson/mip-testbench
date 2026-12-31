@@ -47,6 +47,7 @@ const SEED: u64 = 100;
 #[serde(deny_unknown_fields)]
 pub struct Sorting {
     pub draw: u64,
+    /// In seconds of a quiet timing server, like the brackets, and so longer on a slower one.
     pub time_limit: f64,
     pub memory_mb: u64,
     /// Suite files whose families take part at the sizes they have there.
@@ -153,6 +154,12 @@ fn next(done: &[Drawn]) -> Vec<usize> {
     batch[inside.len()..].to_vec()
 }
 
+/// Whether a solve met a limit too short to tell if its model is long, so that it says nothing. The rows of
+/// the first version don't state their limit.
+fn stopped_early(row: &Value, scale: f64) -> bool {
+    row["status"] == "limit" && row["limit"].as_f64().unwrap_or(0.0) * scale < LONG[1]
+}
+
 /// Solves draws of every family until each is done or has had `draws`. `scale` is how many seconds of a quiet
 /// timing server one second here is. Returns a line for each family and one for each model on a list.
 pub fn run(
@@ -162,7 +169,11 @@ pub fn run(
     draws: Option<usize>,
     scale: f64,
 ) -> Result<Vec<Value>, String> {
-    let sieve = json!({"corpus": "the draws", "seeds": [SEED], "time_limit": sorting.time_limit, "repeats": 0,
+    if sorting.time_limit < LONG[1] {
+        return Err(format!("a limit of {} seconds would stop models that belong on the list of long ones", sorting.time_limit));
+    }
+    let limit = (sorting.time_limit / scale).ceil();
+    let sieve = json!({"corpus": "the draws", "seeds": [SEED], "time_limit": limit, "repeats": 0,
                        "held": !lab.processors.is_empty(), "arm": {"same": {}}});
     let sieve: Experiment = serde_json::from_value(sieve).map_err(|error| error.to_string())?;
     let sieve = Experiment { base: Side::default(), ..sieve };
@@ -171,7 +182,7 @@ pub fn run(
     for path in lab.reuse.iter().copied().chain([lab.rows]).filter(|path| path.exists()) {
         let text = std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))?;
         for line in text.lines().filter_map(|line| serde_json::from_str::<Value>(line).ok()) {
-            if line["event"] == "sorted" && line["draw"] == sorting.draw {
+            if line["event"] == "sorted" && line["draw"] == sorting.draw && !stopped_early(&line, scale) {
                 if let (Some(name), Some(index)) = (line["family"].as_str(), line["index"].as_u64()) {
                     known.insert((name.to_string(), index as usize), line);
                 }
@@ -193,7 +204,8 @@ pub fn run(
         for name in families.keys() {
             let done = seen(&known, name);
             let steps = next(&done).into_iter().zip(done.len()..stop);
-            wanted.extend(steps.map(|(step, index)| (name.clone(), step, index)));
+            let missing = steps.filter(|(_, index)| !known.contains_key(&(name.clone(), *index)));
+            wanted.extend(missing.map(|(step, index)| (name.clone(), step, index)));
         }
         if wanted.is_empty() {
             break;
@@ -215,7 +227,7 @@ pub fn run(
                     row["kinds"].as_array().into_iter().flatten().any(|kind| !crate::work::passes(kind.as_str().unwrap_or("")));
                 let line = json!({"event": "sorted", "draw": sorting.draw, "family": name, "index": index, "step": step,
                                   "size": sized(&families[name], *step).size, "text": bench.text(model), "worker": row["worker"],
-                                  "status": row["status"], "seconds": row["seconds"], "instructions": row["instructions"],
+                                  "status": row["status"], "seconds": row["seconds"], "limit": limit, "instructions": row["instructions"],
                                   "kinds": row["kinds"], "ended": row["answer"].is_string() && row["status"] != "limit" && !failed});
                 writeln!(log, "{line}").map_err(|error| error.to_string())?;
                 known.insert((name.clone(), *index), line);
@@ -317,6 +329,16 @@ mod tests {
         assert_eq!((again.family.as_str(), &again.instance), ("drawn:covering-7", &case.instance));
         listed.member.size = 3;
         assert!(listed.case().unwrap_err().contains("no longer the model"));
+    }
+
+    #[test]
+    fn a_stop_counts_only_where_the_limit_covers_the_long_models() {
+        let row = |status: &str, limit: Value| json!({"status": status, "limit": limit});
+        // 360 seconds are 179 of the timing server's at a scale of 0.497, and 523 are 260.
+        assert!(stopped_early(&row("limit", json!(360.0)), 0.497) && !stopped_early(&row("limit", json!(523.0)), 0.497));
+        assert!(!stopped_early(&row("limit", json!(360.0)), 1.0));
+        assert!(stopped_early(&row("limit", Value::Null), 1.0));
+        assert!(!stopped_early(&row("optimal", json!(360.0)), 0.497));
     }
 
     #[test]

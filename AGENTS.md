@@ -90,7 +90,7 @@ target/release/mip-torture suite families --rows FILE [--reuse POOL] [--options 
                                    # a change on models of every family of applications, each family counted once: see HARNESS.md.
                                    # No gate uses it yet. `pool families` finds out which models are in, and
                                    # `model families lot-sizing-3` prints one to look into
-target/release/mip-torture sort timing-models --rows FILE [--draws N] [--scale FACTOR] [--part K/N]
+target/release/mip-torture sort timing-models --rows FILE --scale FACTOR [--draws N] [--part K/N]
                                    # which drawn models take minutes and which seconds, for `long-bench` and `mid-bench`: see HARNESS.md
 target/release/mip-torture judge <file.mps> [--options KEY=VALUE,...] [--bank DIR]   # one model from anywhere
 target/release/mip-torture certify <battery>      # store an exact point next to each file of its corpus

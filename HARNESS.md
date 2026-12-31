@@ -727,17 +727,17 @@ take minutes (`long`, 45 to 250 seconds) and those that take seconds (`middle`, 
 
 ```sh
 MT_CANDIDATE=<the build that sorts> target/release/mip-torture sort timing-models --rows sorted.jsonl --scale 1.4 --jobs 8 >models.jsonl
-target/release/mip-torture sort timing-models --rows sorted.jsonl --draws 10          # stop after ten draws a family; run it again to go on
-target/release/mip-torture sort timing-models --rows sorted-1.jsonl --part 1/4        # a quarter of the families, for one of several servers
+target/release/mip-torture sort timing-models --rows sorted.jsonl --scale 1.4 --draws 10   # stop after ten draws a family; run it again to go on
+target/release/mip-torture sort timing-models --rows sorted-1.jsonl --scale 1.4 --part 1/4 # a quarter of the families, for one of several servers
 ```
 
 **Draws.** A family is drawn at 1, 1.5, 2, 3, 4 and 6 times its usual size: four times each, and then twelve at a time towards the
 sizes that gave long models. It is done with 12 long ones, after 72 draws without any, or after 150. A family with fewer than four on a list is
 left off it. A draw follows from the draw number, the family and its index, so a run that was stopped goes on with the same models.
 
-**Seconds.** They are those of the timing server. `--scale` is how many of its seconds one second here is: solve the 24 models of
-`batteries/timing-scale.toml` on both, and take the median of the ratios. Keep the scale of a host while a run lasts, since later sizes follow
-from it. Nothing here counts instructions, so any server will do. Rows keep the seconds as they were measured.
+**Seconds.** They are those of the timing server, also the time limit. `--scale` is how many of its seconds one second here is: solve the 24 models of
+`batteries/timing-scale.toml` on both, and take the median of the ratios. On 31 December 2026 it was 0.497 for c1 and 0.183 for c2, both
+busy, over t1 alone. Keep the scale of a host while a run lasts, since later sizes follow from it. Nothing here counts instructions, so any server will do. Rows keep the seconds as they were measured.
 
 **The lists** are in `batteries/timing-models.jsonl`, one line for a model: its draw, family, index, size, and a hash of its text. A
 benchmark draws the model again and refuses one whose generator has changed: sort that family again then. `stale` in a `bench` line says that fewer

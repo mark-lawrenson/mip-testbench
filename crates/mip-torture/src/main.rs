@@ -66,7 +66,7 @@ const USAGE: &str =
                          [--base-env K=V,...] [--for FAMILY,...] [--read N] [--jobs J]
        mip-torture pool <suite> --rows FILE [--reuse FILE,...] [--jobs J]
        mip-torture model <suite> <family>-<number>
-       mip-torture sort <sorting> --rows FILE [--reuse FILE,...] [--draws N] [--scale FACTOR] [--part K/N] [--jobs J]
+       mip-torture sort <sorting> --rows FILE --scale FACTOR [--reuse FILE,...] [--draws N] [--part K/N] [--jobs J]
        mip-torture certify <battery> [--seconds S] [--jobs J]
        mip-torture import <file.mps>
        mip-torture permitted < names
@@ -1140,8 +1140,9 @@ fn sort_models(context: &Context, name: &str) -> Result<bool, String> {
         families = families.into_iter().enumerate().filter(|(place, _)| own(*place)).map(|(_, family)| family).collect();
     }
     let draws = context.number("draws")?.map(|draws| draws as usize);
-    let scale = context.flags.get("scale").map_or(Ok(1.0), |text| text.parse::<f64>());
-    let scale = scale.ok().filter(|scale| *scale > 0.0 && scale.is_finite()).ok_or("--scale needs a factor above 0")?;
+    let scale = context.flags.get("scale").and_then(|text| text.parse::<f64>().ok());
+    let scale = scale.filter(|scale| *scale > 0.0 && scale.is_finite());
+    let scale = scale.ok_or("sort needs --scale: how many seconds of the timing server one second here is")?;
     let lines = in_lab(context, true, sorting.memory_mb, |lab| sort::run(&sorting, &families, lab, draws, scale))?;
     lines.iter().for_each(|line| println!("{line}"));
     Ok(true)

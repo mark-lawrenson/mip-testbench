@@ -1,10 +1,11 @@
 # The models that the long and the middle benchmarks draw from, sorted by how long they take: see "Models for the
 # benchmarks" in HARNESS.md.
 #
-#   MT_CANDIDATE=<the build that sorts> mip-torture sort timing-models --rows FILE
+#   MT_CANDIDATE=<the build that sorts> mip-torture sort timing-models --rows FILE --scale <seconds of the timing server for one here>
 #
 # The build is on neither side of a comparison. This draw number is for timing alone, and no other command takes it.
 draw = 20270201
-time_limit = 360
+# In seconds of the timing server. A long model takes at most 250.
+time_limit = 260
 memory_mb = 8192
 suites = ["families", "families-next"]
