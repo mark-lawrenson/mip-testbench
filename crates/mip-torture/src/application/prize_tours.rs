@@ -40,6 +40,11 @@ pub fn prize_tours(draw: &Draw) -> Result<Case, String> {
         let from = draw.int(0, day - width).max(way(0, at));
         *open = (from, (from + width).min(day - stay[at] - way(at, 0)));
     }
+    // Where each place is too far for its hours, the nearest one waits. Without a place there is no model.
+    let closed = open[1..].iter().all(|(first, last)| first > last);
+    if let Some(near) = (1..count).filter(|_| closed).min_by_key(|at| way(0, *at)) {
+        open[near] = (way(0, near), way(0, near));
+    }
     let there = |at: usize| at == 0 || open[at].0 <= open[at].1;
     let prize: Vec<i64> = (0..count)
         .map(|at| match prizes {
