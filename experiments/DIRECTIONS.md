@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 67 | 112 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 32 | 0 | 30 | 9 | 41 | 67 | 179 |
-| [Cuts](#cuts) | 4 | 0 | 18 | 2 | 15 | 53 | 92 |
+| [Cuts](#cuts) | 4 | 1 | 18 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 8 | 27 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 84 | 1 | 154 | 31 | 154 | 337 | 761 |
+| All | 84 | 2 | 154 | 31 | 154 | 336 | 761 |
 
 ## Tree size
 
@@ -502,7 +502,7 @@ An entry looks like this:
 | [CUT-36](directions/cuts.md#cut-36--faster-path-separator-with-the-same-cuts--killed) | Faster path separator with the same cuts | Killed | Opus 5.6 (coordinator), from the cost measured for CUT-09 |
 | [CUT-37](directions/cuts.md#cut-37--triangle-cuts-for-linearised-products-of-binaries--parked) | Triangle cuts for linearised products of binaries | Parked | Fable 5.2 (tree-size oracle) |
 | [CUT-38](directions/cuts.md#cut-38--a-second-family-of-network-cuts--killed) | A second family of network cuts | Killed | Fable 5.2 (tree-size oracle) |
-| [CUT-39](directions/cuts.md#cut-39--single-machine-cuts-with-nested-release-dates--killed) | Single-machine cuts with nested release dates | Killed | Opus 5.6 (tree-size oracle) |
+| [CUT-39](directions/cuts.md#cut-39--single-machine-cuts-with-nested-release-dates--parked) | Single-machine cuts with nested release dates | Parked | Opus 5.6 (tree-size oracle) |
 | [CUT-40](directions/cuts.md#cut-40--zero-half-cuts-that-pay-for-slack-behind-a-root-gate--killed) | Zero-half cuts that pay for slack, behind a root gate | Killed | Fable 5.2 and Opus 5.6 (tree-size oracles) |
 | [CUT-41](directions/cuts.md#cut-41--path-separator-through-integer-columns-of-periodic-rows--parked) | Path separator through integer columns of periodic rows | Parked | Opus 5.6 (toy gap study) |
 | [CUT-42](directions/cuts.md#cut-42--keep-combining-rows-through-implied-integers--killed) | Keep combining rows through implied integers | Killed | Opus 5.6 (scan for CUT-41) |
@@ -521,7 +521,7 @@ An entry looks like this:
 | [CUT-57](directions/cuts.md#cut-57--place-the-cut-rounds-at-nodes-by-the-work-expected-below-them--killed) | Place the cut rounds at nodes by the work expected below them | Killed | Opus 5.6 (node selection thread) |
 | [CUT-58](directions/cuts.md#cut-58--stop-cutting-at-nodes-once-ten-nodes-cut-rounds-didnt-move-the-bound--killed) | Stop cutting at nodes once ten nodes' cut rounds didn't move the bound | Killed | Opus 5.6 (node selection thread) |
 | [CUT-59](directions/cuts.md#cut-59--cut-from-the-objective-with-the-cutoff-as-its-right-side--unexplored) | Cut from the objective with the cutoff as its right side | Unexplored | Opus 5.6 (SCIP comparison), from SCIP's `sepa_aggregation.c` |
-| [CUT-60](directions/cuts.md#cut-60--choice-rows-times-a-state-for-linearised-products--parked) | Choice rows times a state, for linearised products | Parked | Opus 5.6 (dual-bound thread) |
+| [CUT-60](directions/cuts.md#cut-60--rows-times-a-binary-for-linearised-products--reopened) | Rows times a binary, for linearised products | Reopened | Opus 5.6 (dual-bound thread) |
 | [CUT-61](directions/cuts.md#cut-61--rows-for-one-optimal-solution-on-fixed-charge-networks--parked) | Rows for one optimal solution on fixed-charge networks | Parked | Opus 5.6 (dual-bound thread) |
 | [CUT-62](directions/cuts.md#cut-62--one-row-a-block-from-the-dantzig-wolfe-bound-for-identical-blocks--parked) | One row a block from the Dantzig-Wolfe bound, for identical blocks | Parked | Opus 5.6 (dual-bound thread). The idea is known: Chen, Günlük and Lodi (Operations Research 73(2), 2025) prove that one row a block brings the Dantzig-Wolfe bound back into the LP, Bergner et al. (Mathematical Programming 149, 2015) reformulate general models automatically, and GCG does the whole reformulation as a solver on top of SCIP. HiGHS has none of it. |
 | [CUT-63](directions/cuts.md#cut-63--one-row-a-block-from-the-dantzig-wolfe-bound-for-blocks-of-any-kind--parked) | One row a block from the Dantzig-Wolfe bound, for blocks of any kind | Parked | Opus 5.6 (dual-bound thread). A known idea, with the literature of CUT-62. |

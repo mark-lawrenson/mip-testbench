@@ -1,0 +1,45 @@
+--- a/highs/mip/HighsMipSolverData.cpp
++++ b/highs/mip/HighsMipSolverData.cpp
+@@ -1,3 +1,5 @@
++#include <cstdio>
++#include <cstdlib>
+ /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+ /*                                                                       */
+ /*    This file is part of the HiGHS linear optimization suite           */
+@@ -1643,6 +1645,36 @@
+   basisTransfer();
+ 
+   machineCliques = findMachineCliques(mipsolver);
++  if (!mipsolver.submip && std::getenv("MT_DETECT")) {
++    size_t cliques = 0, largest = 0, positive = 0, qualify = 0, open = 0;
++    for (const HighsMachineClique& clique : machineCliques) {
++      const size_t n = clique.jobs.size();
++      size_t pos = 0;
++      for (size_t j = 0; j != n; ++j) {
++        bool any = false;
++        for (size_t k = 0; k != n; ++k) {
++          any |= clique.processingTime[j * n + k] > 0;
++          open += j < k && clique.order[j * n + k] >= 0;
++        }
++        pos += any;
++      }
++      ++cliques;
++      largest = std::max(largest, n);
++      positive = std::max(positive, pos);
++      qualify += pos >= 2;
++    }
++    std::printf(
++        "MT_DETECT {\"rows\": %d, \"cols\": %d, \"nz\": %lld, \"sums\": %zu, "
++        "\"apexes\": %zu, \"cliques\": %zu, \"largest\": %zu, "
++        "\"positive\": %zu, \"two_positive\": %zu, \"open_pairs\": %zu, "
++        "\"seconds\": %.1f}\n",
++        (int)mipsolver.numRow(), (int)mipsolver.numCol(),
++        (long long)mipsolver.numNonzero(), triangleInequalities.sums.size(),
++        triangleInequalities.apexes.size(), cliques, largest, positive, qualify,
++        open, mipsolver.timer_.read());
++    std::fflush(stdout);
++    std::_Exit(0);
++  }
+   if (!machineCliques.empty() && !mipsolver.submip) {
+     size_t largest = 0;
+     for (const HighsMachineClique& clique : machineCliques)

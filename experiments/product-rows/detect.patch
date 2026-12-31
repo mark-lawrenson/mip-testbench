@@ -1,0 +1,56 @@
+diff --git a/highs/mip/HighsRltSeparator.cpp b/highs/mip/HighsRltSeparator.cpp
+index 0920ac774..3333076a1 100644
+--- a/highs/mip/HighsRltSeparator.cpp
++++ b/highs/mip/HighsRltSeparator.cpp
+@@ -182,6 +182,8 @@ void HighsProducts::setup(const HighsMipSolver& mipsolver) {
+     index.push_back(entry.second);
+   }
+   start.push_back(index.size());
++  highsLogUser(mipsolver.options_mip_->log_options, HighsLogType::kInfo,
++               "ProductRows: %d products of %d binaries\n", int(list.size()), int(cols.size()));
+ }
+ 
+ std::vector<HighsRltSeparator::Row> HighsRltSeparator::violatedRows(
+@@ -455,6 +457,8 @@ std::vector<HighsRltSeparator::Row> HighsRltSeparator::violatedRows(
+   HighsWorkClock::add(HighsWorkClock::kPropagatedEntry, work);
+ 
+   if (rows.size() > maxRows) keepBest();
++  if (HighsWorkClock::workOf(HighsWorkClock::kPropagatedEntry, work) >= products.maxWork)
++    highsLogUser(mipsolver.options_mip_->log_options, HighsLogType::kInfo, "ProductRows: work limit\n");
+   return rows;
+ }
+ 
+@@ -483,7 +487,13 @@ void HighsRltSeparator::tryRows(HighsLpRelaxation& lpRelaxation,
+   const int64_t began = HighsWorkClock::read();
+   std::vector<Row> rows =
+       violatedRows(mipsolver, globaldom, lpRelaxation.getSolution().col_value);
+-  if (rows.empty()) return;
++  if (rows.empty()) {
++    highsLogUser(mipsolver.options_mip_->log_options, HighsLogType::kInfo, "ProductRows: none violated\n");
++    return;
++  }
++  const size_t numFirst = rows.size();
++  int numTrialRounds = 0;
++  const int64_t itersBefore = mipdata.total_lp_iterations;
+ 
+   Highs& lpsolver = lpRelaxation.getLpSolver();
+   Highs copy;
+@@ -566,6 +576,7 @@ void HighsRltSeparator::tryRows(HighsLpRelaxation& lpRelaxation,
+     const HighsInt newIterations =
+         std::max(HighsInt{0}, copy.getInfo().simplex_iteration_count);
+     iterations += newIterations;
++    ++numTrialRounds;
+     HighsWorkClock::add(
+         HighsWorkClock::kLpEntry,
+         int64_t{copy.getNumCol()} + copy.getNumRow() + copy.getNumNz());
+@@ -606,6 +617,10 @@ void HighsRltSeparator::tryRows(HighsLpRelaxation& lpRelaxation,
+     }
+   }
+ 
++  highsLogUser(mipsolver.options_mip_->log_options, HighsLogType::kInfo,
++               "ProductRows: trial first %.9g root %.9g trial %.9g upper %.9g rows %d held %d rounds %d iterations %ld of %ld %s\n",
++               mipdata.firstlpsolobj, oldBound, newBound, mipdata.upper_limit, int(numFirst), int(held.size()), numTrialRounds, long(iterations), long(itersBefore),
++               closed ? "closed" : newBound == oldBound ? "vain" : "useful");
+   if (!closed && newBound == oldBound) {
+     // the search goes on as if there had been no trial
+     mipdata.discarded_lp_iterations += iterations;
