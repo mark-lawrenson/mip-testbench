@@ -78,12 +78,16 @@ exact multiples of 1.5.
 
 Upstream 1.16.1 says Infeasible on both with `solver=simplex` and presolve on.
 On the first, the fork `22e6bbccc` gives no answer with simplex and says
-Infeasible with IPX. With the absolute-value rule (LP-268, `15d22122f`) simplex
-says Infeasible too. The presolved LP is still feasible, and simplex of
-`22e6bbccc` says Infeasible on that LP as well, so the rule doesn't cause the
-claim. On 400 copies of the LP scaled by powers of two, simplex says Infeasible
-176 times without the rule and 166 times with it. Why the proof of
-infeasibility is accepted isn't traced. These entries grant no skip.
+Infeasible with IPX.
+
+An early form of the absolute-value rule (LP-268, `15d22122f`) made simplex say
+Infeasible on the first as well. It dropped the row with the smaller coefficient
+of z, which can leave large factors and costs. The form `0e2adeef6` drops the row
+that bounds z by the smaller multiple of g, and simplex finds the optimum. IPX still says
+Infeasible, with the rule and without it. On 400 copies scaled by powers of two,
+simplex says Infeasible 176 times without the rule, 166 times with `15d22122f`
+and 123 times with `0e2adeef6`. Why simplex accepts the proof isn't traced. These
+entries grant no skip.
 
 ## Expanded development panel
 
