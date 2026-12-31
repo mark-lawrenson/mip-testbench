@@ -135,6 +135,8 @@ target/release/mip-torture run regressions # background/post-freeze: 2 minutes, 
                                           # block a freeze unless a finding could invalidate the full run
 target/release/mip-torture run checked    # cuts, cliques, bounds or conflicts changed: 2 minutes, does a step lose the optimum although
                                           # the answer is right? Needs `toolchain/build.sh candidate-checked`: see HARNESS.md
+target/release/mip-torture run cuts       # no gate: is every single cut right, also where the answer is? 2 minutes, for a change to cuts,
+                                          # cliques, implied bounds or conflicts. The fork has to have the option mip_cut_log_file: see HARNESS.md
 target/release/mip-torture run extremes-heavy # background/post-freeze: the same families larger, 30 minutes
 target/release/mip-torture run hunts      # background/post-freeze: 1,058 models that some build got wrong
 target/release/mip-torture run gate       # before accepting: 30 minutes, reference and must-solve
@@ -171,7 +173,7 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   - `work.rs` (experiments on LP iterations), `screen.rs` (the first look at an idea), `suite.rs` (a change on many
     families), `real.rs` (does an optimum stand for a point that exists?).
   - `restate.rs`: sets and indicator rows as rows and binaries, for solvers that read neither.
-  - `faulty.rs`, `bank.rs`, `main.rs`.
+  - `cuts.rs` (the log of a solver's cuts, each judged alone), `faulty.rs`, `bank.rs`, `main.rs`.
 - `workers/highs-shim/shim.cpp`: the persistent HiGHS worker. It uses only
   `highs_c_api.h`, so it builds against upstream, a fork or a sanitizer build.
 - `batteries/*.toml`: `solvers.toml` names the solvers, `families.toml` the families of `suite`, `lp-families.toml` those of linear programs; each other file is a battery.
@@ -433,6 +435,8 @@ group (`numerical.*`) or `*` to `fail` or `record`; unlisted kinds fail.
   `false-optimal`, `dual-bound`, `false-unbounded`, `false-infeasible-or-unbounded`,
   `self-inconsistent`).
 - `disagree.*`: unproven contradictions between runs (`status`), or with the reference.
+- `wrong.cut`: a cut that the solver logged removes a solution, whatever the answer (only `run cuts`), and
+  `numerical.cut`: the same by no more than the size of its terms allows.
 - `crash.*` (`signal`, `exit`, `error-status`, `malformed-output`), `hang.deadline`,
   `limit.time-exceeded`: process-level failures.
 - `numerical.*`: `violation`, `tolerance-gain`, `feasible-only-within-tolerance`.

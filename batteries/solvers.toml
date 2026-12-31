@@ -232,6 +232,19 @@ seed = ["0", "1", "2", "3"]
 mip_heuristic_run_feasibility_jump = ["false", "false", "false", "false", "false", "false", "false", "true"]
 mip_debug_solution_file = ["known.sol"]
 
+# A build that logs its cuts, for the battery `cuts`. The last option is only in the fork. Two steps are off that keep one
+# best solution and drop others, so that a right cut could remove a solution: symmetry, and rule 20 of presolve (the bit
+# 2^20), which fixes columns by their costs while it probes. Look the number up in `HConst.h` when the fork adds rules.
+[candidate-cuts]
+command = ["{candidate}"]
+[candidate-cuts.options]
+threads = ["1"]
+presolve = ["choose", "off"]
+seed = ["0", "1", "2", "3"]
+mip_detect_symmetry = ["false"]
+presolve_rule_off = ["1048576"]
+mip_cut_log_file = ["cuts.log"]
+
 # The same three at eight threads, for the `-t8` batteries: a gate of the parallel
 # search and its benchmark, whose jobs are each held on eight processors. Only the
 # thread count differs from `candidate`, `baseline` and `highs`.
@@ -589,3 +602,21 @@ mip_heuristic_run_feasibility_jump = ["false"]
 command = ["{self}", "faulty", "reads-backwards", "{toolchain}/shim/highs-shim"]
 [faulty-reads-backwards.options]
 mip_heuristic_run_feasibility_jump = ["false"]
+
+[faulty-logs-cuts]
+command = ["{self}", "faulty", "logs-cuts", "{toolchain}/shim/highs-shim"]
+[faulty-logs-cuts.options]
+threads = ["1"]
+mip_cut_log_file = ["cuts.log"]
+
+[faulty-wrong-cut]
+command = ["{self}", "faulty", "wrong-cut", "{toolchain}/shim/highs-shim"]
+[faulty-wrong-cut.options]
+threads = ["1"]
+mip_cut_log_file = ["cuts.log"]
+
+[faulty-forgets-cutoff]
+command = ["{self}", "faulty", "forgets-cutoff", "{toolchain}/shim/highs-shim"]
+[faulty-forgets-cutoff.options]
+threads = ["1"]
+mip_cut_log_file = ["cuts.log"]

@@ -305,6 +305,14 @@ impl Worker {
         Some(peak.trim().parse::<u64>().ok()? >> 20)
     }
 
+    /// The text of a file that the worker wrote for the last request, which is then gone.
+    pub fn take(&mut self, name: &str) -> Option<String> {
+        let path = self.scratch.join(name);
+        let text = fs::read_to_string(&path).ok();
+        let _ = fs::remove_file(&path);
+        text
+    }
+
     /// Sends one instance and waits for the reply, at most until `deadline`. An error
     /// means the harness could not run the worker at all.
     pub fn solve(&mut self, mps: &str, options: &Fields, deadline: Duration) -> io::Result<Raw> {

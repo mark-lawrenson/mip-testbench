@@ -1318,6 +1318,46 @@ names it.
 Presolve is not covered: the check begins after it. Run it for a change to cuts, cliques, bounds, conflicts or probing, beside the
 gates and not in place of one.
 
+### Every cut judged alone (`run cuts`)
+
+`run checked` sees a wrong cut only if it loses the one answer it knows. `run cuts` asks of every cut whether it removes any solution
+that it has to leave. No gate uses it: it is for a change to cuts, cliques, implied bounds or conflicts, and for a hunt.
+
+```sh
+eval "$(CANDIDATE_SRC=~/src/highs-fork toolchain/build.sh candidate)"   # the fork needs the option mip_cut_log_file
+target/release/mip-torture run cuts
+target/release/mip-torture run cuts-networks                              # tours and flows, for a change to the subtour or network separator
+target/release/mip-torture replay bank/cuts/<id> --solver candidate-cuts
+```
+
+The solver logs each cut with the model and the cutoff that it was derived for, in the units of that model, the presolved one. The cut
+has to hold for every solution of the model that costs no more than the cutoff. A plug-in's cut has the cutoff `inf` and has to hold for
+all. The harness looks for a solution that a cut removes:
+
+1. Upstream solves the logged model, and its best solution is tried on every cut.
+2. Up to 60 cuts of a model, as many from each separator, are each turned round: upstream looks for the solution that breaks the cut
+   most, by at least 1e-5 of its size. A point that it finds is tried on every cut too.
+3. What a point seems to convict in doubles is made exact, with its integers fixed. The kernel audits it with the cut as a row of the
+   model, so a cut has the tolerance of a row: `wrong.cut` fails, and `numerical.cut` is off by more than 1e-6 but not for its size.
+
+Symmetry and presolve's probing with dual fixing are off in this battery. Both keep one best solution and drop others on purpose, and
+so do the cuts that follow from them: on a model of `registers-and-memory` a right cut looked wrong at 4 of 4 seeds, and at none with
+that probing off. So a cut that is wrong only after one of the two isn't seen here.
+
+A cut is judged for the model that the solver holds, whose numbers are doubles. Where solutions are near 1e13, rounding a coefficient can
+remove a solution of the text. `bank/open/wrong-false-infeasible-3b66e2a4` and `-7e56c4f7` end falsely "Infeasible" after a tableau cut, but
+the exact point of the text misses the rounded rows by up to 0.02 and 0.005, so it convicts no cut. Only the answer shows such a fault.
+
+Upstream isn't trusted: only an exactly feasible point convicts. A run without a finding proves no cut right. `cuts` in the summary
+counts the models and cuts read, where they came from (`from_path`), those asked about, those with no solution left to lose (`idle`)
+and those upstream gave no answer for (`open`). Cuts of sub-MIPs aren't logged. A run that finds no cut in any log exits 2.
+Cuts that presolve hands back at a restart are logged as `from_restart`.
+
+**What it finds.** The fork, with its log repaired, had no wrong cut among 2,730,919 of 1,719 models. Three faults were planted, one at
+a time. `cuts` finds a cut coefficient that is rounded the wrong way and a subtour row that asks for too much in every run. `cuts-networks`
+finds the subtour row too, and a network cut that is too strong (3 of 3 runs), which `cuts` missed in four runs: it gets few network cuts, and
+in most runs none.
+
 ### LP and HiPO workflows
 
 `run lp` tests primal/dual simplex and `run hipo` tests interior point and

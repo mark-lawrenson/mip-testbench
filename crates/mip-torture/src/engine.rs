@@ -6,6 +6,7 @@
 use crate::application::{APPLICATIONS, LP_APPLICATIONS};
 use crate::bench::{Finish, Finishes};
 use crate::case::{Case, Certificates};
+use crate::cuts;
 use crate::exact::{self, Lp};
 use crate::family::{every, Draw, Family, FAMILIES};
 use crate::import;
@@ -46,6 +47,8 @@ const OVERRUN: (f64, f64) = (0.1, 5.0);
 pub const MUST_SOLVE: &str = "incomplete.must-solve";
 pub const REFERENCE_UNAVAILABLE: &str = "reference.unavailable";
 pub const HARNESS_ERROR: &str = "harness.error";
+/// How long the cuts of one model are asked about.
+const CUTS_OF_A_MODEL: Duration = Duration::from_secs(20);
 /// The solver of a run that the battery's baseline takes the place of.
 const BASELINE: usize = usize::MAX;
 /// The name findings are counted under when they blame no run.
@@ -379,6 +382,8 @@ pub struct Stats {
     pub skipped: BTreeMap<&'static str, u64>,
     pub answers: Answers,
     pub reach: Reach,
+    /// What came of the cuts that the solvers logged, if they were asked to: see `Engine::judge_cuts`.
+    pub cuts: BTreeMap<String, u64>,
 }
 
 /// How far into the solver the runs of a battery got, by its own work counters. A gate
@@ -605,6 +610,8 @@ pub struct Engine {
     clock: Vec<Timed>,
     /// The status a solver under test replied with last, and how many LP duals that same reply had: see `judge` in main.
     pub replied: Option<(String, usize)>,
+    /// The cuts that the last run of a solver under test logged, if it was asked to.
+    logged: Option<String>,
     measured: Vec<Measured>,
     /// When to stop generating cases. Shrinking a failure already found goes on past it,
     until: Option<Instant>,
@@ -796,6 +803,7 @@ impl Engine {
             refused,
             clock: Vec::new(),
             replied: None,
+            logged: None,
             measured: Vec::new(),
             until: None,
             shrink_until: None,
@@ -1667,6 +1675,9 @@ impl Engine {
             }
             let (findings, claim) = self.ask(run)?;
             found.extend(findings.into_iter().map(|finding| (Some(index), finding)));
+            if let Some(log) = self.logged.take() {
+                found.extend(self.judge_cuts(&log)?.into_iter().map(|finding| (Some(index), finding)));
+            }
             let Some(claim) = claim else {
                 continue;
             };
@@ -1904,6 +1915,13 @@ impl Engine {
             None => finding(CRASH_EXIT, format!("the solver exited with code {code:?}{context}")),
         };
         let mut outcome = (Vec::new(), None);
+        // Upstream has no such option, and is asked only for its answer.
+        let log = get(&run.options, cuts::LOG).filter(|_| run.solver != BASELINE);
+        let mut options = run.options.clone();
+        options.retain(|(key, _)| key != cuts::LOG || log.is_some());
+        if log.is_some() && self.target.is_none() {
+            *self.stats.cuts.entry("solves".into()).or_default() += 1;
+        }
         for _ in 0..attempts {
             let (name, _, worker) = match (run.solver, &mut self.baseline) {
                 (BASELINE, Some(baseline)) => baseline,
@@ -1912,15 +1930,17 @@ impl Engine {
             };
             let failed = |error| format!("cannot run {name}: {error}");
             if guarded {
-                worker.ready(WARM, &run.options).map_err(failed)?;
+                worker.ready(WARM, &options).map_err(failed)?;
             }
-            let raw = worker.solve(&run.text, &run.options, deadline).map_err(failed)?;
+            let raw = worker.solve(&run.text, &options, deadline).map_err(failed)?;
+            // The log of a solve that died may end anywhere.
+            self.logged = log.and_then(|name| worker.take(name)).filter(|_| matches!(raw, Raw::Reply { .. }));
             let peak_mb = worker.peak_mb;
             let lp_log = std::mem::take(&mut worker.lp_log);
             // A worker that ended or was started again gets ready now, not beside the next solve.
             // The answer stands if that fails, and the line above tries again.
             if guarded {
-                worker.ready(WARM, &run.options).unwrap_or_else(|error| eprintln!("mip-torture: {}", failed(error)));
+                worker.ready(WARM, &options).unwrap_or_else(|error| eprintln!("mip-torture: {}", failed(error)));
             }
             self.stats.runs += 1;
             if let (Raw::Reply { fields, .. }, true, None) = (&raw, run.solver != BASELINE, self.target) {
@@ -1995,6 +2015,121 @@ impl Engine {
             };
         }
         Ok(outcome)
+    }
+
+    /// Looks for a solution that a logged cut removes. The battery's baseline is asked for the best
+    /// solution of each model in the log and, for a share of its cuts, for the one that breaks the cut
+    /// most. Each point is tried on every cut of the model, and what it seems to
+    /// convict is made exact and judged by the kernel. The first wrong cut ends it.
+    fn judge_cuts(&mut self, log: &str) -> Result<Vec<Finding>, String> {
+        let all = match cuts::read(log) {
+            Ok(all) => all,
+            Err(reason) => return Ok(vec![finding(kind::MALFORMED, reason)]),
+        };
+        let counting = self.target.is_none();
+        let mut found = Vec::new();
+        for held in all.iter().filter(|held| !held.cuts.is_empty() && !held.model.cols.is_empty()) {
+            let mut count = |key: &str, count: usize| {
+                if counting && count > 0 {
+                    *self.stats.cuts.entry(key.into()).or_default() += count as u64;
+                }
+            };
+            count("models", 1);
+            count("cuts", held.cuts.len());
+            held.cuts.iter().for_each(|cut| count(&format!("from_{}", cut.source), 1));
+            let until = Instant::now() + CUTS_OF_A_MODEL;
+            // Without a solution there is none to lose. What nobody solved is left open.
+            let best = self.ordinary(&held.model)?;
+            let Some(best) = best.point else {
+                let key = if best.status == Status::Infeasible { "idle" } else { "open" };
+                if counting {
+                    *self.stats.cuts.entry(key.into()).or_default() += held.cuts.len() as u64;
+                }
+                continue;
+            };
+            let alive = held.alive(&best);
+            let (idle, mut asked, mut open) = (alive.iter().filter(|alive| !**alive).count(), 0, 0);
+            let mut tried = BTreeSet::new();
+            let mut wrong = self.convict(held, &best, &mut tried, &mut found)?;
+            for index in held.chosen().into_iter().filter(|index| alive[*index]) {
+                if wrong {
+                    break;
+                }
+                let claim = match held.breaking(&held.cuts[index]).filter(|_| Instant::now() < until) {
+                    Some(question) => self.ordinary(&question)?,
+                    None => Claim { status: Status::Limit, objective: None, dual_bound: None, point: None },
+                };
+                match claim {
+                    Claim { point: Some(x), .. } => {
+                        asked += 1;
+                        wrong = self.convict(held, &x, &mut tried, &mut found)?;
+                    }
+                    Claim { status: Status::Infeasible, .. } => asked += 1,
+                    _ => open += 1,
+                }
+            }
+            if counting {
+                for (key, count) in [("idle", idle), ("asked", asked), ("open", open)] {
+                    *self.stats.cuts.entry(key.into()).or_default() += count as u64;
+                }
+            }
+            if wrong {
+                break;
+            }
+        }
+        Ok(found)
+    }
+
+    /// Tries `x` on every cut of `held`, and returns whether one is wrong. `tried` has the cuts that a
+    /// point seemed to convict before: a second one that is feasible only within tolerance is no news.
+    fn convict(
+        &mut self,
+        held: &cuts::Held,
+        x: &[f64],
+        tried: &mut BTreeSet<usize>,
+        found: &mut Vec<Finding>,
+    ) -> Result<bool, String> {
+        let Some(point) = exact_point(&held.model, x) else {
+            return Ok(false);
+        };
+        for index in held.suspects(x) {
+            if !tried.insert(index) {
+                continue;
+            }
+            let cut = &held.cuts[index];
+            let Some(question) = held.question(cut) else {
+                continue;
+            };
+            let Some(point) = self.polish(&question, &point)?.point else {
+                continue;
+            };
+            let Some((kind, detail)) = held.verdict(cut, &question, &point) else {
+                continue;
+            };
+            if kind == cuts::WRONG_CUT || !found.iter().any(|finding| finding.kind == kind) {
+                found.push(finding(kind, detail));
+            }
+            if kind == cuts::WRONG_CUT {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
+    /// The baseline's answer to a model that isn't a case, with the first of each of its options.
+    fn ordinary(&mut self, instance: &Instance) -> Result<Claim, String> {
+        let limit = self.battery.reference_time_limit;
+        let deadline = self.patience(limit).1;
+        let (name, spec, worker) = self.baseline.as_mut().ok_or("cuts are judged with the help of a baseline")?;
+        let mut options: Fields = spec.options.iter().filter_map(|(key, values)| Some(field(key, values.first()?))).collect();
+        options.extend([field("time_limit", limit), field("rel_gap", 0), field("abs_gap", 0)]);
+        let raw =
+            worker.solve(&mps::write(instance)?, &options, deadline).map_err(|error| format!("cannot run {name}: {error}"))?;
+        let claim = match raw {
+            Raw::Reply { fields, .. } => protocol::claim(&fields).ok(),
+            _ => None,
+        };
+        Ok(claim.unwrap_or(Claim { status: Status::Limit, objective: None, dual_bound: None, point: None }))
     }
 
     /// The best exactly feasible point with the integer values that `x` rounds to, and

@@ -2,19 +2,20 @@
 //! each class of failure. A faulty solver is a worker that wraps a real worker and
 //! changes what passes through it.
 
+use crate::cuts::LOG;
 use crate::protocol::{field, get, Fields, Reply, Request};
 use crate::restate::linear;
 use mt_kernel::audit::{audit, exact_point, Tier};
 use mt_kernel::model::{Instance, Sense};
 use mt_kernel::mps;
-use mt_kernel::num::approx;
+use mt_kernel::num::{approx, Ext};
 use num_traits::Zero;
 use std::fs;
 use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 38] = [
+pub const MODES: [&str; 41] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -101,6 +102,13 @@ pub const MODES: [&str; 38] = [
     "drops-indicator",
     // The same, with each indicator row held at the other value of its binary.
     "reads-backwards",
+    // Answers right, and logs two cuts of the model it was given, both right: no solution is better
+    // than the best, and none that costs no more than the best is worse. The control of the two below.
+    "logs-cuts",
+    // Logs that every solution is worse than the best by 1, and answers right all the same.
+    "wrong-cut",
+    // Logs that no solution is worse than the best and leaves the cutoff out. The best holds it.
+    "forgets-cutoff",
     // Exits before it reads a request: a worker that cannot answer anything, such as a
     // build whose libraries are gone. As a baseline it must stop the harness.
     "dead",
@@ -150,6 +158,35 @@ fn restated(mode: &str, model: &Instance) -> Result<Instance, String> {
         _ => {}
     }
     linear(&model, mode == "forgets-neighbours")
+}
+
+/// The log of a solver that derived cuts from its optimum `objective`: see `MODES`.
+fn cut_log(mode: &str, model: &Instance, objective: f64) -> String {
+    let sign = if model.sense == Sense::Min { 1.0 } else { -1.0 };
+    // The log has no constant, as HiGHS's has none.
+    let best = sign * (objective - approx(&model.offset));
+    let ext = |bound: &Ext| match bound {
+        Ext::NegInf => f64::NEG_INFINITY,
+        Ext::Finite(value) => approx(value),
+        Ext::PosInf => f64::INFINITY,
+    };
+    let mut log = format!("M {} {} 0\n", model.cols.len(), model.rows.len());
+    for col in &model.cols {
+        let cost = sign * approx(&col.cost);
+        log += &format!("J {} {} {} {cost}\n", ext(&col.lower), ext(&col.upper), u8::from(col.integer));
+    }
+    for row in &model.rows {
+        log += &format!("R {} {}", ext(&row.lower), ext(&row.upper));
+        row.coefs.iter().for_each(|(col, value)| log += &format!(" {col}:{}", approx(value)));
+        log.push('\n');
+    }
+    let costs = |sign: f64| -> String {
+        let priced = model.cols.iter().enumerate().filter(|(_, col)| !col.cost.is_zero());
+        priced.map(|(index, col)| format!(" {index}:{}", sign * approx(&col.cost))).collect()
+    };
+    let least = if mode == "wrong-cut" { best + 1.0 } else { best };
+    let cutoff = if mode == "forgets-cutoff" { f64::INFINITY } else { best };
+    log + &format!("C least inf {}{}\nC most {cutoff} {best}{}\n", -least, costs(-sign), costs(sign))
 }
 
 /// What stays the same about a model under every rewrite the harness makes: its
@@ -230,6 +267,11 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
             set(&mut request.options, "primal_feasibility_tolerance", "1e-9");
             set(&mut request.options, "mip_feasibility_tolerance", "1e-9");
         }
+        let logs = matches!(mode, "logs-cuts" | "wrong-cut" | "forgets-cutoff");
+        let log = get(&request.options, LOG).filter(|_| logs).map(String::from);
+        if logs {
+            request.options.retain(|(key, _)| key != LOG);
+        }
         let sloppy = (mode == "memorize" && !recognised(&model))
             || (mode == "deep-only" && model.cols.len() >= 25)
             || (mode == "wide-only" && model.cols.len() >= 150);
@@ -301,6 +343,9 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
         }
         let optimal = get(&reply.fields, "status") == Some("optimal");
         let objective = number(&reply.fields, "objective").filter(|_| optimal);
+        if let (Some(log), Some(objective)) = (log, objective) {
+            fs::write(log, cut_log(mode, &model, objective))?;
+        }
         let columns = get(&reply.fields, "x").map_or(0, |x| x.split(',').count());
         let eight = get(&request.options, "threads") == Some("8");
         match (mode, objective) {

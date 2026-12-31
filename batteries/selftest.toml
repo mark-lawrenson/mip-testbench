@@ -769,3 +769,27 @@ families = ["switched-rows"]
 "incomplete.*" = "record"
 "wrong.false-optimal" = "record"
 "wrong.false-infeasible" = "record"
+
+# Cuts judged alone (`run cuts`): the log of a solver whose cuts are right is not accused.
+[[trial]]
+name = "control-cuts"
+rounds = 2
+[trial.battery]
+solvers = ["faulty-logs-cuts"]
+baseline = "highs"
+
+# A cut that removes the best solution, beside an answer that is right.
+[[trial]]
+name = "wrong-cut"
+expect = "wrong.cut"
+[trial.battery]
+solvers = ["faulty-wrong-cut"]
+baseline = "highs"
+
+# One that the best solution holds and others don't, so that only a point that is looked for shows it.
+[[trial]]
+name = "forgets-cutoff"
+expect = "wrong.cut"
+[trial.battery]
+solvers = ["faulty-forgets-cutoff"]
+baseline = "highs"

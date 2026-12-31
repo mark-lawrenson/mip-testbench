@@ -26,6 +26,7 @@ mod bank;
 mod bench;
 mod case;
 mod cliworker;
+mod cuts;
 mod engine;
 mod exact;
 mod family;
@@ -576,11 +577,13 @@ fn summary(engine: &Engine, seconds: f64) -> Value {
         "no_answer": stats.answers,
         "finish": stats.answers.finishes.json(),
         "reach": stats.reach,
+        "cuts": stats.cuts,
     })
 }
 
 /// Why a run that found nothing did not test what it was asked to, if it did not: no case
-/// was drawn and none replayed, or time ran out before every file of a corpus was taken.
+/// was drawn and none replayed, no cut was found in the logs of a battery that judges them, or time
+/// ran out before every file of a corpus was taken.
 fn untested(battery: &Battery, line: &Value) -> Option<String> {
     let count = |value: &Value| value.as_u64().unwrap_or(0);
     if count(&line["failures"]) > 0 {
@@ -588,6 +591,9 @@ fn untested(battery: &Battery, line: &Value) -> Option<String> {
     }
     if count(&line["cases"]) + count(&line["replayed"]) == 0 {
         return Some("no case was tested and none replayed".into());
+    }
+    if count(&line["cuts"]["solves"]) > 0 && count(&line["cuts"]["cuts"]) == 0 {
+        return Some("no solver logged a cut".into());
     }
     // Each job takes its share of the files, rounded up.
     let share = count(&line["corpus"]["files"]).div_ceil(count(&line["jobs"]).max(1)) * battery.passes;
@@ -884,8 +890,10 @@ fn fan_out(
         for (key, count) in summary["no_answer"].as_object().into_iter().flatten().filter(|(_, count)| count.is_u64()) {
             total["no_answer"][key] = json!(total["no_answer"][key].as_u64().unwrap_or(0) + count.as_u64().unwrap_or(0));
         }
-        for (key, count) in summary["reach"].as_object().into_iter().flatten() {
-            total["reach"][key] = json!(total["reach"][key].as_u64().unwrap_or(0) + count.as_u64().unwrap_or(0));
+        for counts in ["reach", "cuts"] {
+            for (key, count) in summary[counts].as_object().into_iter().flatten() {
+                total[counts][key] = json!(total[counts][key].as_u64().unwrap_or(0) + count.as_u64().unwrap_or(0));
+            }
         }
         finishes.add(&summary["finish"]);
         total["skips"] = summary["skips"].clone();

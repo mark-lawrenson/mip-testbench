@@ -307,16 +307,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bccf-d02a-729d-bd89-ff88154413b4), [family list](https://ampcode.com/artifacts/model-family-list-383b5c2e-69af-422b-95de-f45d27a98fc1); closest entries MEAS-14, MEAS-24
 
-### MEAS-29 · A solver looks for the point that a cut removes · Parked
+### MEAS-29 · A solver looks for the point that a cut removes · Landed
 
 - **Theme:** Measurement
 - **Proposed by:** the architecture thread for plug-ins (proof of each cut); Opus 5.6 (testbench uplift) tried it on HiGHS's own cuts
 - **Cross-examined by:** none recorded
 - **Mechanism:** Log every cut in the model's own units, with the cutoff that held when it was made. Ask whether it removes the known best point. If not, let an ordinary solver maximise its left side over the model and the cutoff, fix the integers of the point it returns, solve the rest exactly and let the kernel audit the result: a point past the side by more than 1e-6 convicts the cut. No point is no proof. Up to 30 columns the exact search can prove it. Also called: cut separation check, `exactcut`, `cutlog`.
 - **Evidence:** On 25,474 lot-sizing cuts it convicts all 4,037 wrong ones that the best point misses and none of the 13,298 proven ones, at 21 to 29 ms each. On HiGHS's own cuts with four planted faults, 172 small models had a wrong cut: the best point showed 150, the solver's point the other 22, and 13 of those had a right answer. Unchanged 1.16.1 had none, on 112,374 cuts by the best point and 8,281 by the solver. The exact search alone settled 171 of 179 cuts up to 30 columns and 41 of 145 from 31 to 60, at 3 s a cut. 34 wrong answers had no wrong cut in the log, so it doesn't replace the answer check. MIP presolve rescales continuous columns by powers of two even with presolve off; before the log undid that, three right cuts looked wrong.
-- **Decision:** Waits for the plug-in design's stage 1. Stage 1 has landed as STR-19 on 31 December 2026, with `mip_cut_log_file`, and its checks judged cuts one by one in this way (none wrong of 22,151). Whether this becomes a standing check of the harness is open.
-- **Reopen if:** A plug-in for cuts is built, or a fault in cuts, cliques, implied bounds or conflicts is hunted.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2bccf-d02a-729d-bd89-ff88154413b4), [plug-in design](https://ampcode.com/artifacts/modular-turbohighs-design-cc47a558-d7c7-4e56-bd73-93b8ddc2c8c9); closest entries MEAS-28, MEAS-14, STR-06
+- **Decision:** Landed as a tool for changes to cuts, cliques, implied bounds and conflicts, and for plug-ins, with the owner's approval of 31 December 2026. No gate uses it. It is `run cuts` and `run cuts-networks` ([HARNESS.md](../../HARNESS.md#every-cut-judged-alone-run-cuts)). The fork logs its cuts since `a79ead354`, and `c8b72ccff` repairs the log at restarts: presolve hands the old cuts back before the matrix and the objective limit are those of the new model, so a right cut looked wrong on one model of `multicommodity`. 2,730,919 cuts of the repaired build, 57,119 of them asked about: none is wrong. The planted cMIR and subtour faults are found in every run, the network fault by `cuts-networks` (3 of 3 runs). Presolve's probing with dual fixing and symmetry are off, since both drop solutions on purpose.
+- **Reopen if:** It is to become a gate, or cuts of sub-MIPs are to be judged.
+- **Links:** [landing](https://ampcode.com/threads/T-01a2bfab-c08a-77a4-97b6-20f48bde55f2), [thread](https://ampcode.com/threads/T-01a2bccf-d02a-729d-bd89-ff88154413b4), [plug-in design](https://ampcode.com/artifacts/modular-turbohighs-design-cc47a558-d7c7-4e56-bd73-93b8ddc2c8c9); closest entries MEAS-28, MEAS-14, STR-06
 
 ### MEAS-31 · The second-timed build is faster on long-bench · Parked
 
