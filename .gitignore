@@ -2,3 +2,7 @@
 /.amp
 /out
 .hegel/
+
+# The optional Python environment of the Jev experiments (uv sync --project experiments/jev)
+experiments/jev/.venv/
+__pycache__/

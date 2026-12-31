@@ -37,6 +37,7 @@ mod pool;
 mod protocol;
 mod real;
 mod restate;
+mod review;
 mod screen;
 mod sealed;
 mod suite;
@@ -66,6 +67,8 @@ const USAGE: &str =
        mip-torture pool <suite> --rows FILE [--reuse FILE,...] [--jobs J]
        mip-torture model <suite> <family>-<number>
        mip-torture certify <battery> [--seconds S] [--jobs J]
+       mip-torture review <plan.json> <directory> [--live]
+       mip-torture review --prose <excerpt.json> [--live]
        mip-torture import <file.mps>
        mip-torture permitted < names
        mip-torture selftest [--allow-unsandboxed]
@@ -88,6 +91,7 @@ fn main() -> ExitCode {
         // `saboteur` is the earlier name, kept for older solver files.
         Some("faulty" | "saboteur") if args.len() >= 3 => io(faulty::run(&args[1], &args[2..])),
         Some("import") if args.len() == 2 => restate(&args[1]),
+        Some("review") => review::run(&args[1..]),
         Some("permitted") if args.len() == 1 => permitted(),
         Some(
             "run" | "bench" | "speedup" | "work" | "screen" | "suite" | "pool" | "model" | "certify" | "selftest" | "judge"

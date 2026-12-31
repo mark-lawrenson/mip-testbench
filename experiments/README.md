@@ -1,5 +1,12 @@
 # Solver experiments
 
+For Jev experiments, run `uv run --project experiments/jev --locked python` from
+the repository root. This creates an isolated environment on first use. The
+[TypeSafe Python SDK](https://docs.typesafe.ai/go/python-sdk.md) reads
+`TYPESAFE_API_KEY` from the environment. Keep calls outside the sandboxed solver
+workers. In Amp, use the `typesafe-ai` skill and agree on the data and budget
+with the key owner before sending test requests.
+
 Search before repeating a trial: `git grep -inE 'clique|stuffing|rejected' -- experiments`.
 [Research directions](DIRECTIONS.md) has one entry for each idea, with its current state and what would reopen it. This file
 is the ledger behind it: one row for each result, with the full numbers.
