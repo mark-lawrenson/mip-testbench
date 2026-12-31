@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 67 | 112 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 31 | 0 | 30 | 9 | 41 | 67 | 178 |
+| [LP kernel](#lp-kernel) | 32 | 0 | 30 | 9 | 41 | 67 | 179 |
 | [Cuts](#cuts) | 4 | 0 | 18 | 2 | 15 | 53 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 25 | 8 | 25 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 85 | 1 | 154 | 31 | 152 | 337 | 760 |
+| All | 86 | 1 | 154 | 31 | 152 | 337 | 761 |
 
 ## Tree size
 
@@ -457,6 +457,7 @@ An entry looks like this:
 | [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--parked) | Keep one copy of each distinct bound change in the queue | Parked | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-182](directions/lp-kernel.md#lp-182--leave-dependent-equations-to-the-simplex-method--active) | Leave dependent equations to the simplex method | Active | T-01a2c511-dc09, who bounded the search by counted work; Opus 5.6 (T-01a2c6d5) for leaving it out of simplex solves |
 | [LP-188](directions/lp-kernel.md#lp-188--solve-a-cold-lp-with-the-dual-simplex-of-the-node-lps--active) | Solve a cold LP with the dual simplex of the node LPs | Active | Opus 5.6 (T-01a2c6d5), after T-01a2a085-b626 let the kernel start a root LP from the slack basis (LP-196) |
+| [LP-212](directions/lp-kernel.md#lp-212--find-a-feasible-point-first-if-presolve-calls-an-lp-unbounded-or-infeasible--active) | Find a feasible point first if presolve calls an LP unbounded or infeasible | Active | Opus 5.6 (T-01a2c6d5), from neos-5018451-chiese, which gained nothing from LP-188 |
 | [LP-214](directions/lp-kernel.md#lp-214--keep-no-room-for-the-zeros-in-a-kernels-snapshot--killed) | Keep no room for the zeros in a kernel's snapshot | Killed | Opus 5.6 (T-01a2c225), from a heap profile of rmine14 |
 
 ## Cuts

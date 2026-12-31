@@ -2276,12 +2276,28 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
   If `HEkk` ends without a conclusion from the basis of the kernel, it solves the LP again without it. Also called: cold kernel, `findBasisFromSlacks`.
   *Differs from* LP-138 and LP-141, which leave columns out for good or solve the dual: this is one dual simplex on the whole LP. From LP-196, which used the kernel for the first LP of a MIP: a MIP keeps its path here.
 - **Evidence:** Exploratory: instructions of whole default solves at one thread on the exact texts that `b3` timed for the LP baseline, seed 0, `813d1db9b` without its folding against `a7a87fabf`.
-  *Counts:* **0.631 (0.560 to 0.710)** on 111 of 116 LPs. `lp-large` 0.425 (0.325 to 0.557), native LPs 0.734 (0.625 to 0.863), the small ones 0.718 (0.610 to 0.845). karted, l30, ts-palko and flux-balance-0 finish on neither side, and economy-planning-0 only on the parent.
+  *Counts:* **0.631 (0.560 to 0.710)** on 111 of 116 LPs. `lp-large` 0.425 (0.325 to 0.557), native LPs 0.734 (0.625 to 0.863), the small ones 0.718 (0.610 to 0.845). karted, l30, ts-palko and flux-balance-0 finish on neither side within 1,500 seconds.
+  *An answer lost to the limit:* economy-planning-0 finishes only on the parent, after 354 seconds. The kernel makes less progress per pivot there, at 37 million instructions for each on both sides. Its cause and the end of its solve are being traced.
   *Dearer by more than 5%:* adams-johnson-0 2.75, nj2 1.37, multi-period-dispatch-0 1.16, reservoirs-on-a-tree-0 1.14, radiotherapy-dose-0 1.07 and zero-sum-game-0 1.06. In adams-johnson-0 and nj2 the kernel takes 2.7 and 1.6 times the pivots.
   *Answers:* the same status and optimum on all pairs. gen4's optimum of zero is met within 3e-7 against 1.4e-6. `lp`, `ipx`, `lp-applications`, `light`, `wide` and `edge` store no failure that the parent doesn't show on the same input, and the 1,060 unit cases pass with 8, 6, 5, 3 and 2 processors, with the 24 ctests. Of 28,500 small random LPs in a build that takes these paths at tiny sizes, seven ended otherwise than with simplex. In exact arithmetic the new path has the optimum in six of them, and misses it within the tolerance in the seventh.
-- **Decision:** Waits for the 69 MIP paths, the LP families and time on a server.
+- **Decision:** Line registered in the [ledger](../README.md). Waits for time on `b3`, after LP-176.
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [LP gap analysis](https://ampcode.com/artifacts/lp-gap-analysis-07904424-a9bb-4daf-9b97-a445f163cc0c), LP-138, LP-141, LP-176, LP-182, LP-196
+
+### LP-212 · Find a feasible point first if presolve calls an LP unbounded or infeasible · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6d5), from neos-5018451-chiese, which gained nothing from LP-188
+- **Cross-examined by:** the LP lead asked for checks of feasibility and of rays; the coordinator wants no right "Unbounded" or "Infeasible" lost
+- **Mechanism:** Presolve can prove that an LP has no optimum without telling whether it is unbounded or infeasible. HiGHS then ran primal simplex on the LP as read, from the slack basis and with its costs. Such an LP is unbounded if it has a feasible point. So take the point of the slack basis if it is one, and otherwise solve the LP without its costs, with presolve and the usual choice of a solver. Primal simplex goes on from that basis to a ray, while nonbasic columns between two finite bounds stay where they are, since a ray moves none of them. If any of this ends otherwise, the old solve follows. Also called: `lpFindRay`, `lpResolveUnboundedOrInfeasible`, phase one without costs.
+- **Evidence:** Exploratory: instructions of whole default solves at one thread, on LP-188 and LP-182, over master `05d905dae`.
+  *Structure:* an LP without an optimum on which primal simplex with the costs makes a long way from the slack basis. neos-5018451-chiese, one of the 29 LPs of `lp-large` as `b3` drew it, takes 178,874 iterations there, 99.7% of its solve. It falls from 771 to 18 billion instructions.
+  *Panels made from the 116 LPs of the baseline:* with negated costs, 24 LPs, **0.506 (0.309 to 0.829)**. With an empty column that has a cost and no bound, 42 LPs, **0.659 (0.457 to 0.950)**.
+  *Costs:* small LPs, where finding the point first costs more than it saves. code-size-bounds-0 rises from 0.07 to 0.75 billion, heat-sources-0 from 0.3 to 0.6, and filter-design-0 with negated costs from 1.3 to 4.4.
+  *Answers:* the same status on both panels. Of 7,500 random LPs, 717 take this path: all agree with simplex without presolve, and each "Unbounded" has a feasible point and a ray that passes the test. 312 unit cases pass.
+- **Decision:** Line registered in the [ledger](../README.md). No timing.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-182, LP-188
 
 ### LP-214 · Keep no room for the zeros in a kernel's snapshot · Killed
 
