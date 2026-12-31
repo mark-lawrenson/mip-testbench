@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 5 | 0 | 18 | 1 | 12 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 31 | 0 | 28 | 9 | 37 | 65 | 170 |
+| [LP kernel](#lp-kernel) | 31 | 0 | 28 | 9 | 37 | 66 | 171 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 52 | 89 |
 | [Presolve](#presolve) | 23 | 1 | 25 | 8 | 24 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 86 | 1 | 152 | 31 | 144 | 331 | 745 |
+| All | 86 | 1 | 152 | 31 | 144 | 332 | 746 |
 
 ## Tree size
 
@@ -432,6 +432,7 @@ An entry looks like this:
 | [LP-153](directions/lp-kernel.md#lp-153--skip-a-second-lookup-of-unit-leaves-in-hyper-sparse-ftran--landed) | Skip a second lookup of unit leaves in hyper-sparse FTRAN | Landed | GPT-6.3 Astra (T-01a2c511-c8c1) |
 | [LP-196](directions/lp-kernel.md#lp-196--the-node-lp-kernel-solves-the-first-root-lp--parked) | The node LP kernel solves the first root LP | Parked | Opus 5.6 (T-01a2a085-b626), after the owner asked for a faster root LP |
 | [LP-202](directions/lp-kernel.md#lp-202--variable-bound-rows-written-out-of-the-basis-of-the-node-lp-kernel--parked) | Variable-bound rows written out of the basis of the node LP kernel | Parked | Opus 5.6 (T-01a2a085-b626), when the coordinator asked for a bet on the structure of a model that is worth 10% of the wall time |
+| [LP-207](directions/lp-kernel.md#lp-207--leave-out-repeated-work-in-the-checks-around-a-node-lp--killed) | Leave out repeated work in the checks around a node LP | Killed | Opus 5.6 (T-01a2a085-b626), from an 8-thread profile of fork master `392f5ebeb` |
 | [LP-160](directions/lp-kernel.md#lp-160--a-step-that-reduces-the-objective-gap-is-no-stall--landed) | A step that reduces the objective gap is no stall | Landed | Opus 5.6 (T-01a2c575-833a), from three candidate-only lost answers of `ipx-applications` seed 5301 |
 | [LP-161](directions/lp-kernel.md#lp-161--ipxs-last-multipliers-can-prove-an-lp-infeasible--landed) | IPX's last multipliers can prove an LP infeasible | Landed | Opus 5.6 (T-01a2c575-833a), from ten families of linear programs that end "Unknown" |
 | [LP-162](directions/lp-kernel.md#lp-162--ipx-calls-an-lp-infeasible-only-with-evidence--landed) | IPX calls an LP infeasible only with evidence | Landed | Opus 5.6 (T-01a2c575-833a), from the stored models `831bbd0a` and `010b588b` |

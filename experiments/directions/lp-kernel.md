@@ -1998,6 +1998,32 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Someone finds a way to pick, during the dive, the rows that stay tight.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [node dual simplex on cold LPs](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), LP-64, LP-196
 
+### LP-207 · Leave out repeated work in the checks around a node LP · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2a085-b626), from an 8-thread profile of fork master `392f5ebeb`
+- **Cross-examined by:** the coordinator set the stop rule before the count: stop if less than a third of the work could go
+- **Mechanism:** Around each LP that the node LP kernel solves, HiGHS computes degenerate duals, a certificate and often a dual proof. Skip what repeats from one LP to the next, and matrix entries whose row has multiplier 0, on the same path. Also called: node-LP checks, `certify`, `computeDualProof`, `computeBasicDegenerateDuals`, `rowRoundingError`, row-wise pass.
+- **Evidence:** Exploratory: 19 long files. The profile has seeds 501 to 503 at 8 threads on b5 (57 solves, all Optimal), stack samples, each file counted equally. The count has seed 501 at 1 thread on an orb, weighted with the profile's shares.
+  *Profile, share of the wall and what would be left if the part cost nothing:*
+
+  | Part | Share | Left if free |
+  | --- | ---: | ---: |
+  | node LP kernel's solve | 32.6% | 0.646 |
+  | path, mod-k and tableau separators (PAR-77), sub-MIPs included | 10.9% | 0.883 |
+  | presolve, 0.93 of ab67-40-100 | 8.5% | 0.836 |
+  | RINS on the tree's main thread while no other thread works | 8.2% | 0.914 |
+  | the three checks: degenerate duals 2.8%, certificate 2.5%, dual proofs 2.0% | 7.2% | 0.926 |
+  | LPs of the root's cut rounds | 4.2% | 0.956 |
+
+  One thread works in 43% of the wall.
+  *Count:* taking every item as free to find and free to skip, 0.436 of the checks' work could go. With the row-wise pass timed against today's column pass on the same LPs, matrix in cache, **about 0.29 is left, line one third.** In points of the wall: certificates with the multipliers of the one before 0.58, row-wise pass 0.54, rounding errors of rows in dual proofs 0.42, repeated rows of the inverse 0.34, tableau rows that are given up 0.16 (LP-89), proofs repeated or never read 0.03. All of it would leave about 0.98 of the wall.
+  *Not on the same path:* the row-wise pass takes about half the time for dual proofs and gains almost nothing for the certificate, and its results differ in some bits on 40% of the certificates and 21% of the proofs. The order of the entries in a column is suspected, not traced. Without this pass 0.21 is left.
+  *Limits:* the counting build kept the path on the 17 files that finished. neos-885086 and uccase8 met the limit of 60 s, so their paths weren't compared.
+- **Decision:** Killed by its stop rule on 31 December 2026, before any build.
+- **Reopen if:** The three checks hold a much larger share of the wall, or a change that may move the path wants cheaper dual proofs: then the row-wise pass is worth a test.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-89, LP-101, PAR-77
+
 ### LP-160 · A step that reduces the objective gap is no stall · Landed
 
 - **Theme:** LP kernel
