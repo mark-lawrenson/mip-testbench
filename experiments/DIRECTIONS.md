@@ -59,6 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 15 | 68 | 115 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 31 | 10 | 48 | 69 | 186 |
+| [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 69 | 185 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -68,6 +69,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 83 | 2 | 152 | 33 | 168 | 339 | 777 |
+| All | 83 | 2 | 151 | 33 | 168 | 339 | 776 |
 
 ## Tree size
 
@@ -469,6 +471,7 @@ An entry looks like this:
 | [LP-223](directions/lp-kernel.md#lp-223--leave-dependent-equations-to-simplex-inside-a-mip-too--active) | Leave dependent equations to simplex inside a MIP too | Active | Opus 5.6 (T-01a2c6d5), split off LP-182 after its path check |
 | [LP-236](directions/lp-kernel.md#lp-236--start-dual-simplex-from-shortest-path-forests--killed) | Start dual simplex from shortest-path forests | Killed | GPT-6.3 Astra and Opus 5.6 (T-01a2c511-dc09), from flow blocks in `continuous-multicommodity`. |
 | [LP-240](directions/lp-kernel.md#lp-240--dont-search-a-row-again-whose-entries-all-failed-the-pivot-threshold--parked) | Don't search a row again whose entries all failed the pivot threshold | Parked | Opus 5.6 (T-01a2bf8f), who wrote `5bfadf81d`; T-01a2c511-dc09 had the same idea for the search for dependent equations alone |
+| [LP-254](directions/lp-kernel.md#lp-254--factorise-in-single-precision-inside-hipo--killed) | Factorise in single precision inside HiPO | Killed | the LP literature sweep (T-01a2cb86), as its first bet; counted by Opus 5.6 (T-01a2cc08) |
 
 ## Cuts
 
