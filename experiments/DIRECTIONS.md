@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 17 | 68 | 121 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 13 | 56 | 75 | 224 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 27 | 9 | 31 | 25 | 113 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -68,6 +68,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 98 | 2 | 160 | 36 | 180 | 346 | 822 |
+| All | 101 | 2 | 158 | 36 | 179 | 346 | 822 |
 
 ## Tree size
 
@@ -489,6 +490,8 @@ An entry looks like this:
 | [LP-229](directions/lp-kernel.md#lp-229--a-first-order-lp-method-on-the-cpu-with-a-basis-from-its-point--active) | A first-order LP method on the CPU, with a basis from its point | Active | the owner, who asked for PDHG as part of the LP work; T-01a2cb5f builds it |
 | [LP-266](directions/lp-kernel.md#lp-266--simplex-gives-up-after-postsolve-on-a-basis-that-is-optimal--landed) | Simplex gives up after postsolve on a basis that is optimal | Landed | Opus 5.6 (T-01a2cb5f), from the review of the joint crossover pushes; T-01a2c511-dc09 traced it to the solve after postsolve |
 | [LP-224](directions/lp-kernel.md#lp-224--keep-refined-values-whose-rows-miss-only-by-their-own-rounding--active) | Keep refined values whose rows miss only by their own rounding | Active | T-01a2c8a9-090d |
+| [LP-274](directions/lp-kernel.md#lp-274--an-ipm-without-crossover-may-answer-infeasible-or-unbounded--landed) | An IPM without crossover may answer "infeasible or unbounded" | Landed | Opus 5.6 (T-01a2c6b3-cd0f), from the folding tester's runs |
+| [LP-278](directions/lp-kernel.md#lp-278--an-error-at-a-simplex-limit-after-presolve-calls-an-lp-infeasible-or-unbounded--unexplored) | An error at a simplex limit after presolve calls an LP infeasible or unbounded | Unexplored | Opus 5.6 (T-01a2c6b3-cd0f), from the folding tester's runs |
 | [LP-241](directions/lp-kernel.md#lp-241--a-new-dual-simplex-core-with-four-rows-to-a-pass-and-an-append-only-update--killed) | A new dual simplex core with four rows to a pass and an append-only update | Killed | Opus 5.6 (T-01a2cb85), after the owner agreed to rebuild the dual simplex core |
 | [LP-167](directions/lp-kernel.md#lp-167--skip-the-forrest-tomlin-updates-a-solve-cant-reach--parked) | Skip the Forrest-Tomlin updates a solve can't reach | Parked | T-01a2c6b3-cd0f |
 | [LP-237](directions/lp-kernel.md#lp-237--bordered-factorisation-for-coupled-recourse-and-networks--killed) | Bordered factorisation for coupled recourse and networks | Killed | T-01a2bfc6 (LP lead), built by T-01a2c54e |

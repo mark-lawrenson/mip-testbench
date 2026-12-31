@@ -2589,6 +2589,28 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** —
 - **Links:** [author](https://ampcode.com/threads/T-01a2c8a9-090d-7527-ac52-31ae65d3ad43), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185
 
+### LP-274 · An IPM without crossover may answer "infeasible or unbounded" · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6b3-cd0f), from the folding tester's runs
+- **Cross-examined by:** an Opus 5.6 critic found no blocker, and its smaller points are in the commit
+- **Mechanism:** With `solver` ipx or hipo and crossover off, `run()` returned an error when the IPM found "Primal infeasible or unbounded". The comment in `returnFromOptimizeModel` allows that answer without crossover, but the condition asked for crossover on. The repair allows it whenever the user names an IPM. If presolve finds the same and primal simplex stops at a limit before it can tell the two apart, `run()` returns a warning. With `solver` choose, simplex settles the status, so nothing changes.
+- **Evidence:** `a8ba79876` on `d79e30b19`. The tester's 35 LPs, 33 proved unbounded and 2 infeasible: 31 solves with IPX and 31 with HiPO ended in an error before and none after, counted on `843780d16`, an earlier version with the same condition. The new test on gas11 fails on the parent. On 2,400 LPs with an optimum `6de4ac5cb`'s HiPO said "infeasible or unbounded" or "Unbounded" 197 times, and IPX never. The error was the only sign that such a claim may be wrong. With `eb8b2ac84`, the repair of HiPO's claims, neither solver makes one on the 190 LPs kept from that run, with or without presolve, and gas11 still passes. The full unit suite passes on `9653c7e5b` (1,154 cases), and there again the 190 LPs give no such claim.
+- **Decision:** Landed as [`ae67e5e2ab`](https://github.com/mark-lawrenson/TurboHiGHS/commit/ae67e5e2abb16e3eff4915cb6c81d3617f6cfbd0), after the repair of HiPO's claims. That is the same patch as `9653c7e5b` on `958b2140d`.
+- **Reopen if:** Not needed; landed.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), [HiPO's claims](https://ampcode.com/threads/T-01a2cb85-93ad-77c6-9cf5-8a3c6083d09a), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-278
+
+### LP-278 · An error at a simplex limit after presolve calls an LP infeasible or unbounded · Unexplored
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6b3-cd0f), from the folding tester's runs
+- **Cross-examined by:** nobody yet
+- **Mechanism:** Presolve finds the LP "Primal infeasible or unbounded", which HiGHS may not return, so `lpResolveUnboundedOrInfeasible` solves the original LP with primal simplex. If simplex reaches `simplex_iteration_limit` first, HiGHS puts presolve's status back, and `returnFromOptimizeModel` turns it into an error. The user set a limit and gets an error, not "Iteration limit reached". A comment there names #3383 as an earlier report. Two repairs are possible: return the limit's own status with a warning, or presolve's status with a warning, as LP-274 does for a named IPM.
+- **Evidence:** Exploratory, `6de4ac5cb`. 10 of the tester's first 1,000 LPs ended in this error under a simplex iteration limit. LP-274 clears the 6 whose solver was ipx or hipo. The other 4, seeds 44, 208, 536 and 803, have `solver` choose. With `solver` simplex and a limit of 0, 1, 2, 3 or 5 all four exit with the error; with a limit of 1000 all four end "Unbounded", as the tester's judge finds. By reading, a time limit takes the same path; that wasn't run.
+- **Decision:** For after 0.2. Either repair changes what callers see, so the status has to be chosen first. Then add one test with a limit of 0.
+- **Reopen if:** Already open.
+- **Links:** [trace](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-274
+
 ### LP-241 · A new dual simplex core with four rows to a pass and an append-only update · Killed
 
 - **Theme:** LP kernel
