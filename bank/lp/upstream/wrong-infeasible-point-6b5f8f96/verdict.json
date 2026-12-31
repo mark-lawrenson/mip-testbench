@@ -8955,7 +8955,7 @@
     "threads": "1",
     "time_limit": "5"
   },
-  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-infeasible-point-6b5f8f96",
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/upstream/wrong-infeasible-point-6b5f8f96",
   "round": 23,
   "rows": 7489,
   "sandboxed": true,
