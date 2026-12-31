@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 67 | 112 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 29 | 0 | 30 | 9 | 41 | 67 | 176 |
+| [LP kernel](#lp-kernel) | 31 | 0 | 30 | 9 | 41 | 67 | 178 |
 | [Cuts](#cuts) | 4 | 0 | 18 | 2 | 15 | 53 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 25 | 8 | 25 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 83 | 1 | 154 | 31 | 152 | 337 | 758 |
+| All | 85 | 1 | 154 | 31 | 152 | 337 | 760 |
 
 ## Tree size
 
@@ -455,6 +455,8 @@ An entry looks like this:
 | [LP-148](directions/lp-kernel.md#lp-148--release-the-basis-and-bound-changes-when-a-node-is-pruned--landed) | Release the basis and bound changes when a node is pruned | Landed | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-149](directions/lp-kernel.md#lp-149--join-adjacent-free-spaces-in-the-conflict-and-cut-pools--landed) | Join adjacent free spaces in the conflict and cut pools | Landed | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--parked) | Keep one copy of each distinct bound change in the queue | Parked | Opus 5.6 (T-01a2be4a), from long MIP solves |
+| [LP-182](directions/lp-kernel.md#lp-182--leave-dependent-equations-to-the-simplex-method--active) | Leave dependent equations to the simplex method | Active | T-01a2c511-dc09, who bounded the search by counted work; Opus 5.6 (T-01a2c6d5) for leaving it out of simplex solves |
+| [LP-188](directions/lp-kernel.md#lp-188--solve-a-cold-lp-with-the-dual-simplex-of-the-node-lps--active) | Solve a cold LP with the dual simplex of the node LPs | Active | Opus 5.6 (T-01a2c6d5), after T-01a2a085-b626 let the kernel start a root LP from the slack basis (LP-196) |
 | [LP-214](directions/lp-kernel.md#lp-214--keep-no-room-for-the-zeros-in-a-kernels-snapshot--killed) | Keep no room for the zeros in a kernel's snapshot | Killed | Opus 5.6 (T-01a2c225), from a heap profile of rmine14 |
 
 ## Cuts

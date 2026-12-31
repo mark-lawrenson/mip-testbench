@@ -2244,6 +2244,45 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A form shares the changes without the 3% of time, or the owner accepts that cost for the memory.
 - **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), `cc31536e7` on `c84a18b56`
 
+### LP-182 · Leave dependent equations to the simplex method · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c511-dc09, who bounded the search by counted work; Opus 5.6 (T-01a2c6d5) for leaving it out of simplex solves
+- **Cross-examined by:** the coordinator and the LP lead refused the first form, which left it out for every solver, since HiPO took 1.13 times the instructions
+- **Mechanism:** Before it reduces an LP, presolve factorises all its equations together with their sides, to find equations that follow from others and drop them. The sides are one dense row, so the factor fills on transport and flow LPs, and only a clock ends the search. A simplex method has no use for it: the slack of a dependent equation stays in the basis, and pricing chooses which equation of a dependent set that is. Now the search runs only if the solver is an interior point method or may become one (`mayUseIpm`). Also called: dependent equations, rank reduction, `removeDependentEquations`, `kPresolveRuleDependentEquations`.
+  *Differs from* the first form, `5bc7d5e52`, which stopped the search after a fixed amount of counted work for every solver. From PRE-85, which checks each equation before it is dropped, and still matters for the interior point methods.
+- **Evidence:** Exploratory: instructions of whole default solves at one thread, on LP-188.
+  *Reach:* the search drops something in 19 of the 116 LPs of the baseline as read. In optimal-transport-0 it is 1,242 of 1,246 billion instructions, in minimum-cost-flow-0 1,277 of 1,302.
+  *Gain on these 19 files:* **0.737 (0.559 to 0.973)** over seeds 0 to 2, with every answer the same. continuous-multicommodity-0 0.10, ken-13 0.31 and genus-sym-g62-2 0.57. shiftreg5-1 rises to 1.42, vpphard2 to 1.09 and neos-2669500-cust to 1.04, because simplex takes another path. With the costs that the baseline drew, 18 files, seed 0: 0.783 (0.662 to 0.925).
+  *A wrong answer mended:* the search takes a pivot below its tolerance for dependence. In the LP of PRE-85 it drops the equation with the only entry of weight on a free column, and HiGHS says "Unbounded" at an optimum of 150.32. With `solver=simplex` or `choose` it now says Optimal. **IPX and HiPO keep that fault.**
+  *Left open:* the search still ends by the wall clock where it stays, so presolve of an LP for an interior point method can differ between two runs.
+- **Decision:** Line registered in the [ledger](../README.md). No timing, since the change only leaves work out.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [first form](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-06, PRE-85, PRE-92
+
+### LP-188 · Solve a cold LP with the dual simplex of the node LPs · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6d5), after T-01a2a085-b626 let the kernel start a root LP from the slack basis (LP-196)
+- **Cross-examined by:** the LP lead (T-01a2bfc6) asked for counts on the exact texts of the LP baseline, and found that eleven of the first ratios compared two draws
+- **Mechanism:** With `solver=choose` and no basis, `HighsNodeLp` solves the presolved LP from the slack basis, and `HEkk` goes on from its basis, so the answer still passes the tests of `HEkk`. The kernel has only the rows whose slack is nonbasic in its factor, and prices row by row. For LPs of a hundred thousand rows it got parts that node LPs don't use:
+  *Short list.* The leaving row comes from the few best infeasible rows. The list is made anew when none of them is left.
+  *Linked updates.* An update of the basis with few entries is chained by position, so a solve meets only those that its values reach, and up to 5,000 pivots go between two INVERTs.
+  *Dense tail.* The last pivots of a filled factor are a dense block.
+  *Sleeping columns.* Columns whose reduced cost is far from zero stay out of pricing until the dual step could reach them.
+  *Waiting rows.* Where slack rows are most of the work, only the best one in 25 is kept up to date between two INVERTs.
+  *Perturbation by levels.* A long stall moves the costs by ten times more, and a primal simplex with Devex pricing takes the way back.
+  *Free columns.* Free columns without a cost that equations define start in the basis in place of slacks.
+  If `HEkk` ends without a conclusion from the basis of the kernel, it solves the LP again without it. Also called: cold kernel, `findBasisFromSlacks`.
+  *Differs from* LP-138 and LP-141, which leave columns out for good or solve the dual: this is one dual simplex on the whole LP. From LP-196, which used the kernel for the first LP of a MIP: a MIP keeps its path here.
+- **Evidence:** Exploratory: instructions of whole default solves at one thread on the exact texts that `b3` timed for the LP baseline, seed 0, `813d1db9b` without its folding against `a7a87fabf`.
+  *Counts:* **0.631 (0.560 to 0.710)** on 111 of 116 LPs. `lp-large` 0.425 (0.325 to 0.557), native LPs 0.734 (0.625 to 0.863), the small ones 0.718 (0.610 to 0.845). karted, l30, ts-palko and flux-balance-0 finish on neither side, and economy-planning-0 only on the parent.
+  *Dearer by more than 5%:* adams-johnson-0 2.75, nj2 1.37, multi-period-dispatch-0 1.16, reservoirs-on-a-tree-0 1.14, radiotherapy-dose-0 1.07 and zero-sum-game-0 1.06. In adams-johnson-0 and nj2 the kernel takes 2.7 and 1.6 times the pivots.
+  *Answers:* the same status and optimum on all pairs. gen4's optimum of zero is met within 3e-7 against 1.4e-6. `lp`, `ipx`, `lp-applications`, `light`, `wide` and `edge` store no failure that the parent doesn't show on the same input, and the 1,060 unit cases pass with 8, 6, 5, 3 and 2 processors, with the 24 ctests. Of 28,500 small random LPs in a build that takes these paths at tiny sizes, seven ended otherwise than with simplex. In exact arithmetic the new path has the optimum in six of them, and misses it within the tolerance in the seventh.
+- **Decision:** Waits for the 69 MIP paths, the LP families and time on a server.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [LP gap analysis](https://ampcode.com/artifacts/lp-gap-analysis-07904424-a9bb-4daf-9b97-a445f163cc0c), LP-138, LP-141, LP-176, LP-182, LP-196
+
 ### LP-214 · Keep no room for the zeros in a kernel's snapshot · Killed
 
 - **Theme:** LP kernel
