@@ -2373,3 +2373,44 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** No line yet. It needs one on `bench` on a timing host.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-182, PRE-06, PRE-85, PRE-92
+
+### LP-236 · Start dual simplex from shortest-path forests · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** GPT-6.3 Astra and Opus 5.6 (T-01a2c511-dc09), from flow blocks in `continuous-multicommodity`.
+- **Cross-examined by:** The LP lead asked for draws where the capacities bind, a count of where each pivot spends its work, a Devex comparison and a reach check on existing models.
+- **Mechanism:** With one +1 and one −1 per arc in the balance rows and nonnegative costs, grow shortest paths from the supply rows. Make the tree arcs, root slacks and side-row slacks basic. Distances give dual feasible prices. Let HEkk repair excess demand on the shared capacity rows and any bound violations. Unlike LP-70, this crash enforces dual feasibility. Unlike LP-139, it leaves the side constraints to simplex. No tuning of ties.
+- **Evidence:** Exploratory. One thread on `af74b2e9d`, draw 20261232, seed 168733. The forest fits 5 of 8 draws immediately. Counting basis construction and `Highs::run`, all eight cost 21.960B against 37.939B instructions cold. The congested draws 0, 1 and 3 needed 636, 6,131 and 1,577 pivots against 5,038, 28,623 and 9,754 cold, but 20.886B against 20.450B instructions. All eight matched the objective and passed the independent KKT and zero-pivot basis reload checks.
+
+  | Existing development panel | Forest starts | Matches |
+  | --- | ---: | --- |
+  | Energy | 0/24 | None |
+  | Extra | 0/16 | None |
+  | Large relaxations | 0/29 | None |
+  | Netlib `lp` | 1/15 | `shell` |
+
+  | Share of instructions, congested draws | Cold | Forest |
+  | --- | ---: | ---: |
+  | Basis construction | 0.0% | 0.5% |
+  | Initial edge weights | 0.0% | 1.8% |
+  | INVERT | 6.3% | 3.4% |
+  | BTRAN | 10.2% | 11.3% |
+  | Pivot FTRAN | 7.5% | 6.0% |
+  | Steepest-edge FTRAN | 25.9% | 42.5% |
+  | PRICE | 12.9% | 17.0% |
+  | Other work | 37.1% | 17.5% |
+
+  The instrumented runs repeated the pivot counts. On draw 1 each steepest-edge solve visited 7,175 entries on average against 1,014 cold. The LU factors had at most 1.003 times the entries of the basis. The repeated solves cost more, not the setup of the initial weights.
+
+  | Basis supplied on draws 0, 1 and 3 | Pricing | Pivots | Instructions |
+  | --- | --- | ---: | ---: |
+  | Slacks | Default | 43,423 | 18.103B |
+  | Forest | Default | 8,344 | 20.887B |
+  | Slacks | Devex | 45,845 | 21.613B |
+  | Forest | Devex | 25,118 | 163.068B |
+
+  Both supplied bases skip presolve. The best forest cost 1.154 times the best slack start, missing the target of 0.5. Devex alone on draw 1 raised the forest from 6,131 to 22,007 pivots and from 18.941B to 160.023B instructions. Without a supplied basis, presolve and a cold solve took 43,415 pivots and 20.450B with default pricing, 45,755 and 23.909B with Devex. All 18 solves passed the same objective, KKT and zero-pivot reload checks.
+
+- **Decision:** Killed for lack of reach. The LP lead cancelled the LP-188 and rejection tests. Partial unrelated draws did not enter the comparison.
+- **Reopen if:** Another source of LPs exposes balance blocks often enough and a method can repair side constraints with sparse solves.
+- **Links:** [Counts and probes](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), LP-70, LP-139.
