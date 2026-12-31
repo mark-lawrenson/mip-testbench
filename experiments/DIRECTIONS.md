@@ -61,6 +61,14 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 42 | 0 | 43 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 24 | 1 | 31 | 12 | 33 | 25 | 126 |
+| [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
+| [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 18 | 68 | 122 |
+| [Tree size](#tree-size) | 8 | 0 | 20 | 9 | 15 | 68 | 120 |
+| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
+| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
+| [Presolve](#presolve) | 20 | 1 | 29 | 9 | 31 | 25 | 115 |
+| [Presolve](#presolve) | 22 | 1 | 27 | 8 | 30 | 25 | 113 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
@@ -68,6 +76,11 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 100 | 2 | 175 | 39 | 199 | 347 | 862 |
+| All | 100 | 2 | 174 | 39 | 199 | 347 | 861 |
+| All | 100 | 2 | 174 | 39 | 198 | 348 | 861 |
+| All | 98 | 2 | 170 | 36 | 190 | 348 | 844 |
+| All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
+| All | 98 | 2 | 162 | 34 | 177 | 346 | 819 |
 
 ## Tree size
 
@@ -175,7 +188,7 @@ An entry looks like this:
 | [TREE-111](directions/tree-size.md#tree-111--keep-the-steps-of-a-strong-branching-walk-out-of-the-restart-test--parked) | Keep the steps of a strong branching walk out of the restart test | Parked | T-01a2c024 (Opus 5.6), who traced a planted model that TREE-101 leaves open |
 | [TREE-112](directions/tree-size.md#tree-112--drop-a-node-whose-solutions-a-free-step-brings-nearer-to-the-bounds--landed) | Drop a node whose solutions a free step brings nearer to the bounds | Landed | T-01a2a0a0 (Opus 5.6), who found models that no search ends on and wrote the rule, and T-01a2c024 (Opus 5.6), who repaired it |
 | [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
-| [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
+| [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--parked) | A long walk of strong branching ends in a branch | Parked | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
 | [TREE-115](directions/tree-size.md#tree-115--restart-the-tree-on-trial-and-take-it-back-if-the-new-tree-falls-behind--killed) | Restart the tree on trial, and take it back if the new tree falls behind | Killed | Opus 5.6 (adaptive ideas thread) |
 | [TREE-117](directions/tree-size.md#tree-117--try-a-light-root-and-tree-first-and-restart-into-the-full-solve--killed) | Try a light root and tree first, and restart into the full solve | Killed | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
 | [TREE-118](directions/tree-size.md#tree-118--heuristics-get-no-head-start-of-10000-lp-iterations--landed) | Heuristics get no head start of 10,000 LP iterations | Landed | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
@@ -187,6 +200,8 @@ An entry looks like this:
 | [TREE-109](directions/tree-size.md#tree-109--solve-two-rows-together-to-show-that-a-box-has-no-integer-point--unexplored) | Solve two rows together to show that a box has no integer point | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
 | [TREE-110](directions/tree-size.md#tree-110--a-file-is-unbounded-if-an-exact-rational-point-backs-its-ray--unexplored) | A file is unbounded if an exact rational point backs its ray | Unexplored | Opus 5.6 (T-01a2c025), from the fuzz of PRE-81's landing head |
 | [TREE-122](directions/tree-size.md#tree-122--a-bound-at-a-limit-doesnt-rest-on-rounded-coefficients--landed) | A bound at a limit doesn't rest on rounded coefficients | Landed | T-01a2c026, from `EEEGL-0` 2691, which T-01a2c030 found in the checks of TREE-114 |
+| [TREE-125](directions/tree-size.md#tree-125--an-optimum-is-in-doubt-if-a-better-solution-can-lie-far-out--parked) | An optimum is in doubt if a better solution can lie far out | Parked | T-01a2c026 (Opus 5.6), from draws 10320, 10388 and 10560 of TREE-122's checks |
+| [TREE-149](directions/tree-size.md#tree-149--a-first-solve-calls-a-model-unbounded-by-a-ray-that-only-the-doubles-have--parked) | A first solve calls a model unbounded by a ray that only the doubles have | Parked | T-01a2c026 (Opus 5.6), from the critic's models for TREE-125 |
 | [TREE-121](directions/tree-size.md#tree-121--with-two-threads-the-search-ends-after-its-time-limit-on-a-small-model--landed) | With two threads the search ends after its time limit on a small model | Landed | the coordinator, from the `merged` gate of PRE-81 |
 | [TREE-123](directions/tree-size.md#tree-123--rounding-the-final-bound-turns-a-proven-optimum-into-unknown--landed) | Rounding the final bound turns a proven optimum into Unknown | Landed | c3b4, from `e2c669b6` in `edge`, seed 761230232 |
 | [TREE-146](directions/tree-size.md#tree-146--the-node-lp-kernels-objective-is-wrong-at-an-optimum-after-a-primal-clean-up--unexplored) | The node LP kernel's objective is wrong at an optimum after a primal clean-up | Unexplored | a critic (Opus 5.6) that read the random tests of the node LP kernel for T-01a2bacb |
@@ -759,6 +774,9 @@ An entry looks like this:
 | [PRE-133](directions/presolve.md#pre-133--a-second-solve-ends-once-it-proves-the-solution-of-the-first--active) | A second solve ends once it proves the solution of the first | Active | Opus 5.6 (T-01a2c025), from copies of `b2682aca` by T-01a2c030 |
 | [PRE-134](directions/presolve.md#pre-134--costs-of-one-variable-that-cancel-leave-their-exact-sum--active) | Costs of one variable that cancel leave their exact sum | Active | a critic of the cost repair `3418dadede`, whose first point led to it |
 | [PRE-135](directions/presolve.md#pre-135--a-proof-gets-the-cost-remainders-of-columns-without-bounds--unexplored) | A proof gets the cost remainders of columns without bounds | Unexplored | a critic of the cost repair `3418dadede`, as its second point |
+| [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
+| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
+| [PRE-122](directions/presolve.md#pre-122--a-far-point-that-is-better-by-a-bounded-amount--parked) | A far point that is better by a bounded amount | Parked | T-01a2c026 (Opus 5.6), from draw 30392 |
 
 ## Conflict analysis
 

@@ -1822,3 +1822,13 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** After 0.2.
 - **Reopen if:** a bound of `boundOfOwnModel()` is above a solution of a file with rounded costs.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-110, PRE-134
+### PRE-122 · A far point that is better by a bounded amount · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2c026 (Opus 5.6), from draw 30392
+- **Cross-examined by:** T-01a2c025 counted what one repair costs
+- **Mechanism:** The columns without a bound have no cost, and a far point pays through a bounded column. Only the digits that were rounded on reading show that point, so no direction improves without end and TREE-125 has no doubt.
+- **Evidence:** `bank/open/wrong-false-optimal-2b561e79`, `-2b11010f` and `-c2826649`. With presolve on, 1.16.1 ends all three at the same wrong "Optimal" as the fork. **Ruled out:** doubting every proof beside a solution. T-01a2c025 counted 6 wrong answers cured for 37 right ones lost, and 10 for 50. **Candidate, offline only:** the net rounding of one far step up to 2^53 decides. On the used draws it proves 382 of 397 right answers and doubts 30392.
+- **Decision:** The owner's rule of 31 December, from the coordinator: correctness work goes on now only where the next release would be worse than upstream. 1.16.1 shares the three models, so this waits. No code is written. `bin/widen122.py` in the handout has the offline test.
+- **Reopen if:** correctness work resumes, or a model turns up that 1.16.1 gets right.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [T-01a2c025](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-125
