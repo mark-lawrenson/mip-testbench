@@ -768,3 +768,8 @@ Exact SCIP finds no point in the model written back after the drop.
   "Unknown", and with LP-296 (`b4aff11029`) it says "Infeasible".
 - With `small_matrix_value=1e-12` the coefficient survives. Both fork builds end "Unknown" with HiPO, and
   1.16.1 simplex reaches its limit. The wrong answer on the text comes from the drop before the proof check.
+
+`lost-optimum-69ac9495` is a `merged` case: 7 columns, 3 rows, maximised, with a continuous column whose bounds span 9e9.
+With presolve off, seed 2 and one thread, the fork ends "Optimal" at 1.34999994164625e10. The stored point is better by 15.4.
+The parent of CUT-90 (`c20d077c5`) and CUT-90 (`b8d154236`) give the same answer, and 1.16.1 gets it right. It turned up in
+the v3 gates of CUT-90 (seed 1075018742) and has not been traced.
