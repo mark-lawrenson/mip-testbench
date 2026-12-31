@@ -238,8 +238,8 @@ pub struct Lab<'a> {
     pub sandbox: &'a Sandbox,
     pub solvers: &'a BTreeMap<String, SolverSpec>,
     pub jobs: Option<u64>,
-    /// The processors that solves are held on, one each, if the experiment asks for that.
-    pub processors: Vec<usize>,
+    /// What each job is held on, if the experiment asks for that: a processor, or a list of them such as `0,1`.
+    pub processors: Vec<String>,
     /// Where rows are read from and added to, and files whose rows are only read.
     pub rows: &'a Path,
     pub reuse: Vec<&'a Path>,
@@ -396,7 +396,7 @@ impl<'a> Bench<'a> {
         let (queue, made) = (Mutex::new(missing), Mutex::new(Vec::new()));
         let bench = &*self;
         let job = |job: usize| -> Result<(), String> {
-            let processor = bench.lab.processors.get(job).copied();
+            let processors = bench.lab.processors.get(job).map(String::as_str);
             let mut workers: HashMap<usize, Worker> = HashMap::new();
             loop {
                 if bench.until.is_some_and(|until| Instant::now() >= until) {
@@ -406,7 +406,7 @@ impl<'a> Bench<'a> {
                 let Some(solve) = next else {
                     return Ok(());
                 };
-                let row = bench.solve(&solve, &mut workers, processor).inspect_err(|_| {
+                let row = bench.solve(&solve, &mut workers, processors).inspect_err(|_| {
                     // The other jobs stop after the solve they are at.
                     let _ = queue.lock().map(|mut queue| queue.clear());
                 })?;
@@ -424,7 +424,7 @@ impl<'a> Bench<'a> {
         Ok(())
     }
 
-    fn solve(&self, solve: &Solve, workers: &mut HashMap<usize, Worker>, processor: Option<usize>) -> Result<Value, String> {
+    fn solve(&self, solve: &Solve, workers: &mut HashMap<usize, Worker>, processors: Option<&str>) -> Result<Value, String> {
         let (model, setting) = (&self.models[solve.model], &self.settings[solve.setting]);
         let limit = self.experiment.time_limit;
         // A process of its own for every solve: what it does must not depend on what came before.
@@ -436,7 +436,7 @@ impl<'a> Bench<'a> {
                 worker
             }
             std::collections::hash_map::Entry::Vacant(entry) => {
-                let held = processor.map(|processor| ["/usr/bin/taskset".into(), "-c".into(), processor.to_string()]);
+                let held = processors.map(|processors| ["/usr/bin/taskset", "-c", processors].map(String::from));
                 let command: Vec<String> = held.into_iter().flatten().chain(setting.command.iter().cloned()).collect();
                 entry.insert(Worker::spawn(&command, self.lab.sandbox).map_err(failed)?)
             }
@@ -469,7 +469,18 @@ impl<'a> Bench<'a> {
             }
         };
         row["seconds"] = json!((seconds * 1000.0).round() / 1000.0);
-        for key in ["nodes", "lp_iterations", "discarded_nodes", DROPPED, SERIAL, "root_iterations", "instructions"] {
+        row["peak_mb"] = json!(worker.peak_mb.or_else(|| worker.held_mb()));
+        for key in [
+            "nodes",
+            "lp_iterations",
+            "ipm_iterations",
+            "crossover_iterations",
+            "discarded_nodes",
+            DROPPED,
+            SERIAL,
+            "root_iterations",
+            "instructions",
+        ] {
             row[key] = json!(get(&fields, key).and_then(|text| text.parse::<u64>().ok()));
         }
         for key in ["objective", "dual_bound", "first_bound", "root_bound"] {

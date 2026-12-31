@@ -63,7 +63,7 @@ const USAGE: &str =
        mip-torture screen <idea> --rows FILE [--reuse FILE,...] [--options K=V,...] [--env K=V,...] [--base-options K=V,...]
                           [--base-env K=V,...] [--line NAME=SHARE [--threads 8]] [--round N] [--jobs J]
        mip-torture suite <suite> --rows FILE [--reuse FILE,...] [--options K=V,...] [--env K=V,...] [--base-options K=V,...]
-                         [--base-env K=V,...] [--for FAMILY,...] [--read N] [--jobs J]
+                         [--base-env K=V,...] [--for FAMILY,...] [--read N [--defaults THREADS]] [--jobs J]
        mip-torture pool <suite> --rows FILE [--reuse FILE,...] [--jobs J]
        mip-torture model <suite> <family>-<number>
        mip-torture sort <sorting> --rows FILE --scale FACTOR [--reuse FILE,...] [--draws N] [--part K/N] [--jobs J]
@@ -1031,7 +1031,8 @@ fn count_work(context: &Context, path: &Path) -> Result<bool, String> {
     let id = path.to_string_lossy();
     experiment.check().map_err(|reason| format!("{id}: {reason}"))?;
     let cases = instances(context, &experiment)?;
-    let (lines, met) = in_lab(context, experiment.held, experiment.memory_mb, |lab| work::run(&experiment, cases, lab, &id))?;
+    let (lines, met) =
+        in_lab(context, experiment.held.into(), experiment.memory_mb, |lab| work::run(&experiment, cases, lab, &id))?;
     lines.iter().for_each(|line| println!("{line}"));
     Ok(met)
 }
@@ -1076,8 +1077,9 @@ fn screen(context: &Context, idea: &str) -> Result<bool, String> {
         return Err("LP iterations at eight threads failed their test on known results: give the build a count of its own and --line NAME=SHARE".into());
     }
     let cases = instances(context, &experiment)?;
-    let (mut line, worth) =
-        in_lab(context, experiment.held, experiment.memory_mb, |lab| screen::run(&set, round, line, &experiment, cases, lab))?;
+    let (mut line, worth) = in_lab(context, experiment.held.into(), experiment.memory_mb, |lab| {
+        screen::run(&set, round, line, &experiment, cases, lab)
+    })?;
     line["idea"] = json!(idea);
     println!("{line}");
     // The log has the readings, and the rows have what each file did.
@@ -1111,7 +1113,7 @@ fn fill_pool(context: &Context, name: &str) -> Result<bool, String> {
     }
     let ([base, _], _) = sides(context)?;
     let base = serde_json::from_value(base).map_err(|error| error.to_string())?;
-    let lines = in_lab(context, true, context.sandbox.memory_mb, |lab| suite::fill(&suite, &files, lab, &base))?;
+    let lines = in_lab(context, 1, context.sandbox.memory_mb, |lab| suite::fill(&suite, &files, lab, &base))?;
     lines.iter().for_each(|line| println!("{line}"));
     Ok(true)
 }
@@ -1143,27 +1145,35 @@ fn sort_models(context: &Context, name: &str) -> Result<bool, String> {
     let scale = context.flags.get("scale").and_then(|text| text.parse::<f64>().ok());
     let scale = scale.filter(|scale| *scale > 0.0 && scale.is_finite());
     let scale = scale.ok_or("sort needs --scale: how many seconds of the timing server one second here is")?;
-    let lines = in_lab(context, true, sorting.memory_mb, |lab| sort::run(&sorting, &families, lab, draws, scale))?;
+    let lines = in_lab(context, 1, sorting.memory_mb, |lab| sort::run(&sorting, &families, lab, draws, scale))?;
     lines.iter().for_each(|line| println!("{line}"));
     Ok(true)
 }
 
 /// Judges a change on the families of a suite: see `suite`. `--for` names the families it was written for, and
-/// `--read N` reads N models of every family and judges nothing.
+/// `--read N` reads N models of every family and judges nothing. `--defaults THREADS` reads linear programs by what HiGHS
+/// does when nobody names a method, on so many threads with a processor each.
 fn judge_suite(context: &Context, name: &str) -> Result<bool, String> {
-    let (suite, files) = suite(context, name)?;
+    let (mut suite, files) = suite(context, name)?;
     let ([base, change], told) = sides(context)?;
     let experiment = json!({"corpus": "suite", "seeds": [0, 1], "time_limit": suite.time_limit, "held": true, "real": true,
                             "base": base, "arm": {"change": change}});
     let experiment: work::Experiment = serde_json::from_value(experiment).map_err(|error| error.to_string())?;
     let own: Vec<&str> = context.flags.get("for").into_iter().flat_map(|names| names.split(',')).collect();
     let read = context.number("read")?.map(|count| count as usize);
+    let threads = context.number("defaults")?;
+    if let Some(threads) = threads {
+        if suite.method.is_empty() || threads == 0 {
+            return Err("--defaults needs a suite of linear programs and a number of threads".into());
+        }
+        suite.method = [("defaults".to_string(), [("threads".to_string(), threads.to_string())].into())].into();
+    }
     if !suite.method.is_empty() {
         let count = read.ok_or("no change lands on linear programs until a rule for them has met its line: use --read N")?;
         return read_methods(context, name, &suite, &files, [base, change], told, count);
     }
     let (mut line, lands) =
-        in_lab(context, true, context.sandbox.memory_mb, |lab| suite::run(&suite, &files, lab, experiment, told, &own, read))?;
+        in_lab(context, 1, suite.memory_mb, |lab| suite::run(&suite, &files, lab, experiment, told, &own, read))?;
     line.as_object_mut().map(|line| line.remove("solved"));
     line["suite"] = json!(name);
     line["base"] = base;
@@ -1176,7 +1186,8 @@ fn judge_suite(context: &Context, name: &str) -> Result<bool, String> {
     Ok(lands)
 }
 
-/// Reads the first models of a suite of linear programs by each of its methods, and then all methods together.
+/// Reads the first models of a suite of linear programs by each of its methods, and then all methods together. A
+/// method on several threads gets a processor for each.
 /// Returns whether every answer passed.
 fn read_methods(
     context: &Context,
@@ -1198,12 +1209,13 @@ fn read_methods(
             side
         });
         eprintln!("suite: by the method {method}");
-        let experiment = json!({"corpus": "suite", "seeds": [0], "time_limit": suite.time_limit, "held": true,
+        let each = options.get("threads").and_then(|text| text.parse().ok()).unwrap_or(1);
+        let experiment = json!({"corpus": "suite", "seeds": [0], "time_limit": suite.time_limit, "held": true, "repeats": 0,
                                 "base": base, "arm": {"change": change}});
         let experiment: work::Experiment = serde_json::from_value(experiment).map_err(|error| error.to_string())?;
         let read = Some(count);
         let (mut line, _) =
-            in_lab(context, true, context.sandbox.memory_mb, |lab| suite::run(suite, files, lab, experiment, told, &[], read))?;
+            in_lab(context, each, suite.memory_mb, |lab| suite::run(suite, files, lab, experiment, told, &[], read))?;
         let solved = line.as_object_mut().and_then(|line| line.remove("solved"));
         readings.insert(method.clone(), solved.and_then(|solved| solved.as_array().cloned()).unwrap_or_default());
         (line["suite"], line["method"], line["base"], line["change"]) = (json!(name), json!(method), base, change);
@@ -1211,6 +1223,15 @@ fn read_methods(
     }
     let panel = suite::panel(&readings, suite.time_limit);
     println!("{panel}");
+    for (method, line) in panel["methods"].as_object().into_iter().flatten() {
+        for (family, line) in line["families"].as_object().into_iter().flatten() {
+            for (word, models) in [("lost", &line["lost"]), ("won", &line["won"])] {
+                if models != &json!([]) {
+                    eprintln!("  {method}: {family} {word} {models}");
+                }
+            }
+        }
+    }
     let clean = |method: &Value| method["failed"].as_array().is_some_and(|sides| sides.iter().all(|side| side == &json!([])));
     Ok(panel["disagree"] == json!([]) && panel["methods"].as_object().is_some_and(|methods| methods.values().all(clean)))
 }
@@ -1231,23 +1252,28 @@ fn instances(context: &Context, experiment: &work::Experiment) -> Result<Vec<cas
     engine.cases(experiment.draw, experiment.cases)
 }
 
-/// Hands the solvers and the files of rows to `read`, and the processors on which solves are `held`, which
-/// stay this command's until it ends.
+/// Hands the solvers and the files of rows to `read`, and the processors on which solves are held, `each` for one
+/// of them, which stay this command's until it ends. With none for each, solves run where the scheduler puts them.
 fn in_lab<T>(
     context: &Context,
-    held: bool,
+    each: u64,
     memory_mb: u64,
     read: impl FnOnce(&work::Lab) -> Result<T, String>,
 ) -> Result<T, String> {
     let rows = context.flags.get("rows").ok_or("this needs --rows FILE, which keeps every solve")?;
     let jobs = context.number("jobs")?;
     let cores = std::thread::available_parallelism().map_or(1, |cores| cores.get() as u64);
-    let (processors, _held) = if held { processors(jobs.unwrap_or(cores), 1)? } else { Default::default() };
+    let (processors, _held) = match cores.checked_div(each) {
+        Some(most) => processors(jobs.unwrap_or(most).max(1), each)?,
+        None => Default::default(),
+    };
+    let processors =
+        processors.chunks(each.max(1) as usize).map(|own| own.iter().map(usize::to_string).collect::<Vec<_>>().join(","));
     read(&work::Lab {
         sandbox: &pool::Sandbox { memory_mb, ..context.sandbox.clone() },
         solvers: &context.solvers,
         jobs,
-        processors,
+        processors: processors.collect(),
         rows: Path::new(rows),
         reuse: context.flags.get("reuse").into_iter().flat_map(|files| files.split(',')).map(Path::new).collect(),
     })

@@ -1,7 +1,7 @@
 use super::{Plan, ANSWERS};
 use crate::case::Case;
 use crate::family::{fin, Draw};
-use mt_kernel::num::{q, Ext, Q};
+use mt_kernel::num::{approx, q, ratio, Ext, Q};
 
 /// What a structure of bars can carry: the least material that holds given loads, or the largest load that given
 /// bars hold. The forces are in balance at each joint of a mesh, and no bar is pulled or pressed too hard.
@@ -9,6 +9,10 @@ use mt_kernel::num::{q, Ext, Q};
 /// Drawn are the shape of the mesh, how far bars reach, how many loads there are one after another, whether bars are
 /// weaker under pressure, and a price for each joint of a bar. The unknowns are forces for each unit of length, so
 /// that all balances have whole coefficients. In the point each load goes to the wall by diagonals and straight bars.
+///
+/// "eight digits" has the forces themselves, and directions rounded as people write them. Four joints with all their
+/// bars hold a set of forces that cancel, and after the rounding they nearly do: free columns that almost depend on
+/// each other. The loads are what the point carries with the rounded directions, so they are off by as little.
 pub fn limit_load(draw: &Draw) -> Result<Case, String> {
     let answer = draw.choose("answer", &ANSWERS);
     let aim = draw.choose("aim", &["least material", "least material", "largest load"]);
@@ -97,10 +101,12 @@ pub fn limit_load(draw: &Draw) -> Result<Case, String> {
             (aim == "least material").then(|| plan.col(false, Ext::PosInf, q(square(bar) + joint), q(most)))
         })
         .collect();
+    let mut lengths: Vec<(usize, i64)> = thick.iter().zip(&bars).filter_map(|(col, bar)| Some(((*col)?, square(bar)))).collect();
     for (load, force) in cases {
         let mut balance: Vec<[Vec<(usize, Q)>; 2]> = vec![Default::default(); wide * high];
         for (own, (one, other)) in bars.iter().enumerate() {
             let col = plan.col(false, Ext::PosInf, q(0), q(force[own]));
+            lengths.push((col, square(&bars[own])));
             if let Some(thick) = thick[own] {
                 plan.cols[col].lower = Ext::NegInf;
                 plan.at_most(0, vec![(col, q(1)), (thick, q(-1))]);
@@ -128,6 +134,29 @@ pub fn limit_load(draw: &Draw) -> Result<Case, String> {
                 coefs.extend(times.map(|times| (times, q(load))));
                 plan.equal(if times.is_some() { 0 } else { -load }, coefs);
             }
+        }
+    }
+    // Drawn last, so that a suite that asks for whole ones has the models it had before there was a choice.
+    if draw.choose("directions", &["whole", "eight digits"]) == "eight digits" {
+        let digits = |value: f64| ratio((value * 1e8).round() as i64, 100_000_000);
+        let mut length = vec![1.0; plan.cols.len()];
+        for (col, square) in lengths {
+            length[col] = (square as f64).sqrt();
+            let times = digits(length[col]);
+            plan.x[col] *= &times;
+            let own = &mut plan.cols[col];
+            own.cost = digits(approx(&own.cost) / length[col]);
+            for bound in [&mut own.lower, &mut own.upper] {
+                if let Ext::Finite(bound) = bound {
+                    *bound *= &times;
+                }
+            }
+        }
+        // How thick a bar has to be for its force stays as it is: both are longer by the same.
+        for row in plan.rows.iter_mut().filter(|row| row.lower == row.upper) {
+            row.coefs.iter_mut().for_each(|(col, coef)| *coef = digits(approx(coef) / length[*col]));
+            let held = fin(row.coefs.iter().map(|(col, coef)| coef * &plan.x[*col]).sum());
+            (row.lower, row.upper) = (held.clone(), held);
         }
     }
     plan.answered(draw, "limit-load", answer)

@@ -27,6 +27,7 @@ mod assembly_line;
 mod assignment;
 mod assortment_pricing;
 mod auction_design;
+mod audit_staffing;
 mod batch_process;
 mod berth_allocation;
 mod bike_rebalancing;
@@ -57,6 +58,7 @@ mod covering;
 mod covering_design;
 mod crew_pairing;
 mod crew_pairing_relaxation;
+mod cut_distances;
 mod cutting_stock;
 mod cyclic_schedule;
 mod diet_and_blends;
@@ -70,6 +72,7 @@ mod energy_system_expansion;
 mod error_correcting_code;
 mod evolution_trees;
 mod exact_cover;
+mod exposure_ranking;
 mod facility_location;
 mod farm_and_forest;
 mod filter_design;
@@ -90,6 +93,7 @@ mod group_tests;
 mod guards_attackers;
 mod heat_sources;
 mod hub_location;
+mod image_restoration;
 mod information_inequalities;
 mod interdiction;
 mod job_shop;
@@ -106,6 +110,7 @@ mod lossy_network;
 mod lot_sizing;
 mod manpower_and_training;
 mod map;
+mod margin_classifiers;
 mod market_split;
 mod matched_pairs;
 mod matched_studies;
@@ -115,8 +120,11 @@ mod minimum_cost_flow;
 mod multi_period_dispatch;
 mod multicommodity;
 mod nesting;
+mod network_bounds;
+mod network_capacity_plan;
 mod network_power_flow;
 mod network_tolls;
+mod offer_sets;
 mod open_pit;
 mod operating_rooms;
 mod optical_spectrum;
@@ -141,10 +149,12 @@ mod product_configuration;
 mod production_inventory;
 mod project_crashing;
 mod project_scheduling;
+mod protein_energies;
 mod published_tables;
 mod pure_pixels;
 mod quadratic_assignment;
 mod quay_cranes;
+mod queue_bounds;
 mod radiation_apertures;
 mod radiotherapy_dose;
 mod registers_and_memory;
@@ -165,6 +175,8 @@ mod sensor_placement;
 mod sequence_gaps;
 mod sequences;
 mod shared_containers;
+mod shipping_cargo;
+mod shortest_cycles;
 mod smooth_predictions;
 mod sparse_recovery;
 mod sparse_regression;
@@ -174,6 +186,7 @@ mod steel_casting;
 mod steiner_tree;
 mod step_planning;
 mod storage_dispatch;
+mod supply_under_scenarios;
 mod switched_control;
 mod table_protection;
 mod teams_and_chances;
@@ -316,10 +329,11 @@ pub const APPLICATIONS: [(&str, Family); 113] = [
 ];
 
 /// Apart from the others, because a battery that names `applications` takes models with integers.
-pub const LP_APPLICATIONS: [(&str, Family); 55] = [
+pub const LP_APPLICATIONS: [(&str, Family); 68] = [
     ("absolute-regression", absolute_regression::absolute_regression),
     ("adams-johnson", adams_johnson::adams_johnson),
     ("auction-design", auction_design::auction_design),
+    ("audit-staffing", audit_staffing::audit_staffing),
     ("budgeted-matching", budgeted_matching::budgeted_matching),
     ("clustering-bounds", clustering_bounds::clustering_bounds),
     ("code-decoding", code_decoding::code_decoding),
@@ -329,17 +343,20 @@ pub const LP_APPLICATIONS: [(&str, Family); 55] = [
     ("correlated-equilibrium", correlated_equilibrium::correlated_equilibrium),
     ("cost-sharing", cost_sharing::cost_sharing),
     ("crew-pairing-relaxation", crew_pairing_relaxation::crew_pairing_relaxation),
+    ("cut-distances", cut_distances::cut_distances),
     ("diet-and-blends", diet_and_blends::diet_and_blends),
     ("dynamic-traffic", dynamic_traffic::dynamic_traffic),
     ("economy-planning", economy_planning::economy_planning),
     ("efficiency-analysis", efficiency_analysis::efficiency_analysis),
     ("energy-system-expansion", energy_system_expansion::energy_system_expansion),
+    ("exposure-ranking", exposure_ranking::exposure_ranking),
     ("farm-and-forest", farm_and_forest::farm_and_forest),
     ("filter-design", filter_design::filter_design),
     ("flux-balance", flux_balance::flux_balance),
     ("gas-network", gas_network::gas_network),
     ("groundwater-wells", groundwater_wells::groundwater_wells),
     ("heat-sources", heat_sources::heat_sources),
+    ("image-restoration", image_restoration::image_restoration),
     ("information-inequalities", information_inequalities::information_inequalities),
     ("labelling-relaxation", labelling_relaxation::labelling_relaxation),
     ("limit-load", limit_load::limit_load),
@@ -347,27 +364,36 @@ pub const LP_APPLICATIONS: [(&str, Family); 55] = [
     ("location-privacy", location_privacy::location_privacy),
     ("lossy-network", lossy_network::lossy_network),
     ("manpower-and-training", manpower_and_training::manpower_and_training),
+    ("margin-classifiers", margin_classifiers::margin_classifiers),
     ("matched-studies", matched_studies::matched_studies),
     ("minimum-cost-flow", minimum_cost_flow::minimum_cost_flow),
     ("multi-period-dispatch", multi_period_dispatch::multi_period_dispatch),
+    ("network-bounds", network_bounds::network_bounds),
+    ("network-capacity-plan", network_capacity_plan::network_capacity_plan),
     ("network-power-flow", network_power_flow::network_power_flow),
+    ("offer-sets", offer_sets::offer_sets),
     ("optimal-transport", optimal_transport::optimal_transport),
     ("option-price-bounds", option_price_bounds::option_price_bounds),
     ("point-triangulations", point_triangulations::point_triangulations),
     ("polynomial-bounds", polynomial_bounds::polynomial_bounds),
     ("production-inventory", production_inventory::production_inventory),
     ("project-crashing", project_crashing::project_crashing),
+    ("protein-energies", protein_energies::protein_energies),
     ("published-tables", published_tables::published_tables),
     ("pure-pixels", pure_pixels::pure_pixels),
+    ("queue-bounds", queue_bounds::queue_bounds),
     ("radiotherapy-dose", radiotherapy_dose::radiotherapy_dose),
     ("reservoirs-on-a-tree", reservoirs_on_a_tree::reservoirs_on_a_tree),
     ("robust-production-inventory", robust_production_inventory::robust_production_inventory),
     ("rock-minerals", rock_minerals::rock_minerals),
     ("scan-surfaces", scan_surfaces::scan_surfaces),
     ("seat-control", seat_control::seat_control),
+    ("shipping-cargo", shipping_cargo::shipping_cargo),
+    ("shortest-cycles", shortest_cycles::shortest_cycles),
     ("smooth-predictions", smooth_predictions::smooth_predictions),
     ("sparse-recovery", sparse_recovery::sparse_recovery),
     ("stability-proofs", stability_proofs::stability_proofs),
+    ("supply-under-scenarios", supply_under_scenarios::supply_under_scenarios),
     ("tour-bounds", tour_bounds::tour_bounds),
     ("two-stage-recourse", two_stage_recourse::two_stage_recourse),
     ("xray-images", xray_images::xray_images),
@@ -700,6 +726,30 @@ mod tests {
                     "{name} {answer} {index}"
                 );
             }
+        }
+    }
+
+    /// A gain on repeated costs that is gone on the twin comes from folding the model.
+    #[test]
+    fn a_model_with_its_own_costs_has_a_twin_that_differs_in_nothing_else() {
+        let families: [Family; 2] =
+            [network_capacity_plan::network_capacity_plan, supply_under_scenarios::supply_under_scenarios];
+        for (family, index) in families.into_iter().flat_map(|family| (0..12).map(move |index| (family, index))) {
+            let [repeated, own] = ["repeated", "their own"].map(|costs| {
+                let word = |text: &str| vec![Word::Text(text.to_string())];
+                let only = Choices::from([("answer".to_string(), word("drawn")), ("costs".to_string(), word(costs))]);
+                family(&Draw::alone(2, spread(21, index), &only)).unwrap().instance
+            });
+            let costs = |model: &mt_kernel::model::Instance| {
+                let mut costs: Vec<Q> = model.cols.iter().map(|col| col.cost.clone()).collect();
+                costs.sort();
+                costs.dedup();
+                costs.len()
+            };
+            assert!(costs(&repeated) <= 16 && costs(&own) >= 60, "{index}: {} and {}", costs(&repeated), costs(&own));
+            let mut same = own.clone();
+            same.cols.iter_mut().zip(&repeated.cols).for_each(|(col, other)| col.cost = other.cost.clone());
+            assert_eq!(same, repeated, "{index}");
         }
     }
 

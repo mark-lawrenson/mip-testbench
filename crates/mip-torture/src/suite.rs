@@ -66,8 +66,10 @@ const SEED: u64 = 100;
 
 /// A linear program that takes the baseline fewer instructions than this tells little of its speed.
 const LIGHT: f64 = 1e9;
-/// Seconds that are added to each time in the score of a panel.
+/// Seconds that are added to each time in the score of a panel, as in the batteries of large linear programs, and others
+/// that show how much the score owes to them.
 const SHIFT: f64 = 10.0;
+const SHIFTS: [f64; 3] = [0.001, 1.0, 30.0];
 
 /// The families that a change is judged on.
 #[derive(Clone, Debug, Deserialize)]
@@ -78,6 +80,9 @@ pub struct Suite {
     /// How many models of each family are drawn at once for all who judge a change on them.
     pub pool: u64,
     pub time_limit: f64,
+    /// How much memory a solve may take.
+    #[serde(default = "memory_mb")]
+    pub memory_mb: u64,
     /// A model is in if it is solved in so many seconds, and takes so many LP iterations.
     #[serde(default = "sieve_seconds")]
     pub sieve_seconds: f64,
@@ -88,6 +93,10 @@ pub struct Suite {
     #[serde(default)]
     pub method: BTreeMap<String, BTreeMap<String, String>>,
     pub family: BTreeMap<String, Member>,
+}
+
+fn memory_mb() -> u64 {
+    4096
 }
 
 fn sieve_seconds() -> f64 {
@@ -424,7 +433,8 @@ impl Judge<'_> {
         let brief = |row: &Value| {
             let kinds = failed(row);
             let value = Finish::read(&row["finish"]).map(|finish| finish.value);
-            json!({"status": row["status"], "seconds": row["seconds"], "instructions": row["instructions"], "value": value, "failed": kinds})
+            json!({"status": row["status"], "seconds": row["seconds"], "instructions": row["instructions"], "peak_mb": row["peak_mb"],
+                   "value": value, "failed": kinds})
         };
         self.solved.extend(pairs.iter().map(|pair| json!({"model": pair.file, "sides": [brief(pair.base), brief(pair.new)]})));
         self.counted &= rows().flatten().all(|row| instructions(row).is_some());
@@ -535,10 +545,15 @@ fn step_by_step<'a>(
     Ok((logs, says))
 }
 
+/// The family of a model such as `flux-balance-13`.
+fn family_of(model: &str) -> &str {
+    model.rsplit_once('-').map_or(model, |(family, _)| family)
+}
+
 /// What the methods of a suite of linear programs did on the same draws, from the `solved` of each reading.
 /// `score` counts every draw, and a solve without an answer at the limit. `score_solved` leaves out the models that
 /// no method of either side solves, for all methods alike. Both are ratios of times, so they mean something on a
-/// quiet timing host alone. What failed is listed, and is no mere timeout.
+/// quiet timing host alone. `memory` is the ratio of the most memory held, over the models that both sides answer. What failed is listed, and is no mere timeout. Each family says which models only one side answers.
 pub fn panel(readings: &BTreeMap<String, Vec<Value>>, limit: f64) -> Value {
     let solves = |readings: &[Value]| -> Vec<(String, [Value; 2])> {
         let both = |solve: &Value| {
@@ -571,12 +586,37 @@ pub fn panel(readings: &BTreeMap<String, Vec<Value>>, limit: f64) -> Value {
     let disagree: Vec<&String> = models.iter().filter(|(_, answers)| apart(answers)).map(|(model, _)| model).collect();
     let method = |(name, readings): (&String, &Vec<Value>)| {
         let solves = solves(readings);
-        let time = |row: &Value| (row["seconds"].as_f64().filter(|_| concluded(row)).unwrap_or(limit).min(limit) + SHIFT).ln();
-        let score = |all: bool| {
-            let logs = solves.iter().filter(|(model, _)| all || !none.contains(&model));
-            let logs: Vec<f64> = logs.map(|(_, [base, new])| time(new) - time(base)).collect();
+        let shifted = |row: &Value, shift: f64| {
+            (row["seconds"].as_f64().filter(|_| concluded(row)).unwrap_or(limit).min(limit) + shift).ln()
+        };
+        let time = |row: &Value| shifted(row, SHIFT);
+        // Every family weighs the same, however many of its models are left.
+        let logs = |all: bool, shift: f64| {
+            let mut logs = Logs::new();
+            for (model, [base, new]) in solves.iter().filter(|(model, _)| all || !none.contains(&model)) {
+                logs.entry(family_of(model).into()).or_default().push(shifted(new, shift) - shifted(base, shift));
+            }
+            logs
+        };
+        let score = |all: bool, shift: f64| {
+            let logs: Vec<f64> = logs(all, shift).values().map(|logs| mean(logs)).collect();
             (!logs.is_empty()).then(|| rounded(mean(&logs)))
         };
+        // 95% over families, for another draw of families like these.
+        let interval =
+            |shift: f64| together(&logs(true, shift), &[]).map(|it| [it.low(), it.high()].map(|side| rounded(side.ln())));
+        let shifts: BTreeMap<String, Value> = SHIFTS
+            .iter()
+            .map(|shift| (shift.to_string(), json!({"score": score(true, *shift), "interval": interval(*shift)})))
+            .collect();
+        let mut held = Logs::new();
+        for (model, [base, new]) in solves.iter().filter(|(_, sides)| sides.iter().all(&concluded)) {
+            if let (Some(base), Some(new)) = (base["peak_mb"].as_f64(), new["peak_mb"].as_f64()) {
+                held.entry(family_of(model).into()).or_default().push(new.max(1.0).ln() - base.max(1.0).ln());
+            }
+        }
+        let kept: Vec<f64> = held.values().map(|logs| mean(logs)).collect();
+        let memory = (!kept.is_empty()).then(|| rounded(mean(&kept)));
         let named = |wanted: &dyn Fn(&[Value; 2]) -> bool| -> BTreeSet<&String> {
             solves.iter().filter(|(_, sides)| wanted(sides)).map(|(model, _)| model).collect()
         };
@@ -586,7 +626,28 @@ pub fn panel(readings: &BTreeMap<String, Vec<Value>>, limit: f64) -> Value {
         let answered = [0, 1].map(|side| solves.iter().filter(|(_, sides)| concluded(&sides[side])).count());
         let faults = [0, 1].map(|side| named(&|sides| failed(&sides[side])));
         let dropped = named(&|sides| sides.iter().all(|row| row["status"] == "limit"));
-        let line = json!({"solves": solves.len(), "answered": answered, "score": score(true), "score_solved": score(false),
+        let mut families = serde_json::Map::new();
+        for name in solves.iter().map(|(model, _)| family_of(model)).collect::<BTreeSet<_>>() {
+            let own: Vec<_> = solves.iter().filter(|(model, _)| family_of(model) == name).collect();
+            let answered = [0, 1].map(|side: usize| own.iter().filter(|(_, sides)| concluded(&sides[side])).count());
+            let only = |side: usize| -> Vec<&String> {
+                let gone = own.iter().filter(|(_, sides)| concluded(&sides[side]) && !concluded(&sides[1 - side]));
+                gone.map(|(model, _)| model).collect()
+            };
+            let logs: Vec<f64> = own.iter().map(|(_, [base, new])| time(new) - time(base)).collect();
+            let memory = held.get(name).map(|logs| rounded(mean(logs)));
+            let line = json!({"solves": own.len(), "answered": answered, "lost": only(0), "won": only(1), "score": rounded(mean(&logs)),
+                              "memory": memory});
+            families.insert(name.into(), line);
+        }
+        // With solves that are all shorter than the shift a family reads close to 1, whatever a change does.
+        let long: BTreeSet<&str> = solves
+            .iter()
+            .filter(|(_, sides)| sides.iter().any(|row| shifted(row, 0.0) >= SHIFT.ln()))
+            .map(|(model, _)| family_of(model))
+            .collect();
+        let line = json!({"solves": solves.len(), "answered": answered, "score": score(true, SHIFT), "interval": interval(SHIFT), "shifts": shifts,
+                          "score_solved": score(false, SHIFT), "long": long, "memory": memory, "families": families,
                           "light": named(&light), "failed": faults, "dropped": dropped});
         (name.clone(), line)
     };
@@ -807,9 +868,13 @@ pub fn run(
         if read.is_none() {
             judge.look(models, &seeds, false)?;
         } else {
-            for family in all {
-                let models = judge.pool.take(&[family])?;
-                judge.look(models, &seeds, false)?;
+            for (name, count) in all {
+                // One linear program can fill gigabytes, so no more are held than keep the processors busy.
+                let few = if suite.method.is_empty() { count } else { lab.processors.len().div_ceil(2) }.max(1);
+                for from in (0..count).step_by(few) {
+                    let models = judge.pool.take(&[(name, few.min(count - from))])?;
+                    judge.look(models, &seeds, false)?;
+                }
             }
         }
         if read.is_none() && judge.fault.is_none() {
@@ -1064,6 +1129,33 @@ mod tests {
         // 15 / 30, 22 / 110, 1 and 110 / 20: the fourth root of their product, and the third without `c`.
         assert_eq!((&basis["score"], &basis["score_solved"]), (&json!(0.8612), &json!(0.8193)));
         assert_eq!(line["methods"]["inner"]["score"], json!(1.0));
+
+        // A family of three models weighs as much as one of one, and says what the change lost and won.
+        let holds = |mut row: Value, peak: u64| {
+            row["peak_mb"] = json!(peak);
+            row
+        };
+        let basis = vec![
+            solve("flux-balance-0", holds(fine(10.0), 100), holds(fine(30.0), 300)),
+            // A solve that was stopped held what it had by then, which says nothing.
+            solve("flux-balance-1", holds(fine(10.0), 100), holds(limit(), 9000)),
+            solve("flux-balance-12", limit(), fine(10.0)),
+            solve("oil-0", holds(fine(30.0), 800), holds(fine(10.0), 200)),
+        ];
+        let line = panel(&[("basis".to_string(), basis)].into(), 100.0);
+        let basis = &line["methods"]["basis"];
+        let flux = json!({"solves": 3, "answered": [2, 2], "lost": ["flux-balance-1"], "won": ["flux-balance-12"], "score": 1.2599, "memory": 3.0});
+        assert_eq!(basis["families"]["flux-balance"], flux);
+        // 2 / 1 to the power of a third, and 1 / 2: the root of their product.
+        assert_eq!((&basis["families"]["oil"]["score"], &basis["score"]), (&json!(0.5), &json!(0.7937)));
+        // Without 10 seconds more it is the third root of 3, and 1 / 3.
+        assert_eq!(basis["shifts"]["0.001"]["score"], json!(0.6934));
+        // 3 and 1 / 4: the root of their product.
+        assert_eq!((&basis["families"]["oil"]["memory"], &basis["memory"]), (&json!(0.25), &json!(0.866)));
+
+        // One side's 10 seconds are enough to move the score, and 9.9 aren't.
+        let basis = vec![solve("oil-0", fine(9.9), fine(0.1)), solve("steel-0", fine(1.0), fine(10.0))];
+        assert_eq!(panel(&[("basis".to_string(), basis)].into(), 100.0)["methods"]["basis"]["long"], json!(["steel"]));
     }
 
     /// Families with one value for every model, but `scattered` ones that go up and down around it.

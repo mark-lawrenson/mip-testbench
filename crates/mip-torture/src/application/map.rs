@@ -1,6 +1,8 @@
 //! What the families on a map share: places, the links between them, and shortest ways.
 
 use crate::family::Draw;
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
 
 pub type Place = (i64, i64);
 
@@ -49,7 +51,11 @@ pub fn network(draw: &Draw, shape: &str, links: &str, count: usize, towns: i64) 
     (place, links)
 }
 
-/// The arcs of a shortest way to `to` from the nearest of `from`, over the arcs that have a length.
+/// The arcs of a shortest way to `to` from the nearest of `from`, over the arcs that have a length, which is never negative.
+///
+/// Of several shortest ways it takes the one that sweeps over all arcs in their order find first, until nothing changes.
+/// Models that were measured depend on that. So each place has the sweep and the arc that reach it at its least
+/// length, and a queue takes them in that order, which is far quicker than the sweeps on a large network.
 pub fn way(
     count: usize,
     arcs: &[(usize, usize)],
@@ -57,23 +63,44 @@ pub fn way(
     to: usize,
     length: impl Fn(usize) -> Option<i64>,
 ) -> Option<Vec<usize>> {
-    // How far each place is and the last arc on the way to it.
-    let mut reached: Vec<Option<(i64, usize)>> = vec![None; count];
-    from.iter().for_each(|start| reached[*start] = Some((0, 0)));
-    let mut changed = true;
-    while changed {
-        changed = false;
-        for (arc, (tail, head)) in arcs.iter().enumerate() {
-            let (Some((before, _)), Some(length)) = (reached[*tail], length(arc)) else { continue };
-            if reached[*head].is_none_or(|(now, _)| before + length < now) {
-                reached[*head] = Some((before + length, arc));
-                changed = true;
+    // The arcs that leave each place, one place after another.
+    let mut first = vec![0; count + 1];
+    arcs.iter().for_each(|(tail, _)| first[tail + 1] += 1);
+    (0..count).for_each(|place| first[place + 1] += first[place]);
+    let (mut leaving, mut next) = (vec![0; arcs.len()], first.clone());
+    for (arc, (tail, _)) in arcs.iter().enumerate() {
+        leaving[next[*tail]] = arc;
+        next[*tail] += 1;
+    }
+    // How far each place is, and the sweep and the arc that found it. A start is there before the first sweep.
+    let mut reached: Vec<Option<(i64, usize, usize)>> = vec![None; count];
+    let mut queue = BinaryHeap::new();
+    for start in from {
+        reached[*start] = Some((0, 0, arcs.len()));
+        queue.push(Reverse(((0, 0, arcs.len()), *start)));
+    }
+    while let Some(Reverse((found, place))) = queue.pop() {
+        if place == to {
+            break;
+        }
+        if reached[place] != Some(found) {
+            continue;
+        }
+        let (before, sweep, by) = found;
+        for arc in &leaving[first[place]..first[place + 1]] {
+            let Some(length) = length(*arc) else { continue };
+            // An arc that this sweep has passed already waits for the next one.
+            let now = (before + length, if *arc > by { sweep } else { sweep + 1 }, *arc);
+            let head = arcs[*arc].1;
+            if reached[head].is_none_or(|known| now < known) {
+                reached[head] = Some(now);
+                queue.push(Reverse((now, head)));
             }
         }
     }
     let (mut at, mut found) = (to, Vec::new());
     while !from.contains(&at) {
-        let (_, arc) = reached[at]?;
+        let (_, _, arc) = reached[at]?;
         found.push(arc);
         at = arcs[arc].0;
     }

@@ -310,6 +310,21 @@ impl Worker {
         Some(peak.trim().parse::<u64>().ok()? >> 20)
     }
 
+    /// The most memory that the solver has held resident since it started, in megabytes, while it lives. The process
+    /// that we started can be a wrapper of the solver's, and the kernel has a figure for each.
+    pub fn held_mb(&self) -> Option<u64> {
+        let (mut most, mut left) = (None, vec![self.child.id().to_string()]);
+        while let Some(pid) = left.pop() {
+            let status = fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default();
+            let held =
+                status.lines().find_map(|line| line.strip_prefix("VmHWM:")?.trim().strip_suffix(" kB")?.parse::<u64>().ok());
+            most = most.max(held);
+            let children = fs::read_to_string(format!("/proc/{pid}/task/{pid}/children")).unwrap_or_default();
+            left.extend(children.split_whitespace().map(String::from));
+        }
+        most.map(|kilobytes| kilobytes >> 10)
+    }
+
     /// The text of a file that the worker wrote for the last request, which is then gone.
     pub fn take(&mut self, name: &str) -> Option<String> {
         let path = self.scratch.join(name);
@@ -471,6 +486,23 @@ mod tests {
         assert!(worker.solve("", &tree("true"), Duration::from_secs(2)).is_err());
         // An error of the solver itself is still an answer to judge.
         assert!(matches!(worker.solve("", &Fields::new(), Duration::from_secs(2)).unwrap(), Raw::Reply { .. }));
+    }
+
+    #[test]
+    fn the_memory_of_a_solver_is_its_own_most() {
+        for enabled in [false, true] {
+            let sandbox = Sandbox { enabled, read_only: vec![], memory_mb: 4096, sanitized: None };
+            // It holds 200 MB for a moment and has given them back when it answers.
+            let script = r#"import sys
+for line in sys.stdin:
+    if "big" in open(line.split()[2]).read(): held = bytearray(b"x") * (200 << 20); del held
+    print("done", line.split()[1], "status=limit", flush=True)"#;
+            let mut worker = Worker::spawn(&["python3".into(), "-c".into(), script.into()], &sandbox).unwrap();
+            worker.solve("small", &Fields::new(), Duration::from_secs(20)).unwrap();
+            assert!((1..100).contains(&worker.held_mb().unwrap()));
+            worker.solve("big", &Fields::new(), Duration::from_secs(20)).unwrap();
+            assert!((200..300).contains(&worker.held_mb().unwrap()));
+        }
     }
 
     #[test]
