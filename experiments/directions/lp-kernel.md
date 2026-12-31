@@ -2808,3 +2808,23 @@ Ledger row:
 - **Decision:** Killed by its line on 31 December: it does more work than the parent, where half was asked. The limit 0.51 stays closed, because it was chosen after its figures were seen. The limit 0.505 is a change of its own.
 - **Reopen if:** Another mechanism leaves out the repair and pivots, or the pushes themselves, without turning them into dual pushes. Better constants for this one won't do. For a limit above 0.505, use fresh seeds and at least two families that weren't used to choose it.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-176, LP-257. Raw: dan2 `.amp/in/orb-backup/fold/` of the thread's checkout, `s445/` and `split-5441.txt`.
+### LP-286 · Presolve keeps a rounding error that a free column can use · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c8a9, who found the LP; cause and repair by Opus 5.6 (T-01a2c511-dc09)
+- **Cross-examined by:** none recorded
+- **Mechanism:** When the aggregator substitutes a column and a coefficient cancels exactly, doubles can leave a value above `small_matrix_value`, so presolve keeps it. A column without both bounds can then make up for any miss of the row, and an infeasible LP looks feasible. The repair refuses such a substitution in an LP (`HPresolve::substitutionIsAccurate`). The test for MIPs stays as it is.
+- **Evidence:** *41301-804, 7 rows and 22 columns:* infeasible, but upstream 1.16.1 and the fork `d79e30b19` say Optimal with presolve on, at a point that misses `r6` by 0.604. The harness counts that as within tolerance, since the terms reach 6e15. Exact arithmetic shows that two coefficients of `r6` should be zero; presolve keeps -1.17e-7 and -7.7e-9. With the repair, `b56c91808` on LP-265's `f50be6ece`, choose, simplex, IPX and HiPO all say Infeasible.
+  *Reach, presolve alone, 503 panel LPs, seed 0, one thread:* 4 presolved LPs differ, none of the 35 hard or 29 large ones. Whole-solve instructions over the parent on those four, one seed, untimed on dan2, every objective the same:
+
+  | LP | Default | HiPO |
+  | --- | ---: | ---: |
+  | energy-system-expansion-5 | 0.861 | 0.661 |
+  | point-triangulations-4 | 0.935 | 1.018 |
+  | point-triangulations-2 | 1.036 | 0.911 |
+  | point-triangulations-0 | 0.992 | 1.147 |
+
+  All 1,141 unit cases pass in a HiPO build. The 69 MIP paths haven't been run, and the repair has no unit case yet.
+- **Decision:** Parked: after 0.2. Upstream shares the fault, the harness counts it as within tolerance, HiPO pays up to 1.147 on one LP, and the MIP paths are still to run.
+- **Reopen if:** 0.2 is out: it goes in the first batch after it.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), bank entry `numerical-feasible-only-within-tolerance-d5031b69`, LP-265. Bundle: dan2 `~/handout/lp286/lp286-repair.bundle`. Raw: dan2 `.amp/in/orb-backup/lp286/` of the thread's checkout.
