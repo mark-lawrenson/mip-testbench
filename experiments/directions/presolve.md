@@ -1478,6 +1478,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A crossing within the recorded errors still rules out an exact point.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [ledger](../README.md), PRE-95, LP-151
 
+### PRE-102 · A small rounding error in a row moves the objective at a large cost · Landed
+
+- **Theme:** Presolve
+- **Proposed by:** c3b4, from `6f11f060` and `4a3b6b79`
+- **Cross-examined by:** the coordinator ruled the corrected line met on 31 December at 06:42Z.
+- **Mechanism:** A row error within tolerance can still move the objective enough to exclude a better point. `rowErrorFits` now weighs the cost even for errors within tolerance, using `kRoundingShare`. The stricter `2e9fb7f24` lost the proof on `tinyu` seed 1021071387 and was dropped.
+- **Evidence:** The two lower bounds were −130.2083887162096 and 4.420732518284271, above feasible values −130.21 and 4.42. The small tree hid both faults on the base. After four controls missed, the same two texts ran with the small tree off: the base was wrong in 39 of 40 runs and the repair right in 40 of 40. The new unit case fails on the base with defaults. The builds agreed on 319,985 fresh models and 107 `strays` texts.
+- **Decision:** Met by a ruling after the result: the line was corrected once four controls had missed. Landed as [`14ea4434e`](https://github.com/mark-lawrenson/TurboHiGHS/commit/14ea4434ee18975e1d9ef5512e5a20d85e1a52dc) on `0028ba461`.
+- **Reopen if:** A row error within the new cost allowance still excludes a feasible objective.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [ledger](../README.md#pre102), TREE-123
+
 ### PRE-94 · A proof that a rounded number decides has to hold for the decimals · Unexplored
 
 - **Theme:** Presolve

@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 13 | 68 | 113 |
+| [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 14 | 68 | 114 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 29 | 0 | 30 | 10 | 47 | 68 | 184 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 20 | 1 | 25 | 9 | 29 | 25 | 109 |
+| [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
 | [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 4 | 0 | 4 | 0 | 19 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 82 | 2 | 152 | 33 | 164 | 338 | 771 |
+| All | 82 | 2 | 152 | 33 | 166 | 338 | 773 |
 
 ## Tree size
 
@@ -186,6 +186,7 @@ An entry looks like this:
 | [TREE-109](directions/tree-size.md#tree-109--solve-two-rows-together-to-show-that-a-box-has-no-integer-point--unexplored) | Solve two rows together to show that a box has no integer point | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
 | [TREE-110](directions/tree-size.md#tree-110--a-file-is-unbounded-if-an-exact-rational-point-backs-its-ray--unexplored) | A file is unbounded if an exact rational point backs its ray | Unexplored | Opus 5.6 (T-01a2c025), from the fuzz of PRE-81's landing head |
 | [TREE-121](directions/tree-size.md#tree-121--with-two-threads-the-search-ends-after-its-time-limit-on-a-small-model--landed) | With two threads the search ends after its time limit on a small model | Landed | the coordinator, from the `merged` gate of PRE-81 |
+| [TREE-123](directions/tree-size.md#tree-123--rounding-the-final-bound-turns-a-proven-optimum-into-unknown--landed) | Rounding the final bound turns a proven optimum into Unknown | Landed | c3b4, from `e2c669b6` in `edge`, seed 761230232 |
 
 ## Parallel search
 
@@ -663,6 +664,7 @@ An entry looks like this:
 | [PRE-95](directions/presolve.md#pre-95--bounds-that-cross-by-their-known-error-are-compared-as-a-difference--landed) | Bounds that cross by their known error are compared as a difference | Landed | Opus 5.6 (bf8f), from the wrong answer 5ec978f8 that the `merged` gate drew |
 | [PRE-100](directions/presolve.md#pre-100--a-merged-column-keeps-the-error-of-its-bounds--active) | A merged column keeps the error of its bounds | Active | bf8f, from `merged` at seed 34912132 |
 | [PRE-101](directions/presolve.md#pre-101--when-bounds-cross-count-the-errors-of-both--landed) | When bounds cross, count the errors of both | Landed | bf8f, from c8c0778b in `merged` |
+| [PRE-102](directions/presolve.md#pre-102--a-small-rounding-error-in-a-row-moves-the-objective-at-a-large-cost--landed) | A small rounding error in a row moves the objective at a large cost | Landed | c3b4, from `6f11f060` and `4a3b6b79` |
 | [PRE-94](directions/presolve.md#pre-94--a-proof-that-a-rounded-number-decides-has-to-hold-for-the-decimals--unexplored) | A proof that a rounded number decides has to hold for the decimals | Unexplored | Opus 5.6 (T-01a2c025), from the trace of `54091df4` |
 | [PRE-104](directions/presolve.md#pre-104--the-writer-prints-the-shortest-digits-that-read-back-as-the-same-double--unexplored) | The writer prints the shortest digits that read back as the same double | Unexplored | Opus 5.6 (T-01a2c025), from a finding of T-01a2bf92-29bd |
 | [PRE-105](directions/presolve.md#pre-105--rounding-a-quotient-may-only-loosen-a-continuous-bound--active) | Rounding a quotient may only loosen a continuous bound | Active | bf8f, from `218f5347` and `ac671641` |

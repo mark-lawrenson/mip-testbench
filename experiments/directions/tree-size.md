@@ -1301,3 +1301,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed as [`0e61e131f`](https://github.com/mark-lawrenson/TurboHiGHS/commit/0e61e131fad251a505dc4a29cf64615130951e5c) on `103de3c3f`, on top of PRE-82, on `master` since 31 December 2026. Lines met, accepted before the deciding run. The [ledger](../README.md) has the checks. *Tried first, without effect:* a clock check on the list of solutions still to repair, which is empty here.
 - **Reopen if:** a search with several threads still ends more than a tenth of a second after its limit because of the solutions of a round.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-83, PAR-85, PRE-61
+
+### TREE-123 · Rounding the final bound turns a proven optimum into Unknown · Landed
+
+- **Theme:** Tree size
+- **Proposed by:** c3b4, from `e2c669b6` in `edge`, seed 761230232
+- **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line and its change to this repair before the run.
+- **Mechanism:** The search rules out a multiple of the objective step when the bound exceeds that multiple plus the tolerance. One double above this threshold, `cleanupSolve` rounded back to the excluded multiple and `open_gap` saw a gap. The repair takes the next multiple in that case. Fixing only two root exits (`3986c42e8`) missed solves with a gap allowed.
+- **Evidence:** Bisection from upstream 1.16.1, which is right, to fork v0.1 traced the fault to `86705f9b3`. On `master` before the repair the small tree hid it. It showed with `mip_small_tree`, presolve and feasibility jump off. The repair returned the optimum −6 in 1,920 of 1,920 runs; the base ended 120 with "Unknown". All 69 paths matched at 1 and 8 threads. An arithmetic check found no tie at steps 0.25, 0.5, 1 and 2. Frequency on real models is unknown.
+- **Decision:** All lines met with `bc8bc12e1` on `de258dd9e`. Landed as [`13bd5397a`](https://github.com/mark-lawrenson/TurboHiGHS/commit/13bd5397a50b38c58c4d452b3b574f52c29da754), the same patch, on top of PRE-102.
+- **Reopen if:** The final bound still reopens a gap the search closed, or advances past a valid bound with a gap allowed.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c3b4-5da2-75b7-9db0-5772b03a14dc), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [ledger](../README.md#tree123), PRE-102
