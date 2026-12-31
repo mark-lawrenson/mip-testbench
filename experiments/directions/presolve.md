@@ -1470,7 +1470,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 ### PRE-101 · When bounds cross, count the errors of both · Landed
 
 - **Theme:** Presolve
-- **Proposed by:** bf8f, from [c8c0778b](../../bank/open/wrong-false-infeasible-c8c0778b) in `merged`
+- **Proposed by:** bf8f, from [c8c0778b](../../bank/upstream/wrong-false-infeasible-c8c0778b) in `merged`
 - **Cross-examined by:** the coordinator accepted the two lost right answers after the exact check
 - **Mechanism:** Substitution leaves a lower bound of 1.00054931640625 instead of 1, with recorded error 0.1. `doubletonEq` implies an upper bound of 1 and allows only its own error of 1e-14. `13bcdbc51` allows the sum of both errors. The bound with the larger error gives way.
 - **Evidence:** 1.16.1 shares the false "Infeasible". On the drawn LPs the repair corrects 344 false answers but loses two right ones. `near101-331144133-155` and `near101-331144133-731` go from "Infeasible" to "Unknown". Each misses by exactly 0.5 against a recorded error of 3.5. The parent was right by luck. With presolve off both end "Infeasible" at seed 0.

@@ -444,11 +444,6 @@ With presolve off both end "Optimal" at all of them, `dc788582d` at -79792000003
 The merge of `g43950` and `u71518` leaves a lower bound of -100000000.74999905 instead of -100000000.75, with no error
 recorded. Scaling by 20 and rounding up then excludes -2000000015, the only feasible value. `725600521` keeps it.
 
-`bank/open/wrong-false-infeasible-c8c0778b` came from `merged` at seed 1424. It is PRE-101, an LP of 7 columns and 4 rows.
-The stored point (0, 0, 0, 0, 1, 1, 1e10) costs 0. With presolve, `ba19e6b05`, 1.16.1 and even PRE-100 say "Infeasible".
-Without presolve the answer is right. A substitution leaves a lower bound of 1.00054931640625 instead of 1. The equation
-that gives an upper bound of 1 ignores the lower bound's recorded error of 0.1. `03e3bcfe0` on `master` counts both errors and gets it right.
-
 `bank/open/wrong-infeasible-point-7a2294de` came from `merged` at seed 118238810 on `0e98b2967`, the parent of PRE-100.
 With presolve off, the LP ends "Optimal" at a point that misses row `o77348` by 0.001640625, about 2.39e-6 of the largest
 term. `24da371a8`, `dc788582d`, `22ffb4bc0`, `725600521` and 1.16.1 share it. With presolve on, the fork gets it right

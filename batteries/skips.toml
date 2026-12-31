@@ -610,6 +610,16 @@ about = """
 thread, at 10 of 10 seeds. The repair is that of bd341d50."""
 
 [[skip]]
+kind = "wrong.false-infeasible"
+upstream = "1.16.1"
+entry = "wrong-false-infeasible-c8c0778b"
+fixed = "03e3bcfe0cbdc51c00977143856fc0e5d895174a"
+about = """
+7 columns, 4 rows, an LP. "Infeasible" where a point of 0 is proven, presolve on, at seeds 0 to 4.
+Right with presolve off. A substitution leaves a lower bound of 1.00054931640625 instead of 1,
+with a recorded error of 0.1. `doubletonEq` implies an upper bound of 1 and ignored that error."""
+
+[[skip]]
 kind = "crash.error-status"
 upstream = "1.16.1"
 entry = "crash-error-status-5362d6eb"
