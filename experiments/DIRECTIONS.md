@@ -60,6 +60,7 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 31 | 10 | 48 | 69 | 186 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 69 | 185 |
+| [LP kernel](#lp-kernel) | 30 | 0 | 30 | 10 | 48 | 68 | 186 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -70,6 +71,7 @@ An entry looks like this:
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 83 | 2 | 152 | 33 | 168 | 339 | 777 |
 | All | 83 | 2 | 151 | 33 | 168 | 339 | 776 |
+| All | 85 | 2 | 151 | 33 | 168 | 338 | 777 |
 
 ## Tree size
 
@@ -457,9 +459,11 @@ An entry looks like this:
 | [LP-197](directions/lp-kernel.md#lp-197--presolve-calls-feasible-lps-infeasible-by-what-it-has-lost-itself--landed) | Presolve calls feasible LPs infeasible by what it has lost itself | Landed | Opus 5.6 (T-01a2c575-833a), from three planted LPs of LP-190's draws |
 | [LP-199](directions/lp-kernel.md#lp-199--simplex-takes-rounding-for-a-proof-that-an-lp-is-infeasible--landed) | Simplex takes rounding for a proof that an LP is infeasible | Landed | the coordinator (T-01a2c35b), from planted LPs that simplex calls infeasible after LP-197, PRE-118 |
 | [LP-176](directions/lp-kernel.md#lp-176--fold-an-lp-whose-rows-and-columns-fall-into-few-classes--active) | Fold an LP whose rows and columns fall into few classes | Active | Opus 5.6 (T-01a2c6d5), from dimension reduction by colour refinement (Grohe, Kersting, Mladenov and Selman, paper) |
+| [LP-257](directions/lp-kernel.md#lp-257--fold-for-a-named-interior-point-solver-too--active) | Fold for a named interior point solver too | Active | Opus 5.6 (T-01a2c6d5), asked for by the LP lead (T-01a2bfc6), since users name their solver too |
 | [LP-148](directions/lp-kernel.md#lp-148--release-the-basis-and-bound-changes-when-a-node-is-pruned--landed) | Release the basis and bound changes when a node is pruned | Landed | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-149](directions/lp-kernel.md#lp-149--join-adjacent-free-spaces-in-the-conflict-and-cut-pools--landed) | Join adjacent free spaces in the conflict and cut pools | Landed | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--parked) | Keep one copy of each distinct bound change in the queue | Parked | Opus 5.6 (T-01a2be4a), from long MIP solves |
+| [LP-175](directions/lp-kernel.md#lp-175--race-hipo-beside-simplex-for-a-cold-lp--active) | Race HiPO beside simplex for a cold LP | Active | Opus 5.6 (T-01a2c6d5), after counts of simplex, IPX and HiPO on the same 116 LPs |
 | [LP-182](directions/lp-kernel.md#lp-182--leave-dependent-equations-to-the-simplex-method--active) | Leave dependent equations to the simplex method | Active | T-01a2c511-dc09, who bounded the search by counted work; Opus 5.6 (T-01a2c6d5) for leaving it out of simplex solves |
 | [LP-188](directions/lp-kernel.md#lp-188--solve-a-cold-lp-with-the-dual-simplex-of-the-node-lps--active) | Solve a cold LP with the dual simplex of the node LPs | Active | Opus 5.6 (T-01a2c6d5), after T-01a2a085-b626 let the kernel start a root LP from the slack basis (LP-196) |
 | [LP-212](directions/lp-kernel.md#lp-212--find-a-feasible-point-first-if-presolve-calls-an-lp-unbounded-or-infeasible--active) | Find a feasible point first if presolve calls an LP unbounded or infeasible | Active | Opus 5.6 (T-01a2c6d5), from neos-5018451-chiese, which gained nothing from LP-188 |
