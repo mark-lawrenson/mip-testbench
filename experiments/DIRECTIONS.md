@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 15 | 68 | 115 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 68 | 184 |
+| [LP kernel](#lp-kernel) | 29 | 0 | 30 | 10 | 48 | 69 | 186 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 83 | 2 | 151 | 33 | 168 | 338 | 775 |
+| All | 84 | 2 | 151 | 33 | 168 | 339 | 777 |
 
 ## Tree size
 
@@ -467,6 +467,8 @@ An entry looks like this:
 | [LP-216](directions/lp-kernel.md#lp-216--simplex-takes-over-if-crossover-or-ipx-fails-numerically--active) | Simplex takes over if crossover or IPX fails numerically | Active | Opus 5.6 (T-01a2c575-833a), from `stability-proofs-1200-2` and LP-209 |
 | [LP-221](directions/lp-kernel.md#lp-221--primal-simplex-keeps-a-weak-pivot-threshold-on-a-nearly-singular-basis--active) | Primal simplex keeps a weak pivot threshold on a nearly singular basis | Active | T-01a2c967, from primal simplex on `network-power-flow-0`; the cause is from Opus 5.6 (T-01a2c575-833a) |
 | [LP-223](directions/lp-kernel.md#lp-223--leave-dependent-equations-to-simplex-inside-a-mip-too--active) | Leave dependent equations to simplex inside a MIP too | Active | Opus 5.6 (T-01a2c6d5), split off LP-182 after its path check |
+| [LP-239](directions/lp-kernel.md#lp-239--solve-a-tall-lp-through-its-explicit-dual-with-hipo-as-well--killed) | Solve a tall LP through its explicit dual, with HiPO as well | Killed | the LP lead (T-01a2bfc6-9c99), after LP-141; Opus 5.6 (T-01a2c6de) counted it |
+| [LP-260](directions/lp-kernel.md#lp-260--simplex-calls-an-lp-optimal-although-small-dual-errors-move-the-objective--active) | Simplex calls an LP optimal although small dual errors move the objective | Active | Opus 5.6 (T-01a2c6de), from the exact audit of LP-239 |
 
 ## Cuts
 
