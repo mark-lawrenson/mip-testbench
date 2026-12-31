@@ -35,6 +35,7 @@ mod neighbour;
 mod pool;
 mod protocol;
 mod real;
+mod restate;
 mod screen;
 mod sealed;
 mod suite;

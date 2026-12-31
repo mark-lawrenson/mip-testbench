@@ -5,10 +5,10 @@
 //! column explicitly, and the reader refuses any file whose meaning differs between
 //! MPS dialects, so that every solver and the kernel read the same mathematics.
 
-use crate::model::{Col, Instance, Row, Sense};
-use crate::num::{parse_decimal, to_decimal, Ext, Q};
+use crate::model::{Col, Instance, Row, Sense, Set, When};
+use crate::num::{parse_decimal, q, to_decimal, Ext, Q};
 use num_traits::{Signed, Zero};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
 pub fn write(instance: &Instance) -> Result<String, String> {
@@ -52,7 +52,9 @@ pub fn write(instance: &Instance) -> Result<String, String> {
     out.push_str("COLUMNS\n");
     let mut bounds = String::new();
     let mut in_integer_block = false;
-    for (col, entries) in instance.cols.iter().zip(&by_col) {
+    let binary = (Ext::Finite(q(0)), Ext::Finite(q(1)));
+    let switches: HashSet<usize> = instance.rows.iter().filter_map(|row| Some(row.when?.col)).collect();
+    for (index, (col, entries)) in instance.cols.iter().zip(&by_col).enumerate() {
         if col.integer != in_integer_block {
             in_integer_block = col.integer;
             let _ = writeln!(out, " MARKER 'MARKER' '{}'", if col.integer { "INTORG" } else { "INTEND" });
@@ -64,6 +66,10 @@ pub fn write(instance: &Instance) -> Result<String, String> {
             let _ = writeln!(out, " {} {row} {}", col.name, decimal(coef)?);
         }
         match (&col.lower, &col.upper) {
+            // SCIP takes an integer column with a line for its lower bound for no binary, and refuses it as a switch.
+            (lower, upper) if switches.contains(&index) && (lower, upper) == (&binary.0, &binary.1) => {
+                let _ = writeln!(bounds, " BV BND {}", col.name);
+            }
             (Ext::Finite(lower), Ext::Finite(upper)) if lower == upper => {
                 let _ = writeln!(bounds, " FX BND {} {}", col.name, decimal(lower)?);
             }
@@ -96,6 +102,22 @@ pub fn write(instance: &Instance) -> Result<String, String> {
     }
     out.push_str("BOUNDS\n");
     out.push_str(&bounds);
+    if !instance.sets.is_empty() {
+        out.push_str("SOS\n");
+    }
+    for set in &instance.sets {
+        let _ = writeln!(out, " S{} {}", set.width, set.name);
+        for (col, weight) in &set.members {
+            let _ = writeln!(out, "    {} {}", instance.cols[*col].name, decimal(weight)?);
+        }
+    }
+    let switched: Vec<(&Row, When)> = instance.rows.iter().filter_map(|row| Some((row, row.when?))).collect();
+    if !switched.is_empty() {
+        out.push_str("INDICATORS\n");
+    }
+    for (row, when) in switched {
+        let _ = writeln!(out, " IF {} {} {}", row.name, instance.cols[when.col].name, u8::from(when.value));
+    }
     out.push_str("ENDATA\n");
     Ok(out)
 }
@@ -118,6 +140,8 @@ enum Section {
     Rhs,
     Ranges,
     Bounds,
+    Sos,
+    Indicators,
     End,
 }
 
@@ -127,6 +151,7 @@ struct RowDraft {
     rhs: Option<Q>,
     range: Option<Q>,
     coefs: Vec<(usize, Q)>,
+    when: Option<When>,
 }
 
 struct ColDraft {
@@ -149,6 +174,7 @@ struct Parser {
     cols: Vec<ColDraft>,
     col_index: HashMap<String, usize>,
     in_integer_block: bool,
+    sets: Vec<Set>,
 }
 
 fn number(text: &str) -> Result<Q, String> {
@@ -192,6 +218,8 @@ impl Parser {
             Section::Rhs => self.rhs(&tokens),
             Section::Ranges => self.range(&tokens),
             Section::Bounds => self.bound(&tokens),
+            Section::Sos => self.set(&tokens),
+            Section::Indicators => self.indicator(&tokens),
         }
     }
 
@@ -215,6 +243,8 @@ impl Parser {
             "RHS" => Section::Rhs,
             "RANGES" => Section::Ranges,
             "BOUNDS" => Section::Bounds,
+            "SOS" => Section::Sos,
+            "INDICATORS" => Section::Indicators,
             "ENDATA" => Section::End,
             other => return Err(format!("unsupported section {other:?}")),
         };
@@ -246,7 +276,7 @@ impl Parser {
             "L" | "G" | "E" => {
                 self.row_index.insert(name.to_string(), self.rows.len());
                 let kind = kind.chars().next().unwrap_or('E');
-                self.rows.push(RowDraft { name: name.to_string(), kind, rhs: None, range: None, coefs: Vec::new() });
+                self.rows.push(RowDraft { name: name.to_string(), kind, rhs: None, range: None, coefs: Vec::new(), when: None });
                 Ok(())
             }
             other => Err(format!("unknown row type {other:?}")),
@@ -345,6 +375,40 @@ impl Parser {
         Ok(())
     }
 
+    /// ` S1 name` or ` S2 name` begins a set, and each line after it has a column and its weight.
+    fn set(&mut self, tokens: &[&str]) -> Result<(), String> {
+        let &[first, second] = tokens else {
+            return Err("expected a set type and a name, or a column and its weight".into());
+        };
+        let width = match first {
+            "S1" => 1,
+            "S2" => 2,
+            col => {
+                let col = *self.col_index.get(col).ok_or_else(|| format!("unknown column {col}"))?;
+                let set = self.sets.last_mut().ok_or("a column before the first set")?;
+                set.members.push((col, number(second)?));
+                return Ok(());
+            }
+        };
+        self.sets.push(Set { name: second.to_string(), width, members: Vec::new() });
+        Ok(())
+    }
+
+    /// ` IF row column 1`: the row holds while the column is 1.
+    fn indicator(&mut self, tokens: &[&str]) -> Result<(), String> {
+        let &["IF", row, col, value] = tokens else {
+            return Err("expected IF, a row, a binary column and 0 or 1".into());
+        };
+        let value = match value {
+            "0" => false,
+            "1" => true,
+            other => return Err(format!("a row is switched by 0 or 1, not {other:?}")),
+        };
+        let col = *self.col_index.get(col).ok_or_else(|| format!("unknown column {col}"))?;
+        let row = self.row_index.get(row).ok_or_else(|| format!("unknown row {row}"))?;
+        set_once(&mut self.rows[*row].when, When { col, value }, "what switches a row")
+    }
+
     fn finish(self) -> Result<Instance, String> {
         if self.section != Section::End {
             return Err("missing ENDATA".into());
@@ -361,7 +425,7 @@ impl Parser {
                 (_, Some(range)) => (Ext::Finite(rhs.clone()), Ext::Finite(rhs + range)),
                 (_, None) => (Ext::Finite(rhs.clone()), Ext::Finite(rhs)),
             };
-            rows.push(Row { name: row.name, lower, upper, coefs: row.coefs });
+            rows.push(Row { name: row.name, lower, upper, coefs: row.coefs, when: row.when });
         }
         let mut cols = Vec::with_capacity(self.cols.len());
         for col in self.cols {
@@ -387,6 +451,7 @@ impl Parser {
             offset: self.offset.unwrap_or_else(Q::zero),
             cols,
             rows,
+            sets: self.sets,
         };
         instance.validate()?;
         Ok(instance)
@@ -396,7 +461,7 @@ impl Parser {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::num::{q, ratio};
+    use crate::num::ratio;
 
     /// HiGHS 1.16.0 reports objective 21.25 at (10, -12.5) for this text, which fixes
     /// the reading of OBJSENSE and of the objective row's right-hand side.
@@ -546,5 +611,64 @@ ENDATA
         let text = write(&instance).unwrap();
         assert!(text.contains(" FX BND xa 10\n") && !text.contains(" UP BND xa"), "{text}");
         assert_eq!(parse(&text).unwrap(), instance);
+    }
+
+    /// GOLDEN with two sets, the first in another order than its weights say, and two switched rows.
+    const STRUCTURED: &str = "\
+SOS
+ S2 near
+    zc 7
+    xa -1.5
+    yb 2
+ S1 one
+    xa 1
+    zc 2
+INDICATORS
+ IF r1 on 1
+ IF r3 on 0
+ENDATA
+";
+
+    fn structured() -> String {
+        let binary = " MARKER 'MARKER' 'INTORG'\n on cost 1\n MARKER 'MARKER' 'INTEND'\nRHS\n";
+        GOLDEN.replace("RHS\n RHS cost", &format!("{binary} RHS cost")).replace("ENDATA\n", " BV BND on\n") + STRUCTURED
+    }
+
+    #[test]
+    fn sets_and_indicators_are_read_and_written_as_they_stand() {
+        let text = structured();
+        let instance = parse(&text).unwrap();
+        assert_eq!(write(&instance).unwrap(), text);
+        assert_eq!(parse(&text.replace(" BV BND on\n", " LO BND on 0\n UP BND on 1\n")).unwrap(), instance);
+        assert_eq!(instance.sets[0].order(), [0, 1, 2]);
+        assert_eq!((instance.sets[0].width, instance.sets[1].width), (2, 1));
+        assert_eq!(instance.sets[1].members, vec![(0, q(1)), (2, q(2))]);
+        let when: Vec<Option<When>> = instance.rows.iter().map(|row| row.when).collect();
+        assert_eq!(when, [Some(When { col: 3, value: true }), None, Some(When { col: 3, value: false }), None]);
+    }
+
+    #[test]
+    fn unclear_sets_and_indicators_are_refused() {
+        let text = structured();
+        let refused = |from: &str, to: &str| {
+            assert!(text.contains(from), "{from:?}");
+            assert!(parse(&text.replace(from, to)).is_err(), "{from:?} as {to:?}");
+        };
+        refused(" S1 one\n", " S3 one\n");
+        refused(" S1 one\n", " S1 one 1\n");
+        refused(" S1 one\n", " S1 near\n");
+        refused("SOS\n S2 near\n", "SOS\n");
+        refused("    zc 7\n", "    zd 7\n");
+        refused("    zc 7\n", "    zc\n");
+        refused("    zc 7\n", "    zc x\n");
+        refused("    zc 7\n", "    zc 2\n");
+        refused("    zc 7\n", "    yb 7\n");
+        refused(" IF r3 on 0\n", " IF r1 on 0\n");
+        refused(" IF r3 on 0\n", " IF r3 xa 0\n");
+        refused(" IF r3 on 0\n", " IF r3 on 2\n");
+        refused(" IF r3 on 0\n", " IF r3 on\n");
+        refused(" IF r3 on 0\n", " IF r9 on 0\n");
+        refused(" IF r3 on 0\n", " IF r3 off 0\n");
+        refused(" IF r3 on 0\n", " UNLESS r3 on 0\n");
     }
 }

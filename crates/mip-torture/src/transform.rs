@@ -100,18 +100,29 @@ fn permute(mut mapped: Mapped, draw: &Draw) -> Mapped {
             *col = position[*col];
         }
         row.coefs.sort_by_key(|(col, _)| *col);
+        if let Some(when) = &mut row.when {
+            when.col = position[when.col];
+        }
     }
     mapped.instance.rows = rows;
+    // The weights of a set order its columns, so neither their sequence nor that of the sets says anything.
+    let sets = order(draw, mapped.instance.sets.len());
+    mapped.instance.sets = sets.iter().map(|old| mapped.instance.sets[*old].clone()).collect();
+    for set in &mut mapped.instance.sets {
+        let members = order(draw, set.members.len());
+        set.members = members.iter().map(|old| (position[set.members[*old].0], set.members[*old].1.clone())).collect();
+    }
     mapped
 }
 
-/// Replaces some columns by their negatives.
+/// Replaces some columns by their negatives. The binary of an indicator row has to stay one.
 fn flip_signs(mut mapped: Mapped, draw: &Draw) -> Mapped {
     let minus = q(-1);
     let flags: Vec<bool> = mapped.instance.cols.iter().map(|_| draw.flag()).collect();
     let classes = if mapped.whole { Classes::of(&mapped.instance).cols } else { (0..flags.len()).collect() };
+    let switches: HashSet<usize> = mapped.instance.rows.iter().filter_map(|row| Some(row.when?.col)).collect();
     for (index, class) in classes.into_iter().enumerate() {
-        if !flags[class] {
+        if !flags[class] || switches.contains(&index) {
             continue;
         }
         let col = &mut mapped.instance.cols[index];
@@ -181,7 +192,8 @@ pub fn scramble(mut mapped: Mapped, draw: &Draw) -> Mapped {
         let mut number = draw.int(0, DRAWN - 1);
         loop {
             let name = format!("{letter}{number}");
-            if valid_name(&name) && taken.insert(name.clone()) {
+            // `Instance::validate` refuses the two as columns of a set.
+            if valid_name(&name) && !["s1", "s2"].contains(&name.as_str()) && taken.insert(name.clone()) {
                 return name;
             }
             number = spare;
@@ -197,13 +209,16 @@ pub fn scramble(mut mapped: Mapped, draw: &Draw) -> Mapped {
     for row in &mut instance.rows {
         row.name = fresh();
     }
+    for set in &mut instance.sets {
+        set.name = fresh();
+    }
     mapped
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::family::FAMILIES;
+    use crate::family::{FAMILIES, SET_FAMILIES};
     use crate::neighbour::tests::{exchangeable, twice};
     use hegel::TestCase;
 
@@ -224,5 +239,27 @@ mod tests {
         }
         let proven = case.certificates.facts(&case.instance).unwrap();
         assert_eq!(one.push(&case.certificates).facts(&one.instance).unwrap(), proven);
+    }
+
+    #[hegel::test(test_cases = 300)]
+    fn a_rewrite_keeps_sets_and_indicators_and_every_proven_fact(tc: TestCase) {
+        let draw = Draw::sized(&tc, 1);
+        let (name, family) = draw.pick(&SET_FAMILIES);
+        let case = family(&draw).unwrap();
+        let mut mapped = Mapped::identity(case.instance.clone());
+        for (_, transform) in TRANSFORMS {
+            mapped = transform(mapped, &draw);
+        }
+        let mapped = scramble(mapped, &draw);
+        mapped.instance.validate().unwrap();
+        let proven = case.certificates.facts(&case.instance).unwrap();
+        assert_eq!(mapped.push(&case.certificates).facts(&mapped.instance).unwrap(), proven, "{name}");
+        // The whole optimum, where enumeration has it.
+        let value = |instance: &Instance| match mt_kernel::cert::enumerate(instance, 4096) {
+            Some(mt_kernel::cert::Enumerated::Optimal { value, .. }) => Some(Some(value)),
+            Some(mt_kernel::cert::Enumerated::Infeasible) => Some(None),
+            None => None,
+        };
+        assert_eq!(value(&mapped.instance), value(&case.instance), "{name}");
     }
 }

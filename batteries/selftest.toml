@@ -710,3 +710,62 @@ refused = "holds 1 sealed models"
 solvers = ["faulty-none"]
 corpus = "batteries/selftest-long-wide"
 neighbours = ["fix"]
+
+# Sets and indicator rows, which upstream doesn't read. Restated with binaries they are no trouble to it, and nothing
+# that it answers is wrong of the model as it was written.
+[[trial]]
+name = "control-sets"
+rounds = 4
+[trial.battery]
+solvers = ["restated"]
+baseline = "restated"
+families = ["one-of-several", "two-neighbours", "switched-rows", "sets-and-switches"]
+runs = [2, 3]
+
+[[trial]]
+name = "control-sets-reference"
+rounds = 1
+[trial.battery]
+solvers = ["restated"]
+reference = "scip-exact"
+search = 0
+reference_audit = 100
+families = ["one-of-several", "two-neighbours", "switched-rows", "sets-and-switches"]
+
+# A set that was read past.
+[[trial]]
+name = "ignores-set"
+expect = "wrong.infeasible-point"
+[trial.battery]
+solvers = ["faulty-ignores-set"]
+families = ["one-of-several", "two-neighbours"]
+
+# Two columns of an SOS2 that are not neighbours.
+[[trial]]
+name = "forgets-neighbours"
+expect = "wrong.infeasible-point"
+[trial.battery]
+solvers = ["faulty-forgets-neighbours"]
+families = ["two-neighbours"]
+
+# A row that holds at neither value of its binary.
+[[trial]]
+name = "drops-indicator"
+expect = "wrong.infeasible-point"
+[trial.battery]
+solvers = ["faulty-drops-indicator"]
+families = ["switched-rows"]
+
+# A row that holds at the wrong value of its binary.
+[[trial]]
+name = "reads-backwards"
+expect = "wrong.infeasible-point"
+[trial.battery]
+solvers = ["faulty-reads-backwards"]
+families = ["switched-rows"]
+[trial.battery.policy]
+# It also loses optima and calls models infeasible, and any of the three may come first.
+"numerical.*" = "record"
+"incomplete.*" = "record"
+"wrong.false-optimal" = "record"
+"wrong.false-infeasible" = "record"

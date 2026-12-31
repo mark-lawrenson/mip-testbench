@@ -61,23 +61,25 @@ pub fn exists(instance: &Instance, x: &[f64], lp: &mut Worker) -> io::Result<Opt
     })
 }
 
-/// The linear program over the other columns, with the integers of `x` and room on each side of a row or
-/// bound, or nothing if one of the integers is outside its bounds. The room is a little less than the
-/// tolerance, so that a point which a solver finds in doubles is within it.
+/// The linear program over the other columns, with the integers of `x`, its choice in each set and room on
+/// each side of a row or bound, or nothing if one of the integers is outside its bounds. The room is a little
+/// less than the tolerance, so that a point which a solver finds in doubles is within it.
 fn left(instance: &Instance, x: &[Q]) -> Option<Instance> {
     let room = ratio(999, 1_000_000_000);
     let widen = |lower: &Ext, upper: &Ext| {
         let moved = |side: &Ext, by: Q| side.finite().map_or(side.clone(), |side| fin(side + by));
         (moved(lower, -&room), moved(upper, room.clone()))
     };
-    let mut left = instance.clone();
-    for (col, value) in left.cols.iter_mut().zip(x) {
-        (col.lower, col.upper) = widen(&col.lower, &col.upper);
+    let mut left = exact::settle(instance, x);
+    for ((col, stated), value) in left.cols.iter_mut().zip(&instance.cols).zip(x) {
         col.cost = Q::zero();
         if col.integer {
-            let value = fin(value.clone());
-            (col.lower <= value && value <= col.upper).then_some(())?;
-            (col.lower, col.upper, col.integer) = (value.clone(), value, false);
+            let ((lower, upper), value) = (widen(&stated.lower, &stated.upper), fin(value.clone()));
+            (col.lower <= value && value <= col.upper && lower <= value && value <= upper).then_some(())?;
+            col.integer = false;
+        } else {
+            (col.lower, col.upper) = widen(&col.lower, &col.upper);
+            (col.lower <= col.upper).then_some(())?;
         }
     }
     for row in &mut left.rows {

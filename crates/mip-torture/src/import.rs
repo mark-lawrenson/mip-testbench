@@ -243,7 +243,7 @@ pub fn read(text: &str) -> Result<Instance, String> {
             (_, None) => (fin(rhs.clone()), fin(rhs)),
         };
         let coefs = row.coefs.into_iter().filter(|(_, coef)| !coef.is_zero()).collect();
-        out_rows.push(Row { name: format!("r{index}"), lower, upper, coefs });
+        out_rows.push(Row { name: format!("r{index}"), lower, upper, coefs, when: None });
     }
     let mut out_cols = Vec::with_capacity(cols.len());
     for (index, col) in cols.into_iter().enumerate() {
@@ -264,6 +264,7 @@ pub fn read(text: &str) -> Result<Instance, String> {
         offset: offset.unwrap_or_else(Q::zero),
         cols: out_cols,
         rows: out_rows,
+        sets: Vec::new(),
     };
     instance.validate()?;
     Ok(instance)

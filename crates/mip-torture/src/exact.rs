@@ -6,8 +6,8 @@
 //! the kernel has checked it, so a mistake here loses a proof and never makes one.
 
 use mt_kernel::cert::Tree;
-use mt_kernel::model::Instance;
-use mt_kernel::num::{Ext, Q};
+use mt_kernel::model::{Instance, Row};
+use mt_kernel::num::{q, Ext, Q};
 use num_traits::{One, Signed, Zero};
 
 pub type Bounds = Vec<(Ext, Ext)>;
@@ -94,8 +94,16 @@ impl Tableau {
     }
 }
 
-/// Minimises the min-form objective of `instance` over its rows and `bounds`,
-/// ignoring integrality. `budget` is the number of pivots left.
+/// Whether `bounds` fix the binary of an indicator row at the value that asks for the row.
+fn binding(row: &Row, bounds: &[(Ext, Ext)]) -> bool {
+    row.when.is_none_or(|when| {
+        let value = Ext::Finite(q(i64::from(when.value)));
+        bounds[when.col].0 == value && bounds[when.col].1 == value
+    })
+}
+
+/// Minimises the min-form objective of `instance` over its rows and `bounds`, ignoring
+/// integrality, sets and the indicator rows whose binary is open. `budget` is the number of pivots left.
 pub fn lp(instance: &Instance, bounds: &[(Ext, Ext)], budget: &mut u64) -> Lp {
     let rows = instance.rows.len();
     // Column j is shifts[j] plus or minus the non-negative variables in parts[j].
@@ -122,6 +130,11 @@ pub fn lp(instance: &Instance, bounds: &[(Ext, Ext)], budget: &mut u64) -> Lp {
     }
     let mut equations: Vec<(Vec<(usize, Q)>, Q)> = Vec::new();
     for row in &instance.rows {
+        // A row that need not hold keeps its place as 0 = 0, and gets no multiplier.
+        if !binding(row, bounds) {
+            equations.push((Vec::new(), Q::zero()));
+            continue;
+        }
         let mut coefs = Vec::new();
         let mut moved = Q::zero();
         for (col, coef) in &row.coefs {
@@ -187,7 +200,8 @@ pub fn lp(instance: &Instance, bounds: &[(Ext, Ext)], budget: &mut u64) -> Lp {
     let multipliers = |tableau: &Tableau, objective: usize, artificial_cost: Q| -> Vec<Q> {
         // The reduced cost of the artificial of equation i is its cost minus the multiplier of equation i.
         let of = |index: usize| &artificial_cost - &tableau.rows[objective][vars + index];
-        (0..rows).map(|index| if negated[index] { -of(index) } else { of(index) }).collect()
+        let of = |index: usize| if negated[index] { -of(index) } else { of(index) };
+        (0..rows).map(|index| if binding(&instance.rows[index], bounds) { of(index) } else { Q::zero() }).collect()
     };
 
     if !matches!(tableau.run(count + 1, budget), Step::Optimal) {
@@ -284,11 +298,16 @@ impl Search<'_> {
                     return Tree::Bound(y);
                 }
                 let fractional = self.instance.cols.iter().zip(&x).position(|(col, value)| col.integer && !value.is_integer());
-                let Some(col) = fractional else {
+                if let (None, Some((set, at))) = (fractional, self.broken_set(&x)) {
+                    return self.split(bounds, &y, set, at);
+                }
+                // A row that the integers ask for and the relaxation left out: its binary is still open.
+                let Some(col) = fractional.or_else(|| self.broken_row(&x)) else {
                     self.best = Some((x, value));
                     return Tree::Bound(y);
                 };
-                let at = x[col].floor();
+                // An open binary at 1 goes to the part above.
+                let at = if fractional.is_some() { x[col].floor() } else { Q::zero() };
                 let saved = bounds[col].clone();
                 bounds[col].1 = Ext::Finite(at.clone());
                 let down = self.node(bounds, &y);
@@ -299,6 +318,44 @@ impl Search<'_> {
             }
         }
     }
+
+    /// A set that `x` breaks, and a place at which to split it so that `x` is in neither part.
+    fn broken_set(&self, x: &[Q]) -> Option<(usize, usize)> {
+        self.instance.sets.iter().enumerate().find_map(|(index, set)| {
+            let order = set.order();
+            let first = order.iter().position(|col| !x[*col].is_zero())?;
+            let last = order.iter().rposition(|col| !x[*col].is_zero())?;
+            (last - first >= set.width).then(|| (index, (first + last + 2 - set.width) / 2))
+        })
+    }
+
+    /// The binary of an indicator row that `x` breaks.
+    fn broken_row(&self, x: &[Q]) -> Option<usize> {
+        let broken = |row: &&Row| {
+            let activity = Ext::Finite(self.instance.activity(row, x));
+            row.counts(x) && (activity < row.lower || activity > row.upper)
+        };
+        self.instance.rows.iter().filter(|row| row.when.is_some()).find(broken)?.when.map(|when| when.col)
+    }
+
+    /// The two parts of `Tree::Split`.
+    fn split(&mut self, bounds: &mut Bounds, inherited: &[Q], set: usize, at: usize) -> Tree {
+        let (order, width) = (self.instance.sets[set].order(), self.instance.sets[set].width);
+        let mut part = |zeros: &[usize]| {
+            let mut bounds = bounds.clone();
+            for col in zeros {
+                nullify(&mut bounds[*col]);
+            }
+            Box::new(self.node(&mut bounds, inherited))
+        };
+        Tree::Split { set, at, late: part(&order[..at]), early: part(&order[at + width - 1..]) }
+    }
+}
+
+/// Leaves zero of the bounds, or nothing if it is outside.
+fn nullify(bounds: &mut (Ext, Ext)) {
+    let zero = Ext::Finite(Q::zero());
+    *bounds = (bounds.0.clone().max(zero.clone()), bounds.1.clone().min(zero));
 }
 
 fn search(instance: &Instance, nodes: u64) -> (Search<'_>, Tree) {
@@ -326,6 +383,7 @@ fn refutes(tree: &Tree) -> bool {
         Tree::Bound(_) => false,
         Tree::Empty(_) => true,
         Tree::Branch { down, up, .. } => refutes(down) && refutes(up),
+        Tree::Split { late, early, .. } => refutes(late) && refutes(early),
     }
 }
 
@@ -355,26 +413,47 @@ pub fn solve(instance: &Instance, nodes: u64) -> Found {
     }
 }
 
+/// The linear program that is left of `instance` when its integers are those that `x` rounds to, and
+/// each set chooses the neighbours that `x` comes closest to: the rows that these integers ask for, and
+/// bounds. Bounds that exclude such a value are left empty.
+pub fn settle(instance: &Instance, x: &[Q]) -> Instance {
+    let mut left = instance.clone();
+    let x: Vec<Q> = left.cols.iter().zip(x).map(|(col, x)| if col.integer { x.round() } else { x.clone() }).collect();
+    for (col, value) in left.cols.iter_mut().zip(&x).filter(|(col, _)| col.integer) {
+        (col.lower, col.upper) = (Ext::Finite(value.clone()), Ext::Finite(value.clone()));
+    }
+    for set in std::mem::take(&mut left.sets) {
+        let (first, _) = set.choice(&x);
+        for (_, col) in set.order().into_iter().enumerate().filter(|(place, _)| !(first..first + set.width).contains(place)) {
+            let col = &mut left.cols[col];
+            let mut bounds = (col.lower.clone(), col.upper.clone());
+            nullify(&mut bounds);
+            (col.lower, col.upper) = bounds;
+        }
+    }
+    left.rows.retain(|row| row.counts(&x));
+    left.rows.iter_mut().for_each(|row| row.when = None);
+    left
+}
+
 /// The best exactly feasible point with the integer values that `x` rounds to: what a
 /// point that is feasible only within tolerance was trying to be, if such a point exists.
 pub fn polish(instance: &Instance, x: &[Q]) -> Lp {
-    let fixed = |(col, value): (&mt_kernel::model::Col, &Q)| match col.integer {
-        true => (Ext::Finite(value.round()), Ext::Finite(value.round())),
-        false => (col.lower.clone(), col.upper.clone()),
-    };
-    let bounds: Bounds = instance.cols.iter().zip(x).map(fixed).collect();
-    lp(instance, &bounds, &mut 2000)
+    let left = settle(instance, x);
+    let bounds: Bounds = left.cols.iter().map(|col| (col.lower.clone(), col.upper.clone())).collect();
+    lp(&left, &bounds, &mut 2000)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::family::{Draw, FAMILIES};
+    use crate::family::{Draw, FAMILIES, SET_FAMILIES};
+    use crate::restate::linear;
     use hegel::TestCase;
     use mt_kernel::audit::{audit, Tier};
     use mt_kernel::cert::{proves_unbounded, tree_bound};
     use mt_kernel::mps;
-    use mt_kernel::num::{q, ratio};
+    use mt_kernel::num::ratio;
 
     /// min x + y  s.t.  x + y >= 1.5,  x integer in [0, 3],  y in [0, 1]: 1.5 at (1, 0.5).
     /// The relaxation is 1.5 at (0.5, 1) or (1.5, 0) too, so the search has to branch or be lucky.
@@ -410,7 +489,7 @@ mod tests {
     #[hegel::test(test_cases = 300)]
     fn the_search_agrees_with_what_each_family_proves_by_construction(tc: TestCase) {
         let draw = Draw::sized(&tc, 1);
-        let (name, family) = draw.pick(&FAMILIES);
+        let (name, family) = draw.pick(&[&FAMILIES[..], &SET_FAMILIES[..]].concat());
         let case = family(&draw).unwrap_or_else(|error| panic!("{name}: {error}"));
         let instance = &case.instance;
         let found = solve(instance, 300);
@@ -435,5 +514,46 @@ mod tests {
         if case.facts.lower == case.facts.upper {
             assert_eq!((&facts.lower, &facts.upper), (&case.facts.lower, &case.facts.upper), "{name}");
         }
+    }
+
+    /// Two ways to the optimum that share neither the branching nor the kernel's reading of a set or an
+    /// indicator: the search on the model as it stands, and the one on its rows with binaries of their own.
+    #[hegel::test(test_cases = 300)]
+    fn a_model_with_sets_has_the_optimum_of_its_linear_restatement(tc: TestCase) {
+        let draw = Draw::sized(&tc, 1);
+        let (name, family) = draw.pick(&SET_FAMILIES);
+        let instance = family(&draw).unwrap_or_else(|error| panic!("{name}: {error}")).instance;
+        let restated = linear(&instance, false).unwrap();
+        assert!(restated.sets.is_empty() && restated.rows.iter().all(|row| row.when.is_none()));
+        let (one, two) = (solve(&instance, 400), solve(&restated, 4000));
+        if one.complete && two.complete {
+            let value = |point: &Option<Vec<Q>>| {
+                point.as_ref().map(|x| instance.min_form(&instance.objective(&x[..instance.cols.len()])))
+            };
+            assert_eq!(value(&one.point), value(&two.point), "{name}");
+        }
+    }
+
+    #[test]
+    fn polishing_keeps_the_choice_of_a_set_and_the_rows_of_its_integers() {
+        // max a + b + c + 9 z, an SOS2 of a, b, c in [0, 4], and a + b + c <= 5 while z = 1.
+        let text = "NAME p\nOBJSENSE\n    MAX\nROWS\n N obj\n L r\nCOLUMNS\n a obj 1\n a r 1\n b obj 1\n b r 1\n c obj 1\n c r 1\n \
+                    MARKER 'MARKER' 'INTORG'\n z obj 9\n MARKER 'MARKER' 'INTEND'\nRHS\n RHS r 5\nBOUNDS\n LO BND a 0\n UP BND a 4\n \
+                    LO BND b 0\n UP BND b 4\n LO BND c 1\n UP BND c 4\n BV BND z\nSOS\n S2 set\n    a 1\n    b 2\n    c 3\n\
+                    INDICATORS\n IF r z 1\nENDATA\n";
+        let instance = mps::parse(text).unwrap();
+        let near = |a: Q, b: i64, c: i64, z: Q| polish(&instance, &[a, q(b), q(c), z]);
+        let value = |lp: Lp| match lp {
+            Lp::Optimal { x, .. } => {
+                assert_eq!(audit(&instance, &x).tier, Tier::Exact);
+                Some(instance.objective(&x))
+            }
+            _ => None,
+        };
+        let tiny = ratio(1, 2_000_000);
+        assert_eq!(value(near(tiny.clone(), 2, 3, q(1) - &tiny)), Some(q(14)));
+        assert_eq!(value(near(tiny.clone(), 2, 3, tiny.clone())), Some(q(8)));
+        // a and b leave c at zero, where it can't be.
+        assert_eq!(value(near(q(3), 2, 0, q(0))), None);
     }
 }

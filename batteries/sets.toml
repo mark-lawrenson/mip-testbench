@@ -1,0 +1,19 @@
+# Special ordered sets and indicator rows: at most one of several columns, or two neighbours, may be other
+# than zero, and a row holds only at one value of a binary. See `structured` in family.rs.
+#
+#   MT_CANDIDATE=<worker of the solver under test> mip-torture run sets
+#
+# Only for a candidate that reads the sections SOS and INDICATORS of an MPS file. Upstream doesn't, so the
+# baseline is upstream on the model restated with binaries (`restate.rs`), and there is nothing to skip.
+# The kernel judges every point on the model as it was written. Every bound is finite, so a candidate that
+# refuses a model fails.
+solvers = ["candidate-fast"]
+baseline = "restated"
+families = ["one-of-several", "two-neighbours", "switched-rows", "sets-and-switches"]
+runs = [2, 3]
+seconds = 120
+cases_per_round = 300
+
+[policy]
+"numerical.*" = "record"
+"incomplete.no-answer" = "record"

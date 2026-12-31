@@ -10,7 +10,7 @@ use crate::neighbour::spread;
 use hegel::generators as gs;
 use hegel::TestCase;
 use mt_kernel::cert::{enumerate, Enumerated};
-use mt_kernel::model::{Col, Instance, Row, Sense};
+use mt_kernel::model::{Col, Instance, Row, Sense, Set, When};
 use mt_kernel::num::{approx, from_f64, q, ratio, Ext, Q};
 use num_traits::{Signed, Zero};
 use serde::Deserialize;
@@ -214,9 +214,27 @@ pub const NAMED_FAMILIES: [(&str, Family); 26] = [
     ("short-day", one_machine::<true>),
 ];
 
+/// Models that few solvers read, for the battery `sets`: at most one of several columns, or two that are
+/// neighbours, may be other than zero, and rows hold only at one value of a binary.
+pub const SET_FAMILIES: [(&str, Family); 4] = [
+    ("one-of-several", |draw| structured(draw, "one-of-several", &[1], false)),
+    ("two-neighbours", |draw| structured(draw, "two-neighbours", &[2], false)),
+    ("switched-rows", |draw| structured(draw, "switched-rows", &[], true)),
+    ("sets-and-switches", |draw| structured(draw, "sets-and-switches", &[1, 2], true)),
+];
+
 /// Every family, by its name.
 pub fn every() -> Vec<(&'static str, Family)> {
-    [&FAMILIES[..], &LP_FAMILIES[..], &NAMED_FAMILIES[..], &APPLICATIONS[..], &LP_APPLICATIONS[..], &STRESS[..]].concat()
+    [
+        &FAMILIES[..],
+        &LP_FAMILIES[..],
+        &NAMED_FAMILIES[..],
+        &SET_FAMILIES[..],
+        &APPLICATIONS[..],
+        &LP_APPLICATIONS[..],
+        &STRESS[..],
+    ]
+    .concat()
 }
 
 pub fn fin(value: Q) -> Ext {
@@ -224,11 +242,11 @@ pub fn fin(value: Q) -> Ext {
 }
 
 pub fn instance(sense: Sense, offset: Q, cols: Vec<Col>, rows: Vec<Row>) -> Instance {
-    Instance { name: "case".into(), objective_name: "obj".into(), sense, offset, cols, rows }
+    Instance { name: "case".into(), objective_name: "obj".into(), sense, offset, cols, rows, sets: Vec::new() }
 }
 
 pub fn row(index: usize, lower: Ext, upper: Ext, coefs: Vec<(usize, Q)>) -> Row {
-    Row { name: format!("r{index}"), lower, upper, coefs }
+    Row { name: format!("r{index}"), lower, upper, coefs, when: None }
 }
 
 fn activity(coefs: &[(usize, Q)], x: &[Q]) -> Q {
@@ -322,6 +340,68 @@ fn planted_witness(draw: &Draw) -> Result<Case, String> {
     let sense = draw.pick(&[Sense::Min, Sense::Max]);
     let instance = instance(sense, q(draw.int(-5, 5)), planted.cols, rows);
     Case::certify("planted-witness", instance, Certificates { point: Some(planted.x), ..Certificates::default() })
+}
+
+/// Columns of mixed type under random rows, with sets of the `widths` or indicator rows. The planted point
+/// keeps them, and where a binary leaves a row open it mostly breaks that row. In one case of four the rows
+/// ignore the point, so that some have no solution. Costs are random, so a solver that forgets a set or a
+/// row gains by it. Every bound is finite.
+fn structured(draw: &Draw, family: &str, widths: &[usize], switches: bool) -> Result<Case, String> {
+    let mut planted = columns(draw, draw.count(3, 7), true, false);
+    let count = if switches { draw.count(1, 3) } else { 0 };
+    let binaries: Vec<usize> = (0..count).map(|index| planted.cols.len() + index).collect();
+    for index in &binaries {
+        planted.cols.push(Col { name: format!("x{index}"), lower: fin(q(0)), upper: fin(q(1)), integer: true, cost: q(0) });
+        planted.x.push(q(draw.int(0, 1)));
+    }
+    let count = planted.cols.len();
+    let mut sets = Vec::new();
+    for index in 0..if widths.is_empty() { 0 } else { draw.count(1, 2) } {
+        let width = draw.pick(widths);
+        let mut left: Vec<usize> = (0..count).collect();
+        let mut weight = q(draw.int(-2, 2));
+        let mut members = Vec::new();
+        for _ in 0..draw.int(width as i64 + 1, count.min(6) as i64) {
+            // Steps of a half and more: only the order counts.
+            weight += ratio(draw.int(1, 5), 2);
+            members.push((left.remove(draw.int(0, left.len() as i64 - 1) as usize), weight.clone()));
+        }
+        let first = draw.int(0, (members.len() - width) as i64) as usize;
+        for (_, (col, _)) in members.iter().enumerate().filter(|(place, _)| !(first..first + width).contains(place)) {
+            // What the point doesn't choose has to be able to be zero. A chosen column may not be.
+            planted.x[*col] = q(0);
+            let col = &mut planted.cols[*col];
+            (col.lower, col.upper) = (col.lower.clone().min(fin(q(0))), col.upper.clone().max(fin(q(0))));
+        }
+        // The sequence of the lines is not that of the weights.
+        for place in 0..members.len() - 1 {
+            let other = draw.int(place as i64, members.len() as i64 - 1) as usize;
+            members.swap(place, other);
+        }
+        sets.push(Set { name: format!("s{index}"), width, members });
+    }
+    let kept = draw.int(0, 3) < 3;
+    let mut rows = Vec::new();
+    let mut add = |index: usize, when: Option<When>| {
+        let coefs = coefficients(draw, count);
+        let open = when.is_some_and(|when| planted.x[when.col] != q(i64::from(when.value)));
+        let off = if open || !kept { q(draw.int(-9, 9)) } else { q(0) };
+        let (lower, upper) = sides(draw, &(activity(&coefs, &planted.x) + off));
+        rows.push(Row { when, ..row(index, lower, upper, coefs) });
+    };
+    let plain = draw.count(0, 4);
+    (0..plain).for_each(|index| add(index, None));
+    if switches {
+        for index in 0..draw.count(1, 4) {
+            add(plain + index, Some(When { col: draw.pick(&binaries), value: !draw.flag() }));
+        }
+    }
+    for col in &mut planted.cols {
+        col.cost = q(draw.int(-9, 9));
+    }
+    let sense = draw.pick(&[Sense::Min, Sense::Max]);
+    let instance = Instance { sets, ..instance(sense, q(draw.int(-5, 5)), planted.cols, rows) };
+    Case::certify(family, instance, Certificates { point: kept.then_some(planted.x), ..Certificates::default() })
 }
 
 /// The optimum is known at any size: the costs are built from row multipliers and
@@ -2892,7 +2972,7 @@ mod tests {
     use mt_kernel::num::parse_decimal;
 
     fn any_case(draw: &Draw) -> Case {
-        let (name, family) = draw.pick(&[&FAMILIES[..], &NAMED_FAMILIES[..]].concat());
+        let (name, family) = draw.pick(&[&FAMILIES[..], &NAMED_FAMILIES[..], &SET_FAMILIES[..]].concat());
         family(draw).unwrap_or_else(|error| panic!("{name}: {error}"))
     }
 
@@ -3015,6 +3095,13 @@ mod tests {
             }
             "variable-bounds" => {
                 assert!(upper.finite().is_some() && (lower == upper || case.instance.cols.iter().any(|col| !col.integer)))
+            }
+            // One case in four offers no point, and may have none. Finite bounds always bound the optimum.
+            "one-of-several" | "two-neighbours" | "switched-rows" | "sets-and-switches" => {
+                assert!(*lower != Ext::NegInf);
+                let switches = case.instance.rows.iter().any(|row| row.when.is_some());
+                assert_eq!(!case.instance.sets.is_empty(), case.family != "switched-rows");
+                assert_eq!(switches, case.family.contains("switche"));
             }
             // A trap may be infeasible, but never unbounded, and it is always settled.
             "tolerance-trap" => assert!(lower == upper && *lower != Ext::NegInf),

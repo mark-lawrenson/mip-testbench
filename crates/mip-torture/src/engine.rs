@@ -12,12 +12,13 @@ use crate::import;
 use crate::neighbour::{neighbour, repriced, spread, Change, NEIGHBOURS, REPRICED};
 use crate::pool::{self, Raw, Sandbox, Worker};
 use crate::protocol::{self, field, get, Fields};
+use crate::restate::linear;
 use crate::sealed::sealed;
 use crate::transform::{pull, push, scramble, Link, Mapped, Transform, TRANSFORMS};
 use hegel::{Database, HealthCheck, Hegel, Phase, Settings, TestCase, Verbosity};
 use mt_kernel::audit::{audit, exact_point, Tier};
 use mt_kernel::cert::{proves_unbounded, tree_bound};
-use mt_kernel::model::{Instance, Row, Sense};
+use mt_kernel::model::{Col, Instance, Row, Sense};
 use mt_kernel::mps;
 use mt_kernel::num::{approx, parse_decimal, q, ratio, Ext, Q};
 use mt_kernel::rules::{assess, compare, exceeds, kind, verdict, Assessment, Basis, Claim, Facts, Finding, Gap, Status, Upper};
@@ -1885,7 +1886,7 @@ impl Engine {
     fn ask(&mut self, run: &Run) -> Result<(Vec<Finding>, Option<Claim>), String> {
         let lp = self.battery.lp_only || get(&run.options, "mt_lp_dual").is_some();
         if (lp || matches!(get(&run.options, "solver"), Some("simplex" | "hipo" | "ipx" | "ipm")))
-            && run.instance.cols.iter().any(|c| c.integer)
+            && (run.instance.cols.iter().any(|c| c.integer) || !run.instance.sets.is_empty())
         {
             return Err("a forced LP solver cannot check an integer model".into());
         }
@@ -2015,13 +2016,11 @@ impl Engine {
         let Some(worker) = &mut self.reference else {
             return Ok(Offer::none());
         };
-        let mut fixed = instance.clone();
-        for (col, value) in fixed.cols.iter_mut().zip(x).filter(|(col, _)| col.integer) {
-            let value = Ext::Finite(value.round());
-            if value < col.lower || value > col.upper {
-                return Ok(Offer::none());
-            }
-            (col.lower, col.upper) = (value.clone(), value);
+        let fixed = exact::settle(instance, x);
+        let outside =
+            |(fixed, col): (&Col, &Col)| fixed.lower > fixed.upper || fixed.lower < col.lower || fixed.upper > col.upper;
+        if fixed.cols.iter().zip(&instance.cols).any(outside) {
+            return Ok(Offer::none());
         }
         self.stats.polished += 1;
         self.stats.reference_calls += 1;
@@ -2043,12 +2042,17 @@ impl Engine {
         };
         let limit = self.battery.reference_time_limit;
         let options = vec![field("time_limit", limit)];
-        let raw = worker.solve(&mps::write(base)?, &options, Duration::from_secs_f64(2.0 * limit + 2.0));
-        self.stats.reference_calls += 1;
         let mut unavailable = |reason: String| {
             found.push((None, finding(REFERENCE_UNAVAILABLE, reason)));
             Ok(())
         };
+        // The reference reads rows and columns alone. The restatement has the same optimum, exactly.
+        let restated = match linear(base, false) {
+            Ok(restated) => restated,
+            Err(reason) => return unavailable(format!("the reference can't be given the model: {reason}")),
+        };
+        let raw = worker.solve(&mps::write(&restated)?, &options, Duration::from_secs_f64(2.0 * limit + 2.0));
+        self.stats.reference_calls += 1;
         let fields = match raw.map_err(|error| format!("cannot run the reference: {error}"))? {
             Raw::Reply { fields, .. } => fields,
             other => return unavailable(format!("the reference did not answer: {other:?}")),
@@ -2059,7 +2063,8 @@ impl Engine {
         };
         let to_min = |value: Ext| if base.sense == Sense::Min { value } else { value.affine(&q(-1), &q(0)) };
         let mut objective: Option<Q> = None;
-        if let Some(point) = claim.point.filter(|point| point.len() == base.cols.len()) {
+        if let Some(mut point) = claim.point.filter(|point| point.len() >= base.cols.len()) {
+            point.truncate(base.cols.len());
             let audit = audit(base, &point);
             if audit.tier != Tier::Exact {
                 let detail = format!("the reference's point is not exactly feasible (worst at {:?})", audit.worst);

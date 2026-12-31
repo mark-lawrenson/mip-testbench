@@ -4,22 +4,33 @@
 //! (`Instance::min_form`). On it, an infeasible instance has optimum `+inf`.
 
 use crate::model::{Col, Instance, Row, Sense};
-use crate::num::{Ext, Q};
+use crate::num::{q, Ext, Q};
 use num_traits::{Signed, ToPrimitive, Zero};
 
 /// The bounds of a column, rounded inward if it is integer. `None` if no value is left.
 fn tight_bounds(col: &Col) -> Option<(Ext, Ext)> {
-    if !col.integer {
-        return Some((col.lower.clone(), col.upper.clone()));
+    let (mut lower, mut upper) = (col.lower.clone(), col.upper.clone());
+    if col.integer {
+        lower = lower.finite().map_or(lower.clone(), |lower| Ext::Finite(lower.ceil()));
+        upper = upper.finite().map_or(upper.clone(), |upper| Ext::Finite(upper.floor()));
     }
-    let lower = col.lower.finite().map_or(col.lower.clone(), |lower| Ext::Finite(lower.ceil()));
-    let upper = col.upper.finite().map_or(col.upper.clone(), |upper| Ext::Finite(upper.floor()));
     (lower <= upper).then_some((lower, upper))
+}
+
+/// Whether every point inside the column bounds has to keep the row: it is no indicator row, or
+/// the bounds fix its binary at the value that asks for it. No other row may carry a proof.
+fn binding(instance: &Instance, row: &Row) -> bool {
+    row.when.is_none_or(|when| {
+        let value = Ext::Finite(q(i64::from(when.value)));
+        tight_bounds(&instance.cols[when.col]) == Some((value.clone(), value))
+    })
 }
 
 /// Weak duality. For every feasible `x`, with `r = cost - A'y`:
 /// `cost·x = y·(Ax) + r·x >= sum(y_i * side_i) + min over the box of r·x`,
 /// where `side_i` is the lower side of row `i` if `y_i > 0` and the upper side if `y_i < 0`.
+/// Sets are left out, which only adds points, and so is a row that not every point must keep:
+/// a multiplier on one proves nothing.
 fn weak_duality(instance: &Instance, cost: Vec<Q>, y: &[Q]) -> Ext {
     if y.len() != instance.rows.len() {
         return Ext::NegInf;
@@ -32,7 +43,7 @@ fn weak_duality(instance: &Instance, cost: Vec<Q>, y: &[Q]) -> Ext {
             (_, true) => &row.upper,
             _ => continue,
         };
-        let Ext::Finite(side) = side else {
+        let (Ext::Finite(side), true) = (side, binding(instance, row)) else {
             return Ext::NegInf;
         };
         total += weight * side;
@@ -77,8 +88,8 @@ pub fn proves_infeasible(instance: &Instance, y: &[Q]) -> bool {
     }
 }
 
-/// A proof by cases that the optimum is at least some value: the integer points are
-/// split by branching, and each part is bounded or shown empty by row multipliers.
+/// A proof by cases that the optimum is at least some value: the points are split by
+/// branching, and each part is bounded or shown empty by row multipliers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Tree {
     /// Row multipliers that bound this part by weak duality.
@@ -87,6 +98,9 @@ pub enum Tree {
     Empty(Vec<Q>),
     /// Every integer value of column `col` is at most `at` or at least `at + 1`.
     Branch { col: usize, at: Q, down: Box<Tree>, up: Box<Tree> },
+    /// The columns that a set chooses begin at place `at` of its order or later, and all before are
+    /// zero (`late`), or they begin sooner, and all from place `at + width - 1` on are zero (`early`).
+    Split { set: usize, at: usize, late: Box<Tree>, early: Box<Tree> },
 }
 
 /// The lower bound on the min-form optimum that `tree` proves: the least bound of
@@ -114,6 +128,24 @@ fn part_bound(part: &mut Instance, tree: &Tree) -> Ext {
             part.cols[*col].lower = lower;
             below.min(above)
         }
+        Tree::Split { set, at, late, early } => {
+            let Some(chosen) = part.sets.get(*set) else {
+                return Ext::NegInf;
+            };
+            let (order, end) = (chosen.order(), at.saturating_add(chosen.width - 1));
+            let mut least = Ext::PosInf;
+            for (zeros, tree) in [(order.get(..*at).unwrap_or(&order), late), (order.get(end..).unwrap_or(&[]), early)] {
+                let saved = part.cols.clone();
+                for col in zeros {
+                    let col = &mut part.cols[*col];
+                    col.lower = col.lower.clone().max(Ext::Finite(q(0)));
+                    col.upper = col.upper.clone().min(Ext::Finite(q(0)));
+                }
+                least = least.min(part_bound(part, tree));
+                part.cols = saved;
+            }
+            least
+        }
     }
 }
 
@@ -124,6 +156,8 @@ fn part_bound(part: &mut Instance, tree: &Tree) -> Ext {
 /// Together with one exactly feasible point this proves the instance unbounded.
 /// The ray may be fractional on integer columns: some positive multiple of it is
 /// integral there, and the point plus whole steps of that multiple stays feasible.
+/// It must leave every column of a set where it is, so that the set keeps its choice, and an
+/// indicator row must allow it at either value of its binary, whose bounds stop any move.
 pub fn proves_unbounded(instance: &Instance, ray: &[Q]) -> bool {
     if ray.len() != instance.cols.len() {
         return false;
@@ -135,6 +169,7 @@ pub fn proves_unbounded(instance: &Instance, ray: &[Q]) -> bool {
     cost.is_negative()
         && instance.cols.iter().zip(ray).all(|(col, step)| stays(step, &col.lower, &col.upper))
         && instance.rows.iter().all(|row| stays(&instance.activity(row, ray), &row.lower, &row.upper))
+        && instance.sets.iter().flat_map(|set| &set.members).all(|(col, _)| ray[*col].is_zero())
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -177,8 +212,8 @@ pub fn enumerate(instance: &Instance, limit: u64) -> Option<Enumerated> {
         let point: Vec<Q> = odometer.iter().map(|value| Q::from_integer((*value).into())).collect();
         let feasible = instance.rows.iter().all(|row| {
             let activity = Ext::Finite(instance.activity(row, &point));
-            row.lower <= activity && activity <= row.upper
-        });
+            !row.counts(&point) || row.lower <= activity && activity <= row.upper
+        }) && instance.sets.iter().all(|set| set.choice(&point).1.is_zero());
         if feasible {
             let value = instance.min_form(&instance.objective(&point));
             if best.as_ref().is_none_or(|(_, incumbent)| value < *incumbent) {
@@ -205,16 +240,17 @@ pub fn enumerate(instance: &Instance, limit: u64) -> Option<Enumerated> {
 
 /// A lower bound on the min-form optimum from a relaxation that falls apart.
 ///
-/// Leaving out the rows marked in `dropped` only adds points, so the optimum of what
-/// is left is a lower bound. If the columns then split into groups that share no row,
-/// and each group is one column without a row, or a pure integer program that `enumerate`
-/// solves within `limit` points, that optimum is the sum of the groups' optima. Anything
-/// else gives `-inf`.
+/// Leaving out the rows marked in `dropped`, those that not every point must keep and the sets
+/// only adds points, so the optimum of what is left is a lower bound. If the columns then split
+/// into groups that share no row, and each group is one column without a row, or a pure integer
+/// program that `enumerate` solves within `limit` points, that optimum is the sum of the groups'
+/// optima. Anything else gives `-inf`.
 pub fn separable_bound(instance: &Instance, dropped: &[bool], limit: u64) -> Ext {
     if dropped.len() != instance.rows.len() {
         return Ext::NegInf;
     }
-    let kept: Vec<&Row> = instance.rows.iter().zip(dropped).filter(|(_, dropped)| !**dropped).map(|(row, _)| row).collect();
+    let kept = |(row, dropped): (&'_ Row, &bool)| !dropped && binding(instance, row);
+    let kept: Vec<&Row> = instance.rows.iter().zip(dropped).filter(|pair| kept(*pair)).map(|(row, _)| row).collect();
     // The group of a column is named by one of its columns: the end of its chain.
     let mut chain: Vec<usize> = (0..instance.cols.len()).collect();
     fn name(chain: &[usize], mut col: usize) -> usize {
@@ -244,13 +280,14 @@ pub fn separable_bound(instance: &Instance, dropped: &[bool], limit: u64) -> Ext
             offset: Q::zero(),
             cols: members.iter().map(|col| instance.cols[*col].clone()).collect(),
             rows: Vec::new(),
+            sets: Vec::new(),
         };
         for row in &kept {
             if row.coefs.first().is_some_and(|(col, _)| name(&chain, *col) == group) {
                 let Some(coefs) = row.coefs.iter().map(|(col, coef)| Some((place(*col)?, coef.clone()))).collect() else {
                     return Ext::NegInf;
                 };
-                part.rows.push(Row { coefs, ..(*row).clone() });
+                part.rows.push(Row { coefs, when: None, ..(*row).clone() });
             }
         }
         // A column that no kept row holds is alone, and only its bounds limit it. It may be continuous.
@@ -292,7 +329,8 @@ pub fn proves_parts_infeasible(instance: &Instance, y: &[Q], dropped: &[bool], l
     excess.offset = Q::zero();
     excess.cols.iter_mut().for_each(|col| col.cost = Q::zero());
     for (row, weight) in instance.rows.iter().zip(y).filter(|(_, weight)| !weight.is_zero()) {
-        let Ext::Finite(side) = (if weight.is_positive() { &row.lower } else { &row.upper }) else {
+        let side = if weight.is_positive() { &row.lower } else { &row.upper };
+        let (Ext::Finite(side), true) = (side, binding(instance, row)) else {
             return false;
         };
         excess.offset += weight * side;
@@ -307,7 +345,7 @@ pub fn proves_parts_infeasible(instance: &Instance, y: &[Q], dropped: &[bool], l
 mod tests {
     use super::*;
     use crate::mps;
-    use crate::num::{q, ratio};
+    use crate::num::ratio;
 
     /// max 5a + 4b + 3c  s.t.  2a + 3b + c <= 5,  4a + b + 2c <= 11,  3a + 4b + 2c <= 8,
     /// a, b, c integer in [0, 3]. The LP optimum (2, 0, 1) with value 13 is integral, and
@@ -473,6 +511,7 @@ mod tests {
             lower: Ext::Finite(low),
             upper: Ext::PosInf,
             coefs: [3, 2, 4, 3, 1].into_iter().map(q).enumerate().collect(),
+            when: None,
         };
         let dropped = [false, false, true, true];
         let y = [q(0), q(0), q(0), q(1)];
@@ -554,5 +593,114 @@ mod tests {
         assert_eq!(separable_bound(&instance, &[false, false, true], 8), Ext::PosInf);
         (instance.rows[0].lower, instance.rows[0].upper) = (Ext::Finite(q(0)), Ext::PosInf);
         assert_eq!(separable_bound(&instance, &[false, false, true], 8), Ext::Finite(q(-20)));
+    }
+
+    /// max 3a + 2b + 2c  s.t.  a + b + c <= 9 while z = 1, a + b + c <= 6 while z = 0, over a, b, c
+    /// integer in [0, 4], a set of a, b, c in this order, and z binary with a cost of `z`.
+    fn structured(width: usize, z: i64) -> Instance {
+        mps::parse(&format!(
+            "NAME s\nOBJSENSE\n    MAX\nROWS\n N obj\n L on\n L off\nCOLUMNS\n MARKER 'MARKER' 'INTORG'\n a obj 3\n a on 1\n \
+             a off 1\n b obj 2\n b on 1\n b off 1\n c obj 2\n c on 1\n c off 1\n z obj {z}\n MARKER 'MARKER' 'INTEND'\nRHS\n \
+             RHS on 9\n RHS off 6\nBOUNDS\n LO BND a 0\n UP BND a 4\n LO BND b 0\n UP BND b 4\n LO BND c 0\n UP BND c 4\n \
+             BV BND z\nSOS\n S{width} set\n    c 8\n    a 1\n    b 3\nINDICATORS\n IF on z 1\n IF off z 0\nENDATA\n"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn enumeration_keeps_sets_and_the_rows_that_count() {
+        let best = |instance: &Instance| match enumerate(instance, 250) {
+            Some(Enumerated::Optimal { point, value }) => (point, value),
+            other => panic!("expected an optimum, got {other:?}"),
+        };
+        // One column: a = 4 is worth 12. Neighbours: a and b, 4 + 4 with z on (20 - 1), or 4 + 2 with z off (16).
+        assert_eq!(best(&structured(1, -1)), (vec![q(4), q(0), q(0), q(0)], q(-12)));
+        assert_eq!(best(&structured(2, -1)), (vec![q(4), q(4), q(0), q(1)], q(-19)));
+        assert_eq!(best(&structured(2, -9)), (vec![q(4), q(2), q(0), q(0)], q(-16)));
+        // Without the set, c takes the ninth place beside a and b: 12 + 8 + 2 - 1.
+        let mut free = structured(2, -1);
+        free.sets.clear();
+        assert_eq!(best(&free).1, q(-21));
+        // Nothing keeps a set whose columns can't be zero.
+        let mut stuck = structured(2, -1);
+        stuck.cols[0].lower = Ext::Finite(q(1));
+        stuck.cols[2].lower = Ext::Finite(q(1));
+        assert_eq!(enumerate(&stuck, 250), Some(Enumerated::Infeasible));
+    }
+
+    #[test]
+    fn a_multiplier_on_an_indicator_row_needs_its_binary_fixed() {
+        let mut instance = structured(2, 0);
+        let (on, off) = ([q(-2), q(0)], [q(0), q(-2)]);
+        assert_eq!((dual_bound(&instance, &on), dual_bound(&instance, &off)), (Ext::NegInf, Ext::NegInf));
+        // a is worth one more than the others: 4 + 2 * 9, and 4 + 2 * 6.
+        instance.cols[3].lower = Ext::Finite(q(1));
+        assert_eq!((dual_bound(&instance, &on), dual_bound(&instance, &off)), (Ext::Finite(q(-22)), Ext::NegInf));
+        (instance.cols[3].lower, instance.cols[3].upper) = (Ext::Finite(q(0)), Ext::Finite(ratio(1, 2)));
+        assert_eq!((dual_bound(&instance, &on), dual_bound(&instance, &off)), (Ext::NegInf, Ext::Finite(q(-16))));
+        // The same for a proof that there is no point: a + b + c >= 13 is out of reach of 3 * 4.
+        let mut empty = structured(2, 0);
+        (empty.rows[0].lower, empty.rows[0].upper) = (Ext::Finite(q(13)), Ext::PosInf);
+        let (y, dropped) = ([q(1), q(0)], [true, true]);
+        assert!(!proves_infeasible(&empty, &y) && !proves_parts_infeasible(&empty, &y, &dropped, 5));
+        empty.cols[3].lower = Ext::Finite(q(1));
+        assert!(proves_infeasible(&empty, &y) && proves_parts_infeasible(&empty, &y, &dropped, 5));
+    }
+
+    #[test]
+    fn a_split_covers_every_choice_of_a_set() {
+        let leaf = |on: i64, off: i64| Box::new(Tree::Bound(vec![q(on), q(off)]));
+        let split = |set, at, late, early| Tree::Split { set, at, late, early };
+        let (one, two) = (structured(1, 0), structured(2, 0));
+        // Without a row: b or c is left with a zero, or a alone. For neighbours: b and c, or a and b.
+        assert_eq!(tree_bound(&one, &Tree::Bound(vec![q(0), q(0)])), Ext::Finite(q(-28)));
+        assert_eq!(tree_bound(&one, &split(0, 1, leaf(0, 0), leaf(0, 0))), Ext::Finite(q(-16)));
+        assert_eq!(tree_bound(&two, &split(0, 1, leaf(0, 0), leaf(0, 0))), Ext::Finite(q(-20)));
+        // At place 2 the late part has c alone, and the early one a and b, or for neighbours all three.
+        assert_eq!(tree_bound(&one, &split(0, 2, leaf(0, 0), leaf(0, 0))), Ext::Finite(q(-20)));
+        assert_eq!(tree_bound(&two, &split(0, 2, leaf(0, 0), leaf(0, 0))), Ext::Finite(q(-28)));
+        // One split in another settles the SOS1: 12.
+        let inner = Box::new(split(0, 2, leaf(0, 0), leaf(0, 0)));
+        assert_eq!(tree_bound(&one, &split(0, 1, inner, leaf(0, 0))), Ext::Finite(q(-12)));
+        // A place before the first or after the last leaves one part whole.
+        for at in [0, 3, 9, usize::MAX] {
+            assert_eq!(tree_bound(&one, &split(0, at, leaf(0, 0), leaf(0, 0))), Ext::Finite(q(-28)), "{at}");
+            assert_eq!(tree_bound(&two, &split(0, at, leaf(0, 0), leaf(0, 0))), Ext::Finite(q(-28)), "{at}");
+        }
+        assert_eq!(tree_bound(&one, &split(1, 1, leaf(0, 0), leaf(0, 0))), Ext::NegInf);
+        // With the binary: 4 + 4 for a and b, cut to 6 while z is off.
+        let on = Tree::Branch { col: 3, at: q(0), down: leaf(0, -2), up: Box::new(split(0, 1, leaf(0, 0), leaf(0, 0))) };
+        assert_eq!(tree_bound(&two, &on), Ext::Finite(q(-20)));
+        // A column that can't be zero empties the part in which it has to be, also a continuous one.
+        let mut stuck = one.clone();
+        (stuck.cols[0].lower, stuck.cols[0].integer) = (Ext::Finite(ratio(1, 2)), false);
+        assert_eq!(tree_bound(&stuck, &split(0, 1, leaf(0, 0), leaf(0, 0))), Ext::Finite(q(-12)));
+        stuck.cols[1].upper = Ext::Finite(q(0));
+        (stuck.cols[1].lower, stuck.cols[1].integer) = (Ext::Finite(q(-1)), false);
+        stuck.cols[1].upper = Ext::Finite(q(-1));
+        assert_eq!(tree_bound(&stuck, &split(0, 1, leaf(0, 0), leaf(0, 0))), Ext::PosInf);
+    }
+
+    #[test]
+    fn a_relaxation_that_falls_apart_leaves_out_sets_and_rows_that_need_not_hold() {
+        let mut instance = structured(1, 5);
+        // Each column alone, at its best: 12 + 8 + 8 + 5.
+        assert_eq!(separable_bound(&instance, &[false, false], 125), Ext::Finite(q(-33)));
+        // With z on, its row holds a + b + c to 9: 12 + 10 + 5.
+        instance.cols[3].lower = Ext::Finite(q(1));
+        assert_eq!(separable_bound(&instance, &[false, false], 125), Ext::Finite(q(-27)));
+        assert_eq!(separable_bound(&instance, &[true, false], 125), Ext::Finite(q(-33)));
+    }
+
+    #[test]
+    fn a_ray_leaves_sets_and_indicator_rows_alone() {
+        // max x + a  s.t.  x <= 1 while z = 1, with a in a set of a and b, and nothing bounded above but z.
+        let text = "NAME r\nOBJSENSE\n    MAX\nROWS\n N obj\n L r\nCOLUMNS\n x obj 1\n x r 1\n y obj 1\n a obj 1\n b obj 0\n \
+                    MARKER 'MARKER' 'INTORG'\n z obj 0\n MARKER 'MARKER' 'INTEND'\nRHS\n RHS r 1\nBOUNDS\n BV BND z\nSOS\n \
+                    S1 set\n    a 1\n    b 2\nINDICATORS\n IF r z 1\nENDATA\n";
+        let instance = mps::parse(text).unwrap();
+        let along = |ray: [i64; 5]| proves_unbounded(&instance, &ray.map(q));
+        assert!(along([0, 1, 0, 0, 0]));
+        assert!(!along([1, 0, 0, 0, 0]) && !along([0, 0, 1, 0, 0]) && !along([0, 1, 0, 1, 0]) && !along([0, 1, 0, 0, 1]));
     }
 }

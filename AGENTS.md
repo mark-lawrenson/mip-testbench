@@ -124,6 +124,7 @@ target/release/mip-torture run extremes   # every change: 2 minutes, numbers far
 target/release/mip-torture run merged     # presolve or postsolve changed: 2 minutes, wide columns that are multiples of each other; nothing is skipped
 target/release/mip-torture run last-digits # no gate until PRE-67 lands: columns without a bound whose coefficients differ in their last digits
 target/release/mip-torture run strays     # every change: 2 minutes, matrix entries of 1e-17 to 1e-11; nothing is skipped
+target/release/mip-torture run sets       # SOS or indicator constraints changed: 2 minutes; only for a build that reads them
 target/release/mip-torture run infeasible # presolve, node LPs, pruning, cuts or restarts changed: 2 minutes, does it still prove that there is no solution?
                                           # and what a proof costs over the parent: `work batteries/infeasible-work.toml`, see the rule above
 target/release/mip-torture run regressions # background/post-freeze: 2 minutes, wrong where upstream is right?
@@ -169,6 +170,7 @@ do its job. A failure is stored under `bank/` and replayed first by every later 
   - `bench.rs` (the comparison and its interval), `import.rs` (MPS files from the wild).
   - `work.rs` (experiments on LP iterations), `screen.rs` (the first look at an idea), `suite.rs` (a change on many
     families), `real.rs` (does an optimum stand for a point that exists?).
+  - `restate.rs`: sets and indicator rows as rows and binaries, for solvers that read neither.
   - `faulty.rs`, `bank.rs`, `main.rs`.
 - `workers/highs-shim/shim.cpp`: the persistent HiGHS worker. It uses only
   `highs_c_api.h`, so it builds against upstream, a fork or a sanitizer build.

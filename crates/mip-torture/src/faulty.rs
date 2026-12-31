@@ -3,6 +3,7 @@
 //! changes what passes through it.
 
 use crate::protocol::{field, get, Fields, Reply, Request};
+use crate::restate::linear;
 use mt_kernel::audit::{audit, exact_point, Tier};
 use mt_kernel::model::{Instance, Sense};
 use mt_kernel::mps;
@@ -13,7 +14,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::io::{self, BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-pub const MODES: [&str; 33] = [
+pub const MODES: [&str; 38] = [
     // The control: nothing is changed.
     "none",
     // Solves with feasibility and integrality tolerances of 1e-3.
@@ -89,6 +90,17 @@ pub const MODES: [&str; 33] = [
     "wander-too",
     // That one, 15% less late: a speedup that is there and that one round can miss.
     "wander-less",
+    // Gives a solver that reads neither sets nor indicator rows the model restated with binaries
+    // (`restate.rs`). Nothing is wrong with it: it is the control of the four below.
+    "restated",
+    // The same without the last set of the model.
+    "ignores-set",
+    // The same, with any two columns of an SOS2 other than zero.
+    "forgets-neighbours",
+    // The same without the last indicator row.
+    "drops-indicator",
+    // The same, with each indicator row held at the other value of its binary.
+    "reads-backwards",
     // Exits before it reads a request: a worker that cannot answer anything, such as a
     // build whose libraries are gone. As a baseline it must stop the harness.
     "dead",
@@ -123,6 +135,21 @@ fn beyond(objective: f64, model: &Instance) -> f64 {
     } else {
         objective - margin
     }
+}
+
+/// The model as a solver without sets and indicator rows can read it, misread as `mode` says.
+fn restated(mode: &str, model: &Instance) -> Result<Instance, String> {
+    let mut model = model.clone();
+    let last = model.rows.iter().rposition(|row| row.when.is_some());
+    match (mode, last) {
+        ("ignores-set", _) => drop(model.sets.pop()),
+        ("drops-indicator", Some(last)) => drop(model.rows.remove(last)),
+        ("reads-backwards", _) => {
+            model.rows.iter_mut().filter_map(|row| row.when.as_mut()).for_each(|when| when.value = !when.value);
+        }
+        _ => {}
+    }
+    linear(&model, mode == "forgets-neighbours")
 }
 
 /// What stays the same about a model under every rewrite the harness makes: its
@@ -193,6 +220,16 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
         let Ok(model) = mps::parse(&text) else {
             return Err(io::Error::other("the faulty solver cannot read the model"));
         };
+        let restates = matches!(mode, "restated" | "ignores-set" | "forgets-neighbours" | "drops-indicator" | "reads-backwards");
+        if restates {
+            let restated = restated(mode, &model).and_then(|model| mps::write(&model)).map_err(io::Error::other)?;
+            let path = std::env::current_dir()?.join("restated.mps");
+            fs::write(&path, restated)?;
+            request.path = path.to_string_lossy().into_owned();
+            // A binary at 1e-6 would let a column of the set be that much of its bound.
+            set(&mut request.options, "primal_feasibility_tolerance", "1e-9");
+            set(&mut request.options, "mip_feasibility_tolerance", "1e-9");
+        }
         let sloppy = (mode == "memorize" && !recognised(&model))
             || (mode == "deep-only" && model.cols.len() >= 25)
             || (mode == "wide-only" && model.cols.len() >= 150);
@@ -257,6 +294,10 @@ pub fn run(mode: &str, inner: &[String]) -> io::Result<()> {
             "dodge" => reply.fields = vec![field("status", "limit")],
             "no-proof" if get(&reply.fields, "status") == Some("infeasible") => reply.fields = vec![field("status", "limit")],
             _ => {}
+        }
+        if let (true, Some(x)) = (restates, get(&reply.fields, "x")) {
+            let x = x.split(',').take(model.cols.len()).collect::<Vec<_>>().join(",");
+            set(&mut reply.fields, "x", x);
         }
         let optimal = get(&reply.fields, "status") == Some("optimal");
         let objective = number(&reply.fields, "objective").filter(|_| optimal);

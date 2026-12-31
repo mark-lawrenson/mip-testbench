@@ -265,6 +265,46 @@ failure, a dual bound that is too high without presolve, which `ed9be6525` has t
 The limit is 0.2 seconds. A wrong answer comes within milliseconds here, and most of the other models
 never end. That is also why a missing answer is only recorded.
 
+### Sets and indicator rows (`run sets`)
+
+The harness judges three things beside rows, bounds and integers: a set in which one column may be other than zero
+(SOS1), a set in which two neighbours may (SOS2), and a row that holds only at one value of a binary. The kernel reads
+them after `BOUNDS`:
+
+```
+SOS
+ S2 neighbours
+    a 1
+    b 2.5
+INDICATORS
+ IF row_7 z 1
+```
+
+Weights only order the columns, whatever the sequence of the lines. The kernel refuses equal weights, a column that is
+twice in a set, a row that is switched twice and a switch that isn't binary. It judges the model as its user wrote it:
+
+- **A column counts as nonzero when it is more than 1e-6 from zero**, which is the tolerance of a bound, with the same
+  room for rounding. The owner approved this on 31 December 2026: "yep sounds good". A set takes the choice that leaves
+  the least outside, and what is outside counts as fixed at zero. By their documentation SCIP does the same (`SCIPisFeasZero`,
+  `numerics/feastol` 1e-6), and Gurobi takes its integrality tolerance, 1e-5, so it accepts what we fail in between.
+- The binary of an indicator row stands for the integer that it rounds to, within 1e-5. The row is then judged like any
+  other, or not at all.
+- Only a point that keeps every set and row exactly proves a bound.
+
+A lower bound may leave out sets and open rows, since that only adds points. So a multiplier on an indicator row proves
+something only where the bounds fix its binary, and a tree may also split a set at a place of its order
+(`Tree::Split`). `exact.rs` searches for such trees.
+
+`run sets` draws four families: `one-of-several`, `two-neighbours`, `switched-rows` and `sets-and-switches`. It is for a
+candidate that reads both sections. Upstream 1.16.1 refuses them, so the baseline is upstream on the same model restated
+with binaries (`restate.rs`). Every bound is finite, and a candidate that refuses such a model fails. The trials
+`ignores-set`, `forgets-neighbours`, `drops-indicator` and `reads-backwards` of the self-test show that each mistake is caught.
+Floating-point SCIP 10.1.0 reads both sections itself, but it is no yardstick. On 32,953 of these models it gave five
+answers "infeasible" where there is a solution and 21 "optimal" that a proven point beats, and it crashed 23 times. Five
+of the wrong answers were checked by separate code that splits a model into a plain one for each choice: upstream's
+optimum over the parts was the kernel's each time.
+`import` still refuses files from the wild with either section.
+
 ### Optima lost inside the tolerance (`lost.optimum`)
 
 The kernel lets "optimal" miss the optimum by 1e-5 of its size. At an optimum of 1e7 that is a

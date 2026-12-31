@@ -23,13 +23,13 @@ pub struct Audit {
     pub tier: Tier,
     /// The exact objective value of the point, in the instance's own sense.
     pub objective: Q,
-    /// The largest violation of a row or bound.
+    /// The largest violation of a row or bound, or distance from zero of a column that a set leaves out.
     pub violation: Q,
     /// The largest violation divided by `max(1, |violated side|, largest |term|)` of its row.
     pub scaled_violation: Q,
     /// The largest distance of an integer variable from an integer.
     pub integrality: Q,
-    /// The row or column with the largest scaled violation, if any is violated.
+    /// The row, column or set with the largest scaled violation, if any is violated.
     pub worst: Option<String>,
 }
 
@@ -73,9 +73,17 @@ pub fn audit(instance: &Instance, x: &[Q]) -> Audit {
     for (col, value) in instance.cols.iter().zip(x) {
         see(&col.name, value, &col.lower, &col.upper, value.abs());
     }
-    for row in &instance.rows {
+    // At the other value of its binary an indicator row asks nothing.
+    for row in instance.rows.iter().filter(|row| row.counts(x)) {
         let magnitude = row.coefs.iter().map(|(col, coef)| (coef * &x[*col]).abs()).max().unwrap_or_else(Q::zero);
         see(&row.name, &instance.activity(row, x), &row.lower, &row.upper, magnitude);
+    }
+    // The columns that a set leaves out are fixed at zero, and judged like any other bound: one of them
+    // counts as nonzero when it is more than 1e-6 from zero, and room for rounding.
+    let zero = Ext::Finite(Q::zero());
+    for set in &instance.sets {
+        let (_, outside) = set.choice(x);
+        see(&set.name, &outside, &zero, &zero, outside.clone());
     }
     let mut integral = true;
     for (col, value) in instance.cols.iter().zip(x) {
@@ -197,5 +205,50 @@ mod tests {
         assert_eq!(at(0.999999).tier, Tier::Clean);
         // Ten parts in a million further is no rounding.
         assert_eq!(at(0.99999899999).tier, Tier::Hard);
+    }
+
+    /// A set of a, b, c in this order, and x <= 1 while z is `on`.
+    fn structured(width: usize, on: u8) -> Instance {
+        mps::parse(&format!(
+            "NAME t\nROWS\n N obj\n L r\nCOLUMNS\n a obj 1\n b obj 1\n c obj 1\n x r 1\n MARKER 'MARKER' 'INTORG'\n z obj 1\n \
+             MARKER 'MARKER' 'INTEND'\nRHS\n RHS r 1\nBOUNDS\n LO BND a -9\n UP BND a 9\n UP BND b 9\n UP BND c 9\n \
+             UP BND x 9\n BV BND z\nSOS\n S{width} set\n    c 3\n    a 1\n    b 2\nINDICATORS\n IF r z {on}\nENDATA\n"
+        ))
+        .unwrap()
+    }
+
+    #[test]
+    fn a_point_that_breaks_a_set_is_no_solution() {
+        let at = |width: usize, a: i64, b: i64, c: i64| audit(&structured(width, 1), &[q(a), q(b), q(c), q(0), q(0)]);
+        assert_eq!(at(1, 0, 0, 5).tier, Tier::Exact);
+        assert_eq!(at(2, -4, 5, 0).tier, Tier::Exact);
+        let both = at(1, -4, 5, 0);
+        assert_eq!((both.tier, both.violation, both.scaled_violation), (Tier::Hard, q(4), q(1)));
+        assert_eq!(both.worst.as_deref(), Some("set"));
+        // Two columns with a third between them are no neighbours.
+        assert_eq!((at(2, 5, 0, 3).tier, at(2, 5, 0, 3).violation), (Tier::Hard, q(3)));
+    }
+
+    #[test]
+    fn a_column_is_zero_to_a_set_within_the_tolerance_of_a_bound() {
+        let at = |b: Q| audit(&structured(1, 1), &[q(5), b, q(0), q(0), q(0)]).tier;
+        let edge = ratio(1, 1_000_000) + ratio(1, 10_000_000_000_000);
+        assert_eq!(at(q(0)), Tier::Exact);
+        assert_eq!(at(ratio(1, 1_000_000_000)), Tier::Clean);
+        assert_eq!(at(edge.clone()), Tier::Clean);
+        assert_eq!(at(edge + ratio(1, 1_000_000_000_000_000_000)), Tier::Hard);
+    }
+
+    #[test]
+    fn an_indicator_row_is_judged_only_at_its_value_of_the_binary() {
+        let at = |on: u8, x: Q, z: Q| audit(&structured(1, on), &[q(0), q(0), q(0), x, z]).tier;
+        assert_eq!((at(1, q(5), q(0)), at(1, q(5), q(1))), (Tier::Exact, Tier::Hard));
+        assert_eq!((at(0, q(5), q(0)), at(0, q(5), q(1))), (Tier::Hard, Tier::Exact));
+        assert_eq!((at(1, q(1), q(1)), at(0, q(1), q(0))), (Tier::Exact, Tier::Exact));
+        // A binary that is a little off stands for its integer, and the row then has the tolerance of any row.
+        assert_eq!(at(1, q(5), ratio(999_999, 1_000_000)), Tier::Hard);
+        assert_eq!(at(1, q(5), ratio(1, 1_000_000)), Tier::Clean);
+        assert_eq!(at(1, q(1) + ratio(1, 1_000_000), q(1)), Tier::Clean);
+        assert_eq!(at(1, q(1) + ratio(3, 1_000_000), q(1)), Tier::Hard);
     }
 }
