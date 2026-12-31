@@ -1,0 +1,32 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 1839,
+  "detail": "x346: |cost - A'y - reduced cost| = 8.604571468394138e2, scale 1.2429900703395955e5",
+  "family": "judge:radiotherapy-dose-0",
+  "harness": "0.1.0",
+  "id": "wrong-lp-dual-8b82ee50",
+  "kind": "wrong.lp-dual",
+  "options": {
+    "abs_gap": "0",
+    "mt_lp_dual": "1",
+    "rel_gap": "0",
+    "run_crossover": "on",
+    "solver": "hipo",
+    "threads": "1",
+    "time_limit": "90"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/wrong-lp-dual-8b82ee50",
+  "rows": 1699,
+  "solver": "candidate-hipo",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}
