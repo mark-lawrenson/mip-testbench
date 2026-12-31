@@ -2741,3 +2741,25 @@ Ledger row:
 - **Decision:** Active, to be traced after LP-150. A repair to try: where the claim comes from a reduced LP and no basis is left, solve once more without presolve, as `HighsLpRelaxation::run()` does for an infeasible LP without a ray.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [bank](../../bank/open/README.md), LP-120, LP-150
+
+### LP-287 · An LP that is unbounded along a ray of tiny gain is called optimal · Unexplored
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c35b, from the critic of LP-260
+- **Cross-examined by:** Nobody has tested the proposed change.
+- **Mechanism:** If a ray gains less per unit than the dual feasibility tolerance, the first solution counts as optimal. With LP-260 simplex goes on from there and finds the ray, but keeps the first solution, because it accepts only an optimal one. Accept the ray instead if it checks out: it keeps to every bound and row of the LP as the user passed it, and the objective improves along it. The open question is how to tell such a ray from one that only rounding in the costs or the matrix makes.
+- **Evidence:** One LP: min -5e-8 x with x - y <= 1 and x, y >= 0. Along x = y the objective falls without end. 1.16.1 and LP-260 (`ba0f74247`) both answer "Optimal", with simplex (dual and primal) and IPX, presolve on and off. The objective is 0, or -5e-8 for 1.16.1 with presolve. No real model is known to do this. LP-260's unit case dual-of-wrong-sign-on-ray holds this LP and does not check the status beyond "not Infeasible".
+- **Decision:** Unexplored, owned by T-01a2c7ab. Not for 0.2.
+- **Reopen if:** Already open. Start with the LPs where LP-260 goes on and doesn't end Optimal, and check their rays exactly. No genuinely bounded LP may become "Unbounded": see the near-rays of LP-279.
+- **Links:** `~/handout/lp287/ray.cpp` on dan2, [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), LP-260, LP-279
+
+### LP-279 · A change under test by the PDHG thread · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** its owner thread; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet. Gates and paths are queued on b4.
+- **Decision:** Open.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb5f-b33a-7492-80fd-45139462e1f8), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
