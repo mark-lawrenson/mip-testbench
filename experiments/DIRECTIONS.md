@@ -451,6 +451,7 @@ An entry looks like this:
 | [LP-148](directions/lp-kernel.md#lp-148--release-the-basis-and-bound-changes-when-a-node-is-pruned--active) | Release the basis and bound changes when a node is pruned | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-149](directions/lp-kernel.md#lp-149--join-adjacent-free-spaces-in-the-conflict-and-cut-pools--active) | Join adjacent free spaces in the conflict and cut pools | Active | Opus 5.6 (T-01a2be4a), from long MIP solves |
 | [LP-144](directions/lp-kernel.md#lp-144--keep-one-copy-of-each-distinct-bound-change-in-the-queue--parked) | Keep one copy of each distinct bound change in the queue | Parked | Opus 5.6 (T-01a2be4a), from long MIP solves |
+| [LP-214](directions/lp-kernel.md#lp-214--keep-no-room-for-the-zeros-in-a-kernels-snapshot--killed) | Keep no room for the zeros in a kernel's snapshot | Killed | Opus 5.6 (T-01a2c225), from a heap profile of rmine14 |
 
 ## Cuts
 

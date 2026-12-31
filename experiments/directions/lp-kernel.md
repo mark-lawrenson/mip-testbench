@@ -2232,3 +2232,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Out. Both forms cost about 3% of the time on this model, and the lines allowed no slowdown. The second also missed the line of 0.70 for the peak at one seed.
 - **Reopen if:** A form shares the changes without the 3% of time, or the owner accepts that cost for the memory.
 - **Links:** [Author](https://ampcode.com/threads/T-01a2be4a-ac27-75f5-ab51-e1f1722db31e), [checks](https://ampcode.com/threads/T-01a2bfc8-2a4b-76ee-99e9-d12604d1b113), `cc31536e7` on `c84a18b56`
+
+### LP-214 · Keep no room for the zeros in a kernel's snapshot · Killed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c225), from a heap profile of rmine14
+- **Cross-examined by:** nobody
+- **Mechanism:** A copied snapshot of the node LP kernel holds a primal and a dual value for every column and row. Store a bit for each entry and only the values that aren't zero, and restore the same bits. Which snapshots are kept doesn't change.
+- **Evidence:** In a profile of rmine14 at 28.4 GB, eight threads, the two arrays take about 1.6 GB. At 1 thread 59% of the primal and 88% of the dual values are zero, and no basic column has a dual value. But to 100 nodes at 1 thread, one run a side, the peak rose from 2,124 to 2,474 MB on the same path, and the 69 files take 1.0074 of the instructions, highest 1.024. Why the peak rose is not known. The peak at 8 threads and on long runs was not tested.
+- **Decision:** Killed: more memory and more work in the one state measured.
+- **Reopen if:** The cause of the higher peak is found and repaired, or a long run at 8 threads shows a lower one.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c225-0341-74ee-af7b-821dedce6c8e), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), `c9a818fae` on `3531ba8e6`
