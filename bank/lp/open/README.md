@@ -71,3 +71,21 @@ up to 100 times the tolerance for a claim of optimality.
 
 Replay using `candidate-hipdlp` (the stored solver). Unset `MT_CANDIDATE` for
 the upstream control. These entries grant no skip.
+
+## Simplex stops where the wrong dual is below every tolerance (LP-279)
+
+`wrong-false-optimal-bfe44acd` has 12 rows and 6 columns, with coefficients of
+about 2^-20 and 2^42 and every column in [0, 5]. Simplex with presolve off, one
+thread and seed 0 ends "Optimal" at -10, on 1.16.1 and on the fork at
+`6de4ac5cb`. The kernel proves a point at -15. The largest dual of the wrong sign
+is 4.5e-13, and 1e-10 is the smallest dual feasibility tolerance that HiGHS
+accepts. LP-260 goes on only from a dual above that, so it leaves this LP wrong.
+
+A smaller tolerance alone is no repair. Going on from the final basis of the
+default solve on `d79e30b19` (also -10), with the costs times 2^20, primal
+simplex ends "Unbounded" without an iteration. Its ratio test ignores small
+pivots, which is the likely reason, but this is not traced.
+
+It is seed 340003130 of ec6c's LPs for LP-176. Folding is not needed for the
+fault: `6de4ac5cb` has none. Replay it with `--solver candidate-simplex`, since
+plain `candidate` drops the stored method. This entry grants no skip.
