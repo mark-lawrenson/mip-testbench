@@ -2520,3 +2520,28 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** An exploratory run of 1.16.1, `6de4ac5cb` and LP-224 comes first. The models go into the bank after it.
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185, LP-224
+### LP-229 · A first-order LP method on the CPU, with a basis from its point · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** the owner, who asked for PDHG as part of the LP work; T-01a2cb5f builds it
+- **Cross-examined by:** two critics read the kernel and the screening of zero columns. Nobody but the author has checked the stop test
+- **Mechanism:** Make HiPDLP, the PDHG solver that HiGHS ships, usable without a GPU, and pass its point to crossover and simplex. *Kernel:* one sweep a direction does the matrix product and the update, on one thread or several, with the same iterates. *Screening:* columns that stay at zero while the duals stay in a box are left out. *Stop test:* each row and each column has to meet the absolute tolerance, where master compares norms with those of the whole cost vector and right-hand side. LP-49 waited for full accuracy before crossover; this hands over a rough point. Also called: PDLP, restarted Halpern PDHG, `solver=hipdlp`.
+- **Evidence:** Development data only, no timing. *Wrong optima:* master and 1.16.1 claim an optimum that fails the exact audit on `continuous-multicommodity-0`, `labelling-relaxation-0`, `minimum-cost-flow-0` and `multi-period-dispatch-0`. With the new stop test three of them end with points that pass, and the first stops at 2,000 iterations without a claim. **The audit of all 55 texts with this test hasn't run, so it isn't shown that the wrong optima are repaired.**
+  *Kernel:* on the 55 texts serial, fused and parallel sweeps gave the same iterates, and the fused one took 0.987 of the instructions.
+  *Rough point, then crossover:* 4 of 4 smoke texts got a basis that passes the audit, and 0 of 4 without crossover. Against the best other method it took 0.95 of the instructions on `absolute-regression-0`, and 8 to 24 times as many on `budgeted-matching-0` and `zero-sum-game-0`. The gain on `optimal-transport-0` doesn't count, since the arms ran different presolve rules.
+- **Decision:** Open. `d90474ecf` on `a35bc0858`, not pushed, and on no default path. The audit, the transport LPs under equal presolve and the screening count are queued on b4. A longer step for the active set and geometric-mean scaling are written (`8e1820338`) and have never run.
+- **Reopen if:** Already open.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb5f-b33a-7492-80fd-45139462e1f8), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [hand-over of points](https://ampcode.com/threads/T-01a2cc15-ed90-7055-aa70-7f8dd8e3c8e5), LP-49
+
+### LP-266 · Simplex gives up after postsolve on a basis that is optimal · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2cb5f), from the review of the joint crossover pushes; T-01a2c511-dc09 traced it to the solve after postsolve
+- **Cross-examined by:** the LP lead (T-01a2bfc6), who asked for the condition of the basis first and for the full runs on master
+- **Mechanism:** LP-185 cures it, with no change of its own. The basis from postsolve is right, but the entries of its LU factor grow. Simplex then reads 2 primal infeasibilities that aren't there, starts to repair them and ends worse than it began. Also called: "Unknown" on `network-power-flow-5`.
+- **Evidence:** Development data only, on `network-power-flow-5` (32,146 x 38,053), HiPO with crossover, one thread. *Before, `22e6bbccc`:* "Unknown" at seed 0 after 1,517 simplex iterations; seeds 1 to 4 end "Optimal" after 68, 1,047, 317 and 577. *After, `6de4ac5cb`:* "Optimal" at seeds 0 to 4 after 101, 3, 0, 0 and 0, and all five points pass the exact audit of primal and dual.
+  *Not a singular basis:* its condition number is about 6e4 after scaling, and its refined solution is feasible to rounding, both measured outside HiGHS. IPX ends crossover on a basis with a smallest singular value of 0.0057; its warning of a singular matrix is about the starting basis.
+  *The cause:* from that basis alone the parent repeats the failure, with 1,416 iterations. With `factor_pivot_threshold=0.5` it takes none, and neither does master, which refines errors of 4.7e-6 in the primal values and 7.7e-4 in the duals.
+- **Decision:** Closed by LP-185 (`c7f90cb9e`). The LP is too large for a unit test, and the test of LP-185 covers growth with a small one.
+- **Reopen if:** An LP ends this way on a build that has LP-185.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb5f-b33a-7492-80fd-45139462e1f8), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-185, LP-216, LP-221

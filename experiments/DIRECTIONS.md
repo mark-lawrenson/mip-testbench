@@ -62,6 +62,7 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 69 | 185 |
 | [LP kernel](#lp-kernel) | 30 | 0 | 30 | 10 | 48 | 68 | 186 |
 | [LP kernel](#lp-kernel) | 29 | 0 | 30 | 10 | 48 | 69 | 186 |
+| [LP kernel](#lp-kernel) | 29 | 0 | 30 | 10 | 49 | 68 | 186 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 25 | 9 | 30 | 25 | 110 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -74,6 +75,7 @@ An entry looks like this:
 | All | 83 | 2 | 151 | 33 | 168 | 339 | 776 |
 | All | 85 | 2 | 151 | 33 | 168 | 338 | 777 |
 | All | 84 | 2 | 151 | 33 | 168 | 339 | 777 |
+| All | 84 | 2 | 151 | 33 | 169 | 338 | 777 |
 
 ## Tree size
 
@@ -483,6 +485,8 @@ An entry looks like this:
 | [LP-260](directions/lp-kernel.md#lp-260--simplex-calls-an-lp-optimal-although-small-dual-errors-move-the-objective--active) | Simplex calls an LP optimal although small dual errors move the objective | Active | Opus 5.6 (T-01a2c6de), from the exact audit of LP-239 |
 | [LP-258](directions/lp-kernel.md#lp-258--a-solution-with-values-that-arent-finite-is-no-optimum--active) | A solution with values that aren't finite is no optimum | Active | the critic of LP-185 |
 | [LP-261](directions/lp-kernel.md#lp-261--optimal-with-duals-that-refinement-cant-bring-inside-the-tolerance--active) | "Optimal" with duals that refinement can't bring inside the tolerance | Active | bf8f, from the count of LP-185 |
+| [LP-229](directions/lp-kernel.md#lp-229--a-first-order-lp-method-on-the-cpu-with-a-basis-from-its-point--active) | A first-order LP method on the CPU, with a basis from its point | Active | the owner, who asked for PDHG as part of the LP work; T-01a2cb5f builds it |
+| [LP-266](directions/lp-kernel.md#lp-266--simplex-gives-up-after-postsolve-on-a-basis-that-is-optimal--landed) | Simplex gives up after postsolve on a basis that is optimal | Landed | Opus 5.6 (T-01a2cb5f), from the review of the joint crossover pushes; T-01a2c511-dc09 traced it to the solve after postsolve |
 
 ## Cuts
 
