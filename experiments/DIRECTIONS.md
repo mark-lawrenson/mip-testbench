@@ -56,18 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 18 | 7 | 12 | 64 | 109 |
+| [Tree size](#tree-size) | 9 | 0 | 17 | 7 | 12 | 67 | 112 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 29 | 0 | 30 | 9 | 40 | 67 | 175 |
-| [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 53 | 90 |
-| [Presolve](#presolve) | 22 | 1 | 25 | 8 | 25 | 25 | 106 |
+| [Cuts](#cuts) | 4 | 0 | 18 | 2 | 15 | 53 | 92 |
+| [Presolve](#presolve) | 23 | 1 | 25 | 8 | 24 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 1 | 5 | 9 | 19 |
-| [Primal/LNS](#primallns) | 8 | 0 | 19 | 2 | 8 | 40 | 77 |
+| [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 81 | 1 | 154 | 31 | 150 | 334 | 751 |
+| All | 85 | 1 | 154 | 31 | 149 | 337 | 757 |
 
 ## Tree size
 
@@ -156,7 +156,7 @@ An entry looks like this:
 | [TREE-85](directions/tree-size.md#tree-85--weigh-conflicts-and-inferences-more-or-pseudocosts-later-when-choosing-the-branching-column--killed) | Weigh conflicts and inferences more, or pseudocosts later, when choosing the branching column | Killed | Opus 5.6 (correctness thread), for files that time out in the tree |
 | [TREE-86](directions/tree-size.md#tree-86--solve-an-expensive-subtree-as-a-model-of-its-own--parked) | Solve an expensive subtree as a model of its own | Parked | Opus 5.6 (adaptive-search thread), for files that time out in the tree |
 | [TREE-87](directions/tree-size.md#tree-87--branch-by-the-size-of-the-subtrees-a-column-has-led-to--parked) | Branch by the size of the subtrees a column has led to | Parked | Opus 5.6 (adaptive-search thread), from the node logs of T-01a2a528 |
-| [TREE-88](directions/tree-size.md#tree-88--race-a-few-policies-from-one-state-of-a-stalled-tree-and-keep-the-leader--parked) | Race a few policies from one state of a stalled tree and keep the leader | Parked | Opus 5.6 (adaptive-search thread), from its fork table of stalled trees and the runs of TREE-86 |
+| [TREE-88](directions/tree-size.md#tree-88--race-a-few-policies-from-one-state-of-a-stalled-tree-and-keep-the-leader--killed) | Race a few policies from one state of a stalled tree and keep the leader | Killed | Opus 5.6 (adaptive-search thread), from its fork table of stalled trees and the runs of TREE-86 |
 | [TREE-89](directions/tree-size.md#tree-89--at-a-gap-of-zero-stop-where-the-bound-cant-get-closer--active) | At a gap of zero, stop where the bound can't get closer | Active | Opus 5.6 (T-01a2ad30), from lost answers of `run merged` |
 | [TREE-90](directions/tree-size.md#tree-90--start-the-root-again-from-the-original-model-when-one-objective-value-is-left--landed) | Start the root again from the original model when one objective value is left | Landed | Opus 5.6 (T-01a2a528-d01a), from the trace of pigeon-11 |
 | [TREE-91](directions/tree-size.md#tree-91--the-strip-test-trusts-only-an-exact-ratio-in-every-row--active) | The strip test trusts only an exact ratio in every row | Active | Opus 5.6 (T-01a2aaec-3ce1), from a false "Infeasible" found while repairing the rays of LP-104 |
@@ -175,13 +175,16 @@ An entry looks like this:
 | [TREE-111](directions/tree-size.md#tree-111--keep-the-steps-of-a-strong-branching-walk-out-of-the-restart-test--parked) | Keep the steps of a strong branching walk out of the restart test | Parked | T-01a2c024 (Opus 5.6), who traced a planted model that TREE-101 leaves open |
 | [TREE-113](directions/tree-size.md#tree-113--short-day-1fa3a753-ten-times-slower-than-upstream--killed) | short-day 1fa3a753 ten times slower than upstream | Killed | T-01a2c3b4-5da2, from the standalone PRE-79 check |
 | [TREE-114](directions/tree-size.md#tree-114--a-long-walk-of-strong-branching-ends-in-a-branch--active) | A long walk of strong branching ends in a branch | Active | T-01a2c026 (Opus 5.6), who traced a right answer that LP-124 loses, found by T-01a2c030 (bc23) |
+| [TREE-115](directions/tree-size.md#tree-115--restart-the-tree-on-trial-and-take-it-back-if-the-new-tree-falls-behind--killed) | Restart the tree on trial, and take it back if the new tree falls behind | Killed | Opus 5.6 (adaptive ideas thread) |
+| [TREE-117](directions/tree-size.md#tree-117--try-a-light-root-and-tree-first-and-restart-into-the-full-solve--killed) | Try a light root and tree first, and restart into the full solve | Killed | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
+| [TREE-118](directions/tree-size.md#tree-118--heuristics-get-no-head-start-of-10000-lp-iterations--landed) | Heuristics get no head start of 10,000 LP iterations | Landed | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
 | [TREE-119](directions/tree-size.md#tree-119--strong-branching-by-depth--killed) | Strong branching by depth | Killed | Opus 5.5 (branching and node selection worker, T-01a2c6b7), for the owner's request for a big search-strategy gain |
 | [TREE-116](directions/tree-size.md#tree-116--keep-cutting-after-a-cold-root-finds-a-solution--parked) | Keep cutting after a cold root finds a solution | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
 | [TREE-120](directions/tree-size.md#tree-120--rounding-at-a-large-objective-offset-leaves-an-optimum-with-an-open-gap--unexplored) | Rounding at a large objective offset leaves an optimum with an open gap | Unexplored | Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer |
 | [TREE-108](directions/tree-size.md#tree-108--close-a-node-if-a-row-of-integer-columns-has-no-whole-number-solution--unexplored) | Close a node if a row of integer columns has no whole-number solution | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
 | [TREE-109](directions/tree-size.md#tree-109--solve-two-rows-together-to-show-that-a-box-has-no-integer-point--unexplored) | Solve two rows together to show that a box has no integer point | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
 | [TREE-110](directions/tree-size.md#tree-110--a-file-is-unbounded-if-an-exact-rational-point-backs-its-ray--unexplored) | A file is unbounded if an exact rational point backs its ray | Unexplored | Opus 5.6 (T-01a2c025), from the fuzz of PRE-81's landing head |
-| [TREE-121](directions/tree-size.md#tree-121--with-two-threads-the-search-ends-after-its-time-limit-on-a-small-model--landed) | With two threads the search ends after its time limit on a small model | Landed | the coordinator, from the `merged` gate of PRE-81 |
+| [TREE-121](directions/tree-size.md#tree-121--with-two-threads-the-search-ends-after-its-time-limit-on-a-small-model--active) | With two threads the search ends after its time limit on a small model | Active | the coordinator, from the `merged` gate of PRE-81 |
 
 ## Parallel search
 
@@ -424,7 +427,6 @@ An entry looks like this:
 | [LP-193](directions/lp-kernel.md#lp-193--ipx-starts-again-from-its-own-point-after-it-stalls-from-hipos--landed) | IPX starts again from its own point after it stalls from HiPO's | Landed | the LP baselines of T-01a2bfc6-cb4c and T-01a2bfc6-9c99, from heat-sources-0, a fork-only lost answer on b3; Opus 5.5 (T-01a2c7ab) traced it |
 | [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--active) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Active | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
 | [LP-198](directions/lp-kernel.md#lp-198--a-false-infeasible-that-showed-with-the-dual-simplex-exit-on-a-proof--killed) | A false "Infeasible" that showed with the dual simplex exit on a proof | Killed | T-01a2bf9a-45d3, from the drawn text `dyad-20071` on `a67c27167` |
-| [LP-201](directions/lp-kernel.md#lp-201--solve-lps-with-only-free-rows-as-unconstrained--landed) | Solve LPs with only free rows as unconstrained | Landed | T-01a2c7ab, from foldfuzz seed 62586 |
 | [LP-158](directions/lp-kernel.md#lp-158--solve-again-after-every-refused-proof-of-infeasibility--landed) | Solve again after every refused proof of infeasibility | Landed | the coordinator, from four infeasible LPs of `lp-applications` that end without an answer |
 | [LP-171](directions/lp-kernel.md#lp-171--check-a-primal-proof-of-infeasibility-on-the-unscaled-lp--landed) | Check a primal proof of infeasibility on the unscaled LP | Landed | bf8f, from `ebcab831`, which `lp-applications` drew during the checks of LP-158 |
 | [LP-151](directions/lp-kernel.md#lp-151--a-refined-proof-of-infeasibility-pays-only-for-rounded-coefficients--landed) | A refined proof of infeasibility pays only for rounded coefficients | Landed | bf8f, from two right answers lost on PRE-101 |
@@ -547,6 +549,8 @@ An entry looks like this:
 | [CUT-89](directions/cuts.md#cut-89--a-scaled-value-outside-the-integer-range-is-its-own-floor--landed) | A scaled value outside the integer range is its own floor | Landed | bf8f, from the build that checks casts |
 | [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--parked) | Ask the model's owner for lazy rows before accepting a solution | Parked | Opus 5.6 (first-principles hunt) |
 | [CUT-91](directions/cuts.md#cut-91--make-yesterdays-cuts-again-from-their-recipes-on-todays-data--parked) | Make yesterday's cuts again from their recipes on today's data | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
+| [CUT-92](directions/cuts.md#cut-92--end-the-root-cut-loop-with-the-first-round-that-doesnt-pay--parked) | End the root cut loop with the first round that doesn't pay | Parked | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
+| [CUT-93](directions/cuts.md#cut-93--the-tableau-separator-stops-where-its-rows-stop-paying--active) | The tableau separator stops where its rows stop paying | Active | Opus 5.6 (adaptive ideas thread), from a profile by call chain: the separator took about 11% of the instructions of a family model at the root, 88% of it after the last row that gave a cut to the LP |
 | [CUT-95](directions/cuts.md#cut-95--choice-rows-times-a-state-only-where-every-option-has-its-product--killed) | Choice rows times a state, only where every option has its product | Killed | Opus 5.6 (re-check of old verdicts) |
 
 ## Presolve
@@ -633,7 +637,7 @@ An entry looks like this:
 | [PRE-79](directions/presolve.md#pre-79--a-forcing-column-whose-rows-have-no-side-left-comes-back-as-infinity--active) | A forcing column whose rows have no side left comes back as infinity | Active | Opus 5.6 (T-01a29aa5-7fa1), from five `strays` texts that end with an objective of -nan |
 | [PRE-80](directions/presolve.md#pre-80--charge-a-presolve-bound-error-only-at-the-endpoint-the-lp-proof-uses--parked) | Charge a presolve bound error only at the endpoint the LP proof uses | Parked | GPT-6.3 Astra (T-01a2bcba-fd6f), tracing the `strays` runs left after LP-120 |
 | [PRE-81](directions/presolve.md#pre-81--presolves-error-bounds-of-the-coefficients-miss-what-a-rounding-takes-away--landed) | Presolve's error bounds of the coefficients miss what a rounding takes away | Landed | Opus 5.6 (T-01a2a1b4-04ec), from the coordinator's question whether the stored error bounds are true bounds. PRE-80 has the same counterexample |
-| [PRE-82](directions/presolve.md#pre-82--a-model-solved-in-parts-forgets-that-the-reader-rounded-an-integer--landed) | A model solved in parts forgets that the reader rounded an integer | Landed | T-01a2a5a4-3e73, from the review of LP-113 |
+| [PRE-82](directions/presolve.md#pre-82--a-model-solved-in-parts-forgets-that-the-reader-rounded-an-integer--active) | A model solved in parts forgets that the reader rounded an integer | Active | T-01a2a5a4-3e73, from the review of LP-113 |
 | [PRE-83](directions/presolve.md#pre-83--a-cancelled-coefficient-goes-only-if-its-term-is-within-the-tolerance-over-the-columns-bounds--landed) | A cancelled coefficient goes only if its term is within the tolerance over the column's bounds | Landed | Opus 5.6 (T-01a2bc23), from tracing `642c08ba` |
 | [PRE-84](directions/presolve.md#pre-84--presolve-records-a-lost-term-and-then-gives-the-row-a-fraction-of-it--landed) | Presolve records a lost term, and then gives the row a fraction of it | Landed | Opus 5.6 (T-01a2bc23), from what PRE-83 leaves; handed to T-01a2a1b4-04ec |
 | [PRE-85](directions/presolve.md#pre-85--check-the-dependence-of-each-equation-before-dropping-it--active) | Check the dependence of each equation before dropping it | Active | T-01a2bcba-fd6f, from `strays` text `d7c52dcc` |
@@ -803,6 +807,7 @@ An entry looks like this:
 | [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--parked) | Feasibility Jump is asked about its budget at least once in a budget | Parked | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--parked) | Give the feasibility pump a limit on its propagation work | Parked | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
 | [HEUR-78](directions/primal-lns.md#heur-78--at-a-loose-gap-one-small-solve-after-the-root-cuts-and-the-search-for-a-plan-only-if-that-fails--landed) | At a loose gap, one small solve after the root cuts, and the search for a plan only if that fails | Landed | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
+| [HEUR-81](directions/primal-lns.md#heur-81--work-that-looks-for-a-first-solution-ends-once-a-cutoff-is-known--active) | Work that looks for a first solution ends once a cutoff is known | Active | Opus 5.6 (adaptive ideas thread), from where the instructions of the families go after TREE-118 and CUT-93 |
 
 ## Structural
 
