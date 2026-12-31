@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 17 | 9 | 15 | 68 | 118 |
+| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 16 | 68 | 120 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
@@ -68,6 +68,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 100 | 2 | 158 | 35 | 177 | 346 | 818 |
+| All | 100 | 2 | 158 | 34 | 178 | 346 | 818 |
 
 ## Tree size
 
@@ -191,6 +192,8 @@ An entry looks like this:
 | [TREE-146](directions/tree-size.md#tree-146--the-node-lp-kernels-objective-is-wrong-at-an-optimum-after-a-primal-clean-up--unexplored) | The node LP kernel's objective is wrong at an optimum after a primal clean-up | Unexplored | a critic (Opus 5.6) that read the random tests of the node LP kernel for T-01a2bacb |
 | [TREE-147](directions/tree-size.md#tree-147--a-return-to-a-snapshot-doesnt-look-again-at-a-row-that-had-more-room--unexplored) | A return to a snapshot doesn't look again at a row that had more room | Unexplored | Opus 5.6 (T-01a2bacb), from random tests of the node LP kernel |
 | [TREE-124](directions/tree-size.md#tree-124--a-row-is-integral-only-if-its-numbers-in-the-file-are--active) | A row is integral only if its numbers in the file are | Active | the coordinator, from T-01a2c025's two-row files; traced and repaired by Opus 5.6 (T-01a2c030) |
+| [TREE-136](directions/tree-size.md#tree-136--a-restart-that-presolve-solves-replaces-a-better-incumbent--active) | A restart that presolve solves replaces a better incumbent | Active | Opus 5.6 (T-01a2c02b), from drawn models with exact optima, while repairing TREE-97 |
+| [TREE-142](directions/tree-size.md#tree-142--the-small-trees-allowance-of-1e-9-loses-an-optimum-when-rows-are-large--landed) | The small tree's allowance of 1e-9 loses an optimum when rows are large | Landed | the coordinator, from bank text d6866d53 |
 
 ## Parallel search
 
