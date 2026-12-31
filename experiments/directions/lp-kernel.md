@@ -2081,25 +2081,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b)
 
-### LP-164 · A point along a ray gets the row values of the point itself · Active
+### LP-164 · A point along a ray gets the row values of the point itself · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2c575-833a), from two "Unbounded" that LP-162 weakened
 - **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its runs
 - **Mechanism:** IPX says "infeasible or unbounded", and HiGHS makes that "Unbounded" if the last point is feasible. IPX tracks the row values apart from the point. Far along a ray they drift: on the dual of `economy-planning-374` the point misses nothing in rationals, but 128 row values are off by up to 1.05e-6. The repair computes them from the point, as HiPO's branch does.
 - **Evidence:** 3,720 runs of draw 164001: 94 more "Unbounded", all confirmed by simplex, with an exact miss of at most 3.7e-8. No other run changes. 500 LPs with a ray and no feasible point: none becomes "Unbounded".
-- **Decision:** `5aedfdf47` on LP-162, not pushed. Rebased as `5dc5afe28`, on which its line has still to be checked.
+- **Decision:** Landed as [`958b08c27`](https://github.com/mark-lawrenson/TurboHiGHS/commit/958b08c27) on 31 December 2026, the same change as `49bfe2e62` that was sent.
 - **Reopen if:** An LP without a feasible point ends "Unbounded".
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-162
 
-### LP-165 · A point that is good only relative to the LP gets more iterations · Active
+### LP-165 · A point that is good only relative to the LP gets more iterations · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2c575-833a), from the stored model `d67aa85b`
 - **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its runs
 - **Mechanism:** IPX ends once its miss is small relative to the largest bound. With bounds up to 6e5 that allows about 1e-6, and postsolve made it 1.4e-4 in a row. If the point misses more than the tolerance itself, IPX now goes on for up to five iterations, as long as each leaves at most a tenth of the miss. It keeps the accepted point if they don't help. Nothing changes with crossover on.
 - **Evidence:** 2,600 runs of draw 165002: "Optimal" points that miss by more than 1e-6 fall from 11 to 1, the worst from 2.4e-5 to 1.05e-6. No status changes, and iterations rise by 0.07%.
-- **Decision:** `a2ac752a2` on LP-162, not pushed. Rebased as `31d7e0fb5`, on which its line has still to be checked. It tests only the primal side of the LP that IPX solves, so it does nothing where IPX solves the dual (LP-173).
+- **Decision:** Landed as [`a577f097b`](https://github.com/mark-lawrenson/TurboHiGHS/commit/a577f097b) on 31 December 2026, the same change as `f5de6d415` that was sent. It tests only the primal side of the LP that IPX solves, so it does nothing where IPX solves the dual (LP-173).
 - **Reopen if:** The further iterations spoil a point.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-173
 
@@ -2147,48 +2147,48 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** See LP-162.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-162
 
-### LP-189 · A failed KKT solve still shows the ray · Active
+### LP-189 · A failed KKT solve still shows the ray · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** T-01a2c5c5, from four infeasible `cost-sharing` LPs that end in a solve error
 - **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its runs
 - **Mechanism:** IPX solves the dual of an LP with many rows and few free columns. Without a point the iterates run along a ray and grow up to 1e29 within 12 iterations. The KKT solver then fails before there are five short steps, so LP-162's evidence test never ran. The repair runs it on the last iterate when a KKT solve fails in the main iterations. Also called: errflag 201 and 301.
-- **Evidence:** `426d6d6e`, `461612c3` and `63cd0f22` end "Infeasible". On 1,000 fresh `cost-sharing` LPs and their duals (draw 189105) 29 of the parent's 37 solve errors get the right status, and no other run changes. A KKT solver made to give up after 2, 6 or 15 iterations failed 1,757 times on LPs with an optimum: no false status, highest evidence 7.2e3. With the usual solver the highest evidence at any iterate was 9.3e4. All 11,190 runs of draw 162004 end as on the parent.
-- **Decision:** `0b4a71cba` on LP-162, not pushed. Rebased as `1fd78bf26`; its landing checks are running. The limit was first 1e5, which settles the fourth case too. Evidence of 8.0e4 on an LP with an optimum was too close to that, so it is 1e6. **`e8e67308` has evidence of 2.0e5 and stays a solve error.** So do failures without evidence, and those of the initial iterations lead to the main ones as before.
+- **Evidence:** `426d6d6e`, `461612c3` and `63cd0f22` end "Infeasible". On 1,000 fresh `cost-sharing` LPs and their duals (draw 189105) 29 of the parent's 37 solve errors get the right status, and no other run changes. A KKT solver made to give up after 2, 6 or 15 iterations failed 1,757 times on LPs with an optimum: no false status, highest evidence 7.2e3. With the usual solver the highest evidence at any iterate was 9.3e4. All 11,190 runs of draw 162004 end as on the parent. The four IPX repairs together show no battery failure that is new, 470 IPM and MIP unit cases pass, and 137 of 138 MIP paths are equal. The other one comes from LP-190.
+- **Decision:** Landed as [`e08d39f81`](https://github.com/mark-lawrenson/TurboHiGHS/commit/e08d39f81) on 31 December 2026, the same change as `cb20e0209` that was sent. The limit was first 1e5, which settles the fourth case too. Evidence of 8.0e4 on an LP with an optimum was too close to that, so it is 1e6. **`e8e67308` has evidence of 2.0e5 and stays a solve error.** So do failures without evidence, and those of the initial iterations lead to the main ones as before.
 - **Reopen if:** An LP with an optimum passes 1e6 where the KKT solver fails.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-162
 
-### LP-190 · Rounding in the starting basis is no proof that an LP has no optimum · Active
+### LP-190 · Rounding in the starting basis is no proof that an LP has no optimum · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2c575-833a), from planted LPs drawn to check LP-189
 - **Cross-examined by:** the coordinator (T-01a2c35b), who accepted line B before its draws
 - **Mechanism:** When IPX makes its starting basis, a free column or an equation can depend on others. IPX takes the combination as a ray if the objective changes by more than 1e-6 along it. With large numbers rounding alone passes that limit. The repair asks that the change is above 1e-12 of the sum of its terms, that the bounds of the columns can't make up for it, and that a column without a bound would need an entry beyond 1e6 times the largest bound or cost. 1.16.1 has the same fault. Also called: `PivotFreeVariablesIntoBasis`, `PivotFixedVariablesOutOfBasis`, `cols_inconsistent`, `rows_inconsistent`.
-- **Evidence:** At seed 190101 the first version, `130158fb6`, left 4 of the parent's 120 false statuses, and its line allowed none. One, `h1079`, was the repair's own: it didn't count the rounding of the miss. The other three come from HiGHS's presolve (LP-197). Line B and new seeds then decided. At seed 190201 the parent is false on 105 of 644 runs. The repair ends 101 "Optimal" at the planted value and 3 "Unknown". The last, `h955` with presolve, is called infeasible by HiGHS's presolve on the parent too. At seed 190202 no contradicting LP is lost in 2,000 runs, nor a stored one in 50. **Of 2,000 runs on their duals 6 are lost (0.30%, limit 0.5%)**, both presolve settings of three LPs. Each is "Unbounded" with crossover at its default. Their rays gain 5.5e-6 (`p567`), 2.7e-4 to 5.3e-4 (`p712`) and 5.7e-6 to 4.9e-5 (`p836`). All 11,190 runs of draw 162004 end as on the parent, with the same iterations.
-- **Decision:** `fc2716ed6` on LP-189, not pushed. Rebased as `f9c6c8c94`; its landing checks are running.
+- **Evidence:** At seed 190101 the first version, `130158fb6`, left 4 of the parent's 120 false statuses, and its line allowed none. One, `h1079`, was the repair's own: it didn't count the rounding of the miss. The other three come from HiGHS's presolve (LP-197). Line B and new seeds then decided. At seed 190201 the parent is false on 105 of 644 runs. The repair ends 101 "Optimal" at the planted value and 3 "Unknown". The last, `h955` with presolve, is called infeasible by HiGHS's presolve on the parent too. At seed 190202 no contradicting LP is lost in 2,000 runs, nor a stored one in 50. **Of 2,000 runs on their duals 6 are lost (0.30%, limit 0.5%)**, both presolve settings of three LPs. Each is "Unbounded" with crossover at its default. Their rays gain 5.5e-6 (`p567`), 2.7e-4 to 5.3e-4 (`p712`) and 5.7e-6 to 4.9e-5 (`p836`). All 11,190 runs of draw 162004 end as on the parent, with the same iterations. **It also repairs a wrong answer inside a real MIP.** `neos-3703351-marne` at 8 threads goes from 16,651 to 16,654 nodes, same optimum. In two sub-MIPs the parent's IPX calls the analytic-centre LP infeasible from its starting basis (1,249 by 1,248 and 1,861 by 2,323). Simplex ends "Optimal" on both, with and without presolve, on the fork and on 1.16.1, while IPX without crossover calls both infeasible on both. With LP-190 IPX finds and centres an optimal point for each. The other 137 of 138 paths are equal.
+- **Decision:** Landed as [`05d905dae`](https://github.com/mark-lawrenson/TurboHiGHS/commit/05d905dae) on 31 December 2026, the same change as `94850588b` that was sent.
 - **Reopen if:** An LP that only a dependent equation proves infeasible ends without that status.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-189, LP-162
 
-### LP-197 · Presolve calls feasible LPs infeasible by what it has lost itself · Active
+### LP-197 · Presolve calls feasible LPs infeasible by what it has lost itself · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** Opus 5.6 (T-01a2c575-833a), from three planted LPs of LP-190's draws
 - **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its draws
 - **Mechanism:** Three faults. An equation of an LP loses a small term and nothing records it. An implied bound that is off by less than the tolerance has no room for that, and another row magnifies it. A row with one column left is held against a bound that presolve knows to be inexact. The repair records the lost term, and a row counts as infeasible only if it misses by more than the errors of the bounds it uses. 1.16.1 has the same faults. Also called: `rowLostTerms`, `impliedBoundErrors`, `relaxRowForTerm`.
-- **Evidence:** `400df75e`, `b3708dc7` and `46d709b3`, one for each fault, cut down to 5 to 7 rows. Each part of the repair is needed. All 105 presolve cases pass on a full build.
-- **Decision:** `d92ef25f9` on `e9f38b78e`, not pushed. Its line is accepted and hasn't been read.
+- **Evidence:** `400df75e`, `b3708dc7` and `46d709b3`, one for each fault, cut down to 5 to 7 rows. Each part of the repair is needed. Fresh draws 197001 to 197005: presolve of the parent calls 4 feasible LPs infeasible (`h197003/h1073`, `h197004/h100`, `h197004/h227`, `h197004/h605`), that of the repair none. No right optimum and no right status is lost. Right optima go from 895 to 897 with simplex and from 1,040 to 1,044 with IPX. 20 of 4,000 `dep` runs with IPX change, and one of 5,595 family runs. 138 of 138 MIP paths are equal.
+- **Decision:** Landed as [`4c6d6ae62`](https://github.com/mark-lawrenson/TurboHiGHS/commit/4c6d6ae62) on 31 December 2026, the same change as `5752fdba9` that was sent. The next draw showed a fault that it doesn't cover, `h199004/h1369` (PRE-116).
 - **Reopen if:** Presolve calls an LP infeasible that has an exact point.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-190, PRE-103
 
-### LP-199 · Simplex takes rounding for a proof that an LP is infeasible · Active
+### LP-199 · Simplex takes rounding for a proof that an LP is infeasible · Landed
 
 - **Theme:** LP kernel
-- **Proposed by:** the coordinator (T-01a2c35b), from planted LPs that simplex calls infeasible after LP-197
+- **Proposed by:** the coordinator (T-01a2c35b), from planted LPs that simplex calls infeasible after LP-197, PRE-118
 - **Cross-examined by:** the coordinator, who accepted the line before its draws
 - **Mechanism:** Simplex ends an LP as infeasible if a sum of its rows contradicts itself by a gap. The check didn't count what presolve has rounded, though presolve records it. And it charged a coefficient left on a column without a bound at a value of 1e10, where the rows can ask for more. The repair hands presolve's record over with its LP, and counts such a column at the largest value that a side of a row gives it alone. 1.16.1 has the same fault. Also called: `proofOfPrimalInfeasibility`, `kInfeasibilityProofLargeValue`, `HighsPresolveErrors`.
-- **Evidence:** In development, 658 feasible LPs with 8 random seeds each: 118 false "Infeasible" on the parent, none with the repair, 30 of them at the planted optimum. The gap of a false proof was at most 0.005 of the charge, that of 1,657 right ones at least 2,500 times presolve's errors. **`h185` of seed 190201 loses its right answer:** over 40 random seeds the parent has 37 right ones and 3 false "Infeasible", the repair 27 right ones and 13 "Unknown".
-- **Decision:** `41dd1a201` on LP-197, not pushed. Its line is accepted, and its fresh models aren't drawn yet.
-- **Reopen if:** Simplex calls an LP infeasible that has an exact point.
+- **Evidence:** In development, 658 feasible LPs with 8 random seeds each: 118 false "Infeasible" on the parent, none with the repair, 30 of them at the planted optimum. The gap of a false proof was at most 0.005 of the charge, that of 1,657 right ones at least 2,500 times presolve's errors. **`h185` of seed 190201 loses its right answer:** over 40 random seeds the parent has 37 right ones and 3 false "Infeasible", the repair 27 right ones and 13 "Unknown". Fresh draws 199001 to 199006, 1,287 feasible LPs: with presolve the parent's simplex calls 52 infeasible and the repair's none, without presolve 9 and none. Of the 52, 16 become "Optimal", 35 "Unknown" and one, `h199001/h1281`, "Solve error". One right optimum is lost, `h199001/h736`, to "Unknown". All 9,586 other LPs are the same with and without presolve. Proof work 1.000 on 294 models, 138 of 138 MIP paths equal.
+- **Decision:** Landed as [`12b6bdce9`](https://github.com/mark-lawrenson/TurboHiGHS/commit/12b6bdce9) on 31 December 2026, the same change as `b967dc828` that was sent. Presolve itself still called `h199004/h1369` infeasible on both builds; the coordinator gave that to PRE-116 and counted the line as met. **One false "Infeasible" is left:** `h407` of seed 116002, drawn later, has a planted optimum of 293807639.0617, which 1.16.1 finds. The proof misses by 2.08 and the recorded errors come to 2.4e-4, because presolve merges two nearly parallel rows and records nothing for their difference. The check of the proof is not at fault; PRE-118 has it.
+- **Reopen if:** Simplex calls an LP infeasible that has an exact point, and presolve has recorded its errors in full.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-197
 
 ### LP-176 · Fold an LP whose rows and columns fall into few classes · Active

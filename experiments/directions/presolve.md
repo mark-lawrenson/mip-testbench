@@ -1566,6 +1566,39 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A feasible MIP is still called infeasible because the side of an inequality with computed coefficients was rounded.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-107, LP-196
 
+### PRE-116 · The two bounds that an equation implies may cross by their own errors · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c575-833a), from `h199004/h1369`, which presolve still called infeasible after LP-197 and LP-199
+- **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its draws and added the battery `infeasible` and the work of proofs
+- **Mechanism:** The bounds of a column may cross by the feasibility tolerance. If a doubleton equation then substitutes that column, the ratio of its coefficients magnifies the crossing. The two bounds that the equation implies for the other column cross each other by more than the tolerance, and presolve ends the LP as infeasible. PRE-101 compares each new bound only with the old one on the other side. The repair lets the two cross by their recorded errors, and the lower one then gives way. It acts in an LP only. 1.16.1 has the fault too. Also called: `doubletonEq`, crossing bounds.
+- **Evidence:** In `h1369` a crossing of 2.7e-8 becomes 5e-7, with a recorded error of 3.4e-4 for each bound. On 3,000,000 fresh small LPs with an exact point (seeds from 116000001) the parent's presolve calls 50 infeasible and the repair 2, both of them cases of PRE-117. Of 907,029 LPs with one side shifted, 3 change their status, and all 3 are feasible in rationals. 20,480 runs of `hard`, `dep` and family LPs are the same with simplex and with IPX.
+- **Decision:** Lines 1, 2, 3 and 5 met with `f9dd2ef6e`. Line 4, the batteries and the 69 paths, is running. It needs PRE-101 first.
+- **Reopen if:** `doubletonEq()` ends an LP as infeasible that has an exact point.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-101, PRE-117, LP-197
+
+### PRE-117 · A side takes over the error of the bounds that it absorbs · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c575-833a), from the small LPs that PRE-116 leaves
+- **Cross-examined by:** the coordinator (T-01a2c35b), who accepted the line before its draws and settled what counts as a lost "Infeasible"
+- **Mechanism:** A column with no cost and one row leaves the LP, and its bounds go into the sides of the row. Presolve can have computed those bounds and knows their error, but drops it here. A later check then takes the rounding for a proof. The repair passes the error on to the row. It acts in a MIP too. Also called: `zeroCostSingleton`, `passOnError`, `largerBoundError`.
+- **Evidence:** Development data only. The four small LPs that PRE-116 still calls infeasible (seeds 262821, 505237, 118572104, 118744729) all end "Optimal". Of 7 from a generator that adds rounded multiples of rows, 3 end "Optimal", 2 "Unknown" and 2 stay "Infeasible". Of 907,029 shifted LPs one loses a right "Infeasible" to "Unknown", 119516605. It becomes feasible if every side and bound is relaxed by 1e-7, so its proof is thinner than the feasibility tolerance.
+- **Decision:** The line is accepted and its fresh runs have started, with `b3ef1f8cc` on PRE-116. A lost "Infeasible" counts as a miss only if the LP stays infeasible with every side and bound relaxed by 1e-7. The certificate checker of [T-01a2c967](https://ampcode.com/threads/T-01a2c967-a71c-72a1-bcae-e34c4295dcce) should win the thinner ones back.
+- **Reopen if:** An LP with an exact point ends "Infeasible" after a side took over the bounds of a column.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-116, PRE-118
+
+### PRE-118 · Rows that are parallel up to rounding say an LP is infeasible · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c575-833a), from `h407` of seed 116002, which 1.16.1 solves
+- **Cross-examined by:** the coordinator (T-01a2c35b) opened it on 2026-12-31
+- **Mechanism:** Presolve merges two rows if their coefficients differ by rounding only. With large values that difference still moves the side, and nothing records it. If the terms of the row are large and nearly cancel, the side is small and its own error doesn't cover the loss. Either the merge itself then finds that the sides contradict each other, or a later check does. A record needs a bound on each column, and a column without one has none to give. Also called: `detectParallelRowsAndCols`, `isEqual`, `rowLostTerms`.
+- **Evidence:** In `h407` merging `r24` and `r28` puts a side off by 1.53e-10, and simplex later takes a gap of 2.08 for a proof. A generator made for such rows, with two values near 1e9 whose terms cancel, gives 1,439 false "Infeasible" in 20,000 seeds of small LPs with an exact point. The rate says nothing about real models. *A second way there:* in `par.cpp` seeds 2127562 and 2369428 an equation is a rounded multiple of another row and is substituted into it. All coefficients of that row cancel, and its side stays at 2.1e-6 and 1.5e-7, just above the recorded errors of about 1.8e-6 and 1.3e-7. What the cancelled terms can hide isn't in the record. A prototype that records the difference of the merged coefficients turns `h407` into "Unknown", not "Optimal", and cures 7 of the 1,439.
+- **Decision:** Open, for T-01a2c575. The prototype cured too little and was dropped. First trace where the other claims come from, and settle whether a solver in double precision can owe an answer there.
+- **Reopen if:** not applicable yet
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-117, LP-199, PRE-96
+
 ### PRE-96 · A row keeps what a parallel equation leaves in it · Active
 
 - **Theme:** Presolve
