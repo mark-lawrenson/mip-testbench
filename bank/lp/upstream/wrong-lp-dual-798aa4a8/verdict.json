@@ -147,7 +147,7 @@
     "threads": "1",
     "time_limit": "5"
   },
-  "repro": "cargo run --release -q -p mip-torture -- replay /home/bench/T-01a2c5c5/right6/fork-lp/wrong-lp-dual-798aa4a8",
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/upstream/wrong-lp-dual-798aa4a8",
   "round": 8,
   "rows": 1232,
   "sandboxed": true,

@@ -1320,3 +1320,93 @@ bank = "bank/lp"
 solver = "highs-ipx"
 fixed = "c8884b2d9ef0e5a01c229ddec42da76a5491e68b"
 about = "On permuted ganges, IPX with presolve and no crossover violates h42335 by 0.188 (0.00178 scaled)."
+
+# Eight LPs on which simplex was wrong or never ended. LP-184, LP-185 and the first part of LP-194 cure them.
+
+[[skip]]
+kind = "incomplete.no-answer"
+upstream = "1.16.1"
+entry = "incomplete-no-answer-0e62fbc4"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "681983ded93393d60feb6c5ecf44a08bbdfb1b92"
+about = """
+793 columns, 352 rows, a linear program of the family `xray-images`. Primal simplex (strategy 4) never ends on
+an infeasible model. Phase 1 is optimal under perturbed bounds after 1,696 iterations. Its multipliers prove
+infeasibility, but it removes the perturbation first and then stays at one point. The repair tests the proof before."""
+
+[[skip]]
+kind = "incomplete.no-answer"
+upstream = "1.16.1"
+entry = "incomplete-no-answer-bbec206a"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "681983ded93393d60feb6c5ecf44a08bbdfb1b92"
+about = """
+769 columns, 1240 rows, `xray-images`. As 0e62fbc4, with phase 1 optimal after 2,039 iterations."""
+
+[[skip]]
+kind = "wrong.infeasible-point"
+upstream = "1.16.1"
+entry = "wrong-infeasible-point-6b5f8f96"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "c7f90cb9eb685a4055606e0f2cb4c22356fb9a37"
+about = """
+1440 columns, 7489 rows, a linear program of the family `gas-network`. Primal simplex with presolve ends
+"Optimal" with a row off by 0.027. The basis is right, but its LU factor grows to 2e9 and the values lose their
+digits. The repair refines them with the same factor."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-12923793"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "c7f90cb9eb685a4055606e0f2cb4c22356fb9a37"
+about = """
+318 columns, 1663 rows, `gas-network`. Dual simplex, presolve off: a reduced cost misses its cost by 1.0e-6.
+The growth of the factor, as in 6b5f8f96, spoils the duals."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-42ca56df"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "c7f90cb9eb685a4055606e0f2cb4c22356fb9a37"
+about = """
+289 columns, 4641 rows, a linear program of the family `location-privacy`. Primal simplex with presolve: a
+reduced cost misses its cost by 9.1e-5. The same growth of the factor."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-4a2b5279"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "c7f90cb9eb685a4055606e0f2cb4c22356fb9a37"
+about = """
+289 columns, 4641 rows, `location-privacy`. Primal simplex, presolve off: 8.7e-4. The same growth of the factor."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-798aa4a8"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "c7f90cb9eb685a4055606e0f2cb4c22356fb9a37"
+about = """
+122 columns, 1232 rows, `location-privacy`. Primal simplex, presolve off: 2.0e-6. The same growth of the factor."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-cb6766b0"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "6de4ac5cb41f110c60d603cf2b590a06afa1047e"
+about = """
+48 columns, 584 rows, a linear program of the family `efficiency-analysis`. Primal simplex, presolve off: a
+reduced cost misses its cost by 2.7e-6, because the multiplier of a basic slack is not quite zero and coefficients
+go up to 2e8. The repair sets it to zero."""
