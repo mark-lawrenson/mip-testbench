@@ -793,6 +793,18 @@ about = """
 System choose, presolve off, crossover off."""
 
 [[skip]]
+kind = "wrong.false-infeasible-or-unbounded"
+upstream = "1.16.1"
+entry = "wrong-false-infeasible-or-unbounded-7b292a94"
+bank = "bank/lp"
+solver = "highs-hipo"
+fixed = "2ec61e755"
+about = """
+8 columns, 6 rows, `check/instances/hipo-chain-no-ray.lp` of the fork. "Infeasible or unbounded" where
+z* = -177952170.057 is proven. Rows with factors up to 1000 hold columns without an upper bound at 1.2e8, and
+HiPO takes its iterate, which runs off, for a ray. System choose, presolve off, crossover off."""
+
+[[skip]]
 kind = "wrong.false-optimal"
 upstream = "1.16.1"
 entry = "wrong-false-optimal-dc7675ec"

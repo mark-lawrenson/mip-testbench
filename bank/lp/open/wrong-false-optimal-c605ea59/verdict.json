@@ -1,0 +1,53 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": [
+      "0",
+      "-7/2",
+      "17/5",
+      "39/5",
+      "0",
+      "33/10",
+      "0",
+      "21/5",
+      "0"
+    ],
+    "ray": [
+      "625000/21",
+      "0",
+      "0",
+      "0",
+      "12500000000/21",
+      "0",
+      "125000/21",
+      "0",
+      "0"
+    ],
+    "relaxed": null
+  },
+  "columns": 9,
+  "detail": "claims z* >= -393.2018000000002, but the instance is proven unbounded",
+  "family": "judge:62-745",
+  "harness": "0.1.0",
+  "id": "wrong-false-optimal-c605ea59",
+  "kind": "wrong.false-optimal",
+  "options": {
+    "abs_gap": "0",
+    "allow_unbounded_or_infeasible": "true",
+    "presolve": "off",
+    "rel_gap": "0",
+    "run_crossover": "on",
+    "solver": "hipo",
+    "threads": "1",
+    "time_limit": "60"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/wrong-false-optimal-c605ea59",
+  "rows": 17,
+  "solver": "candidate-hipo",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

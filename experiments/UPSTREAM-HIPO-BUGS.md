@@ -109,3 +109,27 @@ Regularisation was not tested against the race: a run with HiPO's dual regularis
 **Reproduce:** the unit case `test-ipx-no-progress` in the fork gives IPX that point. Built against 1.16.1 it ends at its limit of 1,000 iterations. A solve reaches the point only on reference BLAS, and in the fork only before `2e2ca480d`.
 
 **Fix:** fork commit `22defecd7`. IPX also ends with "no progress" after 50 iterations in a row in which neither residual, nor the complementarity gap, nor the objective gap fell to 0.9 of its best value. In 4,135,564 generated runs none went that long, so the answers there are the same.
+
+## HiPO calls a bounded LP unbounded when its iterate runs off
+
+**Affects:** upstream HiGHS 1.16.1 and the fork up to `e286ecae1`.
+
+**Symptom:** without crossover, HiPO ends a bounded LP with "Unbounded" or "Primal infeasible or unbounded". On `check/instances/hipo-bounded-no-ray.lp` in the fork, 4 columns with finite bounds and 2 rows, 1.16.1 says "Unbounded" where the optimum is 0. On `hipo-chain-no-ray.lp`, 8 columns and 6 rows, it says "Primal infeasible or unbounded" where the optimum is -177952170.057. Of 7,200 random LPs whose columns all have finite bounds, the fork gave 763 such an answer without presolve and 10 with it. With crossover on, simplex solves the LP after such a claim, so most answers are right. `allow_unbounded_or_infeasible=true` returns the claim there too.
+
+**Cause:** `Solver::checkBadIter` in `highs/ipm/hipo/ipm/Solver.cpp` calls the LP dual infeasible when HiPO stagnates and its primal objective is far below the dual one. That is no proof. In the first LP terms of 4e17 cancel in the objective, so rounding alone sets it to -56. In the second, rows with factors of up to 1,000 bound the columns at up to 1.2e8, and the iterate runs off on the way there. HiPO also takes IPX's word that an LP is dual infeasible, after handing over to it.
+
+**Reproduce:** `solver=hipo, presolve=off, run_crossover=off, threads=1` on either LP. `bank/lp/upstream/wrong-false-infeasible-or-unbounded-7b292a94` is the second.
+
+**Fix:** fork commit `2ec61e755`. Both claims need a ray. HiPO looks for one with an LP of its own and accepts its solution only if the objective falls along it by more than ten times what rounding and the missed bounds explain. If the misses may explain it, crossover gives a vertex of that LP. If the search can't tell, IPX's "optimal" counts only if its dual residual itself is within the tolerance. The unit case `test-hipo-bounded-no-ray` fails without it.
+
+## HiPO goes on without end while rounding changes the gap
+
+**Affects:** upstream HiGHS 1.16.1 and the fork up to `e286ecae1`.
+
+**Symptom:** on `check/instances/hipo-gap-of-rounding.lp` in the fork, 6 columns and 2 rows, HiPO runs until the time limit. Every feasible point has the objective 0.
+
+**Cause:** terms of 1e13 cancel in the objective, so rounding keeps the gap above its tolerance and changes it from one iteration to the next. All steps are full and no infeasibility jumps, so `Iterate::stagnation` in `highs/ipm/hipo/ipm/Iterate.cpp` sees nothing wrong.
+
+**Reproduce:** `solver=hipo, presolve=off, run_crossover=off, threads=1`.
+
+**Fix:** fork commit `bf9cb916a`. HiPO also stagnates when, for 50 iterations in a row, neither infeasibility, nor mu, nor the gap falls to 0.9 of its best value. This is the rule that `22defecd7` gave IPX. The unit case `test-hipo-gap-of-rounding` fails without it.

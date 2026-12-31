@@ -2731,6 +2731,22 @@ Ledger row:
 
 | Killed | 2026-12-31 LP-237, a bordered factorisation for LPs whose blocks share a few long columns. Does it halve HiPO's factor work on LPs that aren't from its own generator? | Exploratory symbolic count, no line, one thread, after presolve, against the cheaper of HiPO's two systems, forming the matrix included: 2 of 55 families at index 0, project-crashing (36.2 to 14.7 million) and stability-proofs (260,792 to 121,577), both with little to save. The 130 harder LPs of job 5498 weren't run. Raw: dan2 `~/handout/T-01a2c54e-f474-73f5-88df-af972c00e2ae/symbol/{out,alt}`. |
 
+### LP-270 · HiPO calls an LP dual infeasible only when it has a ray · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2cb85), from the review of HiPO's Krylov solver, where HiPO called bounded LPs unbounded with and without it
+- **Cross-examined by:** T-01a2c6b3-cd0f, who found 190 more such LPs on its own; T-01a2c8a9-090d; a critic, who found the false "Optimal" of the first head and nothing in the last commit
+- **Mechanism:** HiPO took a primal objective far below the dual one for a ray, and it took IPX's word for one. On a bounded LP the iterate can run off too. Now both claims need a ray, which an LP of its own looks for: the objective has to fall along it by more than ten times what rounding and the missed bounds explain. Where the misses may explain it, crossover gives a vertex of that LP, which misses no bound but for rounding. If the search can't tell, IPX's "optimal" counts only if its dual residual itself is within the tolerance. HiPO also stops after 50 iterations in which neither an infeasibility, nor mu, nor the gap falls to 0.9 of its best, the rule that IPX has. Before, it could go on until a limit. Also called: false "Unbounded", "Dual infeasible", `certifyDualInfeasible`, `rayCertifies`, `ray_is_unclear_`, no progress.
+- **Evidence:** `2ec61e755` on `d22815be7`, four commits, counted before the rebase as `31ab8ed70` on `e286ecae1`, the same patch. One thread, new against parent, line accepted before the first runs.
+  *Bounded LPs, 7,200 with boxes and 190 of cd0f's:* 0 false claims against 773 and 186 with crossover off, and 0 against 611 of the 7,200 with it on and `allow_unbounded_or_infeasible`.
+  *LPs with and without a ray, 6,000, crossover off:* a bounded LP is called unbounded in 2 solves against 145, and presolve causes both. "Unbounded" is right on 3,032 solves against 2,960.
+  *Random LPs, 9,000, crossover off, presolve on and off:* an optimum is right in 8,931 solves against 8,930, an unbounded LP in 3,012 against 2,970. Two LPs that are infeasible by 1e-5 of their terms newly end "Optimal", within the tolerances (41306-211, 41307-140).
+  *The critic's LPs with two nearly parallel rows:* the first head called 94 of 400 unbounded ones "Optimal", the parent and the last commit 52.
+  *Work:* 1.0000 of the instructions on 60 family LPs.
+- **Decision:** All five parts of the line are met, and the critic's second reading was clean. **The price, which the coordinator accepted:** some right answers become "Unknown" without crossover. On random infeasible LPs 31 are lost and 1 gained. Of the 31, 27 were no proof: HiPO had said "dual infeasible" of an LP without a ray, and that happened to fit an infeasible LP. Four were proofs, which the 50 iterations cut short. On random unbounded LPs none is lost and 42 gained, and on the 6,000 LPs above 5 are lost and 77 gained. One of cd0f's LPs loses "Optimal". The search for a ray adds about half to HiPO's own work on LPs that are unbounded.
+- **Reopen if:** HiPO calls a bounded LP unbounded, or a proof of infeasibility is missed on a real LP because of the 50 iterations. The 66 LPs that the review made infeasible from Netlib and panel models all keep their status. *Not cured:* a ray that gains at most 1e-7 a unit still ends "Optimal", as it does with simplex, and HiPO's own "optimal" isn't held to the residual itself after an unclear search.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2cb85-93ad-77c6-9cf5-8a3c6083d09a), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-cd0f](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), LP-162, LP-193
+
 ### LP-276 · Cross over through the optimal face with perturbed costs · Parked
 
 - **Theme:** LP kernel
