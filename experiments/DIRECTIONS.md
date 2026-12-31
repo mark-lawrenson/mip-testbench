@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 7 | 11 | 64 | 109 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 31 | 0 | 28 | 9 | 37 | 66 | 171 |
+| [LP kernel](#lp-kernel) | 29 | 0 | 30 | 9 | 40 | 67 | 175 |
 | [Cuts](#cuts) | 3 | 0 | 17 | 2 | 15 | 53 | 90 |
 | [Presolve](#presolve) | 23 | 1 | 25 | 8 | 24 | 25 | 106 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 4 | 3 | 18 |
 | [Measurement](#measurement) | 4 | 0 | 5 | 0 | 18 | 4 | 31 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 85 | 1 | 152 | 31 | 145 | 333 | 747 |
+| All | 83 | 1 | 154 | 31 | 148 | 334 | 751 |
 
 ## Tree size
 
