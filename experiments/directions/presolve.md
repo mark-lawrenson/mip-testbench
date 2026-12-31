@@ -1646,6 +1646,19 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-833a-75a0-a2ef-3c2ad2a03c4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-117, LP-199, PRE-96
 
+### PRE-119 · Forgive the rounding of a large side after a refused proof · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2bf8f), from `5ec978f8`, an LP that PRE-95 left "Unknown"
+- **Cross-examined by:** the coordinator gave the number and asked that LPs without a solution by 1 to 16 steps are judged by the kernel
+- **Mechanism:** Next to a side of 4e9 the doubles are far apart, and a basic value takes over that rounding. It can miss its bound by more than 1e-7 although the LP has a point there. Simplex claims "Infeasible", refuses its own proof, solves again with the other algorithm, meets the same rounding and ends "Unknown". The draft lets a basic value go to its bound in that second solve if no row then has an error of more than half an epsilon of its terms. Also called: `near119.py`.
+- **Evidence:** **`master` is worse than 1.16.1 here:** `5ec978f8` ends "Unknown" at 2 of 4 seeds on `6de4ac5cb` and at none on 1.16.1. Exploratory, one thread.
+  *First draft, `724803d14`:* void, because it accepted a row that is missed by 1.9e-6.
+  *Second draft, `29f70f7e7`:* `5ec978f8` is "Optimal" at 8 of 10 seeds, and its unit case fails. On drawn neighbours it gains 140 and 146 of 1,500 answers and loses none. Of 61 LPs without a solution by 1 to 16 steps, none got a wrong answer.
+- **Decision:** Parked by the LP lead on 31 December 2026, for speed work before release 0.2. No line was sent for the second draft. The fault costs an answer and gives no wrong one.
+- **Reopen if:** Release 0.2 is out. Start from the two seeds, 4 and 7, where the second draft still says "Unknown".
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-95, PRE-101
+
 ### PRE-96 · A row keeps what a parallel equation leaves in it · Parked
 
 - **Theme:** Presolve

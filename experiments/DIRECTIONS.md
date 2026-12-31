@@ -61,6 +61,11 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 43 | 0 | 41 | 12 | 62 | 76 | 234 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
 | [Presolve](#presolve) | 24 | 1 | 30 | 12 | 33 | 25 | 125 |
+| [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 37 | 11 | 56 | 75 | 221 |
+| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
+| [Presolve](#presolve) | 22 | 1 | 27 | 8 | 30 | 25 | 113 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
@@ -68,6 +73,9 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 101 | 2 | 171 | 39 | 195 | 348 | 856 |
+| All | 98 | 2 | 170 | 36 | 190 | 348 | 844 |
+| All | 101 | 2 | 158 | 35 | 178 | 346 | 820 |
+| All | 98 | 2 | 160 | 34 | 178 | 346 | 818 |
 
 ## Tree size
 
@@ -441,6 +449,7 @@ An entry looks like this:
 | [LP-193](directions/lp-kernel.md#lp-193--ipx-starts-again-from-its-own-point-after-it-stalls-from-hipos--landed) | IPX starts again from its own point after it stalls from HiPO's | Landed | the LP baselines of T-01a2bfc6-cb4c and T-01a2bfc6-9c99, from heat-sources-0, a fork-only lost answer on b3; Opus 5.5 (T-01a2c7ab) traced it |
 | [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--active) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Active | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
 | [LP-195](directions/lp-kernel.md#lp-195--stop-walking-dense-columns-once-no-checked-equation-is-left--killed) | Stop walking dense columns once no checked equation is left | Killed | GPT-6.3 Astra (T-01a2c511-dc09), from the expanded LP comparison (block 10o) |
+| [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--landed) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Landed | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
 | [LP-198](directions/lp-kernel.md#lp-198--a-false-infeasible-that-showed-with-the-dual-simplex-exit-on-a-proof--killed) | A false "Infeasible" that showed with the dual simplex exit on a proof | Killed | T-01a2bf9a-45d3, from the drawn text `dyad-20071` on `a67c27167` |
 | [LP-201](directions/lp-kernel.md#lp-201--solve-lps-with-only-free-rows-as-unconstrained--landed) | Solve LPs with only free rows as unconstrained | Landed | T-01a2c7ab, from foldfuzz seed 62586. |
 | [LP-158](directions/lp-kernel.md#lp-158--solve-again-after-every-refused-proof-of-infeasibility--landed) | Solve again after every refused proof of infeasibility | Landed | the coordinator, from four infeasible LPs of `lp-applications` that end without an answer |
@@ -451,6 +460,7 @@ An entry looks like this:
 | [LP-153](directions/lp-kernel.md#lp-153--skip-a-second-lookup-of-unit-leaves-in-hyper-sparse-ftran--landed) | Skip a second lookup of unit leaves in hyper-sparse FTRAN | Landed | GPT-6.3 Astra (T-01a2c511-c8c1) |
 | [LP-196](directions/lp-kernel.md#lp-196--the-node-lp-kernel-solves-the-first-root-lp--parked) | The node LP kernel solves the first root LP | Parked | Opus 5.6 (T-01a2a085-b626), after the owner asked for a faster root LP |
 | [LP-202](directions/lp-kernel.md#lp-202--variable-bound-rows-written-out-of-the-basis-of-the-node-lp-kernel--parked) | Variable-bound rows written out of the basis of the node LP kernel | Parked | Opus 5.6 (T-01a2a085-b626), when the coordinator asked for a bet on the structure of a model that is worth 10% of the wall time |
+| [LP-203](directions/lp-kernel.md#lp-203--prove-an-lp-infeasible-with-the-numbers-of-its-file--parked) | Prove an LP infeasible with the numbers of its file | Parked | Opus 5.6 (T-01a2bf8f), who traced six LPs that end "Unknown" |
 | [LP-207](directions/lp-kernel.md#lp-207--leave-out-repeated-work-in-the-checks-around-a-node-lp--killed) | Leave out repeated work in the checks around a node LP | Killed | Opus 5.6 (T-01a2a085-b626), from an 8-thread profile of fork master `392f5ebeb` |
 | [LP-160](directions/lp-kernel.md#lp-160--a-step-that-reduces-the-objective-gap-is-no-stall--landed) | A step that reduces the objective gap is no stall | Landed | Opus 5.6 (T-01a2c575-833a), from three candidate-only lost answers of `ipx-applications` seed 5301 |
 | [LP-161](directions/lp-kernel.md#lp-161--ipxs-last-multipliers-can-prove-an-lp-infeasible--landed) | IPX's last multipliers can prove an LP infeasible | Landed | Opus 5.6 (T-01a2c575-833a), from ten families of linear programs that end "Unknown" |
@@ -739,6 +749,7 @@ An entry looks like this:
 | [PRE-116](directions/presolve.md#pre-116--the-two-bounds-that-an-equation-implies-may-cross-by-their-own-errors--landed) | The two bounds that an equation implies may cross by their own errors | Landed | Opus 5.6 (T-01a2c575-833a), from `h199004/h1369`, which presolve still called infeasible after LP-197 and LP-199 |
 | [PRE-117](directions/presolve.md#pre-117--a-side-takes-over-the-error-of-the-bounds-that-it-absorbs--active) | A side takes over the error of the bounds that it absorbs | Active | Opus 5.6 (T-01a2c575-833a), from the small LPs that PRE-116 leaves |
 | [PRE-118](directions/presolve.md#pre-118--rows-that-are-parallel-up-to-rounding-say-an-lp-is-infeasible--unexplored) | Rows that are parallel up to rounding say an LP is infeasible | Unexplored | Opus 5.6 (T-01a2c575-833a), from `h407` of seed 116002, which 1.16.1 solves |
+| [PRE-119](directions/presolve.md#pre-119--forgive-the-rounding-of-a-large-side-after-a-refused-proof--parked) | Forgive the rounding of a large side after a refused proof | Parked | Opus 5.6 (T-01a2bf8f), from `5ec978f8`, an LP that PRE-95 left "Unknown" |
 | [PRE-96](directions/presolve.md#pre-96--a-row-keeps-what-a-parallel-equation-leaves-in-it--parked) | A row keeps what a parallel equation leaves in it | Parked | Opus 5.6 (T-01a2c030), from tracing EEEGL-1 1396 of `farbits.py`, a right answer that PRE-83 loses |
 | [PRE-103](directions/presolve.md#pre-103--postsolve-knows-the-side-that-a-dropped-coefficient-needs--active) | Postsolve knows the side that a dropped coefficient needs | Active | the coordinator, from Opus 5.6's (T-01a2c030) trace of a right answer that PRE-83 loses |
 | [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--landed) | An equation of two integers allows for the rounding of the file | Landed | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |

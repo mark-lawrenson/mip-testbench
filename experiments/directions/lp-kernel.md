@@ -1902,16 +1902,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** The cold retry costs a time limit that the warm IPX would have met, or ahuroa (IPX's claim of infeasibility rejected, Unknown on both builds) turns out to need the same retry.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [cb4c](https://ampcode.com/threads/T-01a2bfc6-cb4c-76b1-b5fc-71354ef41865), [9c99](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15)
 
-### LP-194 · Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 · Active
+### LP-194 · Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** bf8f, from three LPs that `lp-applications` drew in checks of LP repairs
 - **Cross-examined by:** the coordinator gave the number
 - **Mechanism:** Two causes. On `cb6766b0` the solution gives a row with a basic slack the multiplier zero, but the solve had left 1.7e-13. Times a coefficient of 1.5e7 that is the 2.7e-6 by which a reduced cost misses. On `4ea9966b` and `4680de33` one row multiplier has the wrong sign, by 5.0e-8 and 7.4e-8, which the tolerance of 1e-7 allows. On sides of 1e5 and 1e6 it is worth the whole difference between the objectives.
-- **Evidence:** Without presolve, the duals of `4ea9966b` and `4680de33` give another objective than the point: 7.915991 for 7.911010, and -8.0712 for -8. On `cb6766b0` one reduced cost misses its cost by 2.66e-6, where the tolerance is 1e-6. 1.16.1, `757d99615` and LP-185's `e77567a83` all fail on the three. They are in `bank/open`.
-- **Decision:** The first cause is repaired: [`6de4ac5cb`](https://github.com/mark-lawrenson/TurboHiGHS/commit/6de4ac5cb41f110c60d603cf2b590a06afa1047e), landed on LP-185, sets the multipliers of basic slacks to zero before the refinement measures the error. The second is still open. `52602d7eb` goes on with primal simplex while wrong signs are worth more than the optimality tolerance. Its line is accepted, and one of its unit cases waits for a check against planted faults.
-- **Reopen if:** Already open.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-185
+- **Evidence:** Without presolve, the duals of `4ea9966b` and `4680de33` give another objective than the point: 7.915991 for 7.911010, and -8.0712 for -8. On `cb6766b0` one reduced cost misses its cost by 2.66e-6, where the tolerance is 1e-6. 1.16.1, `757d99615` and LP-185's `e77567a83` all fail on the three. `cb6766b0` is cured by the first part, the other two by the second. The rule goes on with primal simplex while the duals of the wrong sign, each times the distance to the side it asks for, are worth more than the optimality tolerance. It then asks for a smaller dual tolerance, and keeps the second answer only if that is optimal, worth less and has no error that is both larger and above the tolerance.
+- **Decision:** Both parts landed. [`6de4ac5cb`](https://github.com/mark-lawrenson/TurboHiGHS/commit/6de4ac5cb41f110c60d603cf2b590a06afa1047e) sets the multipliers of basic slacks to zero before the refinement measures the error. [`dd5ba7e97`](https://github.com/mark-lawrenson/TurboHiGHS/commit/dd5ba7e971540639af51cb27976917b738ad8e57) goes on while wrong signs are worth too much. The [ledger](../README.md#lp194-signs) has the checks and the limits. LP-260 widens the rule on top of it.
+- **Reopen if:** Simplex ends "Optimal" with duals of the wrong sign worth more than the optimality tolerance, or ranging fails after a second solve that wasn't kept.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-185, LP-260
 
 ### LP-195 · Stop walking dense columns once no checked equation is left · Killed
 
@@ -2049,6 +2049,18 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked by the coordinator on 30 December 2026, before the gate. The estimated gain in wall time is about 4%, where the bet asked for 10%, and the prototype reaches about a third of the ceiling. Only the second rule is inside both lines, by less than 0.01 each. It was chosen after its seeds were seen and rests on neos-885086: without that file it reads 0.84.
 - **Reopen if:** Someone finds a way to pick, during the dive, the rows that stay tight.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2a085-b626-727e-8baf-bfa7cf65fb4b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [node dual simplex on cold LPs](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), LP-64, LP-196
+
+### LP-203 · Prove an LP infeasible with the numbers of its file · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2bf8f), who traced six LPs that end "Unknown"
+- **Cross-examined by:** the coordinator accepted a line of seven points before any run of it
+- **Mechanism:** A proof of infeasibility that rounding spoils is refined with exact sums, but over the doubles nearest to the file's decimals. A multiplier that is zero for the decimals was 7e-13 there, with the sign that asks for a side its row doesn't have. The row was left out, columns without a bound kept coefficients of up to 1e-10, and the proof was refused although its gap was 9.25. The readers know what they round away, so the refined proof uses it, and the MPS reader keeps it for LPs too. An LP that is passed through the API is its doubles, as before. Also called: `infeasibility-proof-numbers-of-file`, `reading_remainders_`.
+- **Evidence:** **`master` is worse than 1.16.1 here:** `f3b589e5` ends "Unknown" at 2 of 4 seeds on `6de4ac5cb` and at none on 1.16.1. The other five LPs are no worse than there. Exploratory, one thread. On planted LPs that the decimals prove infeasible, `07c82ed60`, without the repair, says "Unknown" in 726 of 2,400 solves.
+  *Not run:* the seven points of the line. The commit has passed a syntax check on its present base and nothing else.
+- **Decision:** Parked by the LP lead on 31 December 2026, for speed work before release 0.2. The fault costs an answer and gives no wrong one. The commit is `b80f0c6a5` on `e286ecae1`, not pushed.
+- **Reopen if:** Release 0.2 is out, or an "Unknown" of this kind turns up on a benchmark model.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-151, LP-158
 
 ### LP-207 · Leave out repeated work in the checks around a node LP · Killed
 
