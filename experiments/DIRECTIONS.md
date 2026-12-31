@@ -61,6 +61,11 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 44 | 0 | 46 | 12 | 67 | 76 | 245 |
 | [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
+| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 16 | 68 | 120 |
+| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 37 | 12 | 55 | 75 | 223 |
+| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
+| [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 22 | 2 | 13 | 41 | 85 |
@@ -68,6 +73,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 95 | 1 | 186 | 37 | 209 | 347 | 875 |
+| All | 101 | 2 | 159 | 35 | 178 | 346 | 821 |
 
 ## Tree size
 
@@ -541,6 +547,7 @@ An entry looks like this:
 | [LP-305](directions/lp-kernel.md#lp-305--going-on-for-a-dual-of-the-wrong-sign-may-not-widen-the-objective-gap--landed) | Going on for a dual of the wrong sign may not widen the objective gap | Landed | T-01a2c7ab, from gas-network-7, which LP-260 lost |
 | [LP-335](directions/lp-kernel.md#lp-335--simplex-keeps-the-almost-optimal-basis-of-crossover-and-postsolve--active) | Simplex keeps the almost optimal basis of crossover and postsolve | Active | Opus 5.6 (T-01a2d0db-33ca), for the LP lead. It takes in an earlier trial of T-01a2cc08, which ran primal simplex first for a limited number of iterations |
 | [LP-343](directions/lp-kernel.md#lp-343--rounding-along-a-ray-makes-simplex-call-an-lp-unbounded--landed) | Rounding along a ray makes simplex call an LP unbounded | Landed | Opus 5.6 (T-01a2d0db-33ca), from random LPs with planted answers that it drew for LP-335 |
+| [LP-244](directions/lp-kernel.md#lp-244--choose-hipos-system-by-a-cost-forecast-and-switch-when-a-solve-stalls--parked) | Choose HiPO's system by a cost forecast, and switch when a solve stalls | Parked | the owner's call for large structural LP bets, assigned by the LP lead (T-01a2bfc6); worked on by T-01a2cc0a-e99d |
 
 ## Cuts
 
