@@ -57,6 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 17 | 7 | 15 | 68 | 115 |
+| [Tree size](#tree-size) | 8 | 0 | 17 | 9 | 14 | 68 | 116 |
 | [Parallel search](#parallel-search) | 4 | 0 | 18 | 1 | 13 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 31 | 10 | 48 | 69 | 186 |
 | [LP kernel](#lp-kernel) | 28 | 0 | 30 | 10 | 48 | 69 | 185 |
@@ -76,6 +77,7 @@ An entry looks like this:
 | All | 85 | 2 | 151 | 33 | 168 | 338 | 777 |
 | All | 84 | 2 | 151 | 33 | 168 | 339 | 777 |
 | All | 84 | 2 | 151 | 33 | 169 | 338 | 777 |
+| All | 82 | 2 | 152 | 35 | 167 | 338 | 776 |
 
 ## Tree size
 
@@ -196,6 +198,8 @@ An entry looks like this:
 | [TREE-122](directions/tree-size.md#tree-122--a-bound-at-a-limit-doesnt-rest-on-rounded-coefficients--landed) | A bound at a limit doesn't rest on rounded coefficients | Landed | T-01a2c026, from `EEEGL-0` 2691, which T-01a2c030 found in the checks of TREE-114 |
 | [TREE-121](directions/tree-size.md#tree-121--with-two-threads-the-search-ends-after-its-time-limit-on-a-small-model--landed) | With two threads the search ends after its time limit on a small model | Landed | the coordinator, from the `merged` gate of PRE-81 |
 | [TREE-123](directions/tree-size.md#tree-123--rounding-the-final-bound-turns-a-proven-optimum-into-unknown--landed) | Rounding the final bound turns a proven optimum into Unknown | Landed | c3b4, from `e2c669b6` in `edge`, seed 761230232 |
+| [TREE-146](directions/tree-size.md#tree-146--the-node-lp-kernels-objective-is-wrong-at-an-optimum-after-a-primal-clean-up--unexplored) | The node LP kernel's objective is wrong at an optimum after a primal clean-up | Unexplored | a critic (Opus 5.6) that read the random tests of the node LP kernel for T-01a2bacb |
+| [TREE-147](directions/tree-size.md#tree-147--a-return-to-a-snapshot-doesnt-look-again-at-a-row-that-had-more-room--unexplored) | A return to a snapshot doesn't look again at a row that had more room | Unexplored | Opus 5.6 (T-01a2bacb), from random tests of the node LP kernel |
 
 ## Parallel search
 
