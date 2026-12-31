@@ -760,7 +760,8 @@ is the same in every family. Each cell is how often the verdict is "faster":
 | 90 | 2 | 2.3% | 13% | 35% | 69% | 86% | 100% | 7% |
 | 90 | 4 | 2.2% | 25% | 61% | 93% | 99% | 100% | 5% |
 
-A gain under 10% is easily missed, so give a larger `--rounds` where one is expected, and set it before the run. The noise of long models may be larger.
+**A claim needs four rounds, set before the run** (`speedup long --rounds 4`; the coordinator, 2026-12-31): two see a gain of 10% only 72% of the time.
+The two rounds of `long-bench` are for development. A gain under 10% is easily missed even so: give more rounds where one is expected. The noise of long models may be larger.
 
 ### A verdict needs enough pairs (`not shown`)
 
