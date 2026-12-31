@@ -1,0 +1,92 @@
+NAME m
+OBJSENSE
+    MAX
+ROWS
+ N obj
+ L r0
+ L r1
+ G r2
+ L r3
+ G r4
+ E r5
+ G r6
+ L r7
+ G r8
+ G r9
+ G r10
+COLUMNS
+ c0 r0 -1.5000000015000001
+ c0 r1 3
+ c0 r2 -9
+ c0 r3 -6
+ c0 r6 0.0030000000000000001
+ c0 r7 3
+ c0 r8 2000
+ c0 r9 -0.59999999999999998
+ c0 r10 -3
+ c1 r0 -0.5
+ c1 r1 1
+ c1 r4 -1.5
+ c1 r5 -6
+ c1 r6 -0.0030000000000000001
+ c1 r7 -3
+ c1 r8 1000
+ c1 r9 -0.29999999999999999
+ c1 r10 3
+ c2 r2 9
+ c2 r3 6
+ c2 r4 -1.5
+ c2 r5 -6
+ c3 obj -0.40000000000000002
+ c3 r0 -0.5
+ c3 r1 1
+ c3 r2 -6
+ c3 r3 -4
+ c3 r6 0.002
+ c3 r7 2
+ c3 r8 -2000
+ c3 r9 0.59999999999999998
+ c3 r10 -3
+ c4 obj 4.1428571428571432
+ c4 r0 -1
+ c4 r1 -0.5
+ c5 obj -3.5714285714285716
+ c5 r2 0.5
+ c5 r3 -2
+ c6 obj -4.1428571428571432
+ c6 r4 0.10000000000000001
+ c6 r5 -1.7
+ c7 obj -2.5714285714285716
+ c7 r6 1000
+ c7 r7 -1
+ c8 obj -2
+ c8 r8 0.001
+ c8 r9 1.7
+RHS
+ RHS r0 -2
+ RHS r1 4
+ RHS r2 0
+ RHS r3 0
+ RHS r4 0
+ RHS r5 0
+ RHS r6 0
+ RHS r7 0
+ RHS r8 2000
+ RHS r9 -0.59999999999999998
+ RHS r10 -6
+BOUNDS
+ LO BND c0 0
+ PL BND c0
+ LO BND c1 -5
+ UP BND c1 4
+ FR BND c2
+ MI BND c3
+ UP BND c3 0
+ MI BND c4
+ UP BND c4 -6
+ FR BND c5
+ LO BND c6 1
+ PL BND c6
+ FR BND c7
+ FR BND c8
+ENDATA
