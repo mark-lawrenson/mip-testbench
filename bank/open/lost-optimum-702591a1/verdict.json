@@ -1,0 +1,46 @@
+{
+  "battery": "extremes",
+  "certificates": {
+    "dual": [
+      "-256",
+      "96",
+      "-1/8"
+    ],
+    "farkas": null,
+    "point": [
+      "4",
+      "6",
+      "605"
+    ],
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 3,
+  "detail": "\"optimal\" at z* = -1.6921858623185712e8, but a proven feasible point is better by 4.061428728103692e-1",
+  "family": "wide-range",
+  "harness": "0.1.0",
+  "id": "lost-optimum-702591a1",
+  "job": 1,
+  "kind": "lost.optimum",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "0",
+    "threads": "1",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/lost-optimum-702591a1",
+  "round": 17,
+  "rows": 3,
+  "sandboxed": true,
+  "seed": 627120,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

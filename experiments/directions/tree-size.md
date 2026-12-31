@@ -1402,3 +1402,13 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Parked until LP-150 lands. The zero rule is dropped in both forms.
 - **Reopen if:** LP-150 has landed and b2682aca or 5e5d73c0 still ends without an answer.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-150
+### TREE-135 · A ray that refuted integers is tried again before an LP is solved · Landed
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the slow `tree` runs that T-01a2ab16 bisected
+- **Cross-examined by:** the coordinator accepted the line and asked for instruction limits with presolve on and off
+- **Mechanism:** Since PRE-81 a solution of the search is checked against the model as given. If it misses, an LP looks for other values of its continuous columns. On `big-m` with presolve off about 80% of the time went into such LPs, all of them infeasible, for few different integer vectors. **The repair:** the ray of an infeasible LP becomes one inequality on the integer columns, with the tolerance, rounding and reading errors paid. Later points are tried against these before any LP. It can only refuse. `mip_pool_soft_limit` caps the list, as it does for cuts and conflicts. Also called: `IntegerRay`, `refutedByRay`, `refutedByRayOf`.
+- **Evidence:** The old code was run at each of 205,773 refusals and accepted none of the points. On 2,000 fresh texts of `big-m` and `multi-knapsack` with presolve off, instructions are 0.887 times the parent's (0.875 to 0.898), and on 1,000 with presolve on 1.000. Nodes, LP iterations and objectives are the same on every text, and none takes more than 1.25 times the parent's instructions. The [ledger](../README.md) has the checks.
+- **Decision:** Landed on 1 January 2027 as `9430fccc8`, on top of PRE-110. The checks ran on `929ff0c78`, the same patch. It cures the time of a node. The missing answers of these runs come mostly from integer columns with two neighbouring values other than zero and one, which cuts know only after a shift; that repair is being checked.
+- **Reopen if:** a refused point meets the model.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-110

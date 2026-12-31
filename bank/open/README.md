@@ -742,3 +742,18 @@ Presolve is off, and so is feasibility jump.
   "Optimal", on both models. On `baf35e24` the claim also goes away if either the search for dependent equations (rule 10) or
   the aggregator (rule 12) is off. Six rows there add up to nothing but the entries of about 1e-12 in `z91500`. Which step
   loses what on `aff8ab28` isn't known: its root LP written to a file ends "Optimal" with presolve too.
+
+`bank/open/lost-optimum-702591a1` (3 columns) came from `extremes` (seed 627120) in the check of PRE-110. The exact
+optimum is 169218586.638, and the fork ends "Optimal" at 169218586.232, which is 0.4 off and inside the kernel's tolerance.
+
+- It happens at all ten seeds with presolve on, since the small tree `75f4c2acd`. With `mip_small_tree` off the answer is
+  right. T-01a2c02b, who wrote the small tree, has been told through the coordinator.
+
+`bank/open/wrong-false-infeasible-85d14204` (4 columns) came from `merged` in the same check. The model has an exact point
+at about 5e11, and the fork ends "Infeasible".
+
+- `c8884b2d9`, before PRE-81, does so too. It waits for PRE-115.
+
+`bank/open/incomplete-must-solve-a053a704` came from `wide` in the same check: no answer within the time limit.
+
+- `c8884b2d9` has none either. The cause isn't traced.

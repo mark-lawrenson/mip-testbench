@@ -57,6 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 18 | 68 | 122 |
+| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 17 | 68 | 121 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 56 | 75 | 223 |
@@ -67,6 +68,7 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
 | [Presolve](#presolve) | 23 | 1 | 26 | 8 | 30 | 25 | 113 |
+| [Presolve](#presolve) | 22 | 1 | 27 | 8 | 31 | 25 | 114 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
@@ -78,6 +80,7 @@ An entry looks like this:
 | All | 102 | 2 | 161 | 35 | 181 | 347 | 828 |
 | All | 100 | 2 | 160 | 34 | 178 | 346 | 820 |
 | All | 99 | 2 | 160 | 34 | 179 | 346 | 820 |
+| All | 101 | 2 | 159 | 35 | 180 | 346 | 823 |
 
 ## Tree size
 
@@ -205,6 +208,7 @@ An entry looks like this:
 | [TREE-136](directions/tree-size.md#tree-136--a-restart-that-presolve-solves-replaces-a-better-incumbent--active) | A restart that presolve solves replaces a better incumbent | Active | Opus 5.6 (T-01a2c02b), from drawn models with exact optima, while repairing TREE-97 |
 | [TREE-142](directions/tree-size.md#tree-142--the-small-trees-allowance-of-1e-9-loses-an-optimum-when-rows-are-large--landed) | The small tree's allowance of 1e-9 loses an optimum when rows are large | Landed | the coordinator, from bank text d6866d53 |
 | [TREE-130](directions/tree-size.md#tree-130--tiny-matrix-entries-leave-a-small-mip-without-an-answer--parked) | Tiny matrix entries leave a small MIP without an answer | Parked | the coordinator, from twelve texts of `strays` that the fork loses and 1.16.1 solves |
+| [TREE-135](directions/tree-size.md#tree-135--a-ray-that-refuted-integers-is-tried-again-before-an-lp-is-solved--landed) | A ray that refuted integers is tried again before an LP is solved | Landed | Opus 5.6 (T-01a2c025), from the slow `tree` runs that T-01a2ab16 bisected |
 
 ## Parallel search
 
@@ -733,6 +737,8 @@ An entry looks like this:
 | [PRE-107](directions/presolve.md#pre-107--presolve-says-infeasible-on-near-1077-and-near-5613--unexplored) | Presolve says "Infeasible" on `near-1077` and `near-5613` | Unexplored | T-01a2ab16, from the models of MEAS-26 |
 | [PRE-108](directions/presolve.md#pre-108--an-equation-far-from-every-whole-total-proves-a-model-infeasible--landed) | An equation far from every whole total proves a model infeasible | Landed | Opus 5.6 (T-01a2c575-833a), looking for the kind of failure of positions 59 and 129 of the 240-file run |
 | [PRE-109](directions/presolve.md#pre-109--presolves-infeasible-survives-the-doubt-on-a-model-that-also-has-a-ray--unexplored) | Presolve's "Infeasible" survives the doubt on a model that also has a ray | Unexplored | Opus 5.6 (T-01a2c025), from the models with a ray column that PRE-81's landing head loses |
+| [PRE-110](directions/presolve.md#pre-110--a-proof-pays-for-a-column-without-a-bound--landed) | A proof pays for a column without a bound | Landed | Opus 5.6 (T-01a2c025), from the far-point files of T-01a2c02b |
+| [PRE-115](directions/presolve.md#pre-115--check-a-ray-of-the-file-in-exact-rational-arithmetic--parked) | Check a ray of the file in exact rational arithmetic | Parked | Opus 5.6 (T-01a2c025), from the right answers that PRE-110 loses |
 | [PRE-111](directions/presolve.md#pre-111--dont-round-the-side-of-an-inequality-that-rounded-coefficients-hide--landed) | Don't round the side of an inequality that rounded coefficients hide | Landed | Opus 5.6 (T-01a2a085-b626), from `near-5613` of MEAS-26 |
 | [PRE-116](directions/presolve.md#pre-116--the-two-bounds-that-an-equation-implies-may-cross-by-their-own-errors--landed) | The two bounds that an equation implies may cross by their own errors | Landed | Opus 5.6 (T-01a2c575-833a), from `h199004/h1369`, which presolve still called infeasible after LP-197 and LP-199 |
 | [PRE-117](directions/presolve.md#pre-117--a-side-takes-over-the-error-of-the-bounds-that-it-absorbs--active) | A side takes over the error of the bounds that it absorbs | Active | Opus 5.6 (T-01a2c575-833a), from the small LPs that PRE-116 leaves |

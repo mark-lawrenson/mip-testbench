@@ -1580,6 +1580,28 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81
 
+### PRE-110 · A proof pays for a column without a bound · Landed
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the far-point files of T-01a2c02b
+- **Cross-examined by:** the coordinator accepted the line and ruled that a proof needs a reduced cost of exactly zero, or there is none
+- **Mechanism:** `boundOfOwnModel()` took a reduced cost as zero if it was below 1e-9 of its rounding error. A column without a bound can lie so far out that the product still counts: on far-point file 485 a reduced cost of -7.9e-15 at 3.2e12 is worth 0.0254. So a node with a solution was called infeasible, or got a bound above it. **The repair:** such a column needs a reduced cost of exactly zero. A proof has that already, or it moves to multipliers that have it and pays for the step, or it doesn't count. A column that is exactly a sum of multiples of the others, thirds included, gets its zero with theirs. Also called: `priceOfExactMultipliers`, `isExactlyZero`, `denominatorOf`, `kSecondOrder`.
+- **Evidence:** Each bound that the function returned, judged in fractions against a planted point, presolve and small tree off: 27 false proofs in 64,852 on the parent, none in 74,003 with the repair. The [ledger](../README.md) has the checks.
+- **Decision:** Landed on 1 January 2027 as `80f92cdd0` on `a3a369182`. Its own lines were met on `d12feeb1e` and the landing checks on `6c04b2767`, the same patch. *Two earlier forms must not land:* `572b31409` and `e5f0a4dce` lose ordinary answers on `strays`, where columns without a bound depend on each other. The final form loses some right answers, listed under PRE-115. The feasible file of seed 75 needs this repair and TREE-124 together, as T-01a2c030 found.
+- **Reopen if:** a proof of `boundOfOwnModel()` is false for a point of the file.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-115, TREE-122, TREE-124
+
+### PRE-115 · Check a ray of the file in exact rational arithmetic · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), from the right answers that PRE-110 loses
+- **Cross-examined by:** the coordinator gave it its number and accepted the losses, provided that none ends wrong
+- **Mechanism:** Some proofs need multipliers that no double holds, because columns without a bound depend on each other in the rows of the ray. `pivotsToRay()` finds the ray and `isRay()` refuses it, since it can't tell a rounding error from a real remainder. Rational arithmetic can. Closest entries: LP-147, which needs the same for reduced costs, and TREE-110, for a ray with a point.
+- **Evidence:** PRE-110 loses 23 fuzz runs of 9,000 that ended "Infeasible", and seeds 688, 763 and 937 of the far-point drawing with presolve off, whose bounds held by luck. With 20 s each, all 26 end without an answer and none wrong. Of 20,000 fresh `strays` texts, each run on both builds, it loses 148, 1430, 1452, 2019, 4440, 6839, 7871, 7913 and 15377 with presolve off, and 148, 2019, 4440 and 18569 with presolve on. Bank entry `wrong-false-infeasible-85d14204` belongs here too. The gate at seed 731406 has one more such text, `df9f5c19` (presolve off), which PRE-110 alone loses. *The fuzz runs:* with presolve f0402; f1253, f1286; f0378, f0830, f0882. Without: f0402, f0487, f0554, f0580, f0926; f0665, f0810, f1253, f1286, f1489; f0190, f0378, f0530, f0830, f0882, f1152, f1446, in the three sets of 1,500.
+- **Decision:** Parked. PRE-110 has landed with these losses.
+- **Reopen if:** a thread is free, or a model from a user loses its answer this way.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-110, LP-147, TREE-110
+
 ### PRE-111 · Don't round the side of an inequality that rounded coefficients hide · Landed
 
 - **Theme:** Presolve
