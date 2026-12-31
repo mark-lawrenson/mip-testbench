@@ -188,7 +188,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Mechanism:** Save sub-MIP work by switching one heuristic off by default, or only on models with a small root LP. Early climbing rounds had also changed heuristic budgets without a gain above seed noise.
 - **Evidence:** RINS off grows file A's time to at least 2.17 times. The other settings read 1.023 to 1.051 on `long-bench`. Losing a source of early incumbents grows the tree 2.5 to 11 times.
 - **Decision:** Rejected as defaults and in gated form. No threshold on root LP work separates small models from long ones. The early budget changes were rejected too, with no node counts archived.
-- **Reopen if:** The scheduler (HEUR-03) predicts, call by call, which runs will not pay.
+- **Reopen if:** The scheduler (HEUR-03) predicts, call by call, which runs will not pay. *Checked on 31 December 2026:* HEUR-03 is killed. What was known at the start of a call was worth 1.6%.
 - **Links:** [ledger L107](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L107), [ledger L41](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L41), [Tuning](https://ampcode.com/threads/T-01a2932d-20b4-7065-a60e-c159c655c670)
 
 ### HEUR-18 · Agreement neighbourhoods: DINS, crossover and graph balls · Killed
