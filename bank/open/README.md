@@ -595,3 +595,11 @@ drawn by T-01a2c575 for LP-190.
   (the third), and a row is held against a bound that presolve knows to be inexact (the second). LP-197 has a repair,
   `d92ef25f9`, not landed.
 - Upstream fails too, so these entries have no skip.
+
+`bank/open/wrong-false-infeasible-3b66e2a4` and `bank/open/wrong-false-infeasible-7e56c4f7` are feasible models that
+`master` (`c20d077c5`) ends "Infeasible" with presolve off (PRE-114). Their exact points lie at about 1e13.
+
+- They are models 1258 and 1576 of `farshift.py`, drawn by T-01a2c025 for TREE-138 and rewritten exactly to columns in
+  [0, 1].
+- *Cause:* their rows are multiples of each other in the two columns without a bound, but only as doubles. A tableau cut
+  takes them for that and removes the exact point by 1. The second model ends after one node.
