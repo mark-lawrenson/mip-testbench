@@ -773,3 +773,7 @@ Exact SCIP finds no point in the model written back after the drop.
 With presolve off, seed 2 and one thread, the fork ends "Optimal" at 1.34999994164625e10. The stored point is better by 15.4.
 The parent of CUT-90 (`c20d077c5`) and CUT-90 (`b8d154236`) give the same answer, and 1.16.1 gets it right. It turned up in
 the v3 gates of CUT-90 (seed 1075018742) and has not been traced.
+
+`incomplete-must-solve-8fc90bc7` is a `short-day` case from the `infeasible` battery (seed 1031053930): 28 columns, 42 rows.
+With presolve `choose`, seed 1, 2 threads and feasibility jump off, `master` `1d26b4334` gives no answer in 5 s, and 1.16.1
+says "Infeasible" in 0.15 s. CUT-90 (`09d90f737`) gives the same no-answer at 3 of 3 replays, as its base does. Not traced.

@@ -1,0 +1,38 @@
+{
+  "battery": "infeasible",
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 28,
+  "detail": "no conclusion in 5 s, but highs-fast concluded \"infeasible\" in 0.152 s with a limit of 0.5 s",
+  "family": "short-day",
+  "harness": "0.1.0",
+  "id": "incomplete-must-solve-8fc90bc7",
+  "job": 5,
+  "kind": "incomplete.must-solve",
+  "options": {
+    "abs_gap": "0",
+    "mip_heuristic_run_feasibility_jump": "false",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "seed": "1",
+    "threads": "2",
+    "time_limit": "5"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/incomplete-must-solve-8fc90bc7",
+  "round": 1,
+  "rows": 42,
+  "sandboxed": true,
+  "seed": 1031053930,
+  "shard": 0,
+  "solver": "candidate-fast",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}
