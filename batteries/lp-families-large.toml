@@ -107,7 +107,7 @@ only = { answer = ["drawn"] }
 size = 60
 only = { answer = ["drawn"] }
 
-# A transportation problem has a link from every source to every place, which `optimal-transport` has too. At this size it takes half an hour to draw.
+# A transportation problem has a link from every source to every place, which `optimal-transport` has too. At size 2495 it took half an hour to draw.
 [family.minimum-cost-flow]
 size = 1000
 only = { answer = ["drawn"], problem = ["trades", "all to one"] }
