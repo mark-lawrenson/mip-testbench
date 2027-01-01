@@ -474,6 +474,7 @@ line, and ask no more than it does. This table says what else applies.
 
 | The change | What it needs |
 | --- | --- |
+| Moves paths in the MIP solver, or touches the LP solvers | A reading on the [families of applications](HARNESS.md#judging-a-change-on-many-families-mip-torture-suite), which hold 113 MIP and 68 LP families. The older files are for development, and for seconds until the sorted lists are there |
 | Any speedup that lands | Its ledger row names the model structure that explains the gain and gives a run without the idea, on the parent build or a temporary test-only toggle removed before landing ([HARNESS.md](HARNESS.md#what-lands-and-on-what-evidence)) |
 | Removes cost, but the noise of a changed path hides the saving | [A placebo](HARNESS.md#cost-removed-on-a-changed-path) can show it |
 | Is a cut or a reduction for one model structure | `suite` with `--for`: a gain in one family is enough, if it harms no other |
@@ -585,5 +586,5 @@ when a verdict is believed and how small a gain each mode can see.
   with fresh processes was called faster or slower.
 - Floating-point SCIP 10.1.0 fails `batteries/scip.toml` with `wrong.infeasible-point`
   on big-M instances, so that battery is not part of `./ci`.
-- Not built: soak and determinism checks, network-flow and storage families, the Mittelmann battery at
+- Not built: soak and determinism checks, the Mittelmann battery at
   full scale, VIPR certificates from the reference.
