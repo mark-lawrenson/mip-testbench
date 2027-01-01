@@ -484,20 +484,13 @@ to unchosen slots exceeds every possible busy time, so those links never exclude
 
 Seven LPs that T-01a2c5c5 drew in 11,462 cases of nine new families, five of `xray-images` and two of `gas-network`. Each `xray-images`
 model is infeasible, with a stored Farkas proof. 1.16.1 shares all of the faults but the first. `replay` takes the stored options.
-The rest of these LPs, and a third of `efficiency-analysis` below, are in `bank/lp/upstream` since `6de4ac5cb` cures them.
+The rest of these LPs are in `bank/lp/upstream`, since `6de4ac5cb` cures them.
 
 - `incomplete-must-solve-1cfd2286` (LP-158): with presolve on, `6664cfc55` ends "Unknown" after 14 iterations with either simplex
   algorithm, and 1.16.1's presolve says "Infeasible". The proof is refused and nothing follows. `ca3b12c67` solves again and says "Infeasible".
 - `incomplete-no-answer-5db32729` and `incomplete-no-answer-e6a62e44` (LP-186): primal simplex without presolve never ends either, but
   with the perturbation still on, at seeds 0 to 2 with Devex and Dantzig weights. With steepest edge weights it ends after 1,795 to 3,183
   iterations. Dual simplex needs 208 and 73 on 1.16.1.
-
-Two small LPs of the family `efficiency-analysis` get duals that the harness refuses (LP-194). `lp-applications` drew them, draw
-25807027. Presolve is off. 1.16.1, the fork at `757d99615` and LP-185's `e77567a83` all fail on them, so LP-185
-isn't the cure. The cause isn't traced. Coefficients go up to 2e8.
-
-- `wrong-lp-dual-4ea9966b`, 96 x 424, dual simplex: the objective is 7.911010 and the duals give 7.915991.
-- `wrong-lp-dual-4680de33`, 104 x 488, primal simplex: the objective is -8 and the duals give -8.0712, or -8.0357 on `e77567a83`.
 
 `wrong-false-optimal-49a9e5a6` is `steiner-tree-2` (draw 590129, size 3). With one thread, seed 4
 and zero gaps, 1.16.1 claims a lower bound of 2809. The kernel verifies the stored feasible point

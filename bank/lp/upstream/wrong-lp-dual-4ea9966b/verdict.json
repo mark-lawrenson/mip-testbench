@@ -449,7 +449,7 @@
     "threads": "1",
     "time_limit": "5"
   },
-  "repro": "cargo run --release -q -p mip-torture -- replay /home/mark/mip-torture-real-point-2/.amp/in/orb-backup/simplex/dan2/lp172/checks-189c80776/bank.189c80776/wrong-lp-dual-4ea9966b",
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/upstream/wrong-lp-dual-4ea9966b",
   "round": 11,
   "rows": 96,
   "sandboxed": true,

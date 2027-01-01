@@ -1464,3 +1464,105 @@ solver = "highs-simplex"
 fixed = "5d64f32d55b8943c135703de3b3bcba09926c29c"
 about = """
 109 columns, 56 rows, drawn. Presolve off: "Optimal" at 970.135, optimum 24.993698. The same fault as 8ca33d76."""
+
+# Nine LPs whose duals had wrong signs that were worth too much. The second part of LP-194 cures them.
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-4680de33"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+488 columns, 104 rows, a linear program of the family `efficiency-analysis`. Primal simplex, presolve off: the
+objective is -8 and the duals give -8.0712. Coefficients go up to 2e8. The repair is that of 49db9065."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-49db9065"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+61 columns, 23 rows, a linear program of the family `flux-balance`. Dual simplex, presolve off: the optimum is 0 and
+the duals give -1.0e-6. Duals of the wrong sign, each inside the tolerance, are together worth that much, because
+the ranges of their columns and rows are long. The repair goes on until they are worth less than the tolerance."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-4ea9966b"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+424 columns, 96 rows, `efficiency-analysis`. Dual simplex, presolve off: the objective is 7.911010 and the duals
+give 7.915991. Coefficients go up to 2e8. The repair is that of 49db9065."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-5255a667"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+50 columns, 22 rows, `flux-balance`. Dual simplex, presolve off: the duals give 1.1e-5 at an optimum of 0.
+The cause and the repair are those of 49db9065."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-706e34d7"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+18 columns, 10 rows, `flux-balance`. Primal simplex with presolve: the duals give 4.0e-6 at an optimum of 0.
+The cause and the repair are those of 49db9065."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-a13cc862"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+60 columns, 24 rows, `flux-balance`. Dual simplex, presolve off: the duals give -3.9e-6 at an optimum of 0.
+The cause and the repair are those of 49db9065."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-a362abfc"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+27 columns, 17 rows, `flux-balance`. Primal simplex, presolve off: the duals give 5.3e-6 at an optimum of 0.
+The cause and the repair are those of 49db9065."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-cfae2bc8"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+78 columns, 30 rows, `flux-balance`. Primal simplex, presolve off: the duals give 9.0e-6 at an optimum of 0.
+The cause and the repair are those of 49db9065."""
+
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-d2f9e0fc"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "dd5ba7e971540639af51cb27976917b738ad8e57"
+about = """
+68 columns, 32 rows, `flux-balance`. Dual simplex, presolve off: the duals give -1.9e-6 at an optimum of 0.
+The cause and the repair are those of 49db9065."""
