@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 19 | 68 | 123 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 42 | 0 | 40 | 12 | 59 | 76 | 229 |
+| [LP kernel](#lp-kernel) | 45 | 0 | 41 | 12 | 59 | 76 | 233 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
 | [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 98 | 2 | 170 | 36 | 190 | 348 | 844 |
+| All | 101 | 2 | 171 | 36 | 190 | 348 | 848 |
 
 ## Tree size
 
@@ -519,6 +519,10 @@ An entry looks like this:
 | [LP-262](directions/lp-kernel.md#lp-262--mehrotras-second-order-step-when-hipos-steps-stay-short--active) | Mehrotra's second-order step when HiPO's steps stay short | Active | the artifact "Commercial LP speed research", as "HiPO finishes without IPX"; taken up by Opus 5.6 (T-01a2cc08) after LP-254, single precision, was killed |
 | [LP-208](directions/lp-kernel.md#lp-208--placeholder-primal-simplex-repair-of-t-01a2cb5f-with-lp-279--active) | Placeholder: primal simplex repair of T-01a2cb5f, with LP-279 | Active | T-01a2cb5f |
 | [LP-289](directions/lp-kernel.md#lp-289--simplex-refuses-a-right-proof-of-infeasibility-with-free-basic-columns--active) | Simplex refuses a right proof of infeasibility with free basic columns | Active | T-01a2c6b3-b7d8, who found the LPs; cause and repair by Opus 5.6 (T-01a2c511-dc09) |
+| [LP-302](directions/lp-kernel.md#lp-302--simplex-refuses-proofs-of-infeasibility-for-lps-from-presolve--active) | Simplex refuses proofs of infeasibility for LPs from presolve | Active | T-01a2c5c5-a75d, who found the LP; cause and repair by Opus 5.6 (T-01a2c511-dc09) |
+| [LP-303](directions/lp-kernel.md#lp-303--a-capacity-plan-is-proven-infeasible-only-after-many-refusals--active) | A capacity plan is proven infeasible only after many refusals | Active | T-01a2c5c5-a75d, who found the LP; cause by Opus 5.6 (T-01a2c511-dc09) |
+| [LP-304](directions/lp-kernel.md#lp-304--primal-simplex-ends-unknown-on-an-infeasible-production-plan--active) | Primal simplex ends Unknown on an infeasible production plan | Active | T-01a2c5c5-a75d; cause by Opus 5.6 (T-01a2c511-dc09) |
+| [LP-313](directions/lp-kernel.md#lp-313--a-merged-columns-bound-is-exact-only-if-the-scale-is-exact-too--parked) | A merged column's bound is exact only if the scale is exact too | Parked | ba16 (T-01a2c6de), who found the fault and the repair |
 | [LP-290](directions/lp-kernel.md#lp-290--primal-simplex-is-slow-to-prove-infeasibility--parked) | Primal simplex is slow to prove infeasibility | Parked | T-01a2c6b3-b7d8, who found the LPs |
 
 ## Cuts
