@@ -661,6 +661,17 @@ mod tests {
         }
     }
 
+    /// The eight points of these two draws have no four that are all near each other, so they give no solid.
+    #[test]
+    fn a_shape_has_solids_also_where_the_points_give_none() {
+        let all = Choices::new();
+        for (size, index) in [(2, 952), (1, 1914)] {
+            let draw = Draw::alone(size, spread(4242, index), &all);
+            shortest_cycles::shortest_cycles(&draw).unwrap();
+            assert!(draw.choices().unwrap().contains(&("shape", "points".to_string())), "{index}");
+        }
+    }
+
     #[test]
     fn a_suite_narrows_a_choice_and_hears_of_one_that_there_is_not() {
         let narrowed = |only: Choices| {

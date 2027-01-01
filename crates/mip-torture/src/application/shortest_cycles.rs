@@ -62,7 +62,9 @@ pub fn shortest_cycles(draw: &Draw) -> Result<Case, String> {
             solids.push((parts, middle.collect()));
         }
         far = wide;
-    } else {
+    }
+    // Few points can lie so far apart that no solid forms, which would leave a model without a column.
+    if solids.is_empty() {
         // A cell has a lowest corner, and the axes along which it is one long.
         let axes = if shape == "four dimensions" { 4 } else { 3 };
         let wide = ((cells as f64).powf(1.0 / axes as f64).round() as usize).max(2);
@@ -87,7 +89,7 @@ pub fn shortest_cycles(draw: &Draw) -> Result<Case, String> {
                 solids.push((parts, base.iter().map(|at| 10 * *at as i64).collect()));
             }
         }
-        far = far.max(10 * wide as i64);
+        far = 10 * wide as i64;
     }
 
     // The chain: the boundary of what is around each hole, or parts at random.
