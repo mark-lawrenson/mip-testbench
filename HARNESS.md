@@ -1160,7 +1160,7 @@ target/release/mip-torture model families lot-sizing-3 > model.mps              
 **Which set a change is held against (Mark, through HiGHS Research, on 2027-01-01, so that every thread uses the same set).** A change to the MIP solver that
 moves paths is read on `suite families`, all 113 of them, and one to the LP solvers on the [LP families](#judging-a-change-on-many-families-mip-torture-suite),
 under "Which LP families judge" below. The older files stay for development, for seconds (`speedup`, until the sorted lists of MEAS-34 are there), and for what `suite`
-can't judge. The landing rule stays as it is. A change whose line was accepted before this paragraph landed reads the families where its time before Mon 4 Jan 10:00Z allows, and is not stopped by their absence; this ends with 0.2. A claim that a gain carries over to other models needs the families. Work from a checkout that has them: `suite` names 113 families in its output.
+can't judge. The landing rule stays as it is. Every change reads the families before it lands, also one whose line was accepted before this paragraph landed (Mark, through HiGHS Research, 1 Jan 23:38Z). The read is an instruction count on the families and takes no timing slot; this ends with 0.2. A claim that a gain carries over to other models needs the families. Work from a checkout that has them: `suite` names 113 families in its output.
 
 The change and the baseline are given as for `screen`, and it runs in the same place: with instructions on b1, by LP iterations on
 an orb. LP iterations hide what each of them costs, so an orb says `unresolved` where b1 could say `lands`. Every solve is a row in
