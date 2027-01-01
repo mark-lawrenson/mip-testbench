@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 20 | 68 | 124 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 42 | 0 | 43 | 12 | 65 | 76 | 238 |
-| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
+| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 24 | 1 | 31 | 12 | 33 | 25 | 126 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 100 | 2 | 174 | 39 | 198 | 348 | 861 |
+| All | 100 | 2 | 174 | 39 | 199 | 347 | 861 |
 
 ## Tree size
 
@@ -596,7 +596,7 @@ An entry looks like this:
 | [CUT-61](directions/cuts.md#cut-61--rows-for-one-optimal-solution-on-fixed-charge-networks--active) | Rows for one optimal solution on fixed-charge networks | Active | Opus 5.6 (dual-bound thread) |
 | [CUT-62](directions/cuts.md#cut-62--one-row-a-block-from-the-dantzig-wolfe-bound-for-identical-blocks--parked) | One row a block from the Dantzig-Wolfe bound, for identical blocks | Parked | Opus 5.6 (dual-bound thread). The idea is known: Chen, Günlük and Lodi (Operations Research 73(2), 2025) prove that one row a block brings the Dantzig-Wolfe bound back into the LP, Bergner et al. (Mathematical Programming 149, 2015) reformulate general models automatically, and GCG does the whole reformulation as a solver on top of SCIP. HiGHS has none of it. |
 | [CUT-63](directions/cuts.md#cut-63--one-row-a-block-from-the-dantzig-wolfe-bound-for-blocks-of-any-kind--parked) | One row a block from the Dantzig-Wolfe bound, for blocks of any kind | Parked | Opus 5.6 (dual-bound thread). A known idea, with the literature of CUT-62. |
-| [CUT-64](directions/cuts.md#cut-64--order-a-pools-propagated-cuts-by-birth-instead-of-age--killed) | Order a pool's propagated cuts by birth instead of age | Killed | Opus 5.6 (small-win batch), from a hunt through the cut pool |
+| [CUT-64](directions/cuts.md#cut-64--order-a-pools-propagated-cuts-by-birth-instead-of-age--landed) | Order a pool's propagated cuts by birth instead of age | Landed | Opus 5.6 (small-win batch), from a hunt through the cut pool |
 | [CUT-65](directions/cuts.md#cut-65--skip-rows-of-the-path-separator-that-no-cut-can-come-from--landed) | Skip rows of the path separator that no cut can come from | Landed | Opus 5.6 (thread on the time outside the node LP), from the "Reopen if" of CUT-36 |
 | [CUT-66](directions/cuts.md#cut-66--the-best-cuts-from-splits-on-one-binary-given-for-free-at-the-root--killed) | The best cuts from splits on one binary, given for free at the root | Killed | Opus 5.6 (dual-side root-gap thread) |
 | [CUT-67](directions/cuts.md#cut-67--take-the-hash-of-a-coefficient-from-its-bits--landed) | Take the hash of a coefficient from its bits | Landed | Opus 5.6 (thread on the time outside the node LP), which wrote the change |
