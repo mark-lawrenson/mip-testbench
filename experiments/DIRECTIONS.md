@@ -66,6 +66,9 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 44 | 0 | 37 | 12 | 55 | 75 | 223 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 40 | 12 | 59 | 77 | 230 |
+| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
+| [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 22 | 2 | 13 | 41 | 85 |
@@ -74,6 +77,7 @@ An entry looks like this:
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 95 | 1 | 186 | 37 | 209 | 347 | 875 |
 | All | 101 | 2 | 159 | 35 | 178 | 346 | 821 |
+| All | 98 | 2 | 170 | 36 | 190 | 349 | 845 |
 
 ## Tree size
 
@@ -548,6 +552,7 @@ An entry looks like this:
 | [LP-335](directions/lp-kernel.md#lp-335--simplex-keeps-the-almost-optimal-basis-of-crossover-and-postsolve--active) | Simplex keeps the almost optimal basis of crossover and postsolve | Active | Opus 5.6 (T-01a2d0db-33ca), for the LP lead. It takes in an earlier trial of T-01a2cc08, which ran primal simplex first for a limited number of iterations |
 | [LP-343](directions/lp-kernel.md#lp-343--rounding-along-a-ray-makes-simplex-call-an-lp-unbounded--landed) | Rounding along a ray makes simplex call an LP unbounded | Landed | Opus 5.6 (T-01a2d0db-33ca), from random LPs with planted answers that it drew for LP-335 |
 | [LP-244](directions/lp-kernel.md#lp-244--choose-hipos-system-by-a-cost-forecast-and-switch-when-a-solve-stalls--parked) | Choose HiPO's system by a cost forecast, and switch when a solve stalls | Parked | the owner's call for large structural LP bets, assigned by the LP lead (T-01a2bfc6); worked on by T-01a2cc0a-e99d |
+| [LP-309](directions/lp-kernel.md#lp-309--leave-out-the-last-part-of-a-hipo-solve-that-stops-at-a-point--killed) | Leave out the last part of a HiPO solve that stops at a point | Killed | the LP lead (T-01a2bfc6), from HiPO without crossover on the 26 long LPs where the default loses; the jump by Opus 5.6 (T-01a2cc0a) |
 
 ## Cuts
 
