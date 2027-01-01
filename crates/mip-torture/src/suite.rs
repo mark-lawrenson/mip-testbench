@@ -1101,6 +1101,16 @@ mod tests {
         assert!(suite(json!({"ours": {"files": "x", "relax": true}})).check().is_err());
     }
 
+    /// Two families had a size only in the suite of large models, so a count on all families missed them.
+    #[test]
+    fn every_family_of_linear_programs_judges() {
+        let suite: Suite = toml::from_str(include_str!("../../../batteries/lp-families.toml")).unwrap();
+        suite.check().unwrap();
+        for (name, _) in LP_APPLICATIONS {
+            assert!(suite.family.contains_key(name), "{name} has no size in lp-families.toml");
+        }
+    }
+
     #[test]
     fn a_panel_counts_every_draw_and_shows_where_methods_fail_or_disagree() {
         let row = |status: &str, seconds: f64, value: Value, failed: Value| json!({"status": status, "seconds": seconds, "instructions": 2e9, "value": value, "failed": failed});
