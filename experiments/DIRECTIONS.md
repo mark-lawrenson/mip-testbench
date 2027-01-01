@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 22 | 8 | 20 | 68 | 126 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 16 | 48 | 85 |
-| [LP kernel](#lp-kernel) | 43 | 0 | 46 | 12 | 66 | 76 | 243 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 46 | 12 | 67 | 76 | 245 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 95 | 1 | 185 | 38 | 206 | 346 | 871 |
+| All | 96 | 1 | 185 | 38 | 207 | 346 | 873 |
 
 ## Tree size
 
@@ -537,6 +537,8 @@ An entry looks like this:
 | [LP-321](directions/lp-kernel.md#lp-321--free-columns-leave-their-rows-in-ipxs-starting-basis-to-equality-rows--active) | Free columns leave their rows in IPX's starting basis to equality rows | Active | the LP lead (T-01a2bfc6), from oracle C's reading (T-01a2cf6a); built by T-01a2cfef and, since 1 January 2027, Opus 5.6 (T-01a2d087) |
 | [LP-340](directions/lp-kernel.md#lp-340--the-matching-for-ipxs-starting-basis-goes-on-without-free-columns--parked) | The matching for IPX's starting basis goes on without free columns | Parked | Opus 5.6 (T-01a2d087), from a scan made for LP-321; the LP lead (T-01a2bfc6) dropped it |
 | [LP-305](directions/lp-kernel.md#lp-305--going-on-for-a-dual-of-the-wrong-sign-may-not-widen-the-objective-gap--landed) | Going on for a dual of the wrong sign may not widen the objective gap | Landed | T-01a2c7ab, from gas-network-7, which LP-260 lost |
+| [LP-335](directions/lp-kernel.md#lp-335--simplex-keeps-the-almost-optimal-basis-of-crossover-and-postsolve--active) | Simplex keeps the almost optimal basis of crossover and postsolve | Active | Opus 5.6 (T-01a2d0db-33ca), for the LP lead. It takes in an earlier trial of T-01a2cc08, which ran primal simplex first for a limited number of iterations |
+| [LP-343](directions/lp-kernel.md#lp-343--rounding-along-a-ray-makes-simplex-call-an-lp-unbounded--landed) | Rounding along a ray makes simplex call an LP unbounded | Landed | Opus 5.6 (T-01a2d0db-33ca), from random LPs with planted answers that it drew for LP-335 |
 
 ## Cuts
 
