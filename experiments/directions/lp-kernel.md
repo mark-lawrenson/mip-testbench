@@ -2611,6 +2611,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open.
 - **Links:** [trace](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-274
 
+### LP-298 · Crossover pushes eight variables with one pass over the factors · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2c6b3-cd0f), on the LP lead's question why HiPO's crossover costs so much on large LPs
+- **Cross-examined by:** nobody
+- **Mechanism:** Crossover solves with the basis factors once for every variable it pushes. The prototype solves for up to eight variables in one pass over the factors, in the primal and in the dual push phase, and brings the other solutions up to date after each pivot. Where the solves of a block have few entries in common, it goes back to one at a time.
+- **Evidence:** Exploratory: instruction counts of replays from saved inputs of crossover on `718149bae0`, no whole solves and no times. On 28 of the 29 large LPs, 283e9 of 2,777e9 instructions come after the barrier, and the push phases are 63% of that. Weighted by each LP's own pushes, the prototype saves 49.3e9 of 286.8e9 after the barrier on all 29, 17.2% against the LP lead's target of 25%, and 1.5% of the whole solves. ns1849932 (pushes at 0.53) and genus-sym-g62-2 (0.74) make 43e9 of it. Without those two it is 3.8%. Losses: hgms30 1.07, and of the family LPs xray-images-0 1.18, where most pushes pivot, so that the other solutions have to be brought up to date. The rule that goes back to one at a time was tuned on the LPs it is judged on.
+- **Decision:** Parked by the LP lead on 1 January 2027. It misses the target, and nearly all of the gain sits on two LPs. The patch is on dan2, `~/handout/T-01a2c6b3-cd0f/prototype-w4-on-718149bae0.patch`, with the tables `crossover-profile.txt`, `crossover-push-estimate.txt` and `crossover-push-families.txt`.
+- **Reopen if:** 0.2 is out, and blocks are used only on LPs like ns1849932 and genus-sym-g62-2, by a rule tested on LPs it wasn't tuned on, with times.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6b3-cd0f-735c-98a4-85547ea50026), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-276
+
 ### LP-241 · A new dual simplex core with four rows to a pass and an append-only update · Killed
 
 - **Theme:** LP kernel
