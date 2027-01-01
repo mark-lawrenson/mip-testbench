@@ -979,6 +979,17 @@ A run at seed 2026122391 was stopped before it finished and is not counted. It h
 - **Reopen if:** Something seen in the pump tells a run that will find a solution from one that won't.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c575-6a78-76e6-9137-b40a0c703a1a), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), HEUR-76, HEUR-85, HEUR-41, HEUR-10, LP-119
 
+### HEUR-84 · Charge a sub-MIP all its LP iterations · Parked
+
+- **Theme:** Primal/LNS
+- **Proposed by:** Opus 5.5 (T-01a2c6b7), from the cutting-stock-54 profile of TREE-119
+- **Cross-examined by:** the coordinator, on the lines; T-01a2c575-6a78 on one notion of a heuristic's work
+- **Mechanism:** `heuristicsWithinEffort` charges a sub-MIP its LP iterations times the share of columns it leaves free, so sub-MIPs cost more than the 5% of `heuristic_effort` says. The change charges all their LP iterations. Test option `mip_charge_full_submip_iterations`, off by default; `5f06c8902` on `c8ea456ba`, not pushed.
+- **Evidence:** Step 0, 1 thread, models 1 to 8 of the 72 families of draw 81190031: sub-MIPs take a median 18.0% of processor time and are charged about half that; median factor 2.06 (quartiles 1.50 and 3.03), above the stop of 2. Two earlier step-0 readings were broken: the work clock leaves out what `HighsWorkClock::Scope` zeroes (7.46), and a timer started late (0.01). `suite families`, draw 81190031, harness `c22f3fea`, 113 families, b2: **lands, instructions 0.990 (0.983 to 0.996)**; LP iterations 1.075, instructions per iteration 0.921; no wrong answers; unfinished 1 and 2. No family finds fewer solutions (one-sided sign test at 0.05; fewer 132, more 208 pairs). **Time to the first solution within 1% reads 1.197 (1.178 to 1.217) on 1,646 pairs.** Caveat: rows stamp incumbents in LP iterations, and the change adds the sub-MIPs' full iterations to that count, so part of the 1.197 may be the axis; not shown. Rows: b2 `~/T-01a2c6b7/h84c/out/rows.jsonl`.
+- **Decision:** Parked for after 0.2 by the coordinator. A gain of 1% doesn't justify a possibly 20% later first solution, and speedup at 1 and 8 threads and the tail check could not finish by 4 January.
+- **Reopen if:** After 0.2. First step: a probe that stamps incumbents on instructions or the work clock with scoped work added back, and the time-to-solution check read again on the same rows' models.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c6b7-d5cd-72b4-8ebb-d73ef185dff2), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), HEUR-83, TREE-119
+
 ### HEUR-85 · The feasibility pump keeps no conflict that another one implies · Parked
 
 - **Theme:** Primal/LNS

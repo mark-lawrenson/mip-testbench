@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 24 | 1 | 31 | 12 | 33 | 25 | 126 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
-| [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
+| [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 100 | 2 | 174 | 39 | 199 | 347 | 861 |
+| All | 100 | 2 | 175 | 39 | 199 | 347 | 862 |
 
 ## Tree size
 
@@ -906,6 +906,7 @@ An entry looks like this:
 | [HEUR-81](directions/primal-lns.md#heur-81--work-that-looks-for-a-first-solution-ends-once-a-cutoff-is-known--landed) | Work that looks for a first solution ends once a cutoff is known | Landed | Opus 5.6 (adaptive ideas thread), from where the instructions of the families go after TREE-118 and CUT-93 |
 | [HEUR-82](directions/primal-lns.md#heur-82--with-a-cutoff-a-sub-mip-of-the-tree-waits-for-a-round-with-all-workers--landed) | With a cutoff, a sub-MIP of the tree waits for a round with all workers | Landed | Opus 5.6 (adaptive ideas thread), from a log of the sub-MIPs of 192 family solves at 8 simulated threads |
 | [HEUR-83](directions/primal-lns.md#heur-83--the-feasibility-pumps-limit-counts-all-of-its-work--killed) | The feasibility pump's limit counts all of its work | Killed | Opus 5.6 (adaptive ideas thread), for the coordinator's report that `incomplete-must-solve-52681f77` takes far too long. It was HEUR-76 reopened by its own "Reopen if" |
+| [HEUR-84](directions/primal-lns.md#heur-84--charge-a-sub-mip-all-its-lp-iterations--parked) | Charge a sub-MIP all its LP iterations | Parked | Opus 5.5 (T-01a2c6b7), from the cutting-stock-54 profile of TREE-119 |
 | [HEUR-85](directions/primal-lns.md#heur-85--the-feasibility-pump-keeps-no-conflict-that-another-one-implies--parked) | The feasibility pump keeps no conflict that another one implies | Parked | Process trial, pump C (T-01a2ca72-bbb1) and Opus 5.6 (adaptive ideas thread), each by itself, for `incomplete-must-solve-52681f77`; merged by the second |
 | [HEUR-87](directions/primal-lns.md#heur-87--with-a-cutoff-a-sub-mip-of-the-tree-waits-until-the-queue-holds-a-node-for-every-worker--active) | With a cutoff, a sub-MIP of the tree waits until the queue holds a node for every worker | Active | T-01a2c975, from a replay of logs; built and counted by Opus 5.6 (adaptive ideas thread) |
 | [HEUR-88](directions/primal-lns.md#heur-88--with-a-cutoff-heuristics-also-keep-to-their-share-of-the-work-so-far--parked) | With a cutoff, heuristics also keep to their share of the work so far | Parked | Opus 5.6 (adaptive ideas thread), from the logs of 44 solves of 100 s or more, in which the tree's sub-MIPs took 23% of the work of all threads |
