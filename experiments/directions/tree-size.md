@@ -1457,3 +1457,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed on 1 January 2027 as `9430fccc8`, on top of PRE-110. The checks ran on `929ff0c78`, the same patch. It cures the time of a node. The missing answers of these runs come mostly from integer columns with two neighbouring values other than zero and one, which cuts know only after a shift; that repair is being checked.
 - **Reopen if:** a refused point meets the model.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-110
+
+### TREE-154 · Cheaper search for a real point behind a big-M solution · Parked
+
+- **Theme:** Tree size
+- **Proposed by:** Opus 5.6 (T-01a2d2d3), from the missing answers of `tree` that T-01a2cb85 reported
+- **Cross-examined by:** the coordinator accepted that the two commits stay. Nobody has repeated the counts
+- **Mechanism:** With a big-M of up to 1e8 and presolve off, a switch at about 1e-6 lets the whole flow through, within the tolerance. 1.16.1 and v0.1 accept that point and prune with it. Since [`bc557d0d5`](https://github.com/mark-lawrenson/TurboHiGHS/commit/bc557d0d5d) a solution counts only if a real point has its integers, and since [`8b8e4cb09`](https://github.com/mark-lawrenson/TurboHiGHS/commit/8b8e4cb094) a worker doesn't prune with one that fails this. So `master` rounds the switches, refuses the solution and searches on, often past the limit of `tree`. The idea is to make that refusal cheaper: `roomPrice()` solves an LP for the move to a real point, and a second one from scratch with the tolerance in the sides if the first gives none. Also called: repair LPs, `needsRoom`.
+- **Evidence:** *Where the answers went:* 46 texts of `tree`, all `big-m` without presolve, solved again at 20 s. 1.16.1 gives 22 wrong answers and leaves 24 open; v0.1 gives 22 wrong and 2 right and leaves 22 open; `master` leaves all 46 open. It gets v0.1's 2 right ones at a limit of 60 s. The [ledger](../README.md#tree154) has the bisection and its limits.
+  *What the refusal costs there* (exploratory, `36bc252ae` with counters, 20 s at low priority on a loaded machine): `roomPrice()` takes 289,699 LP iterations against 622,442 of the search, and more than the search on 12 of 46 texts. 528 of its 4,650 tries find a point, and 4,122 need the second LP. The older repair of a solution takes 116,765 more.
+  *Elsewhere:* on the 50 files of the corpus, 1 thread, seed 0, 60 s, `roomPrice()` is asked 1,244 times and never needs an LP. Of the 19 long files three were read, and none has a repair LP, two of them only up to a time limit.
+- **Decision:** Parked. No fix for 0.2: the two commits replace wrong answers by none. The saving is real only on big-M models without presolve, so it is no speedup of the long corpus.
+- **Reopen if:** A model that people solve spends its time there: its log shows many "Repair LPs". Count `roomPrice()` apart, since that line adds two kinds of LP and calls only the older kind feasible.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2d2d3-a9cd-7280-8f5a-008c2f22d8b7), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [ledger](../README.md#tree154)
