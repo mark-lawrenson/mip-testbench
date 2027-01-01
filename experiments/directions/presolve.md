@@ -1744,14 +1744,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Already open
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-195, PRE-62
 
-### PRE-130 · A hexadecimal number of an MPS file is not read as decimal digits · Active
+### PRE-130 · A hexadecimal number of an MPS file is not read as decimal digits · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2c025), from a question of PRE-110's critic about `wordIsFiniteDouble()`
 - **Cross-examined by:** the coordinator (T-01a2c35b) and a critic, whose point about numbers of over 53 binary digits is taken
 - **Mechanism:** `strtod()` reads `0x1.8p1` as 3, and so the MPS reader takes it. But what the reader had rounded away was worked out from the digits as if they were decimal: 1.81 for a 3. The MIP solver checks solutions against that number, refuses the right ones and ends "Infeasible". A hexadecimal number is exact now if it has no more binary digits than a double. If it has more, the model counts as rounded, without a record of the remainders. 1.16.1 keeps no remainders and hasn't got the fault. Also called: `numberRemainder()`, hex floats.
 - **Evidence:** A model with two columns and a coefficient of `0x1.8p1` ends "Infeasible" on `d71ebde2e` with presolve off, on and left to HiGHS, and "Optimal" at 4 on 1.16.1. On 200,000 drawn numbers the test for exactness agrees with `strtold()`. Unit case `mip-file-with-hexadecimal-number`.
-- **Decision:** Waits for its unit cases on `6ba7590d7`, on top of LP-150.
+- **Decision:** Landed on 1 January 2027 as `d974cbe2ef`. Its 1,138 unit cases passed on the same patch, `efac86a2e6`.
 - **Reopen if:** A file with hexadecimal numbers ends with another answer than the same file in decimals.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-110, PRE-132
 
@@ -1776,3 +1776,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** After 0.2, since 1.16.1 has the fault too.
 - **Reopen if:** The correctness push starts.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-130
+
+### PRE-133 · A second solve ends once it proves the solution of the first · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), from copies of `b2682aca` by T-01a2c030
+- **Cross-examined by:** a critic; its two medium points are repaired, and its high point (a proven answer goes to a third solve) was not confirmed
+- **Mechanism:** If small matrix values can matter, HiGHS solves the MIP again with them. That solve takes no solution over, because a cutoff that uses the tolerances could spoil its proof. With an integer column without bounds it then never ends by itself: it goes through the values of the column, gives up, and the result is "Unknown". **The repair:** a bound that is proven without a cutoff is compared with the first solution, and the search ends once they meet. This counts only if the numbers of the file are proven to have a solution with the same integers and an objective as good up to the gap. Also called: `provesStartSolution()`, `fileHasSolution()`, `can_prove_start_solution_`.
+- **Evidence:** Exploratory. Of 1,500 generated models with presolve on, the proof ended 20; all are "Optimal" and none differs from 1.16.1, where the parent misses 2. Unit cases `mip-second-solve-proves-first-solution`, which fails on the parent, and `mip-second-solve-drops-solution-within-tolerance`, which fails if the exact test is replaced by `roomPrice()`.
+- **Decision:** Waits for its full check on `2119a1ab35`, on top of the cost repair `aa122dfca1`. *Known limit:* a second solve can itself find a point that is feasible only within tolerance and call it "Optimal", as its parent and 1.16.1 do.
+- **Reopen if:** a second solve ends "Optimal" at a value that no solution of the file has, beyond that limit.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-110
+
+### PRE-134 · Costs of one variable that cancel leave their exact sum · Active
+
+- **Theme:** Presolve
+- **Proposed by:** a critic of the cost repair `aa122dfca1`, whose first point led to it
+- **Cross-examined by:** the coordinator, who put it after 0.2
+- **Mechanism:** An LP file can give a variable several terms in the objective. The reader adds them as doubles, so `1e17 x + 0.3 x - 1e17 x` gets the cost 0, and HiGHS solves another model. **The repair:** the sum is exact, and the cost is the double nearest to it. The reader adds the coefficients of a row in the same old way; that was read in the code and not tested. Also called: `LpReader`, cost remainders.
+- **Evidence:** Unit case `mip-costs-that-cancel`.
+- **Decision:** After 0.2. Branch `pre-134`, `0a94f4792e`, has had no full check.
+- **Reopen if:** Already open
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-130, PRE-135
+
+### PRE-135 · A proof gets the cost remainders of columns without bounds · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** a critic of the cost repair `aa122dfca1`, as its second point
+- **Cross-examined by:** Opus 5.6 (T-01a2c025)
+- **Mechanism:** `boundOfOwnModel()` pays for what the reader rounded away from a cost at the LP point only. A column without a bound can have its solution much farther out, where the remainder is worth more, so the bound can be false. Giving the cost remainders to the proof itself would close this. Also called: F2, `boundOfOwnModel`.
+- **Evidence:** No wrong answer is known from it, and master has the same gap. The simple way out, no proof for such a column, loses one right answer in 4,500 fuzz runs (`z2/f0750`), and 1.16.1 gives that answer.
+- **Decision:** After 0.2.
+- **Reopen if:** a bound of `boundOfOwnModel()` is above a solution of a file with rounded costs.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-110, PRE-134
