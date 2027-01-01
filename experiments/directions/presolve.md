@@ -424,9 +424,22 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Cross-examined by:** none recorded
 - **Mechanism:** In rows `t_j - t_i >= d - M(1 - y)` the times often range over [0, 1000000] or have no bound, although no optimal schedule needs more than a few thousand. For fixed integer columns the times form a difference system. If no time has a negative cost, none needs to exceed the largest lower bound plus the sum of the largest lags, and with integral data the times may be declared integer, so that `HighsDomain` propagates them. Close to CON-24(d), PRE-22 and PRE-25; the horizon is an optimality argument that no LP finds. Also called: 520-4, `diffsys.py`, arms H and I.
 - **Evidence:** Rewritten model texts, no solver code. `cd74be790`, 1 thread, optimum given, heuristics and tree restarts off, zero gaps, 120 s, seeds 0 to 4, all 13 local files that the rule changes, 190 runs. No finished run ended off the optimum. **Horizon alone (H):** no file's LP iterations fall with their own interval below 1. It finishes one seed of five on pigeon-13, where the model as it is finishes none, and three of five on rmatr100-p5 instead of four. **Horizon and integer times (I):** LP iterations 0.22 (0.19 to 0.26) on pigeon-10 and 0.20 (0.07 to 0.59) on nh97_potential, one seed on pigeon-13. But railway_8_1_0 falls from five finished seeds to none and rmatr100-p5 from four to none, and berlin_5_8_0 leaves 1.37 times the gap. None of the seven stalled files gains. Reach: 37 of 538 permitted files read.
-- **Decision:** Parked by its line, which asked for three files that gain and none that gets worse: two gain and two get much worse. The losses come at least in part from TREE-72: bounds of integer columns creep through the range in small steps.
-- **Reopen if:** `propagate` limits slow progress on wide integer columns (TREE-72), and the same 13 files then show three that gain and none worse.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2a317-02fa-7364-8192-72beef1a01f9), TREE-72
+  *Tried again on `1d26b4334`, 1 January 2027, exploratory:* 1 thread, zero gaps, 300 s, no optimum given, heuristics on. The times are declared as implied integers, without a horizon, and the search doesn't branch on them. 29 of 885 permitted models had at least 30 such times that make up a fifth of their continuous columns (20 more have indicator rows, which HiGHS can't read). Seed 0 ran on all 29, seeds 1 and 2 on 13 of them. LP iterations over the model as it is, geometric mean of the seeds that both finish:
+
+  | file | rounded bounds (L) | rounded, and a bound moves only by 30% of its range (R) |
+  |---|---|---|
+  | pigeon-10, -11, -12, -13 | 0.51, 0.52, 0.57, 0.36 | 0.84, 0.82, 0.69, 0.64 |
+  | nh97_potential | 0.41 | 0.59 (0.21 to 1.67) |
+  | ns1702808 | 0.81 | 1.55 |
+  | rmatr100-p5 | 1.20 | 1.20 |
+  | railway_8_1_0 | no seed of three finishes | 1.02 |
+  | ns1606230 | two of three seeds lost | 0.43, one seed of three lost |
+  | neos-1605075 | one seed lost, one won | one seed lost, two won |
+
+  No two finished runs of a file and seed disagree on the optimum. Branching on the times was most of the cost on rmatr100-p5 (441,872 LP iterations with it, 143,911 without, 122,579 as it is). With L, railway_8_1_0 and usAbbrv-8-25_70 get through far fewer nodes in the time limit, which fits the creeping bounds of TREE-72, and R brings their nodes back. That was not traced.
+- **Decision:** Parked again on 1 January 2027: R and L both make files worse. The first time it was parked by its line, which asked for three files that gain and none that gets worse: two gain and two get much worse. The losses come at least in part from TREE-72: bounds of integer columns creep through the range in small steps.
+- **Reopen if:** Something tells beforehand which models gain. L gains on all four pigeon files and on nh97_potential at each seed, but the pigeon files are one family.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2a317-02fa-7364-8192-72beef1a01f9), [second try](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), TREE-72
 
 ### PRE-40 · Upper bounds of flows from the absence of cycles · Killed
 
