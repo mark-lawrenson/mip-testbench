@@ -58,22 +58,16 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 22 | 8 | 20 | 68 | 126 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 16 | 48 | 85 |
-| [LP kernel](#lp-kernel) | 42 | 0 | 44 | 12 | 65 | 76 | 239 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 45 | 12 | 65 | 76 | 240 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
-| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 16 | 68 | 120 |
-| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 43 | 0 | 38 | 12 | 55 | 75 | 223 |
-| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 23 | 2 | 12 | 41 | 85 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 94 | 1 | 183 | 38 | 205 | 346 | 867 |
-| All | 100 | 2 | 160 | 35 | 178 | 346 | 821 |
+| All | 94 | 1 | 184 | 38 | 205 | 346 | 868 |
 
 ## Tree size
 
