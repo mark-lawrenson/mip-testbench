@@ -88,7 +88,7 @@ target/release/mip-torture screen <idea> --rows FILE [--options KEY=VALUE,...] [
                                    # One thread can't see a gain that comes from the parallel search
 target/release/mip-torture suite families --rows FILE [--reuse POOL] [--options KEY=VALUE,...] [--for FAMILY,...] [--read N]
                                    # a change on models of every family of applications, each family counted once: see HARNESS.md.
-                                   # No gate uses it yet. `pool families` finds out which models are in, and
+                                   # Its verdict counts for a landing. `pool families` finds out which models are in, and
                                    # `model families lot-sizing-3` prints one to look into
 target/release/mip-torture sort timing-models --rows FILE --scale FACTOR [--draws N] [--part K/N]
                                    # which drawn models take minutes and which seconds, for lists that no verdict times yet: see HARNESS.md
@@ -468,21 +468,18 @@ are listed in `rules::kind`; engine kinds at the top of `engine.rs`.
 
 ## Benchmarking
 
-A speedup is accepted by `speedup` and by nothing else, in one of two modes. Every
-instance is timed as a pair with the baseline on the identical text.
-
-What a change needs to land follows from its kind. The rules are in HARNESS.md and bind like those here: read
-the one you need [there](HARNESS.md#what-lands-and-on-what-evidence) before you set its line. This table only says which it is.
+**A speedup lands when it gives no new wrong answers and its 95% interval over its parent is wholly below 1.00**, unless it
+costs a lot elsewhere and can't switch itself off there. Read [the rule](HARNESS.md#what-lands-and-on-what-evidence) before you set a
+line, and ask no more than it does. This table says what else applies.
 
 | The change | What it needs |
 | --- | --- |
-| Changes the search strategy | `speedup` "faster", the fixed-round verdict, or [the plainer rule](HARNESS.md#what-lands-and-on-what-evidence) |
 | Any speedup that lands | Its ledger row names the model structure that explains the gain and gives a run without the idea, on the parent build or a temporary test-only toggle removed before landing ([HARNESS.md](HARNESS.md#what-lands-and-on-what-evidence)) |
-| Removes cost and changes the path, and a placebo can isolate the saving | [Saving, path and guard](HARNESS.md#cost-removed-on-a-changed-path) |
-| Is a cut or a reduction for one model structure, which the allowed files hardly hold | [Five parts](HARNESS.md#a-cut-or-a-reduction-for-one-model-structure) |
+| Removes cost, but the noise of a changed path hides the saving | [A placebo](HARNESS.md#cost-removed-on-a-changed-path) can show it |
+| Is a cut or a reduction for one model structure | `suite` with `--for`: a gain in one family is enough, if it harms no other |
 | Removes cost and nothing else | [Identical counts and fewer instructions](HARNESS.md#gains-of-1-to-5) |
-| Gains 1% to 5% on another path | [A batch](HARNESS.md#gains-of-1-to-5), never `master` alone |
-| Touches a heuristic, a sub-MIP or their budgets | [The tail check](HARNESS.md#the-tail-check) as well |
+| Is too small to show alone | [A batch](HARNESS.md#gains-of-1-to-5) may time several together |
+| Touches a heuristic, a sub-MIP or their budgets | [The tail check](HARNESS.md#the-tail-check), which no landing waits for |
 | Touches the parallel search | [`speedup t8`](HARNESS.md#timing-at-eight-threads-speedup-t8), and not "slower" in `speedup` |
 | Is a stack or a milestone | [`speedup wide`](HARNESS.md#the-verdict-on-a-stack-or-a-milestone-speedup-wide) |
 
