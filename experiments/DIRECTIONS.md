@@ -71,6 +71,7 @@ An entry looks like this:
 | All | 99 | 2 | 171 | 36 | 192 | 348 | 848 |
 | All | 99 | 2 | 170 | 38 | 190 | 348 | 847 |
 | All | 100 | 2 | 170 | 39 | 191 | 348 | 850 |
+| All | 101 | 2 | 171 | 39 | 193 | 348 | 854 |
 
 ## Tree size
 
@@ -755,8 +756,8 @@ An entry looks like this:
 | [PRE-131](directions/presolve.md#pre-131--a-sub-mip-forgets-the-remainders-of-the-file--unexplored) | A sub-MIP forgets the remainders of the file | Unexplored | a critic of PRE-110's repair, as a minor point |
 | [PRE-132](directions/presolve.md#pre-132--the-reader-turns-the-digit-d-of-a-hexadecimal-number-into-an-exponent--unexplored) | The reader turns the digit d of a hexadecimal number into an exponent | Unexplored | Opus 5.6 (T-01a2c025), while repairing PRE-130 |
 | [PRE-133](directions/presolve.md#pre-133--a-second-solve-ends-once-it-proves-the-solution-of-the-first--active) | A second solve ends once it proves the solution of the first | Active | Opus 5.6 (T-01a2c025), from copies of `b2682aca` by T-01a2c030 |
-| [PRE-134](directions/presolve.md#pre-134--costs-of-one-variable-that-cancel-leave-their-exact-sum--active) | Costs of one variable that cancel leave their exact sum | Active | a critic of the cost repair `aa122dfca1`, whose first point led to it |
-| [PRE-135](directions/presolve.md#pre-135--a-proof-gets-the-cost-remainders-of-columns-without-bounds--unexplored) | A proof gets the cost remainders of columns without bounds | Unexplored | a critic of the cost repair `aa122dfca1`, as its second point |
+| [PRE-134](directions/presolve.md#pre-134--costs-of-one-variable-that-cancel-leave-their-exact-sum--active) | Costs of one variable that cancel leave their exact sum | Active | a critic of the cost repair `3418dadede`, whose first point led to it |
+| [PRE-135](directions/presolve.md#pre-135--a-proof-gets-the-cost-remainders-of-columns-without-bounds--unexplored) | A proof gets the cost remainders of columns without bounds | Unexplored | a critic of the cost repair `3418dadede`, as its second point |
 
 ## Conflict analysis
 

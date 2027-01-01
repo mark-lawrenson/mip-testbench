@@ -1587,7 +1587,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Cross-examined by:** the coordinator accepted the line and ruled that a proof needs a reduced cost of exactly zero, or there is none
 - **Mechanism:** `boundOfOwnModel()` took a reduced cost as zero if it was below 1e-9 of its rounding error. A column without a bound can lie so far out that the product still counts: on far-point file 485 a reduced cost of -7.9e-15 at 3.2e12 is worth 0.0254. So a node with a solution was called infeasible, or got a bound above it. **The repair:** such a column needs a reduced cost of exactly zero. A proof has that already, or it moves to multipliers that have it and pays for the step, or it doesn't count. A column that is exactly a sum of multiples of the others, thirds included, gets its zero with theirs. Also called: `priceOfExactMultipliers`, `isExactlyZero`, `denominatorOf`, `kSecondOrder`.
 - **Evidence:** Each bound that the function returned, judged in fractions against a planted point, presolve and small tree off: 27 false proofs in 64,852 on the parent, none in 74,003 with the repair. The [ledger](../README.md) has the checks.
-- **Decision:** Landed on 1 January 2027 as `80f92cdd0` on `a3a369182`. Its own lines were met on `d12feeb1e` and the landing checks on `6c04b2767`, the same patch. *Two earlier forms must not land:* `572b31409` and `e5f0a4dce` lose ordinary answers on `strays`, where columns without a bound depend on each other. The final form loses some right answers, listed under PRE-115. The feasible file of seed 75 needs this repair and TREE-124 together, as T-01a2c030 found.
+- **Decision:** Landed on 1 January 2027 as `80f92cdd0` on `a3a369182`. Its own lines were met on `d12feeb1e` and the landing checks on `6c04b2767`, the same patch. *Two earlier forms must not land:* `572b31409` and `e5f0a4dce` lose ordinary answers on `strays`, where columns without a bound depend on each other. The final form loses some right answers, listed under PRE-115. The feasible file of seed 75 needs this repair and TREE-124 together, as T-01a2c030 found. *Follow-up:* the proof charged exact costs as rounded ones, which at a far LP point cost the whole bound. `3418dadede` charges only what the reader rounded; the [ledger](../README.md#exact-cost-far-out) has it.
 - **Reopen if:** a proof of `boundOfOwnModel()` is false for a point of the file.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-115, TREE-122, TREE-124
 
@@ -1782,16 +1782,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Theme:** Presolve
 - **Proposed by:** Opus 5.6 (T-01a2c025), from copies of `b2682aca` by T-01a2c030
 - **Cross-examined by:** a critic; its two medium points are repaired, and its high point (a proven answer goes to a third solve) was not confirmed
-- **Mechanism:** If small matrix values can matter, HiGHS solves the MIP again with them. That solve takes no solution over, because a cutoff that uses the tolerances could spoil its proof. With an integer column without bounds it then never ends by itself: it goes through the values of the column, gives up, and the result is "Unknown". **The repair:** a bound that is proven without a cutoff is compared with the first solution, and the search ends once they meet. This counts only if the numbers of the file are proven to have a solution with the same integers and an objective as good up to the gap. Also called: `provesStartSolution()`, `fileHasSolution()`, `can_prove_start_solution_`.
+- **Mechanism:** If small matrix values can matter, HiGHS solves the MIP again with them. That solve takes no solution over, because a cutoff that uses the tolerances could spoil its proof. With an integer column without bounds it then never ends by itself: it goes through the values of the column, gives up, and the result is "Unknown". **The repair:** a bound that is proven without a cutoff is compared with the first solution, and the search ends once they meet. This counts only if the first solve ended as optimal and the numbers of the file are proven to have a solution with the same integers and an objective as good up to the gap. Also called: `provesStartSolution()`, `fileHasSolution()`, `can_prove_start_solution_`.
 - **Evidence:** Exploratory. Of 1,500 generated models with presolve on, the proof ended 20; all are "Optimal" and none differs from 1.16.1, where the parent misses 2. Unit cases `mip-second-solve-proves-first-solution`, which fails on the parent, and `mip-second-solve-drops-solution-within-tolerance`, which fails if the exact test is replaced by `roomPrice()`.
-- **Decision:** Waits for its full check on `2119a1ab35`, on top of the cost repair `aa122dfca1`. *Known limit:* a second solve can itself find a point that is feasible only within tolerance and call it "Optimal", as its parent and 1.16.1 do.
+- **Decision:** Held. The head is `e2b050e402` on `3418dadede`; its full check is queued, and it waits behind PRE-20. TREE-130 may make it unnecessary. *Known limit:* a second solve can itself find a point that is feasible only within tolerance and call it "Optimal", as its parent and 1.16.1 do.
 - **Reopen if:** a second solve ends "Optimal" at a value that no solution of the file has, beyond that limit.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-110
 
 ### PRE-134 · Costs of one variable that cancel leave their exact sum · Active
 
 - **Theme:** Presolve
-- **Proposed by:** a critic of the cost repair `aa122dfca1`, whose first point led to it
+- **Proposed by:** a critic of the cost repair `3418dadede`, whose first point led to it
 - **Cross-examined by:** the coordinator, who put it after 0.2
 - **Mechanism:** An LP file can give a variable several terms in the objective. The reader adds them as doubles, so `1e17 x + 0.3 x - 1e17 x` gets the cost 0, and HiGHS solves another model. **The repair:** the sum is exact, and the cost is the double nearest to it. The reader adds the coefficients of a row in the same old way; that was read in the code and not tested. Also called: `LpReader`, cost remainders.
 - **Evidence:** Unit case `mip-costs-that-cancel`.
@@ -1802,7 +1802,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 ### PRE-135 · A proof gets the cost remainders of columns without bounds · Unexplored
 
 - **Theme:** Presolve
-- **Proposed by:** a critic of the cost repair `aa122dfca1`, as its second point
+- **Proposed by:** a critic of the cost repair `3418dadede`, as its second point
 - **Cross-examined by:** Opus 5.6 (T-01a2c025)
 - **Mechanism:** `boundOfOwnModel()` pays for what the reader rounded away from a cost at the LP point only. A column without a bound can have its solution much farther out, where the remainder is worth more, so the bound can be false. Giving the cost remainders to the proof itself would close this. Also called: F2, `boundOfOwnModel`.
 - **Evidence:** No wrong answer is known from it, and master has the same gap. The simple way out, no proof for such a column, loses one right answer in 4,500 fuzz runs (`z2/f0750`), and 1.16.1 gives that answer.
