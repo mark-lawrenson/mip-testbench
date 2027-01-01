@@ -759,3 +759,12 @@ T-01a2bf92-29bd drew them to attack LP-104. 1.16.1 shares all eleven.
   Rule 13 off changes nothing on 1.16.1.
 - The drawing has 49 more such texts, all with an exact point. 1.16.1, v0.1 and `c8884b2d9` say "Infeasible" on all 49
   with presolve, and `d7bd126a0` on none.
+
+`bank/open/wrong-false-infeasible-17c81ff0` is `lim-2964-30` from the LP-296 boundary check. The reader drops
+`x0`'s coefficient of 2^-30 in `r5`. The text has a feasible point with largest absolute value about 1.074e9.
+Exact SCIP finds no point in the model written back after the drop.
+
+- Without presolve, 1.16.1 simplex and HiPO say "Infeasible". HiPO without crossover on `f165a382f9` ends
+  "Unknown", and with LP-296 (`b4aff11029`) it says "Infeasible".
+- With `small_matrix_value=1e-12` the coefficient survives. Both fork builds end "Unknown" with HiPO, and
+  1.16.1 simplex reaches its limit. The wrong answer on the text comes from the drop before the proof check.
