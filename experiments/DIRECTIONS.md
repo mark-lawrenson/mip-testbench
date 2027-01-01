@@ -57,17 +57,17 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 22 | 8 | 20 | 68 | 126 |
-| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
+| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 16 | 48 | 85 |
 | [LP kernel](#lp-kernel) | 41 | 0 | 44 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
-| [Presolve](#presolve) | 23 | 0 | 33 | 12 | 35 | 25 | 128 |
+| [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
-| [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
+| [Primal/LNS](#primallns) | 8 | 0 | 22 | 2 | 12 | 41 | 85 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 97 | 1 | 182 | 38 | 201 | 347 | 866 |
+| All | 94 | 1 | 182 | 38 | 205 | 346 | 866 |
 
 ## Tree size
 
@@ -283,7 +283,7 @@ An entry looks like this:
 | [PAR-78](directions/parallel-search.md#par-78--stop-proving-and-race-eight-searches-when-only-a-solution-is-missing--killed) | Stop proving and race eight searches when only a solution is missing | Killed | Opus 5.6 (new adaptive mechanisms thread) |
 | [PAR-79](directions/parallel-search.md#par-79--real-prices-for-the-main-threads-work-at-the-root-so-that-large-models-dont-wait-for-lanes--killed) | Real prices for the main thread's work at the root, so that large models don't wait for lanes | Killed | Opus 5.6 (thread on ideas outside the node LP kernel), after HEUR-59 had failed at its count |
 | [PAR-80](directions/parallel-search.md#par-80--count-highss-simplex-at-the-root-by-its-own-work-where-that-is-less-than-its-rows--parked) | Count HiGHS's simplex at the root by its own work where that is less than its rows | Parked | Opus 5.6 (new adaptive mechanisms thread), from logs of slow roots |
-| [PAR-81](directions/parallel-search.md#par-81--random-numbers-of-its-own-for-each-start-row-of-the-path-separator-so-that-idle-threads-can-take-the-rows--killed) | Random numbers of its own for each start row of the path separator, so that idle threads can take the rows | Killed | Opus 5.6 (thread on the serial share at 8 threads), as the first condition in PAR-77's "Reopen if" |
+| [PAR-81](directions/parallel-search.md#par-81--free-threads-work-out-the-path-separators-rows-ahead--landed) | Free threads work out the path separator's rows ahead | Landed | Opus 5.6 (thread on the serial share at 8 threads), as the first condition in PAR-77's "Reopen if"; taken up again and timed by Opus 5.6 (adaptive ideas thread) |
 | [PAR-82](directions/parallel-search.md#par-82--lanes-run-in-the-simulated-parallel-search-too--landed) | Lanes run in the simulated parallel search too | Landed | Opus 5.6 (the Rust port thread, T-01a2b9dd), which found that a unit test never set the option; the repair is by Opus 5.6 (T-01a29aa5) |
 | [PAR-83](directions/parallel-search.md#par-83--idle-threads-sleep-after-20-µs-instead-of-5-ms--parked) | Idle threads sleep after 20 µs instead of 5 ms | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd), which saw the idle threads of C++ spin |
 | [PAR-84](directions/parallel-search.md#par-84--workers-hear-each-others-pseudocosts-and-upper-bound-live-and-nobody-waits--parked) | Workers hear each other's pseudocosts and upper bound live, and nobody waits | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd); the owner asked for the test |
@@ -753,7 +753,7 @@ An entry looks like this:
 | [PRE-125](directions/presolve.md#pre-125--false-infeasible-answers-of-the-search-on-models-with-long-coefficients--unexplored) | False "Infeasible" answers of the search on models with long coefficients | Unexplored | Opus 5.6 (T-01a2c030), from the drawn models of PRE-113 |
 | [PRE-124](directions/presolve.md#pre-124--doubt-an-infeasible-model-if-presolve-rounded-a-far-columns-term--parked) | Doubt an infeasible model if presolve rounded a far column's term | Parked | T-01a2c024 (Opus 5.6), from a model that a critic of TREE-112 wrote |
 | [PRE-126](directions/presolve.md#pre-126--a-term-that-presolve-rounds-away-moves-the-optimum--parked) | A term that presolve rounds away moves the optimum | Parked | T-01a2c024 (Opus 5.6), from a model by PRE-124's critic |
-| [PRE-128](directions/presolve.md#pre-128--enumeration-and-probing-share-one-set-up-and-enumeration-ends-once-it-finds-nothing--active) | Enumeration and probing share one set-up, and enumeration ends once it finds nothing | Active | Opus 5.6 (adaptive ideas thread), from where presolve's instructions go on 116 family models and 63 files |
+| [PRE-128](directions/presolve.md#pre-128--enumeration-and-probing-share-one-set-up-and-enumeration-ends-once-it-finds-nothing--landed) | Enumeration and probing share one set-up, and enumeration ends once it finds nothing | Landed | Opus 5.6 (adaptive ideas thread), from where presolve's instructions go on 116 family models and 63 files |
 | [PRE-127](directions/presolve.md#pre-127--placeholder-a-walk-over-a-changed-column-ends-once-no-equation-is-flagged--active) | Placeholder: a walk over a changed column ends once no equation is flagged | Active | T-01a2bf8f |
 | [PRE-130](directions/presolve.md#pre-130--a-hexadecimal-number-of-an-mps-file-is-not-read-as-decimal-digits--landed) | A hexadecimal number of an MPS file is not read as decimal digits | Landed | Opus 5.6 (T-01a2c025), from a question of PRE-110's critic about `wordIsFiniteDouble()` |
 | [PRE-131](directions/presolve.md#pre-131--a-sub-mip-forgets-the-remainders-of-the-file--unexplored) | A sub-MIP forgets the remainders of the file | Unexplored | a critic of PRE-110's repair, as a minor point |
@@ -912,9 +912,9 @@ An entry looks like this:
 | [HEUR-83](directions/primal-lns.md#heur-83--the-feasibility-pumps-limit-counts-all-of-its-work--killed) | The feasibility pump's limit counts all of its work | Killed | Opus 5.6 (adaptive ideas thread), for the coordinator's report that `incomplete-must-solve-52681f77` takes far too long. It was HEUR-76 reopened by its own "Reopen if" |
 | [HEUR-84](directions/primal-lns.md#heur-84--charge-a-sub-mip-all-its-lp-iterations--parked) | Charge a sub-MIP all its LP iterations | Parked | Opus 5.5 (T-01a2c6b7), from the cutting-stock-54 profile of TREE-119 |
 | [HEUR-85](directions/primal-lns.md#heur-85--the-feasibility-pump-keeps-no-conflict-that-another-one-implies--parked) | The feasibility pump keeps no conflict that another one implies | Parked | Process trial, pump C (T-01a2ca72-bbb1) and Opus 5.6 (adaptive ideas thread), each by itself, for `incomplete-must-solve-52681f77`; merged by the second |
-| [HEUR-87](directions/primal-lns.md#heur-87--with-a-cutoff-a-sub-mip-of-the-tree-waits-until-the-queue-holds-a-node-for-every-worker--active) | With a cutoff, a sub-MIP of the tree waits until the queue holds a node for every worker | Active | T-01a2c975, from a replay of logs; built and counted by Opus 5.6 (adaptive ideas thread) |
+| [HEUR-87](directions/primal-lns.md#heur-87--with-a-cutoff-a-sub-mip-of-the-tree-waits-until-the-queue-holds-a-node-for-every-worker--landed) | With a cutoff, a sub-MIP of the tree waits until the queue holds a node for every worker | Landed | T-01a2c975, from a replay of logs; built and counted by Opus 5.6 (adaptive ideas thread) |
 | [HEUR-88](directions/primal-lns.md#heur-88--with-a-cutoff-heuristics-also-keep-to-their-share-of-the-work-so-far--parked) | With a cutoff, heuristics also keep to their share of the work so far | Parked | Opus 5.6 (adaptive ideas thread), from the logs of 44 solves of 100 s or more, in which the tree's sub-MIPs took 23% of the work of all threads |
-| [HEUR-89](directions/primal-lns.md#heur-89--feasibility-jump-goes-on-for-as-long-again-as-its-best-solution-took--active) | Feasibility Jump goes on for as long again as its best solution took | Active | Opus 5.6 (adaptive ideas thread), from the clocks of 58 family models at 8 threads |
+| [HEUR-89](directions/primal-lns.md#heur-89--feasibility-jump-ends-with-its-first-solution--landed) | Feasibility Jump ends with its first solution | Landed | Opus 5.6 (adaptive ideas thread), from the clocks of 58 family models at 8 threads |
 
 ## Structural
 
