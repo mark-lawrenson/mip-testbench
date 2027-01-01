@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 21 | 9 | 20 | 68 | 126 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 42 | 0 | 43 | 12 | 65 | 76 | 238 |
+| [LP kernel](#lp-kernel) | 41 | 0 | 44 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 24 | 0 | 33 | 12 | 34 | 25 | 128 |
 | [Presolve](#presolve) | 23 | 1 | 31 | 12 | 34 | 25 | 126 |
@@ -70,6 +70,7 @@ An entry looks like this:
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 99 | 1 | 180 | 39 | 200 | 347 | 866 |
 | All | 99 | 2 | 175 | 39 | 200 | 347 | 862 |
+| All | 98 | 2 | 176 | 39 | 200 | 347 | 862 |
 
 ## Tree size
 
@@ -435,7 +436,7 @@ An entry looks like this:
 | [LP-159](directions/lp-kernel.md#lp-159--the-report-prints-another-status-than-highs-returns--landed) | The report prints another status than HiGHS returns | Landed | Opus 5.6 (thread T-01a2ab16, "good plans quickly"), after T-01a2c025 saw the two differ; the coordinator (T-01a2c35b) ordered the repair |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
 | [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--active) | A bound that needs a pivot on a matrix entry of 1e-13 | Active | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
-| [LP-183](directions/lp-kernel.md#lp-183--highs-not-the-kernel-solves-a-node-lp-that-has-to-be-more-exact--active) | HiGHS, not the kernel, solves a node LP that has to be more exact | Active | Opus 5.6 (T-01a29af8-afd4), from a generated model that needed thousands of nodes only with the kernel |
+| [LP-183](directions/lp-kernel.md#lp-183--highs-not-the-kernel-solves-a-node-lp-that-has-to-be-more-exact--parked) | HiGHS, not the kernel, solves a node LP that has to be more exact | Parked | Opus 5.6 (T-01a29af8-afd4), from a generated model that needed thousands of nodes only with the kernel |
 | [LP-172](directions/lp-kernel.md#lp-172--solve-again-with-the-other-algorithm-after-a-simplex-error--landed) | Solve again with the other algorithm after a simplex error | Landed | bf8f, from draw 161, found during the checks of LP-171 |
 | [LP-184](directions/lp-kernel.md#lp-184--test-the-proof-of-infeasibility-before-the-perturbation-is-removed--landed) | Test the proof of infeasibility before the perturbation is removed | Landed | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-185](directions/lp-kernel.md#lp-185--refine-the-primal-and-dual-values-when-the-factor-has-grown--landed) | Refine the primal and dual values when the factor has grown | Landed | bf8f, from LPs that T-01a2c5c5 drew |
