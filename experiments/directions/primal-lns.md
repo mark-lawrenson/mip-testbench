@@ -120,7 +120,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Mechanism:** At 8 threads several workers may start RINS in the same round. Allow one slot for RINS, or two before the first incumbent. Also called: Brief B, B1, B2, heuristic stampede gating.
 - **Evidence:** 57 runs, 19 long files, seeds 0-2, 8 threads: heuristic LP iterations fell to 0.5306, but total LP iterations read 1.0163 and nodes 1.0558.
 - **Decision:** B1 failed both kill lines (LP iterations above 0.96, nodes above 1.05). B2, which skips further RINS calls, was not run, because it could only delay incumbents more. The kill list names B2 as killed, but it has no measurement.
-- **Reopen if:** The heuristic scheduler in the Structural theme finds calls that never pay.
+- **Reopen if:** The heuristic scheduler in the Structural theme finds calls that never pay. *Checked on 1 January 2027:* HEUR-82 and HEUR-87 found such calls: with a cutoff, those in a tree that hasn't a node for every worker. They are on `master`.
 - **Links:** [count](https://ampcode.com/threads/T-01a296ee-e0bf-7574-b29e-84079b6ca2cf), [brief](https://ampcode.com/threads/T-01a2954f-8f60-74aa-9cd1-afa79354d4bf)
 
 ### HEUR-12 · Proximity search and local branching at the root · Killed
@@ -298,7 +298,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Mechanism:** Feasibility Jump also runs in every sub-MIP. If it seldom finds a point there, skip it. Also called: N7 second part, sub-MIP FJ disable.
 - **Evidence:** 19 long files, one seed, 15 s runs, 8 threads: it found a feasible point in 74% of 1,398 calls and took 5.5% of sub-MIP time.
 - **Decision:** Killed at the count. The brief's own rule says to keep it on. Such short runs say little about sub-MIPs late in the tree, and a feasible point is not always an improvement.
-- **Reopen if:** A count over whole solves shows that these points seldom improve the top-level incumbent.
+- **Reopen if:** A count over whole solves shows that these points seldom improve the top-level incumbent. *Checked on 1 January 2027:* HEUR-81 and HEUR-89 settle most of this. With a cutoff the jump doesn't run, in a sub-MIP or in the main search, and without one it ends with its first solution. What is left is a sub-MIP without a cutoff, where that first solution is what the jump is for.
 - **Links:** [diagnostic](https://ampcode.com/threads/T-01a299f4-4b6c-743e-a839-99b162c1bbc0), [brief](https://ampcode.com/artifacts/programme-a-briefs-n7-n9-84ec934d-ab19-4009-8fde-b4b5f69212fa?version=1)
 
 ### HEUR-28 · Pure-integer Feasibility Jump seeded from the LP under a cutoff · Killed
@@ -309,7 +309,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Mechanism:** Start Feasibility Jump from the root LP solution, with a cutoff on the objective, to improve the incumbent before the tree. Also called: LP-seeded cutoff Feasibility Jump, pure-integer FJ.
 - **Evidence:** A root-only count on 19 long files improved 1 of them, mine-166-5. No timing was taken.
 - **Decision:** Ruled out by its proposer after that count. It rejects this version at the root only. The repaired jump that knows the objective (HEUR-02) is a different change and is still being tested.
-- **Reopen if:** HEUR-02 shows a gain on files other than neos-885086.
+- **Reopen if:** HEUR-02 shows a gain on files other than neos-885086. *Checked on 1 January 2027:* since HEUR-81 and HEUR-89 the jump never runs once there is a cutoff, so this form would be a new heuristic and not a change of the old one. HEUR-89 names models where it could pay: two of logic-design, where the old jump walked on from a first solution to the optimum.
 - **Links:** [count](https://ampcode.com/threads/T-01a296ee-d251-718f-9d70-547374f0e78c)
 
 ### HEUR-29 · Near-feasible RINS, clique construction and kernel search · Killed
