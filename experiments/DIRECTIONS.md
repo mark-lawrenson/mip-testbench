@@ -60,21 +60,14 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 42 | 0 | 43 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
-| [Presolve](#presolve) | 24 | 1 | 33 | 12 | 33 | 25 | 128 |
+| [Presolve](#presolve) | 24 | 0 | 33 | 12 | 34 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 100 | 2 | 175 | 39 | 199 | 347 | 862 |
-| All | 100 | 2 | 174 | 39 | 199 | 347 | 861 |
-| All | 100 | 2 | 174 | 39 | 198 | 348 | 861 |
-| All | 98 | 2 | 170 | 36 | 190 | 348 | 844 |
-| All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
-| All | 98 | 2 | 162 | 34 | 177 | 346 | 819 |
-| All | 97 | 2 | 168 | 37 | 182 | 346 | 832 |
-| All | 99 | 2 | 179 | 39 | 199 | 347 | 865 |
+| All | 99 | 1 | 180 | 39 | 200 | 347 | 866 |
 
 ## Tree size
 
@@ -661,7 +654,7 @@ An entry looks like this:
 | [PRE-17](directions/presolve.md#pre-17--presolve-again-at-subtree-entry--killed) | Presolve again at subtree entry | Killed | not recorded |
 | [PRE-18](directions/presolve.md#pre-18--two-row-bound-strengthening-in-presolve--killed) | Two-row bound strengthening in presolve | Killed | not recorded |
 | [PRE-19](directions/presolve.md#pre-19--copy-scips-presolve--killed) | Copy SCIP's presolve | Killed | not recorded |
-| [PRE-20](directions/presolve.md#pre-20--split-the-model-into-connected-components--reopened) | Split the model into connected components | Reopened | Neon; built by Opus 5.6 (thread on last ideas for models that time out) |
+| [PRE-20](directions/presolve.md#pre-20--split-the-model-into-connected-components--landed) | Split the model into connected components | Landed | Neon; built by Opus 5.6 (thread on last ideas for models that time out) |
 | [PRE-21](directions/presolve.md#pre-21--clique-aware-row-activities--killed) | Clique-aware row activities | Killed | Neon |
 | [PRE-22](directions/presolve.md#pre-22--implied-integrality-from-network-structure--killed) | Implied integrality from network structure | Killed | Opus 5.6 (speedup oracle) |
 | [PRE-23](directions/presolve.md#pre-23--pass-local-continuous-fixings-to-the-node-lp--killed) | Pass local continuous fixings to the node LP | Killed | Astra 6.3 (performance oracle) |

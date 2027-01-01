@@ -211,7 +211,7 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** A family appears where SCIP's presolved model is much smaller and the gain holds over several seeds.
 - **Links:** [presolve and root probe](https://ampcode.com/threads/T-01a2979f-1f36-7708-ac2b-ef19a7f6a47c), [roadmap](https://ampcode.com/threads/T-01a28f9a-1ce6-72c8-a4e5-b78a97540130)
 
-### PRE-20 · Split the model into connected components · Reopened
+### PRE-20 · Split the model into connected components · Landed
 
 - **Theme:** Presolve
 - **Proposed by:** Neon; built by Opus 5.6 (thread on last ideas for models that time out)
