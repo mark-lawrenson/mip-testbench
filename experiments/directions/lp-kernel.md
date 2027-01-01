@@ -3158,3 +3158,36 @@ Ledger row:
 - **Decision:** The gate was incomplete: four paired timeouts and eight unresolved family checks. The 0.2 proposal for LP-213 switches only on stalls with crossover off, so few solves would use these loops. The flat-tree and forward-solve changes stay in the all-cores freeze independently.
 - **Reopen if:** LP-213 lands for crossover on.
 - **Links:** [ledger](../README.md#lp339), [count](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15)
+
+### LP-321 · Free columns leave their rows in IPX's starting basis to equality rows · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** the LP lead (T-01a2bfc6), from oracle C's reading (T-01a2cf6a); built by T-01a2cfef and, since 1 January 2027, Opus 5.6 (T-01a2d087)
+- **Cross-examined by:** none yet; a critic and a fresh count by another thread follow the count on b1
+- **Mechanism:** `GuessBasis` gives a free column the row of its largest entry, even an inequality row that its own slack could cover. Equality rows can stay without a column, and `PivotFixedVariablesOutOfBasis` then exchanges their fixed slacks one at a time. If such a row is left and the basis has a free column, the matching now starts again and free columns may change their rows. Also called: match again.
+- **Evidence:** Exploratory, older base, one thread, one row order, whole HiPO solves with crossover, instructions over today's. ex3sta1 takes 0.50, the large heat-sources-1 0.42, limit-load-0 0.92 and limit-load-1 0.96. The worst are heat-sources-6 at 1.09 and the large network-power-flow-1 at 1.07. Over the 21 affected families or single files it is 0.90, interval 0.82 to 0.97. 346 of 346 pairs of solves on 173 LPs without free columns are the same as the parent's, with HiPO and with IPX.
+- **Decision:** Open. The count on b1 compares `a4a394404a` with master `a4fab1b0a1`. Its line: the 95% interval over families wholly below 1.00, no family clearly slower, no answer lost or newly wrong.
+- **Reopen if:** not closed.
+- **Links:** [owner](https://ampcode.com/threads/T-01a2d087-069c-709c-8116-6a25c2ccdd55), [first owner](https://ampcode.com/threads/T-01a2cfef-47e7-72fc-83e4-3819c2b185bd), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15). Commits `a4a394404a` and `0006c4f8e1`, not pushed: dan2 `~/mip-torture-lp321-opus/.amp/in/orb-backup/lp-321/lp-321.bundle`.
+
+### LP-340 · The matching for IPX's starting basis goes on without free columns · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** Opus 5.6 (T-01a2d087), from a scan made for LP-321; the LP lead (T-01a2bfc6) dropped it
+- **Cross-examined by:** none recorded
+- **Mechanism:** `ProcessRemaining` in `guess_basis.cc` gives up its matching after ten failures for each row still open. An equality row without a column then gets its fixed slack, which costs an exchange in `PivotFixedVariablesOutOfBasis`. Matching on without the early stop covers those rows.
+  *Differs from* LP-321, which goes on only if a free column can change its row, and leaves LPs without free columns alone.
+- **Evidence:** Exploratory. With random weights, 41 of 82 scanned panel LPs have no free column and leave equality rows open, and matching on covers all of them. Random weights overstate this: with the weights of the real HiPO point, 3 of 7 LPs solved had no open row. Whole HiPO solves with crossover, one thread, one row order, instructions over today's:
+
+  | LP | Open rows, today and matching on | Whole solve |
+  | --- | ---: | ---: |
+  | option-price-bounds-6 | 118, 0 | 0.998 |
+  | multi-period-dispatch-7 | 836, 0 | 0.999 |
+  | optimal-transport-7 | 3, 0 | 1.004 |
+  | crew-pairing-relaxation-0 (large), crossover's basis | 1,482, 0 | 1.043 |
+  | control-horizon-3, bmocbd, rock-minerals-3 | 0, 0 | 0.999 to 1.000 |
+
+  All solves ended Optimal with equal objectives.
+- **Decision:** Parked by the LP lead on 1 January 2027, with no line set. On the first three LPs the starting basis takes under 1% of the solve, so there is little to save. On crew-pairing-relaxation-0 the basis and the primal pushes both cost more. The larger LPs were not tried.
+- **Reopen if:** a profile shows `PivotFixedVariablesOutOfBasis` taking 5% or more of a solve on an LP without free columns. Count open rows with the weights of the real point.
+- **Links:** [owner](https://ampcode.com/threads/T-01a2d087-069c-709c-8116-6a25c2ccdd55), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), LP-321. Logs: dan2 `~/src/highs-fork-free-start-x/.amp/in/w/nf`; trial switch `XB_MODE=3` in `40e2e4606d` (not pushed).
