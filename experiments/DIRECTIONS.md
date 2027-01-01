@@ -62,14 +62,18 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 56 | 75 | 223 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 29 | 9 | 31 | 25 | 115 |
+| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
+| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
+| [Presolve](#presolve) | 23 | 1 | 26 | 8 | 30 | 25 | 113 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
-| [Primal/LNS](#primallns) | 9 | 0 | 19 | 2 | 8 | 40 | 78 |
+| [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
 | All | 101 | 2 | 158 | 35 | 179 | 346 | 821 |
+| All | 102 | 2 | 161 | 35 | 181 | 347 | 828 |
 
 ## Tree size
 
@@ -613,7 +617,8 @@ An entry looks like this:
 | [CUT-90](directions/cuts.md#cut-90--ask-the-models-owner-for-lazy-rows-before-accepting-a-solution--active) | Ask the model's owner for lazy rows before accepting a solution | Active | Opus 5.6 (first-principles hunt) |
 | [CUT-91](directions/cuts.md#cut-91--make-yesterdays-cuts-again-from-their-recipes-on-todays-data--parked) | Make yesterday's cuts again from their recipes on today's data | Parked | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
 | [CUT-92](directions/cuts.md#cut-92--end-the-root-cut-loop-with-the-first-round-that-doesnt-pay--parked) | End the root cut loop with the first round that doesn't pay | Parked | Opus 5.6 (adaptive ideas thread), from a count of 43 settings on the families of `suite` |
-| [CUT-93](directions/cuts.md#cut-93--the-tableau-separator-stops-where-its-rows-stop-paying--active) | The tableau separator stops where its rows stop paying | Active | Opus 5.6 (adaptive ideas thread), from a profile by call chain: the separator took about 11% of the instructions of a family model at the root, 88% of it after the last row that gave a cut to the LP |
+| [CUT-93](directions/cuts.md#cut-93--the-tableau-separator-stops-where-its-rows-stop-paying--landed) | The tableau separator stops where its rows stop paying | Landed | Opus 5.6 (adaptive ideas thread), from a profile by call chain: the separator took about 11% of the instructions of a family model at the root, 88% of it after the last row that gave a cut to the LP |
+| [CUT-94](directions/cuts.md#cut-94--a-root-cut-round-is-charged-for-the-threads-that-wait-for-the-tree--parked) | A root cut round is charged for the threads that wait for the tree | Parked | Opus 5.6 (adaptive ideas thread), from a count of about twenty settings at 8 simulated threads |
 | [CUT-95](directions/cuts.md#cut-95--choice-rows-times-a-state-only-where-every-option-has-its-product--killed) | Choice rows times a state, only where every option has its product | Killed | Opus 5.6 (re-check of old verdicts) |
 
 ## Presolve
@@ -735,6 +740,9 @@ An entry looks like this:
 | [PRE-125](directions/presolve.md#pre-125--false-infeasible-answers-of-the-search-on-models-with-long-coefficients--unexplored) | False "Infeasible" answers of the search on models with long coefficients | Unexplored | Opus 5.6 (T-01a2c030), from the drawn models of PRE-113 |
 | [PRE-124](directions/presolve.md#pre-124--doubt-an-infeasible-model-if-presolve-rounded-a-far-columns-term--parked) | Doubt an infeasible model if presolve rounded a far column's term | Parked | T-01a2c024 (Opus 5.6), from a model that a critic of TREE-112 wrote |
 | [PRE-126](directions/presolve.md#pre-126--a-term-that-presolve-rounds-away-moves-the-optimum--parked) | A term that presolve rounds away moves the optimum | Parked | T-01a2c024 (Opus 5.6), from a model by PRE-124's critic |
+| [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
+| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
+| [PRE-128](directions/presolve.md#pre-128--enumeration-and-probing-share-one-set-up-and-enumeration-ends-once-it-finds-nothing--active) | Enumeration and probing share one set-up, and enumeration ends once it finds nothing | Active | Opus 5.6 (adaptive ideas thread), from where presolve's instructions go on 116 family models and 63 files |
 
 ## Conflict analysis
 
@@ -879,7 +887,13 @@ An entry looks like this:
 | [HEUR-77](directions/primal-lns.md#heur-77--feasibility-jump-is-asked-about-its-budget-at-least-once-in-a-budget--parked) | Feasibility Jump is asked about its budget at least once in a budget | Parked | Opus 5.6 (first-principles hunt), from a profile of small MIPs |
 | [HEUR-76](directions/primal-lns.md#heur-76--give-the-feasibility-pump-a-limit-on-its-propagation-work--parked) | Give the feasibility pump a limit on its propagation work | Parked | Opus 5.6 (thread T-01a29aa5-7fa1), from the generated model `35b90aeb`, on which the fork is about eight times slower than 1.16.1 |
 | [HEUR-78](directions/primal-lns.md#heur-78--at-a-loose-gap-one-small-solve-after-the-root-cuts-and-the-search-for-a-plan-only-if-that-fails--landed) | At a loose gap, one small solve after the root cuts, and the search for a plan only if that fails | Landed | Opus 5.6 (re-solve thread, T-01a2bede), for the question of 2026-12-28 what a solver can keep when a model comes back a little changed |
-| [HEUR-81](directions/primal-lns.md#heur-81--work-that-looks-for-a-first-solution-ends-once-a-cutoff-is-known--active) | Work that looks for a first solution ends once a cutoff is known | Active | Opus 5.6 (adaptive ideas thread), from where the instructions of the families go after TREE-118 and CUT-93 |
+| [HEUR-81](directions/primal-lns.md#heur-81--work-that-looks-for-a-first-solution-ends-once-a-cutoff-is-known--landed) | Work that looks for a first solution ends once a cutoff is known | Landed | Opus 5.6 (adaptive ideas thread), from where the instructions of the families go after TREE-118 and CUT-93 |
+| [HEUR-82](directions/primal-lns.md#heur-82--with-a-cutoff-a-sub-mip-of-the-tree-waits-for-a-round-with-all-workers--landed) | With a cutoff, a sub-MIP of the tree waits for a round with all workers | Landed | Opus 5.6 (adaptive ideas thread), from a log of the sub-MIPs of 192 family solves at 8 simulated threads |
+| [HEUR-83](directions/primal-lns.md#heur-83--the-feasibility-pumps-limit-counts-all-of-its-work--killed) | The feasibility pump's limit counts all of its work | Killed | Opus 5.6 (adaptive ideas thread), for the coordinator's report that `incomplete-must-solve-52681f77` takes far too long. It was HEUR-76 reopened by its own "Reopen if" |
+| [HEUR-85](directions/primal-lns.md#heur-85--the-feasibility-pump-keeps-no-conflict-that-another-one-implies--parked) | The feasibility pump keeps no conflict that another one implies | Parked | Process trial, pump C (T-01a2ca72-bbb1) and Opus 5.6 (adaptive ideas thread), each by itself, for `incomplete-must-solve-52681f77`; merged by the second |
+| [HEUR-87](directions/primal-lns.md#heur-87--with-a-cutoff-a-sub-mip-of-the-tree-waits-until-the-queue-holds-a-node-for-every-worker--active) | With a cutoff, a sub-MIP of the tree waits until the queue holds a node for every worker | Active | T-01a2c975, from a replay of logs; built and counted by Opus 5.6 (adaptive ideas thread) |
+| [HEUR-88](directions/primal-lns.md#heur-88--with-a-cutoff-heuristics-also-keep-to-their-share-of-the-work-so-far--parked) | With a cutoff, heuristics also keep to their share of the work so far | Parked | Opus 5.6 (adaptive ideas thread), from the logs of 44 solves of 100 s or more, in which the tree's sub-MIPs took 23% of the work of all threads |
+| [HEUR-89](directions/primal-lns.md#heur-89--feasibility-jump-goes-on-for-as-long-again-as-its-best-solution-took--active) | Feasibility Jump goes on for as long again as its best solution took | Active | Opus 5.6 (adaptive ideas thread), from the clocks of 58 family models at 8 threads |
 
 ## Structural
 
