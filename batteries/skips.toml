@@ -1262,6 +1262,15 @@ bank = "bank/lp"
 solver = "highs-ipx"
 about = "IPX without presolve or crossover: primal and dual objectives differ by 0.00149."
 
+# HiPO's own fault on this LP was the fork's alone and is repaired. Upstream's HiPO gets it right, so `run hipo` fails if it comes back.
+[[skip]]
+kind = "wrong.lp-dual"
+upstream = "1.16.1"
+entry = "wrong-lp-dual-bfcf05e2"
+bank = "bank/lp"
+solver = "highs-ipx"
+about = "IPX without presolve or crossover: q99999 misses cost - A'y = reduced cost by 1.50e-6. The fork at d974cbe2e gives the same solution."
+
 [[skip]]
 kind = "wrong.lp-dual"
 upstream = "1.16.1"
