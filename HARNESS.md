@@ -346,7 +346,8 @@ the portable build, a hang near 1e300 in the other. `best` takes two builds and 
 eval "$(MT_BUILD_PROFILE=v3 CANDIDATE_SRC=~/src/highs-fork toolchain/build.sh candidate)"
 ```
 
-Upstream stays the portable shim there, which is what its users have.
+Upstream stays the portable shim there, which is what its users have. `candidate-hipo` and
+`baseline-hipo` take `v3` and `best` too.
 
 `toolchain/build.sh` compiles every build with GCC, also where clang is installed, which HiGHS's CMake would
 take. The second line of the `profile` file beside a worker names the compiler and its release. The
@@ -991,6 +992,10 @@ target/release/mip-torture speedup wide --rounds 4      # 15% at a share of 40%,
 `toolchain/build.sh upstream` writes the release next to its worker, and the harness then takes
 that worker for upstream: known bugs are skipped as with the toolchain's own shim, so a pair
 that upstream gets wrong isn't compared and doesn't fail the verdict.
+
+To time HiPO, build both sides with it: `upstream-hipo` or `baseline-hipo`, and `candidate-hipo`. They have the
+flags, the training and the profile of the builds without it, in directories of their own. `highs-hipo`, the worker
+that the hipo batteries ask about upstream's bugs, is portable always.
 
 ### Tracking panel (`--panel` and `--track`)
 

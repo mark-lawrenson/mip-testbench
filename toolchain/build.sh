@@ -4,11 +4,12 @@
 #   toolchain/build.sh [target...]     targets: deps highs highs-cli scip shim (default: all these),
 #                                               prebuilt, soplex, highs-old, candidate, sanitize, baseline,
 #                                               corpus, corpus-long, corpus-long-wide, corpus-screen, corpus-hunts, candidate-hipo, baseline-hipo,
-#                                               highs-hipo, highs-hipo-ref, highs-checked, candidate-checked, upstream
+#                                               highs-hipo, highs-hipo-ref, highs-checked, candidate-checked, upstream, upstream-hipo
 #
 # MT_BUILD_PROFILE=best builds `upstream`, `candidate` and `baseline` with one flag set
 # (x86-64-v3, LTO, PGO on recorded corpus files) for headline runs; see `best_build`.
-# MT_BUILD_PROFILE=v3 builds the three for x86-64-v3 alone, for gates.
+# MT_BUILD_PROFILE=v3 builds the three for x86-64-v3 alone, for gates. Both take the
+# three with HiPO too: `upstream-hipo`, `candidate-hipo` and `baseline-hipo`.
 # MT_CCACHE=1 takes the unchanged files of `candidate` and `baseline` from ccache, for builds
 # that are only edited and checked.
 #
@@ -502,13 +503,14 @@ highs_hipo_ref() {
 }
 
 # best_build <tree> <prefix>: HiGHS built with BEST_FLAGS twice, first instrumented and
-# trained on PGO_TRAINING, then with the profile it recorded.
+# trained on PGO_TRAINING, then with the profile it recorded. `cmake_flags` is its caller's:
+# what a build with HiPO adds.
 best_build() {
     local tree=$1 prefix=$2 pgo=$2/pgo build=$2/build name file highs threads
     local dir=${MT_CORPUS:-$HOME/.local/share/mip-torture/corpus}
     corpus "$(grep -wFf <(tr ' ' '\n' <<<"$PGO_TRAINING" | sed '/^$/d') <<<"$CORPUS")"
     local cmake=(cmake -S "$tree" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix/install"
-        -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DZLIB=OFF
+        -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTING=OFF -DBUILD_EXAMPLES=OFF -DZLIB=OFF "${cmake_flags[@]}"
         "-DCMAKE_AR=$(command -v gcc-ar)" "-DCMAKE_RANLIB=$(command -v gcc-ranlib)")
     rm -rf "$pgo" "$build"
     log "building $tree instrumented ($(profile_id))"
@@ -548,16 +550,14 @@ candidate() {
     prefix=$ROOT/candidate/$id
     profile=$(profile_id)
     local cmake_flags=() shim_flags=(-O2) libs=()
+    # The worker of `highs-hipo` stays portable: every hipo gate on this machine asks the one copy.
+    if [ "$PROFILE" != portable ] && { [[ ${3:-} != @(|hipo) ]] || [[ $variable = @(MT_SANITIZED|MT_UPSTREAM_HIPO) ]]; }; then
+        echo "the $PROFILE profile builds upstream, candidate and baseline, each plain or with -hipo, and nothing else" >&2; exit 2
+    fi
     if [ "$PROFILE" = best ]; then
-        if [ -n "${3:-}" ] || [ "$variable" = MT_SANITIZED ]; then
-            echo "the best profile builds plain MIP workers only, not ${3:-sanitize}" >&2; exit 2
-        fi
         prefix=$ROOT/best/$id-$profile
         read -ra shim_flags <<<"-O2 $BEST_FLAGS"
     elif [ "$PROFILE" = v3 ]; then
-        if [ -n "${3:-}" ] || [ "$variable" = MT_SANITIZED ]; then
-            echo "the v3 profile builds plain MIP workers only, not ${3:-sanitize}" >&2; exit 2
-        fi
         prefix=$ROOT/v3/$id
         cmake_flags=("-DCMAKE_C_FLAGS=$V3_FLAGS" "-DCMAKE_CXX_FLAGS=$V3_FLAGS")
         read -ra shim_flags <<<"-O2 $V3_FLAGS"
@@ -574,11 +574,12 @@ candidate() {
     elif [ "${3:-}" = hipo ]; then
         # Builds on another BLAS get another directory, so none of them is reused.
         prefix=$ROOT/hipo-openblas-$OPENBLAS_VERSION-pthread/$id
+        [ "$PROFILE" = portable ] || prefix+=-$profile
         # OpenBLAS of `openblas`, found through RUNPATH: the sandbox cannot follow
         # Debian's /etc/alternatives links, and Debian's serial build does not lock.
         openblas
         local blas=$OPENBLAS/lib
-        cmake_flags=(-DHIPO=ON -DBUILD_SHARED_EXTRAS_LIB=OFF -DBLA_VENDOR=OpenBLAS "-DBLAS_openblas_LIBRARY=$blas/libopenblas.so")
+        cmake_flags+=(-DHIPO=ON -DBUILD_SHARED_EXTRAS_LIB=OFF -DBLA_VENDOR=OpenBLAS "-DBLAS_openblas_LIBRARY=$blas/libopenblas.so")
         libs=(-lhighs_extras "-L$blas" "-Wl,-rpath,$blas" -lopenblas -ldl)
     elif [ "${3:-}" = checked ]; then
         prefix=$ROOT/checked/$id
@@ -646,9 +647,10 @@ for target in "$@"; do
         baseline-hipo) candidate MT_BASELINE "${BASELINE_SRC:?set BASELINE_SRC to the source tree of the baseline}" hipo ;;
         # Upstream built as a baseline is, under the profile asked for: `MT_BUILD_PROFILE=best
         # toolchain/build.sh upstream` is the baseline of a headline run against upstream.
-        upstream)
+        upstream | upstream-hipo)
             fetch ERGO-Code/HiGHS "$HIGHS_TAG" "$HIGHS_SHA" "$SRC/highs"
-            worker=$(candidate MT_BASELINE "$SRC/highs")
+            kind=${target#upstream}
+            worker=$(candidate MT_BASELINE "$SRC/highs" "${kind#-}")
             # Says that this worker is the pinned release, so that a benchmark held against it
             # knows the bugs of upstream as one held against the toolchain's own shim does.
             echo "${HIGHS_TAG#v}" >"$(dirname "${worker#export MT_BASELINE=}")/upstream"
