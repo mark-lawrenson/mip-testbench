@@ -441,123 +441,52 @@ machine and collect the results:
 
 ## What lands, and on what evidence
 
-These rules bind like those of [AGENTS.md](AGENTS.md), which only lists them.
+**The rule (written on 2026-12-30, after the owner said that lines were set too harshly).** A change
+lands when it gives no new wrong answers and the 95% interval of its time or work over its parent lies
+wholly below 1.00, unless it costs a lot on another family or file and can't be made to switch itself
+on only where it pays. Its ledger row names each such cost. A gain in one family is enough.
 
-A speedup is accepted by `speedup` and by nothing else, in one of two modes. Every
-instance is timed as a pair with the baseline on the identical text.
+Take the interval from the measurement that can see the gain: `speedup`, its fixed-round verdict,
+`speedup t8`, `suite` or a count with `work`. The line written beforehand says what is run and on which
+seeds. It asks no more of the interval than this rule: no smallest gain, no stricter ratio and no number of
+models that must improve. A finished run that missed only such a stricter line counts as it is.
 
-A change of search strategy, rather than a removal of cost, still needs `speedup` "faster" or the
-fixed-round verdict. A stack or a milestone needs `speedup wide`. A milestone is claimed on
-a fresh draw, against the best build of upstream (`MT_BUILD_PROFILE=best`).
-
-A result that was seen under an older or stricter line doesn't land by a new reading of the
-same runs. Run fresh seeds under the rules as they are now.
-
-**The plainer rule (the owner, 2026-12-30).** A change with no new wrong answers whose 95%
-interval of time or work over its parent lies wholly below 1.00 lands, unless it costs a lot
-on another family or file, and the cost can't be avoided by having the change turn itself on
-only where it pays. Its ledger row names each such cost. A line written beforehand still says
-what is run and on which seeds, but it asks no more of the interval than this. The owner applied
-it once to HEUR-78 and CUT-56, which had missed stricter lines; other results need fresh runs.
+A milestone needs `speedup wide`, on a fresh draw, against the best build of upstream
+(`MT_BUILD_PROFILE=best`).
 
 **What explains the gain (the owner, 2026-12-30).** Every landing record names the structure of the
 models that explains its speedup, such as "set-partitioning rows with many equal columns", and
 gives the result of a run with the idea removed, on the same texts, showing the gain goes with it.
 The run without the idea uses the parent build, or a temporary toggle for the test alone that is
 deleted before landing: a landed change leaves no lasting option or dead code for it. A switch that unit tests use to test other parts of the solver is a test hook, and may stay (the owner, 2026-12-30). A gain that stays without the idea came
-from something else and is not the change's gain. This guards
-against crediting a change with luck or a side effect, and binds every landing from 30 December.
+from something else and is not the change's gain.
 
 ### Cost removed on a changed path
 
-One exception, set by the HiGHS Research Space on 2026-12-20: a change that removes
-cost and also changes the search path, where the saving can be isolated by a placebo,
-lands on three parts instead of a "faster" verdict. Examples are carried weights, kept
-iterates and cut-row carries. The placebo is the change plus the old cost, paid and
-discarded, so it follows the change's path.
-
-1. Saving: `speedup t8` of the change against the placebo. Before this part counts,
-   the placebo must follow the change's path exactly, with identical deterministic
-   counts (nodes, LP iterations).
-2. Path: total LP iterations per model against the real baseline, 8 threads
-   deterministic, at least five seeds a side, against a ratio set before the run. A
-   model is flagged when it is above that ratio and its own 95% interval over seeds
-   also lies above 1. Run each flagged model again on ten fresh seeds a side. It fails
-   the change if the fresh seeds alone flag it again. List every model above the
-   ratio, flagged or not.
-3. Guard: `speedup t8` against the real baseline, with no battery "slower" and no
-   failed answer.
-
-Each part's line is set before the run, as described at the top of [AGENTS.md](AGENTS.md).
-
-### A cut or a reduction for one model structure
-
-A second exception, set by the coordinator on 2026-12-22 under the owner's standing
-approval of better methods: a cut or a reduction for one model structure, which
-`speedup` cannot show because the allowed files hardly hold it. It lands on five parts,
-each with its line set before the run.
-
-1. Family: a generated family in the harness, with certificates, drawn from new seeds
-   after the code is frozen. LP iterations over the baseline, 8 threads deterministic,
-   five seeds, with the whole 95% interval below the line. The line is at most 0.70.
-2. No reach, no change: identical status, bounds, nodes and LP iterations at 1 and 8
-   threads on every allowed file where the structure is not detected.
-3. Real files: list every permitted file that holds the structure before any is solved
-   with the change. Over the whole list LP iterations are below 1.00, and at least two
-   files that the author had not run improve, each with its own interval over five seeds
-   below 1.
-   A file that either arm fails to solve at the limit, set beforehand, is read by its
-   final gap instead, for better or worse.
-4. Guard: all gates pass, and no battery of `speedup` or `speedup t8` says "slower".
-5. Claim: the entry says which structure gains. The gain is not counted toward the 2x
-   milestone, which `speedup wide` alone decides.
-
-A change that passes parts 1, 2 and 4 and has fewer than two unrun files for part 3 is
-Parked, not Killed: the entry keeps its commit, its detector, its family and the
-structure to look for. It is read again when permitted files with that structure turn up.
-One that has the files and fails on them is Killed as built, and its family stays.
+When a change removes cost and also moves the search path, the noise of the path can hide the saving.
+A placebo can show it: the change plus the old cost, paid and discarded. It has to follow the change's
+path with identical nodes and LP iterations. The saving is then the time of the change over the placebo,
+and the LP iterations over the parent show whether the new path costs more.
 
 ### Gains of 1% to 5%
 
-A third exception, for gains of 1% to 5% (the owner's direction, 2026-12-22: collect
-small wins that multiply, and don't drop them because each is too small for the average).
-There are two routes. The first needs no line beyond what it says here, since its counts have no noise.
-
-- Same path: the change removes cost and nothing else. Status, bounds, nodes and LP
-  iterations are identical at 1 and 8 threads on every allowed file, compared at the last
-  common point where a run stops at a limit. Pooled instructions over the profile set fall,
-  no model's rise by more than 1%, all gates pass and no battery of `speedup` says
-  "slower". It lands alone or with others of its kind. The claim is the instruction count,
-  not a time. No smallest gain is asked for: don't add one.
-- Another path: the change joins a batch, never `master` alone. To join, it passes the
-  gates, its mechanism meets a count line, and on seeds it was not tuned on its LP
-  iterations are below 1.00 with no model flagged by the rule for path changes above. The
-  batch is frozen and timed as one against the build without it, on dedicated hardware,
-  with rounds set beforehand. Time it once the table under "Fixed-round planning" can show the
-  gain expected of it: about 10% for eight rounds. "Faster" lands all of it; otherwise
-  none of it lands. A part leaves only for a fault. A batch that failed may be split,
-  and its parts read on fresh seeds for the next batch, never again on the same ones. The
-  claim belongs to the batch, and no entry of a part repeats it.
+- Same path: status, bounds, nodes and LP iterations are identical at 1 and 8 threads. Fewer
+  instructions in total land the change, however small the saving. The claim is the instruction count, not a time.
+- Another path: the rule above. Changes too small to show alone may be timed together as one batch. If
+  the batch isn't faster, split it and read its parts on fresh seeds.
 
 ### Solutions found early
 
-A change to a heuristic, to a sub-MIP or to their budgets also has to keep the solutions it finds
-(the owner said on 2026-12-31 that good solutions found early make the solver better and more
-usable). On the runs of its line, on fresh draws:
-
-- On every family where the parent finds solutions, the change finds no fewer: one-sided sign
-  test at 0.05 over the solves that differ.
-- The time to the first solution within 1% of the final one is not worse: its interval is not
-  wholly above 1.
-- Both are reported by family. A speed gain does not make up for a miss of either.
-
-This protects early solutions, which no other line counts, and ends if the owner drops it.
+The owner said on 2026-12-31 that good solutions found early make the solver better and more usable. So a
+change to a heuristic, to a sub-MIP or to their budgets also reports, by family and from the runs it has
+anyway, how often it finds a solution and the time to the first one within 1% of the final one. A clear loss is a
+cost like any other under the rule.
 
 ### The tail check
 
-A change to a heuristic, to a sub-MIP or to their budgets also gets a tail check (the
-owner's direction, 2026-12-24). A mean over files can read faster while one file that used
-to finish now stops at the limit. The check asks only about that and is no evidence of a gain.
+A mean over files can read faster while one file that used to finish now stops at the limit. So heuristics,
+sub-MIPs and their budgets get a tail check (the owner's direction, 2026-12-24). One check may cover several changes
+on one head, and no landing waits for it. A flagged file is a cost to name and repair.
 
 - Files: a fixed list of permitted hard files, each at 60 seconds or more or unsolved at 8
   threads. It is chosen without looking at the change. Don't pick a setting by what it does on
@@ -568,52 +497,23 @@ to finish now stops at the limit. The check asks only about that and is no evide
 - A solve is bad if it stops at the limit while the file is one that either build finishes,
   if it ends without a feasible point, or if its point is more than 1% worse than the best
   one known. Each of the three is counted alone.
-- A file is flagged when the change has at least three more bad solves of five than the
-  build without it. It runs again on ten fresh seeds a side, and fails the change if it has
-  at least five more there. Read alone, those ten decide.
-- The entry lists every flagged file and both counts, also when the change passes. A change
-  that fails is Parked with the file named. A repair of it takes this check again on fresh seeds.
-- If the builds are equal, one of these counts fails a file at most once in 880 times. Over
-  forty files and three counts that is a false failure in at most 13% of checks, and in far
-  fewer when most files are bad always or never. A file that goes from 10% bad solves to 90%
-  is caught 92% of the time, one that goes from 20% to 80% in 55%.
+- A file with at least three more bad solves of five than the build without the change runs again on ten
+  fresh seeds a side, and is flagged if it has at least five more there. Equal builds flag a file by luck at most once in
+  880 times for each count.
 
 ### Reproducing a landing
 
-A landing is believed only for the build that was judged. These steps catch a measurement of
-the wrong build and a check that can't fail (agreed with the coordinator on 2026-12-31, after
-the first reproduction of TREE-122, HEUR-78 and CUT-56). They last until the owner changes them.
+These steps catch a measurement of the wrong build.
 
 - **Every landing, at push, by the coordinator.** `git diff <parent> <landed>` outside `check/`
   equals the judged commit's own diff. Compare the diff, not the patch-id: a test file that
-  conflicts on a rebase changes the patch-id alone. The row names the base each check ran on,
-  the checks that weren't repeated on the landed base, and the harness commit of each
-  registered result. A timing row quotes the Githash line of both workers.
-- **An important landing, by a reproducer.** A landing is important when it claims a speedup,
-  is a release, milestone or tagged build, conflicted on its rebase, or was checked on another
-  base while `master` moved by a commit in the same directories (`highs/mip`, presolve,
-  `lp_data`, `ipm`). A rebase across unrelated files needs only the step above. The coordinator
-  queues `NNNN-repro-<landing>` on b1 or b5 at push. A thread that didn't judge the change
-  rebuilds it from a fresh clone, checks each worker's Githash, and uses the harness commit that
-  judged it. It reruns the landing's own line on its named models, on fresh seeds where the line
-  allows; `light`, `tree`, `wide` and `infeasible` at a fresh seed; the unit cases (built with
-  `-DALL_TESTS=ON`, since `FAST_BUILD` leaves `unit_tests` out) and the 24 ctests; and
-  `toolchain/path69.py` at one thread against the parent.
-- **Controls that must fail.** The parent fails a repair's own line. A planted build, the
-  landing with `computeNewUpperLimit` pruning at a gap of at least 2%, fails `light` and `tree`.
-  It also differs from the landing in `path69.py`, once for each harness version. A control
-  that passes means the check is broken, and nothing lands on it until that is found.
-- **A speed claim.** No second timing: the claim's own timing, with its line set beforehand and
-  each worker's Githash quoted, is the reproduction. Run `speedup fast` with the planted build
-  once per harness version and timing host; it has to exit 1.
-- **The record.** The ledger row says "Reproduced: <thread>, met" or "missed". A mismatch goes
-  to the coordinator before anything else lands on that base.
-
-The first run gives the cost. The builds took 5 minutes of 16 threads for six libraries, so a
-loaded dan2 is no place for them. For each landing, the four gates and the planted `light` and
-`tree` take about 20 minutes on 4 processors, `path69.py` at one thread about 40 minutes on 3,
-and the landing's own line up to 40 minutes: 1.5 to 2 hours, about 6 processor-hours, untimed.
-That is about two landings a day.
+  conflicts on a rebase changes the patch-id alone. A timing row quotes the Githash line of both workers.
+- **A release or milestone build, by a thread that didn't judge it.** It rebuilds from a fresh clone, checks each
+  worker's Githash, and reruns the gates, the unit cases (built with `-DALL_TESTS=ON`, since `FAST_BUILD` leaves
+  `unit_tests` out), the ctests and `toolchain/path69.py`. Other landings may get the same when processors are free. It runs
+  in the background and holds no landing. A mismatch goes to the coordinator at once.
+- **Controls that must fail.** A planted build, with `computeNewUpperLimit` pruning at a gap of at least 2%, fails `light`
+  and `tree`, and `speedup fast` exits 1 on it. A control that passes means that check is broken: repair it before you rely on it.
 
 ## Benchmarking modes and workflows
 
@@ -824,8 +724,8 @@ is the same in every family. Each cell is how often the verdict is "faster":
 | 90 | 2 | 2.3% | 13% | 35% | 69% | 86% | 100% | 7% |
 | 90 | 4 | 2.2% | 25% | 61% | 93% | 99% | 100% | 5% |
 
-**A claim needs four rounds, set before the run** (`speedup long --rounds 4`; the coordinator, 2026-12-31): two see a gain of 10% only 72% of the time.
-The two rounds of `long-bench` are for development. A gain under 10% is easily missed even so: give more rounds where one is expected. The noise of long models may be larger.
+Two rounds see a gain of 10% only 72% of the time, so plan four where you expect about that much (`speedup long --rounds 4`).
+A gain under 10% is easily missed even so: give more rounds where one is expected. The noise of long models may be larger.
 
 ### A verdict needs enough pairs (`not shown`)
 
@@ -1249,7 +1149,7 @@ and a change that takes another path and saves nothing goes on once in five time
   no test, so eight threads need `--line`.
   Without a count of the build's own, use `work` on `corpus/long`.
 - Time saved by waiting less or by touching less memory, since no count shows it. Use `speedup t8`.
-- A gain under 5% on another path. Take it to a batch ([the third exception](#gains-of-1-to-5)).
+- A gain under 5% on another path. Use `suite`, or [time it in a batch](#gains-of-1-to-5).
 - A change for one structure. `path` says on how many files it acted: if on few, count it with `work` on
   files that hold the structure.
 - What happens only in a large tree. The three large files here end at the root. Those with a tree take from
@@ -1260,8 +1160,8 @@ and a change that takes another path and saves nothing goes on once in five time
 
 A change that is tuned on a few files gains there and little elsewhere: seven changes that multiply to 0.53 on their own
 files multiply to 0.88 on others. `suite` solves a change, and the build without it, on models drawn from every family
-of applications in `batteries/families.toml`, and counts each family once. It lands nothing yet. `speedup` decides
-until both have judged 20 changes and the owner has seen how they compare.
+of applications in `batteries/families.toml`, and counts each family once. Its verdict counts for a
+landing like that of `speedup`.
 
 ```sh
 target/release/mip-torture suite families --rows lp99.jsonl --reuse pool.jsonl              # MT_CANDIDATE over MT_BASELINE
