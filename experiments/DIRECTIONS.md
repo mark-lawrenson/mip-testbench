@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 22 | 8 | 20 | 68 | 126 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 16 | 48 | 85 |
-| [LP kernel](#lp-kernel) | 43 | 0 | 46 | 12 | 65 | 76 | 242 |
+| [LP kernel](#lp-kernel) | 43 | 0 | 46 | 12 | 66 | 76 | 243 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 95 | 1 | 185 | 38 | 205 | 346 | 870 |
+| All | 95 | 1 | 185 | 38 | 206 | 346 | 871 |
 
 ## Tree size
 
@@ -536,6 +536,7 @@ An entry looks like this:
 | [LP-339](directions/lp-kernel.md#lp-339--hipos-krylov-vector-loops-on-all-cores--parked) | HiPO's Krylov vector loops on all cores | Parked | the LP lead (T-01a2bfc6), implemented by T-01a2cc08 |
 | [LP-321](directions/lp-kernel.md#lp-321--free-columns-leave-their-rows-in-ipxs-starting-basis-to-equality-rows--active) | Free columns leave their rows in IPX's starting basis to equality rows | Active | the LP lead (T-01a2bfc6), from oracle C's reading (T-01a2cf6a); built by T-01a2cfef and, since 1 January 2027, Opus 5.6 (T-01a2d087) |
 | [LP-340](directions/lp-kernel.md#lp-340--the-matching-for-ipxs-starting-basis-goes-on-without-free-columns--parked) | The matching for IPX's starting basis goes on without free columns | Parked | Opus 5.6 (T-01a2d087), from a scan made for LP-321; the LP lead (T-01a2bfc6) dropped it |
+| [LP-305](directions/lp-kernel.md#lp-305--going-on-for-a-dual-of-the-wrong-sign-may-not-widen-the-objective-gap--landed) | Going on for a dual of the wrong sign may not widen the objective gap | Landed | T-01a2c7ab, from gas-network-7, which LP-260 lost |
 
 ## Cuts
 
