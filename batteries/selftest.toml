@@ -548,14 +548,17 @@ families = ["planted-optimum"]
 time_limit = 0.02
 grace = 0.1
 
+# The answer comes after 1.2 s and the deadline is 2.6 s, so a loaded host can delay it by a second before
+# it counts as a hang. Shrinking would pay the 1.2 s about eighty times.
 [[trial]]
 name = "slow"
 expect = "limit.time-exceeded"
 [trial.battery]
 solvers = ["faulty-slow"]
 families = ["planted-optimum"]
-time_limit = 0.04
-grace = 0.08
+time_limit = 0.4
+grace = 1.0
+shrink_seconds = 0
 
 [[trial]]
 name = "memory-hog"
