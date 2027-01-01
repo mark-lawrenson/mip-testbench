@@ -2380,6 +2380,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** not applicable yet
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6d5-ec6c-7768-8dc1-62cd15486806), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [LP gap analysis](https://ampcode.com/artifacts/lp-gap-analysis-07904424-a9bb-4daf-9b97-a445f163cc0c), LP-138, LP-141, LP-176, LP-182, LP-196
 
+### LP-211 · Keep a feasible IPX point through short steps · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** GPT-6.3 Astra (T-01a2bfc6-f4a7), from efficiency-analysis-0, draw 17030321
+- **Cross-examined by:** The coordinator requested LP-162's original panels and unchanged MIP paths. The critic found that restoring a point during centring could return a different point from the one assessed. The final review cleared the guarded repair.
+- **Mechanism:** LP-162 lets IPX continue after five short steps. On this LP the scaled gap closes, but row 66's absolute residual rises from 6.41e-10 at iteration 20 to 1.254e-7 at 24. Outside crossover and centring, save the first feasible iterate at the old stop. If the endpoint is imprecise and fails absolute primal feasibility, try the saved point after postprocessing. Require absolute and relative primal feasibility, relative dual feasibility and a finite gap. The point stays imprecise until HiGHS checks the original LP.
+- **Evidence:** Both direct IPX and HiPO's cold IPX retry restore Optimal. HiPO's warm restart makes no progress. On both routes the absolute primal residual falls from 1.255e-7 to 5.821e-10, relative primal from 6.241e-14 to 2.895e-16, relative dual rises from 4.679e-11 to 7.486e-11 and relative gap magnitude from 3.353e-8 to 1.399e-7. The direct solution matches v0.1 byte for byte. The centring regression keeps the smaller gap. The fallback never fired in 15,720 historical runs, so none of LP-162's 70 lost statuses returned. Heat and recovered ahuroa stayed Optimal both ways.
+- **Decision:** Landed as [`f08af6e2c3`](https://github.com/mark-lawrenson/TurboHiGHS/commit/f08af6e2c3115bb70d259e8223abc7e4e6248fb3). A repair only.
+- **Reopen if:** A saved point displaces a better answer or a case needs more than the first feasible point.
+- **Links:** [ledger](../README.md#lp211), [thread](https://ampcode.com/threads/T-01a2bfc6-f4a7-76de-88eb-4b5e2150ee5e), LP-162
+
 ### LP-212 · Find a feasible point first if presolve calls an LP unbounded or infeasible · Active
 
 - **Theme:** LP kernel

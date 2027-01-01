@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 20 | 68 | 124 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 42 | 0 | 42 | 12 | 63 | 76 | 235 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 42 | 12 | 64 | 76 | 236 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
 | [Presolve](#presolve) | 24 | 1 | 31 | 12 | 33 | 25 | 126 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 100 | 2 | 173 | 39 | 196 | 348 | 858 |
+| All | 100 | 2 | 173 | 39 | 197 | 348 | 859 |
 
 ## Tree size
 
@@ -476,6 +476,7 @@ An entry looks like this:
 | [LP-175](directions/lp-kernel.md#lp-175--race-hipo-beside-simplex-for-a-cold-lp--active) | Race HiPO beside simplex for a cold LP | Active | Opus 5.6 (T-01a2c6d5), after counts of simplex, IPX and HiPO on the same 116 LPs |
 | [LP-182](directions/lp-kernel.md#lp-182--leave-dependent-equations-to-the-simplex-method--active) | Leave dependent equations to the simplex method | Active | T-01a2c511-dc09, who bounded the search by counted work; Opus 5.6 (T-01a2c6d5) for leaving it out of simplex solves |
 | [LP-188](directions/lp-kernel.md#lp-188--solve-a-cold-lp-with-the-dual-simplex-of-the-node-lps--active) | Solve a cold LP with the dual simplex of the node LPs | Active | Opus 5.6 (T-01a2c6d5), after T-01a2a085-b626 let the kernel start a root LP from the slack basis (LP-196) |
+| [LP-211](directions/lp-kernel.md#lp-211--keep-a-feasible-ipx-point-through-short-steps--landed) | Keep a feasible IPX point through short steps | Landed | GPT-6.3 Astra (T-01a2bfc6-f4a7), from efficiency-analysis-0, draw 17030321 |
 | [LP-212](directions/lp-kernel.md#lp-212--find-a-feasible-point-first-if-presolve-calls-an-lp-unbounded-or-infeasible--active) | Find a feasible point first if presolve calls an LP unbounded or infeasible | Active | Opus 5.6 (T-01a2c6d5), from neos-5018451-chiese, which gained nothing from LP-188 |
 | [LP-214](directions/lp-kernel.md#lp-214--keep-no-room-for-the-zeros-in-a-kernels-snapshot--killed) | Keep no room for the zeros in a kernel's snapshot | Killed | Opus 5.6 (T-01a2c225), from a heap profile of rmine14 |
 | [LP-222](directions/lp-kernel.md#lp-222--a-cold-ipx-start-after-an-early-hipo-reset--unexplored) | A cold IPX start after an early HiPO reset | Unexplored | T-01a2c967, from the restart on neos-4703857-ahuroa |
