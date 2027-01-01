@@ -56,41 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 18 | 68 | 122 |
-| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 17 | 68 | 121 |
+| [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 19 | 68 | 123 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 56 | 75 | 223 |
-| [LP kernel](#lp-kernel) | 43 | 0 | 38 | 11 | 55 | 75 | 222 |
-| [LP kernel](#lp-kernel) | 42 | 0 | 38 | 11 | 56 | 75 | 222 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 37 | 11 | 55 | 75 | 222 |
-| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 20 | 1 | 29 | 9 | 31 | 25 | 115 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 40 | 12 | 59 | 76 | 229 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
-| [Presolve](#presolve) | 23 | 1 | 26 | 8 | 30 | 25 | 113 |
-| [Presolve](#presolve) | 22 | 1 | 27 | 8 | 31 | 25 | 114 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 76 | 223 |
-| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 23 | 1 | 26 | 8 | 30 | 25 | 113 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 38 | 13 | 57 | 76 | 228 |
-| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 21 | 1 | 29 | 9 | 31 | 25 | 116 |
+| [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
-| All | 101 | 2 | 158 | 35 | 179 | 346 | 821 |
-| All | 102 | 2 | 161 | 35 | 181 | 347 | 828 |
-| All | 100 | 2 | 160 | 34 | 178 | 346 | 820 |
-| All | 99 | 2 | 160 | 34 | 179 | 346 | 820 |
-| All | 101 | 2 | 159 | 35 | 180 | 346 | 823 |
-| All | 100 | 2 | 159 | 34 | 177 | 346 | 818 |
-| All | 102 | 2 | 158 | 35 | 178 | 347 | 822 |
-| All | 99 | 2 | 164 | 37 | 183 | 347 | 832 |
+| All | 98 | 2 | 170 | 36 | 190 | 348 | 844 |
 
 ## Tree size
 
@@ -763,8 +740,6 @@ An entry looks like this:
 | [PRE-125](directions/presolve.md#pre-125--false-infeasible-answers-of-the-search-on-models-with-long-coefficients--unexplored) | False "Infeasible" answers of the search on models with long coefficients | Unexplored | Opus 5.6 (T-01a2c030), from the drawn models of PRE-113 |
 | [PRE-124](directions/presolve.md#pre-124--doubt-an-infeasible-model-if-presolve-rounded-a-far-columns-term--parked) | Doubt an infeasible model if presolve rounded a far column's term | Parked | T-01a2c024 (Opus 5.6), from a model that a critic of TREE-112 wrote |
 | [PRE-126](directions/presolve.md#pre-126--a-term-that-presolve-rounds-away-moves-the-optimum--parked) | A term that presolve rounds away moves the optimum | Parked | T-01a2c024 (Opus 5.6), from a model by PRE-124's critic |
-| [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
-| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
 | [PRE-128](directions/presolve.md#pre-128--enumeration-and-probing-share-one-set-up-and-enumeration-ends-once-it-finds-nothing--active) | Enumeration and probing share one set-up, and enumeration ends once it finds nothing | Active | Opus 5.6 (adaptive ideas thread), from where presolve's instructions go on 116 family models and 63 files |
 | [PRE-127](directions/presolve.md#pre-127--placeholder-a-walk-over-a-changed-column-ends-once-no-equation-is-flagged--active) | Placeholder: a walk over a changed column ends once no equation is flagged | Active | T-01a2bf8f |
 
