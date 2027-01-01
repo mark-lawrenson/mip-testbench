@@ -182,6 +182,10 @@ only = { answer = ["drawn"] }
 size = 3678
 only = { answer = ["drawn"] }
 
+[family.network-capacity-plan]
+size = 30
+only = { answer = ["drawn"], costs = ["their own"] }
+
 [family.network-power-flow]
 size = 200
 only = { answer = ["drawn"] }
@@ -277,6 +281,10 @@ only = { answer = ["drawn"] }
 [family.tour-bounds]
 size = 500
 only = { answer = ["drawn"] }
+
+[family.supply-under-scenarios]
+size = 56
+only = { answer = ["drawn"], costs = ["their own"] }
 
 [family.two-stage-recourse]
 size = 18
