@@ -61,6 +61,7 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 42 | 0 | 43 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 24 | 0 | 33 | 12 | 34 | 25 | 128 |
+| [Presolve](#presolve) | 23 | 1 | 31 | 12 | 34 | 25 | 126 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
@@ -68,6 +69,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 99 | 1 | 180 | 39 | 200 | 347 | 866 |
+| All | 99 | 2 | 175 | 39 | 200 | 347 | 862 |
 
 ## Tree size
 
@@ -721,7 +723,7 @@ An entry looks like this:
 | [PRE-85](directions/presolve.md#pre-85--check-the-dependence-of-each-equation-before-dropping-it--active) | Check the dependence of each equation before dropping it | Active | T-01a2bcba-fd6f, from `strays` text `d7c52dcc` |
 | [PRE-86](directions/presolve.md#pre-86--an-integral-scale-needs-products-that-fit-in-64-bits--landed) | An integral scale needs products that fit in 64 bits | Landed | bf8f, from the build that checks casts |
 | [PRE-87](directions/presolve.md#pre-87--a-wrong-start-solution-keeps-presolves-proof-in-doubt--unexplored) | A wrong start solution keeps presolve's proof in doubt | Unexplored | T-01a2ab16, who found that a start solution overrules presolve; traced by Opus 5.6 (T-01a2a1b4-04ec) |
-| [PRE-88](directions/presolve.md#pre-88--an-equation-places-a-column-at-a-bound-only-if-the-wrong-bound-cant-break-another-row--active) | An equation places a column at a bound only if the wrong bound can't break another row | Active | Opus 5.6 (T-01a2a528-d01a), from `ordinary 9600307042` of the kernel-on test (LP-64) |
+| [PRE-88](directions/presolve.md#pre-88--an-equation-places-a-column-at-a-bound-only-if-the-wrong-bound-cant-break-another-row--landed) | An equation places a column at a bound only if the wrong bound can't break another row | Landed | Opus 5.6 (T-01a2a528-d01a), from `ordinary 9600307042` of the kernel-on test (LP-64) |
 | [PRE-90](directions/presolve.md#pre-90--a-row-that-only-bounds-one-of-its-columns-becomes-a-bound--parked) | A row that only bounds one of its columns becomes a bound | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-91](directions/presolve.md#pre-91--drop-a-covering-row-whose-literals-include-those-of-another--parked) | Drop a covering row whose literals include those of another | Parked | Opus 5.6 (gap assessment thread) |
 | [PRE-92](directions/presolve.md#pre-92--what-a-models-equations-say-once-they-are-combined--parked) | What a model's equations say once they are combined | Parked | Opus 5.6 (gap assessment thread) |
