@@ -1260,15 +1260,25 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** More independent facility-location models can resolve the interval. Account for the five models both builds left unfinished.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6a0-8c13-75ce-9d75-4ee9956a7b0b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-75, TREE-95
 
-### TREE-120 · Rounding at a large objective offset leaves an optimum with an open gap · Unexplored
+### TREE-120 · Rounding at a large objective offset leaves an optimum with an open gap · Parked
 
 - **Theme:** Tree size
 - **Proposed by:** Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer
-- **Cross-examined by:** the coordinator first dropped it, then took that back because of the harness's verdict
-- **Mechanism:** The reported dual bound is the bound of the reduced model plus the objective offset. At an offset of 2.5e11 doubles are 3e-5 apart, so the sum can lie further below the objective of the solution than the gap that counts as closed. `c546e475d` (LP-130) allows for that rounding only while its error is at most 1e-6, since a larger one says too little to close the gap. The answer is still "Optimal". Two repairs are in question: solve again, or end as "Unknown", if the rounding error at the offset exceeds the closed gap. `3cf420fac` instead raised the bound to the objective, which claims more than the arithmetic shows. Also called: `mip-bound-at-large-offset`.
+- **Cross-examined by:** the coordinator first dropped it, then took that back because of the harness's verdict; critics read six heads on 31 December 2026, and what they found is in the [ledger](../README.md#tree120-repair) row
+- **Mechanism:** The reported dual bound is the bound of the reduced model plus the objective offset. At an offset of 2.5e11 doubles are 3e-5 apart, so the sum can lie further below the objective of the solution than the gap that counts as closed. `c546e475d` (LP-130) allows for that rounding only while its error is at most 1e-6, since a larger one says too little to close the gap. The answer is still "Optimal". The repair solves such a MIP once more with presolve, which can take the offset away. It acts only if presolve is off, the solve ends "Optimal", its rounding error exceeds `mip_feasibility_tolerance` and the gap to the objective of the solution is open. So one solve departs from the option of the user: a warning says so, and the option is restored. `3cf420fac` instead raised the bound to the objective, which claims more than the arithmetic shows. Also called: `mip-bound-at-large-offset`.
 - **Evidence:** `bank/open/wrong-self-inconsistent-77f9f3db`, 3 columns, optimum 0.4123: without presolve the dual bound is 0.41229248, 7.5e-6 too low, and `mip-torture judge` says `wrong.self-inconsistent`, because the limit for that objective is 4.1e-6 and takes no account of the offset. The point is right and the bound is valid. Of the four right-hand sides of the unit case (0.4123 to 0.41233), minimised, `6664cfc55` fails two without presolve and none with it. 1.16.1 fails three without presolve, one of them with a bound above the optimum, and none with it.
-- **Decision:** Next after PRE-88 and LP-183. A line goes to the coordinator before any repair.
-- **Reopen if:** Already open.
+  *What the repair returns* (`40a273068` on `93ed2fe42`):
+  - If the second solve is optimal, its result.
+  - If it has a clearly better solution without a proof, "Unknown". The dual bound is the weakest that both solves and the dropped solutions allow, less the rounding error.
+  - If a limit or an error ends it, that limit or "Unknown", with the bound of the first solve less the rounding error. Limits on nodes, leaves and improving solutions count both solves, so they can take an "Optimal" away.
+  - Else the first result as it was. That includes a second solve that ends in "Solve error" because it dropped its own solution.
+
+  **It is no repair where presolve can't remove the offset.** The first result stands there as on `master`, right or wrong. `bank/open/wrong-self-inconsistent-30c68f1f` is such a model.
+  *Exploratory, `fc03e751a` over `a35bc0858`:* On 480 runs of 240 models whose offset presolve can remove, the kernel convicts 49 answers of the parent and none of the repair, and none is lost. On 400 runs of 200 models whose offset cancels only through several integer columns, 76 of the parent's 79 convicted answers stay, and 3 of its 321 right ones become "Unknown", all with presolve off. In those 3 the second solution is better by 1.9e-6 to 3.0e-6 relative, which is a gap to HiGHS (1e-6) and none to the kernel (1e-5).
+  *Known limit:* a second solution with the same integers up to 1e-13 can look better at costs of 1e12. That costs 2 right answers in 215 second solves (seeds 168 and 1050 of the critic's `fz.cpp`), and 10 in 537 on other seeds.
+  *Dropped:* "Unknown" whenever the second solve doesn't close the gap. It lost 53 of the 321.
+- **Decision:** Parked on 31 December 2026 by the coordinator, who had chosen this form: it is out of 0.2 and waits for the correctness push. It reverses a choice of LP-130 for this rare case. 1,096 unit cases pass at 1, 2, 4 and 8 threads, and 199 ctests. **Still open: every other line,** on fresh draws. Their b1 job `3988-d01a-tree120c` is held and never started. After a landing, `bank/open/wrong-self-inconsistent-77f9f3db` moves to `bank/upstream/` with a skip that names the commit.
+- **Reopen if:** The correctness push starts: run the held job first.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c226-4d1e-7682-a705-3d6c9033cf8d), [first version](https://ampcode.com/threads/T-01a29af8-afd4-70f9-82d0-a64aa2462603), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-130, LP-183
 
 ### TREE-108 · Close a node if a row of integer columns has no whole-number solution · Unexplored

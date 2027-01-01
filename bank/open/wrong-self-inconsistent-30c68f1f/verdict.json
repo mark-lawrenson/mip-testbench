@@ -1,0 +1,29 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 8,
+  "detail": "status optimal with objective 5.2895e0, but the dual bound 5.2894287109375 leaves the gap open",
+  "family": "judge:1000000000000-11",
+  "harness": "0.1.0",
+  "id": "wrong-self-inconsistent-30c68f1f",
+  "kind": "wrong.self-inconsistent",
+  "options": {
+    "abs_gap": "0",
+    "presolve": "choose",
+    "rel_gap": "0",
+    "time_limit": "60"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/open/wrong-self-inconsistent-30c68f1f",
+  "rows": 3,
+  "solver": "candidate",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}

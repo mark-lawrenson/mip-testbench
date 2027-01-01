@@ -57,6 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 21 | 9 | 20 | 68 | 126 |
+| [Tree size](#tree-size) | 9 | 0 | 19 | 8 | 20 | 68 | 124 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 41 | 0 | 44 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
@@ -71,6 +72,7 @@ An entry looks like this:
 | All | 99 | 1 | 180 | 39 | 200 | 347 | 866 |
 | All | 99 | 2 | 175 | 39 | 200 | 347 | 862 |
 | All | 98 | 2 | 176 | 39 | 200 | 347 | 862 |
+| All | 98 | 2 | 177 | 38 | 200 | 347 | 862 |
 
 ## Tree size
 
@@ -185,7 +187,7 @@ An entry looks like this:
 | [TREE-119](directions/tree-size.md#tree-119--strong-branching-by-depth--killed) | Strong branching by depth | Killed | Opus 5.5 (branching and node selection worker, T-01a2c6b7), for the owner's request for a big search-strategy gain |
 | [TREE-137](directions/tree-size.md#tree-137--full-reliability-in-the-top-levels-of-the-tree--killed) | Full reliability in the top levels of the tree | Killed | Opus 5.5 (branching and node selection worker, T-01a2c6b7), from the profile of TREE-119 |
 | [TREE-116](directions/tree-size.md#tree-116--keep-cutting-after-a-cold-root-finds-a-solution--parked) | Keep cutting after a cold root finds a solution | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
-| [TREE-120](directions/tree-size.md#tree-120--rounding-at-a-large-objective-offset-leaves-an-optimum-with-an-open-gap--unexplored) | Rounding at a large objective offset leaves an optimum with an open gap | Unexplored | Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer |
+| [TREE-120](directions/tree-size.md#tree-120--rounding-at-a-large-objective-offset-leaves-an-optimum-with-an-open-gap--parked) | Rounding at a large objective offset leaves an optimum with an open gap | Parked | Opus 5.6 (T-01a29af8-afd4) as `3cf420fac`, which never reached `master`; T-01a2c226-4d1e found that the harness convicts the answer |
 | [TREE-108](directions/tree-size.md#tree-108--close-a-node-if-a-row-of-integer-columns-has-no-whole-number-solution--unexplored) | Close a node if a row of integer columns has no whole-number solution | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
 | [TREE-109](directions/tree-size.md#tree-109--solve-two-rows-together-to-show-that-a-box-has-no-integer-point--unexplored) | Solve two rows together to show that a box has no integer point | Unexplored | Opus 5.6 (T-01a2c025), from the far-step models that PRE-81 loses |
 | [TREE-110](directions/tree-size.md#tree-110--a-file-is-unbounded-if-an-exact-rational-point-backs-its-ray--unexplored) | A file is unbounded if an exact rational point backs its ray | Unexplored | Opus 5.6 (T-01a2c025), from the fuzz of PRE-81's landing head |

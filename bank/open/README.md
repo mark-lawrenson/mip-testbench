@@ -503,6 +503,14 @@ offset is 2.5e11, where doubles are 3e-5 apart, and the optimum is 0.4123. Witho
 a dual bound of 0.41229248, 7.5e-6 too low, where the kernel allows 4.1e-6. The point is right and the bound is valid. With presolve
 both pass.
 
+`wrong-self-inconsistent-30c68f1f` (TREE-120) is a fault that TREE-120's repair leaves, and it needs an owner. It is model 11 at
+offset 1e12 of that thread's `cancel.py`, draw 1. The offset cancels only through six integer columns in a row, so presolve can't
+remove it. Doubles are 1.2e-4 apart there. The optimum is 5.2895, by enumeration in whole numbers, and the dual bound is 5.28942871,
+7.1e-5 too low, where the kernel allows 5.3e-5. `a35bc0858` and 1.16.1 are convicted with presolve on and off. The final head of the
+repair, `40a273068`, is convicted too, with the same bound as `a35bc0858`, in 3 of 3 replays. Ending every such solve as "Unknown" is
+no way out: on 400 runs it cost 53 of the 321 answers that the kernel accepts. The search would have to keep its bounds without the
+offset, or in more digits.
+
 `bank/open/wrong-false-infeasible-54091df4` is a text of `merged`: 4 rows, 7 columns. "Infeasible" is false, and upstream
 shares it. PRE-94 is to repair it, now that PRE-81 and PRE-84 have landed (the coordinator, 29 December 2026). For a model that is
 read from a file, the decimals of the file are the model.
