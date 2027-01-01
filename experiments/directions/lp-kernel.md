@@ -2759,16 +2759,28 @@ Ledger row:
 - **Reopen if:** not applicable
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
 
-### LP-265 · A change that LP-268 builds on · Active
+### LP-265 · In an LP, dual fixing keeps only the part that keeps the duals valid · Parked
 
 - **Theme:** LP kernel
-- **Proposed by:** its owner thread; the number was given by the coordinator
-- **Cross-examined by:** none yet
-- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
-- **Evidence:** None recorded here yet.
-- **Decision:** The base f50be6ece of LP-268.
-- **Reopen if:** not applicable
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+- **Proposed by:** Opus 5.6 (T-01a2c511-dc09), from four wrong duals on xray-images-5
+- **Cross-examined by:** none
+- **Mechanism:** Two parts of dual fixing, the strengthening of bounds and the test of a single equation, keep an optimal point but not its duals. A column that they fix can get a dual of the wrong sign in postsolve, and simplex then has to find the duals again. On xray-images-5 that took 51,352 iterations from a point that was optimal already. `f50be6ece` leaves both parts out in an LP. A column that no row holds back is still fixed.
+- **Evidence:** *The LP lead's rule, set before the count:* no lost answer, no large or hard LP above 1.10 at both seeds, no family above 1.05, and all families together within 1.01. Counted as `2479b1107` against `d79e30b19` on c1, instructions, one thread, default and HiPO. It touches 63 of 503 LPs.
+  *Seed 24002, the only one that finished:* **an answer is lost.** gas-network-7 ends Unknown by default with a primal-dual error of 0.104, where the parent is Optimal. A rerun on dan2 gives the same; seeds 24003 and 0 to 3 are Optimal there.
+
+  | Over the parent | Default | HiPO |
+  | --- | ---: | ---: |
+  | All families | 0.990 | 1.003 |
+  | xray-images-5 | 0.20 | 0.04 |
+  | bmocbd | 4.12 | |
+  | greenbea | 1.144 | |
+  | polynomial-bounds | | 1.69 |
+  | reservoirs-on-a-tree | | 1.122 |
+
+  On bmocbd 11,346 duals are wrong after postsolve, where the parent has none. polynomial-bounds pays in a longer crossover. Six solves lose the wrong duals that the parent has.
+- **Decision:** Out of 0.2 (the LP lead, 1 January 2027). The count was stopped during its second seed, which can't bring the lost answer back.
+- **Reopen if:** the cause of bmocbd's 11,346 wrong duals is known, and a narrower form keeps the gain on xray-images-5.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-268. Raw: c1 `~/bulk/done/2779z-dc09-lp265-panel.1231T155126`, dan2 `.amp/in/orb-backup/dualfix/` of the thread's checkout.
 
 ### LP-272 · Simplex claims Infeasible on feasible random LPs · Parked
 
@@ -2880,26 +2892,20 @@ Ledger row:
 - **Decision:** Killed by its line on 31 December: it does more work than the parent, where half was asked. The limit 0.51 stays closed, because it was chosen after its figures were seen. The limit 0.505 is a change of its own.
 - **Reopen if:** Another mechanism leaves out the repair and pivots, or the pushes themselves, without turning them into dual pushes. Better constants for this one won't do. For a limit above 0.505, use fresh seeds and at least two families that weren't used to choose it.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-176, LP-257. Raw: dan2 `.amp/in/orb-backup/fold/` of the thread's checkout, `s445/` and `split-5441.txt`.
-### LP-286 · Presolve keeps a rounding error that a free column can use · Parked
+### LP-286 · An LP keeps a cost unless most of it has cancelled · Landed
 
 - **Theme:** LP kernel
-- **Proposed by:** T-01a2c8a9, who found the LP; cause and repair by Opus 5.6 (T-01a2c511-dc09)
-- **Cross-examined by:** none recorded
-- **Mechanism:** When the aggregator substitutes a column and a coefficient cancels exactly, doubles can leave a value above `small_matrix_value`, so presolve keeps it. A column without both bounds can then make up for any miss of the row, and an infeasible LP looks feasible. The repair refuses such a substitution in an LP (`HPresolve::substitutionIsAccurate`). The test for MIPs stays as it is.
-- **Evidence:** *41301-804, 7 rows and 22 columns:* infeasible, but upstream 1.16.1 and the fork `d79e30b19` say Optimal with presolve on, at a point that misses `r6` by 0.604. The harness counts that as within tolerance, since the terms reach 6e15. Exact arithmetic shows that two coefficients of `r6` should be zero; presolve keeps -1.17e-7 and -7.7e-9. With the repair, `b56c91808` on LP-265's `f50be6ece`, choose, simplex, IPX and HiPO all say Infeasible.
-  *Reach, presolve alone, 503 panel LPs, seed 0, one thread:* 4 presolved LPs differ, none of the 35 hard or 29 large ones. Whole-solve instructions over the parent on those four, one seed, untimed on dan2, every objective the same:
-
-  | LP | Default | HiPO |
-  | --- | ---: | ---: |
-  | energy-system-expansion-5 | 0.861 | 0.661 |
-  | point-triangulations-4 | 0.935 | 1.018 |
-  | point-triangulations-2 | 1.036 | 0.911 |
-  | point-triangulations-0 | 0.992 | 1.147 |
-
-  All 1,141 unit cases pass in a HiPO build. The 69 MIP paths haven't been run, and the repair has no unit case yet.
-- **Decision:** Parked: after 0.2. Upstream shares the fault, the harness counts it as within tolerance, HiPO pays up to 1.147 on one LP, and the MIP paths are still to run.
-- **Reopen if:** 0.2 is out: it goes in the first batch after it.
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), bank entry `numerical-feasible-only-within-tolerance-d5031b69`, LP-265. Bundle: dan2 `~/handout/lp286/lp286-repair.bundle`. Raw: dan2 `.amp/in/orb-backup/lp286/` of the thread's checkout.
+- **Proposed by:** the LP lead (T-01a2bfc6), who found energy-system-expansion-5 without an answer; cause and repair by Opus 5.6 (T-01a2c511-dc09)
+- **Cross-examined by:** the coordinator's critic, reading `32141d8ee`: nothing that blocks a landing. Its one medium finding, that a MIP restart doesn't keep the sizes of the terms, is now a comment: they are valid only for an LP.
+- **Mechanism:** When presolve adds to a cost, `HPresolve::addToCost` took the result as zero if it was within the rounding error that the cost can have. That bound grows with every substitution. On an LP with 205 of them it reached 2e7, so presolve threw away real costs, and the solver got another objective. Now an LP drops a cost only if it is also at most 1e-9 of the largest term that it was summed from. The rule for MIPs is unchanged.
+- **Evidence:** *energy-system-expansion-5, crossover off:* the parent `e286ecae1` ends Unknown with IPX and HiPO; with the repair both end Optimal at 427.906. Crossover on, seeds 0 and 1, instructions over the parent: default 0.87 and 1.06, HiPO 0.69 and 0.76, IPX 0.92 and 0.86.
+  *Reach, presolve alone, all 672 files of `lp-panel-2`, one thread, seed 0:* only that LP gets another presolved LP. optimal-transport-0 and minimum-cost-flow-0 can differ from run to run, because the clock of the dependent-equation search cuts in at another point. The larger optimal-transport-0 doesn't end its presolve in 1,500 s on either build; with that search off (`presolve_rule_off=1024`) both give the same LP.
+  *MIPs:* no real cost lost by the old rule in 521 solves on c2 and 357 on dan2; the largest share dropped was 1.4e-16.
+  *Checks, as `a0452abe5` with LP-289 on `e286ecae1`:* 69 of 69 paths the same at 1 and 8 threads, 194 of 194 ctests, 1,099 of 1,100 units. The one that fails is `mip-clique-merging-time-limit`, a limit in seconds that the coordinator knows as flaky. `lp` (28611) and `hipo` (28613) are clean. `ipx` (28612) and `extremes` (28614) exit 1 on the repair and on the parent with the same findings, `wrong-lp-dual-bfcf05e2` and `crash-malformed-output-c6a5e39b`.
+  *Not landed, the aggregator's part:* 41301-804, 7 rows and 22 columns, is infeasible, but 1.16.1 and the fork say Optimal with presolve on, at a point that misses a row by 0.604. Two coefficients that should cancel leave -1.17e-7 and -7.7e-9, and columns without both bounds make up for any miss. Refusing such a substitution (`HPresolve::substitutionIsAccurate`, `b56c91808` on `f50be6ece`) gives Infeasible with every solver, changes 4 of 503 panel LPs, and costs HiPO up to 1.147 on one.
+- **Decision:** The costs' part landed as [`d71ebde2e`](https://github.com/mark-lawrenson/TurboHiGHS/commit/d71ebde2e8be3007196a3f3f32b33772cdb075dc), the same patch as `f423baa6f`, after a joint build and 199 of 199 ctests by the coordinator. The aggregator's part is parked until after 0.2: upstream shares the fault, and the harness counts the point as within tolerance.
+- **Reopen if:** for the aggregator's part, 0.2 is out. It is rebased as `b3e97dab0` and conflicts only in `check/TestPresolve.cpp`.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), bank entry `numerical-feasible-only-within-tolerance-d5031b69` (the aggregator's part), LP-289. Bundles: dan2 `~/handout/lp286/`. Raw: dan2 `.amp/in/lp286/` of the thread's checkout, c2 jobs `7100a3-dc09-lp286-1lost`, `-2gates` and `-3paths`.
 
 ### LP-288 · HiPO's Krylov solver weighs a dual row's error by the distance to the bound · Parked
 
