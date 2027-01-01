@@ -56,19 +56,11 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 20 | 68 | 124 |
+| [Tree size](#tree-size) | 8 | 0 | 21 | 9 | 20 | 68 | 126 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 42 | 0 | 43 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
-| [Presolve](#presolve) | 24 | 1 | 31 | 12 | 33 | 25 | 126 |
-| [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
-| [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 18 | 68 | 122 |
-| [Tree size](#tree-size) | 8 | 0 | 20 | 9 | 15 | 68 | 120 |
-| [Tree size](#tree-size) | 8 | 0 | 21 | 9 | 18 | 68 | 124 |
-| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
-| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 20 | 1 | 31 | 9 | 31 | 25 | 117 |
+| [Presolve](#presolve) | 24 | 1 | 33 | 12 | 33 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
@@ -82,6 +74,7 @@ An entry looks like this:
 | All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
 | All | 98 | 2 | 162 | 34 | 177 | 346 | 819 |
 | All | 97 | 2 | 168 | 37 | 182 | 346 | 832 |
+| All | 99 | 2 | 179 | 39 | 199 | 347 | 865 |
 
 ## Tree size
 
@@ -775,8 +768,6 @@ An entry looks like this:
 | [PRE-133](directions/presolve.md#pre-133--a-second-solve-ends-once-it-proves-the-solution-of-the-first--active) | A second solve ends once it proves the solution of the first | Active | Opus 5.6 (T-01a2c025), from copies of `b2682aca` by T-01a2c030 |
 | [PRE-134](directions/presolve.md#pre-134--costs-of-one-variable-that-cancel-leave-their-exact-sum--active) | Costs of one variable that cancel leave their exact sum | Active | a critic of the cost repair `3418dadede`, whose first point led to it |
 | [PRE-135](directions/presolve.md#pre-135--a-proof-gets-the-cost-remainders-of-columns-without-bounds--unexplored) | A proof gets the cost remainders of columns without bounds | Unexplored | a critic of the cost repair `3418dadede`, as its second point |
-| [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
-| [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
 | [PRE-129](directions/presolve.md#pre-129--presolve-goes-on-after-it-failed-to-add-a-row--parked) | Presolve goes on after it failed to add a row | Parked | T-01a2c026 (Opus 5.6), from a crash at a memory limit in the checks of PRE-20 |
 | [PRE-122](directions/presolve.md#pre-122--a-far-point-that-is-better-by-a-bounded-amount--parked) | A far point that is better by a bounded amount | Parked | T-01a2c026 (Opus 5.6), from draw 30392 |
 
