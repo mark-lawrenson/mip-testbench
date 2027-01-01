@@ -17,18 +17,6 @@ multipliers on equalities `a100036` and `a100037` were 0.792242 and 0.247576.
 The combined margin was 1.52587507e-5, below the norm-scaled allowance of
 1.93427893e-5. The opposite sign gave a negative margin. HiPO rejected both.
 
-## LP-260: simplex stops at a dual error that counts for more than the gap
-
-`wrong-false-optimal-d1715b0b` has 40 rows and 110 columns, cut down from the
-explicit dual of `efficiency-analysis-0`. With `solver=simplex` upstream 1.16.1
-and the fork `22e6bbccc` both say Optimal at -4.614094778. An exactly feasible
-point has -4.613223298, so the claim is off by 1.9e-4 of the optimum. IPX and
-simplex with `dual_feasibility_tolerance = 1e-8` find the right value.
-
-Every cost is 0 or 1 and the sides go up to 2e5. Scaling brings the costs to
-3e-5, and simplex ends with a dual infeasibility of 8.1e-8 there and of 2.5e-9
-unscaled. Both are inside the tolerance of 1e-7. This entry grants no skip.
-
 ## LP-281: simplex ends Optimal at a wrong value where numbers are far apart
 
 `wrong-false-optimal-ecd892a3` is `wide720000970`, 9 columns, drawn while

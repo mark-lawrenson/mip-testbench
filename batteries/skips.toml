@@ -1410,3 +1410,48 @@ about = """
 48 columns, 584 rows, a linear program of the family `efficiency-analysis`. Primal simplex, presolve off: a
 reduced cost misses its cost by 2.7e-6, because the multiplier of a basic slack is not quite zero and coefficients
 go up to 2e8. The repair sets it to zero."""
+
+# Four LPs that simplex calls optimal at a wrong value. LP-260 cures them.
+
+[[skip]]
+kind = "wrong.false-optimal"
+upstream = "1.16.1"
+entry = "wrong-false-optimal-d1715b0b"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "5d64f32d55b8943c135703de3b3bcba09926c29c"
+about = """
+110 columns, 40 rows, cut down from the explicit dual of `efficiency-analysis-0`. "Optimal" at -4.614095, where a
+point of -4.613223 is proven for this maximisation. One dual of 2.5e-9 has the wrong sign. The repair goes on for one iteration."""
+
+[[skip]]
+kind = "wrong.false-optimal"
+upstream = "1.16.1"
+entry = "wrong-false-optimal-8ca33d76"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "5d64f32d55b8943c135703de3b3bcba09926c29c"
+about = """
+12 columns, 13 rows, drawn. Presolve off: "Optimal" at -4.4191, optimum -16.328571. A dual of 6.0e-8 has the wrong
+sign on a variable without the side that it needs, and its value there is 0. The repair goes on for 3 iterations."""
+
+[[skip]]
+kind = "wrong.false-optimal"
+upstream = "1.16.1"
+entry = "wrong-false-optimal-ef8b6a45"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "5d64f32d55b8943c135703de3b3bcba09926c29c"
+about = """
+10 columns, 10 rows, drawn. Presolve on: "Optimal" at -0.475350, optimum -0.475976. A dual of 1.6e-9, as in 8ca33d76.
+The repair goes on for one iteration."""
+
+[[skip]]
+kind = "wrong.false-optimal"
+upstream = "1.16.1"
+entry = "wrong-false-optimal-e1b58660"
+bank = "bank/lp"
+solver = "highs-simplex"
+fixed = "5d64f32d55b8943c135703de3b3bcba09926c29c"
+about = """
+109 columns, 56 rows, drawn. Presolve off: "Optimal" at 970.135, optimum 24.993698. The same fault as 8ca33d76."""

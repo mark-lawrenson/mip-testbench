@@ -61,6 +61,7 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 56 | 75 | 223 |
 | [LP kernel](#lp-kernel) | 43 | 0 | 38 | 11 | 55 | 75 | 222 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 38 | 11 | 56 | 75 | 222 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 20 | 1 | 29 | 9 | 31 | 25 | 115 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 36 | 12 | 55 | 75 | 222 |
@@ -76,6 +77,7 @@ An entry looks like this:
 | All | 101 | 2 | 158 | 35 | 179 | 346 | 821 |
 | All | 102 | 2 | 161 | 35 | 181 | 347 | 828 |
 | All | 100 | 2 | 160 | 34 | 178 | 346 | 820 |
+| All | 99 | 2 | 160 | 34 | 179 | 346 | 820 |
 
 ## Tree size
 
@@ -492,7 +494,7 @@ An entry looks like this:
 | [LP-240](directions/lp-kernel.md#lp-240--dont-search-a-row-again-whose-entries-all-failed-the-pivot-threshold--parked) | Don't search a row again whose entries all failed the pivot threshold | Parked | Opus 5.6 (T-01a2bf8f), who wrote `5bfadf81d`; T-01a2c511-dc09 had the same idea for the search for dependent equations alone |
 | [LP-254](directions/lp-kernel.md#lp-254--factorise-in-single-precision-inside-hipo--killed) | Factorise in single precision inside HiPO | Killed | the LP literature sweep (T-01a2cb86), as its first bet; counted by Opus 5.6 (T-01a2cc08) |
 | [LP-239](directions/lp-kernel.md#lp-239--solve-a-tall-lp-through-its-explicit-dual-with-hipo-as-well--killed) | Solve a tall LP through its explicit dual, with HiPO as well | Killed | the LP lead (T-01a2bfc6-9c99), after LP-141; Opus 5.6 (T-01a2c6de) counted it |
-| [LP-260](directions/lp-kernel.md#lp-260--simplex-calls-an-lp-optimal-although-small-dual-errors-move-the-objective--active) | Simplex calls an LP optimal although small dual errors move the objective | Active | Opus 5.6 (T-01a2c6de), from the exact audit of LP-239 |
+| [LP-260](directions/lp-kernel.md#lp-260--simplex-calls-an-lp-optimal-although-small-dual-errors-move-the-objective--landed) | Simplex calls an LP optimal although small dual errors move the objective | Landed | Opus 5.6 (T-01a2c6de), from the exact audit of LP-239 |
 | [LP-258](directions/lp-kernel.md#lp-258--a-solution-with-values-that-arent-finite-is-no-optimum--active) | A solution with values that aren't finite is no optimum | Active | the critic of LP-185, from reading `refineSolve` |
 | [LP-261](directions/lp-kernel.md#lp-261--optimal-with-duals-that-refinement-cant-bring-inside-the-tolerance--active) | "Optimal" with duals that refinement can't bring inside the tolerance | Active | bf8f, from the count of LP-185 |
 | [LP-229](directions/lp-kernel.md#lp-229--a-first-order-lp-method-on-the-cpu-with-a-basis-from-its-point--active) | A first-order LP method on the CPU, with a basis from its point | Active | the owner, who asked for PDHG as part of the LP work; T-01a2cb5f builds it |
