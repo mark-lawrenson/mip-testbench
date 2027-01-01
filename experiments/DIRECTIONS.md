@@ -60,7 +60,7 @@ An entry looks like this:
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 43 | 0 | 41 | 12 | 62 | 76 | 234 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
-| [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
+| [Presolve](#presolve) | 23 | 1 | 30 | 11 | 32 | 25 | 122 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
@@ -68,6 +68,8 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 99 | 2 | 171 | 36 | 194 | 348 | 850 |
+| All | 99 | 2 | 171 | 36 | 192 | 348 | 848 |
+| All | 99 | 2 | 170 | 38 | 190 | 348 | 847 |
 
 ## Tree size
 
@@ -748,6 +750,9 @@ An entry looks like this:
 | [PRE-126](directions/presolve.md#pre-126--a-term-that-presolve-rounds-away-moves-the-optimum--parked) | A term that presolve rounds away moves the optimum | Parked | T-01a2c024 (Opus 5.6), from a model by PRE-124's critic |
 | [PRE-128](directions/presolve.md#pre-128--enumeration-and-probing-share-one-set-up-and-enumeration-ends-once-it-finds-nothing--active) | Enumeration and probing share one set-up, and enumeration ends once it finds nothing | Active | Opus 5.6 (adaptive ideas thread), from where presolve's instructions go on 116 family models and 63 files |
 | [PRE-127](directions/presolve.md#pre-127--placeholder-a-walk-over-a-changed-column-ends-once-no-equation-is-flagged--active) | Placeholder: a walk over a changed column ends once no equation is flagged | Active | T-01a2bf8f |
+| [PRE-130](directions/presolve.md#pre-130--a-hexadecimal-number-of-an-mps-file-is-not-read-as-decimal-digits--active) | A hexadecimal number of an MPS file is not read as decimal digits | Active | Opus 5.6 (T-01a2c025), from a question of PRE-110's critic about `wordIsFiniteDouble()` |
+| [PRE-131](directions/presolve.md#pre-131--a-sub-mip-forgets-the-remainders-of-the-file--unexplored) | A sub-MIP forgets the remainders of the file | Unexplored | a critic of PRE-110's repair, as a minor point |
+| [PRE-132](directions/presolve.md#pre-132--the-reader-turns-the-digit-d-of-a-hexadecimal-number-into-an-exponent--unexplored) | The reader turns the digit d of a hexadecimal number into an exponent | Unexplored | Opus 5.6 (T-01a2c025), while repairing PRE-130 |
 
 ## Conflict analysis
 

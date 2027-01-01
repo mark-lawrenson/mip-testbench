@@ -1743,3 +1743,36 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Active; the owner replaces this placeholder
 - **Reopen if:** Already open
 - **Links:** [thread](https://ampcode.com/threads/T-01a2bf8f-600f-7391-ae86-533907c89943), LP-195, PRE-62
+
+### PRE-130 · A hexadecimal number of an MPS file is not read as decimal digits · Active
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), from a question of PRE-110's critic about `wordIsFiniteDouble()`
+- **Cross-examined by:** the coordinator (T-01a2c35b) and a critic, whose point about numbers of over 53 binary digits is taken
+- **Mechanism:** `strtod()` reads `0x1.8p1` as 3, and so the MPS reader takes it. But what the reader had rounded away was worked out from the digits as if they were decimal: 1.81 for a 3. The MIP solver checks solutions against that number, refuses the right ones and ends "Infeasible". A hexadecimal number is exact now if it has no more binary digits than a double. If it has more, the model counts as rounded, without a record of the remainders. 1.16.1 keeps no remainders and hasn't got the fault. Also called: `numberRemainder()`, hex floats.
+- **Evidence:** A model with two columns and a coefficient of `0x1.8p1` ends "Infeasible" on `d71ebde2e` with presolve off, on and left to HiGHS, and "Optimal" at 4 on 1.16.1. On 200,000 drawn numbers the test for exactness agrees with `strtold()`. Unit case `mip-file-with-hexadecimal-number`.
+- **Decision:** Waits for its unit cases on `6ba7590d7`, on top of LP-150.
+- **Reopen if:** A file with hexadecimal numbers ends with another answer than the same file in decimals.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-81, PRE-110, PRE-132
+
+### PRE-131 · A sub-MIP forgets the remainders of the file · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** a critic of PRE-110's repair, as a minor point
+- **Cross-examined by:** Opus 5.6 (T-01a2c025)
+- **Mechanism:** A sub-MIP takes over what the reader recorded about the file, through `copyReading()`, although its rows are those of a presolved model. Forgetting the remainders there is cleaner. It also changes what its proofs charge for reading errors, and so its path. Also called: `forgetReading()`, `has_reading_remainders_`.
+- **Evidence:** None. No wrong answer is known from it.
+- **Decision:** After 0.2. It needs a count of its own, because the path changes.
+- **Reopen if:** A sub-MIP returns a wrong answer on a file with rounded numbers.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-110, PRE-130
+
+### PRE-132 · The reader turns the digit d of a hexadecimal number into an exponent · Unexplored
+
+- **Theme:** Presolve
+- **Proposed by:** Opus 5.6 (T-01a2c025), while repairing PRE-130
+- **Cross-examined by:** nobody yet
+- **Mechanism:** `wordIsFiniteDouble()` replaces a Fortran exponent `d` by `e` before it calls `strtod()`. In a hexadecimal number `d` is a digit, so `0x1.dp1` is read as `0x1.ep1`. Also called: `dD2e()`.
+- **Evidence:** 1.16.1 reads a side of `0x1.dp1` as 3.75, where 3.625 is right. The fork shares this.
+- **Decision:** After 0.2, since 1.16.1 has the fault too.
+- **Reopen if:** The correctness push starts.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-130
