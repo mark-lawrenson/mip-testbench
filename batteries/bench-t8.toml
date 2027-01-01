@@ -16,10 +16,14 @@ processors = 8
 # resident: under the 4 GB default both builds died, and the pair was scored as a crash.
 memory_mb = 16384
 families = ["planted-witness", "planted-optimum", "farkas-infeasible", "planted-ray",
-            "knapsack", "blocks", "set-cover", "big-m", "tolerance-trap"]
+            "knapsack", "blocks", "set-cover", "big-m", "tolerance-trap", "applications"]
 size = 8
+# At this size half of the applications' models take under 0.1 seconds, and the mean is one second.
+application_size = 1
+# Each family counts once, whatever number of its models was timed.
+by_family = true
 time_limit = 10
-seconds = 120
+seconds = 480
 cases_per_round = 100
 search = 0
 
