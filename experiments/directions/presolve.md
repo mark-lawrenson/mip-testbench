@@ -1822,6 +1822,17 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** After 0.2.
 - **Reopen if:** a bound of `boundOfOwnModel()` is above a solution of a file with rounded costs.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c025-1b14-733a-9a3b-5614532f3bca), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-110, PRE-134
+### PRE-129 · Presolve goes on after it failed to add a row · Parked
+
+- **Theme:** Presolve
+- **Proposed by:** T-01a2c026 (Opus 5.6), from a crash at a memory limit in the checks of PRE-20
+- **Cross-examined by:** the coordinator (Opus 5.6) read the evidence and agreed that the fault is not PRE-20's
+- **Mechanism:** `HPresolve::addToMatrix()` returns false if a vector can't grow. By then it may have moved `rowDualLower`, `rowDualUpper` and their sources, and it refreshes the pointers that `impliedDualRowBounds` keeps to them only at its end. Of its two callers in `fourierMotzkin()`, the one that adds the objective row ignores the false, and the one that adds the new rows returns `finalise()`, which reports `kOk`. So presolve goes on and reads freed memory. Proposed repair: both callers return `Result::kOutOfMemory`, which `HPresolve` already has and which ends presolve. Also called: `setBoundArrays`, `okResize`, `MT_FAIL_ADD`, joined set 5030.
+- **Evidence:** Joined set 5030 (six small permitted files in one model), 8 threads, 3 GB of address space, 12 runs a build: PRE-20's head `0789733e3` crashed once with signal 11, in `updatedVarUpper()` under `changeRowDualUpper()`, `substituteFreeCol()` and `aggregator()` of a sub-MIP. An earlier build, `f853cd459`, also crashed once. The parent `d22815be7` didn't crash in its 12. With a probe that makes the N-th call of `addToMatrix()` fail, the address sanitizer reports a heap-use-after-free on the parent for N = 1, 2 and 3 and on the head for N = 1 and 2, where the job was stopped, in `updatedVarLower()` or `updatedVarUpper()` on the same call path. With no failed call both end cleanly. *Not shown:* that the crash at 3 GB itself came from a failed `addToMatrix()`. The stack fits, and no allocation was logged. 1.16.1 has the same code in `HPresolve.cpp` and `HPresolveFourierMotzkin.cpp`; that was read, not run.
+- **Decision:** Parked on 1 January by the coordinator: no repair for 0.2, since the parent has the fault, 1.16.1 has the same code, and it takes a process that runs out of memory.
+- **Reopen if:** 0.2 is out. The repair is two lines; `experiments/failed-row-add/run.sh` has to show no report of the sanitizer for any N.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c026-f722-77ad-8a9b-26b77f420684), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), PRE-20, `experiments/failed-row-add/` (the probe `failadd.py`, the job `run.sh` as it ran on b2, `join.cpp`), b2 `~/T-01a2c026/pre20/out/fail/`, `out/crash/s3.3072.10.err`
+
 ### PRE-122 · A far point that is better by a bounded amount · Parked
 
 - **Theme:** Presolve

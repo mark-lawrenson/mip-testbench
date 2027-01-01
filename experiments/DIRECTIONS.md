@@ -64,11 +64,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 22 | 1 | 30 | 9 | 32 | 25 | 119 |
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 18 | 68 | 122 |
 | [Tree size](#tree-size) | 8 | 0 | 20 | 9 | 15 | 68 | 120 |
+| [Tree size](#tree-size) | 8 | 0 | 21 | 9 | 18 | 68 | 124 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 37 | 13 | 56 | 75 | 225 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
-| [Presolve](#presolve) | 20 | 1 | 29 | 9 | 31 | 25 | 115 |
-| [Presolve](#presolve) | 22 | 1 | 27 | 8 | 30 | 25 | 113 |
+| [Presolve](#presolve) | 20 | 1 | 31 | 9 | 31 | 25 | 117 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
@@ -81,6 +81,7 @@ An entry looks like this:
 | All | 98 | 2 | 170 | 36 | 190 | 348 | 844 |
 | All | 98 | 2 | 163 | 37 | 182 | 346 | 828 |
 | All | 98 | 2 | 162 | 34 | 177 | 346 | 819 |
+| All | 97 | 2 | 168 | 37 | 182 | 346 | 832 |
 
 ## Tree size
 
@@ -776,6 +777,7 @@ An entry looks like this:
 | [PRE-135](directions/presolve.md#pre-135--a-proof-gets-the-cost-remainders-of-columns-without-bounds--unexplored) | A proof gets the cost remainders of columns without bounds | Unexplored | a critic of the cost repair `3418dadede`, as its second point |
 | [PRE-112](directions/presolve.md#pre-112--an-equation-of-two-integers-allows-for-the-rounding-of-the-file--active) | An equation of two integers allows for the rounding of the file | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers on `farbits.py` |
 | [PRE-113](directions/presolve.md#pre-113--a-ratio-that-is-an-integer-only-as-a-double-proves-nothing--active) | A ratio that is an integer only as a double proves nothing | Active | Opus 5.6 (T-01a2c030), from false "Infeasible" answers that PRE-112 leaves |
+| [PRE-129](directions/presolve.md#pre-129--presolve-goes-on-after-it-failed-to-add-a-row--parked) | Presolve goes on after it failed to add a row | Parked | T-01a2c026 (Opus 5.6), from a crash at a memory limit in the checks of PRE-20 |
 | [PRE-122](directions/presolve.md#pre-122--a-far-point-that-is-better-by-a-bounded-amount--parked) | A far point that is better by a bounded amount | Parked | T-01a2c026 (Opus 5.6), from draw 30392 |
 
 ## Conflict analysis
