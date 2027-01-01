@@ -34,11 +34,12 @@ const BATCH: usize = 12;
 const ENOUGH: usize = 12;
 const NONE: usize = 72;
 const MOST: usize = 150;
-/// The fewest long models a family needs to be timed.
-pub const FEWEST: usize = 4;
+/// The fewest models a family needs on a list. One is enough: a verdict counts each family once and writes the model anew
+/// each time, and with four wanted only 4 of 113 families had long models after their first 24 draws.
+pub const FEWEST: usize = 1;
 /// The seconds of a long model and of a middle one, at one thread on a quiet server.
-const LONG: [f64; 2] = [45.0, 250.0];
-const MIDDLE: [f64; 2] = [2.0, 20.0];
+const LONG: [f64; 2] = [20.0, 250.0];
+const MIDDLE: [f64; 2] = [1.0, 20.0];
 /// The random seed of the solver, which no reading uses.
 const SEED: u64 = 100;
 
@@ -343,7 +344,7 @@ mod tests {
 
     #[test]
     fn what_takes_longer_than_the_bracket_is_not_long() {
-        assert!(!within(Some(251.0), LONG) && within(Some(250.0), LONG) && within(Some(45.0), LONG));
-        assert!(!within(None, LONG) && !within(Some(30.0), LONG) && !within(Some(30.0), MIDDLE));
+        assert!(!within(Some(251.0), LONG) && within(Some(250.0), LONG) && within(Some(20.0), LONG));
+        assert!(!within(None, LONG) && !within(Some(19.0), LONG) && !within(Some(30.0), MIDDLE));
     }
 }

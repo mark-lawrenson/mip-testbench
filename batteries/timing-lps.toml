@@ -1,0 +1,9 @@
+# Linear programs for the benchmarks, sorted by how long they take: `timing-models.toml` for the families of LPs.
+#
+#   MT_CANDIDATE=<the build that sorts> mip-torture sort timing-lps --rows FILE --scale <seconds of the timing server for one here>
+#
+# HiGHS solves each as it likes, on one thread. The list is `timing-lps.jsonl`. No other command takes this draw number.
+draw = 20270201
+time_limit = 260
+memory_mb = 8192
+suites = ["lp-families"]

@@ -1,0 +1,20 @@
+# `lp-long` at eight threads.
+solvers = ["baseline-lp-t8", "candidate-lp-t8"]
+processors = 8
+lp_only = true
+bank = "bank/lp"
+sorted = ["batteries/timing-lps.jsonl", "long"]
+time_limit = 300
+at_least = 5
+rounds = 2
+memory_mb = 16384
+transforms = ["permute"]
+alike = true
+reference_audit = 0
+search = 0
+seconds = 86400
+cases_per_round = 1
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"
