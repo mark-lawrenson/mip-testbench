@@ -2975,16 +2975,21 @@ Ledger row:
 - **Links:** LP-279, LP-260, LP-291
 - **Links:** [thread](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
 
-### LP-289 · Simplex refuses a right proof of infeasibility with free basic columns · Active
+### LP-289 · Simplex refuses a right proof of infeasibility with free basic columns · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** T-01a2c6b3-b7d8, who found the LPs; cause and repair by Opus 5.6 (T-01a2c511-dc09)
-- **Cross-examined by:** none recorded
+- **Cross-examined by:** the coordinator's critic, reading `df4a753f8`: sound, because the proof is still computed again and checked, and the charge for a row is never below that for a column without a bound. It asked whether node LPs of a MIP are reached; the count below found none.
 - **Mechanism:** A refined proof can have a tiny multiplier towards an infinite side of a row. The fork set it to zero, so each basic column of the row got a tiny coefficient, and each without a bound is charged as if it could reach 1e10. The repair keeps a multiplier of at most `small_matrix_value` and charges the slack of its row once. The test came in with `bd482a1bab`, after a false "infeasible" on neos-3761878-oglio.
-- **Evidence:** *robust-production-inventory 2c6aab6c, 712 rows:* 1.16.1 says Infeasible, and `614290c45` ends Unknown with default, simplex, IPX and HiPO. Simplex takes the same 907 iterations. The gap of the proof is 0.031. One multiplier of 2.16e-12 cost 0.26 on 12 free columns. *68b09fc7, same family:* no answer from 1.16.1 either. In a scratch build on `f50be6ece` both end Infeasible with simplex, IPX and HiPO (seed 0, one thread). The repair is `df4a753f81` on `e286ecae1`, not pushed. Gates and MIP paths wait on c2, on one build with LP-286.
-- **Decision:** Active. The line, accepted before any solver code: both LPs Infeasible with four methods at three seeds; no more false Infeasible than the parent on 20,000 feasible random LPs, with clean `lp`, `ipx`, `hipo` and `extremes`; the 69 MIP paths identical at 1 and 8 threads; no panel LP loses an answer.
-- **Reopen if:** n/a
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-b7d8](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e). LPs: dan2 `~/handout/limit505/ten/`.
+- **Evidence:** *The two LPs:* robust-production-inventory 2c6aab6c (712 rows; 1.16.1 says Infeasible) and 68b09fc7 (no answer from 1.16.1 either). With default, simplex, IPX and HiPO at seeds 0 to 2, one thread, 24 of 24 solves end Infeasible, against 4 of 24 before. On 2c6aab6c the gap of the proof is 0.031, and one multiplier of 2.16e-12 cost 0.26 on 12 free columns. It also repairs LP-304.
+  *Random LPs, simplex, presolve on and off, on one build with LP-286 against `e286ecae1`:* of 20,094 feasible LPs, neither build calls one Infeasible. Four solves of three infeasible LPs go from Unknown to Infeasible. The new code ran 230 times.
+  *Gates, same build:* `lp` and `hipo` clean. `ipx` and `extremes` exit 1 on the repair and on the parent with the same stored entries, `wrong-lp-dual-bfcf05e2` and `crash-malformed-output-c6a5e39b`. 69 of 69 MIP paths the same at 1 and 8 threads.
+  *Proofs in MIPs:* c1 2780a, `b350baa46` on `5a62479d4`: `infeasible` (10289004) without failures on 608 cases, the parent without on 591; LP iterations of proofs of infeasibility 1.0 of the parent's on 312 models (draw 10289003), line 1.05. Over 144 MIP solves of one draw for each family, none of 747 proof checks ran the new code.
+  *Panel, c1 2700 and 2700b, the 528 families LPs of `lp-panel-2`, one thread, seed 0, limit 1,800 s:* default 525 Optimal and 3 at the limit (farm-and-forest-4, flux-balance-7, labelling-relaxation-1), HiPO 527 and 1 (auction-design-6), IPX 528. The new code ran in none of the 1,584 solves, so each took the parent's path; the parent was not run beside them.
+  *Units:* 1,164 of 1,164 as `82660c06c` on `5a62479d4`. *Landed commit:* the same patch; build and ctest clean in the coordinator's build.
+- **Decision:** Landed as [`31bb81243`](https://github.com/mark-lawrenson/TurboHiGHS/commit/31bb812435c09bc6ab82e1ce716851233e38ae24) on 1 January 2027, on `c9e60ae8d`. The line, accepted before any solver code: both LPs Infeasible with four methods at three seeds; no more false Infeasible than the parent on 20,000 feasible random LPs, with clean `lp`, `ipx`, `hipo` and `extremes`; the 69 MIP paths identical at 1 and 8 threads; no panel LP loses an answer. Two parts were changed by the coordinator: `ipx` and `extremes` count as no worse than the parent, and the 528 families LPs decide the landing. The other 144 panel LPs are read afterwards (c2 7136, still running).
+- **Reopen if:** one of those 144 LPs loses an answer. Then the commit comes out again.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-b7d8](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e). LPs: dan2 `~/handout/limit505/ten/`. Bundles: dan2 `~/handout/lp289/`.
 
 ### LP-302 · Simplex refuses proofs of infeasibility for LPs from presolve · Active
 
@@ -2994,7 +2999,7 @@ Ledger row:
 - **Mechanism:** The rounding of the multipliers leaves tiny coefficients on basic columns of a proof. `bd482a1bab` charges them at 1e10 for a column without a bound. `bb4dfddf44` takes the rounding out, but only for the user's LP. So right proofs for LPs from presolve were refused. The repair refines those too and charges what presolve has rounded at the refined multipliers, with 1e10 for a column without a bound. An LP gets no refined proof if presolve rounded something without recording it. A commit below it, `5f04d8b79a`, records the rounding of the bounds when parallel columns are merged, and passes on the errors of a free slack. The second part comes from reading: no LP is known that it changes.
 - **Evidence:** *shortest-cycles c0a60c77, 1,239 rows:* the fork ran on without an end, 1.16.1 says Infeasible. With the repair Infeasible at seeds 0 to 3 with both simplex methods; at seed 0 with dual simplex in the 3,147 iterations of 1.16.1. *Random LPs:* of 87,560, none loses an answer against the parent and two gain one. *flip-10-378,* a feasible LP with merged columns: `5e5c22ff86` says Infeasible at 61 of 61 seeds, the parent at 60, `3af4172868` at none. On 12,000 such LPs the parent is wrong 941 times and the repair never. *c1 2780b:* `infeasible` (10302004), `lp` (10302005), `light` (10302006) and `edge` (10302007) without failures on either build; LP iterations of proofs of infeasibility 1.000 of the parent's on 319 models, line 1.05. *Cost:* each of five sets of random LPs took at most 1.002 of the parent's instructions, counted on `5e5c22ff86`; one small LP that refines 84 proofs took 1.90.
   *Still wrong, also in 1.16.1:* the feasible LP `wrong-29802-5519.mps` (dan2 `~/handout/lp302/`), for the correctness work after 0.2.
-- **Decision:** Active, for 0.2. It lands after LP-289 if the 69 MIP paths (c2 7136a), the units and the ctests pass. If a path changes, the form that records the errors only for LPs takes its place (`lp-302-lponly`, `8716165d65`), and the MIP form follows after 0.2.
+- **Decision:** Active, for 0.2. LP-289, which it needs, has landed. This repair lands if the 69 MIP paths (c2 7136a), the units and the ctests pass. If a path changes, the form that records the errors only for LPs takes its place (`lp-302-lponly`, `8716165d65`), and the MIP form follows after 0.2.
 - **Reopen if:** n/a
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6de-ba16](https://ampcode.com/threads/T-01a2c6de-ba16-75da-854e-3037abf7218e), [T-01a2c5c5-a75d](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-289, LP-303, LP-313. Bundles: dan2 `~/handout/lp302/`.
 
@@ -3009,15 +3014,15 @@ Ledger row:
 - **Reopen if:** n/a
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c5c5-a75d](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-302.
 
-### LP-304 · Primal simplex ends Unknown on an infeasible production plan · Active
+### LP-304 · Primal simplex ends Unknown on an infeasible production plan · Landed
 
 - **Theme:** LP kernel
 - **Proposed by:** T-01a2c5c5-a75d; cause by Opus 5.6 (T-01a2c511-dc09)
 - **Cross-examined by:** as LP-289
 - **Mechanism:** The refusal of LP-289, on another LP of the same family.
-- **Evidence:** robust-production-inventory a677f61b, presolve off, primal simplex: Unknown on `d71ebde2e8` after 3,241 iterations, Infeasible after 954 with LP-289 (seeds 0 to 2).
-- **Decision:** Active: needs no change of its own and is decided with LP-289.
-- **Reopen if:** n/a
+- **Evidence:** robust-production-inventory a677f61b, presolve off, primal simplex: Unknown on `d71ebde2e8` after 3,241 iterations, Infeasible after 954 with LP-289 (seed 0). With LP-289 also Infeasible at seeds 1 and 2, after 980 and 1,043.
+- **Decision:** Landed with LP-289 as [`31bb81243`](https://github.com/mark-lawrenson/TurboHiGHS/commit/31bb812435c09bc6ab82e1ce716851233e38ae24): it needed no change of its own.
+- **Reopen if:** LP-289 comes out again.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c5c5-a75d](https://ampcode.com/threads/T-01a2c5c5-a75d-7228-917e-f12e69bd9fc3), LP-289.
 
 ### LP-313 · A merged column's bound is exact only if the scale is exact too · Parked
