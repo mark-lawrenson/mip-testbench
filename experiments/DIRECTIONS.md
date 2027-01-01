@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 22 | 8 | 20 | 68 | 126 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 16 | 48 | 85 |
-| [LP kernel](#lp-kernel) | 41 | 0 | 44 | 12 | 65 | 76 | 238 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 44 | 12 | 65 | 76 | 239 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 93 | 1 | 183 | 38 | 205 | 346 | 866 |
+| All | 94 | 1 | 183 | 38 | 205 | 346 | 867 |
 
 ## Tree size
 
@@ -532,6 +532,7 @@ An entry looks like this:
 | [LP-290](directions/lp-kernel.md#lp-290--primal-simplex-is-slow-to-prove-infeasibility--parked) | Primal simplex is slow to prove infeasibility | Parked | T-01a2c6b3-b7d8, who found the LPs |
 | [LP-326](directions/lp-kernel.md#lp-326--after-a-failed-simplex-solve-the-next-one-forgets-which-lp-it-has--landed) | After a failed simplex solve the next one forgets which LP it has | Landed | T-01a2cc0a, from failing-allocation tests made for LP-188 |
 | [LP-327](directions/lp-kernel.md#lp-327--a-changed-scaling-strategy-gives-a-wrong-optimum-on-the-next-run--parked) | A changed scaling strategy gives a wrong optimum on the next run | Parked | T-01a2cc0a |
+| [LP-332](directions/lp-kernel.md#lp-332--check-signs-in-the-first-pass-of-the-ray-repair-for-every-model--active) | Check signs in the first pass of the ray repair for every model | Active | T-01a2c226-9b19; the number was given by the coordinator |
 
 ## Cuts
 

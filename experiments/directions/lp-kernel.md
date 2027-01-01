@@ -3136,3 +3136,14 @@ Ledger row:
 - **Decision:** Parked until after 0.2, because 1.16.1 has the fault too.
 - **Reopen if:** the correctness work after 0.2 starts. Count first what the draft costs the MIP search, which keeps its factors between node LPs, and run the unit tests.
 - **Links:** [finder](https://ampcode.com/threads/T-01a2cc0a-b8ff-77e6-bab5-7b2270bacc41), [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-326. Reproducer and draft: dan2 `~/handout/lp327`.
+
+### LP-332 · Check signs in the first pass of the ray repair for every model · Active
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2c226-9b19; the number was given by the coordinator
+- **Cross-examined by:** none yet
+- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
+- **Evidence:** None recorded here yet.
+- **Decision:** In 0.2 (coordinator, 1 Jan): master says "Optimal" on 15 runs of 11 proven-unbounded models where 1.16.1 doesn't. Built on TREE-130's head, which cures 13 of the 15.
+- **Reopen if:** not applicable
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
