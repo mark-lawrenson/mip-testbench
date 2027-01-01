@@ -56,23 +56,18 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 21 | 9 | 20 | 68 | 126 |
-| [Tree size](#tree-size) | 9 | 0 | 19 | 8 | 20 | 68 | 124 |
+| [Tree size](#tree-size) | 8 | 0 | 22 | 8 | 20 | 68 | 126 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 41 | 0 | 44 | 12 | 65 | 76 | 238 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
-| [Presolve](#presolve) | 24 | 0 | 33 | 12 | 34 | 25 | 128 |
-| [Presolve](#presolve) | 23 | 1 | 31 | 12 | 34 | 25 | 126 |
+| [Presolve](#presolve) | 23 | 0 | 33 | 12 | 35 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 22 | 2 | 10 | 41 | 85 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 99 | 1 | 180 | 39 | 200 | 347 | 866 |
-| All | 99 | 2 | 175 | 39 | 200 | 347 | 862 |
-| All | 98 | 2 | 176 | 39 | 200 | 347 | 862 |
-| All | 98 | 2 | 177 | 38 | 200 | 347 | 862 |
+| All | 97 | 1 | 182 | 38 | 201 | 347 | 866 |
 
 ## Tree size
 
