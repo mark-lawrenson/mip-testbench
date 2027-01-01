@@ -1,0 +1,3 @@
+bpk: LP iterations 0.847 (0.594 to 1.206), at 97.5% 0.847 (0.564 to 1.272); nodes 0.898; finished plain 60, raised 60 of 60; above 1.25: 14, below 0.8: 16
+vbp: LP iterations 0.939 (0.824 to 1.069), at 97.5% 0.939 (0.808 to 1.091); nodes 0.882; finished plain 58, raised 57 of 60; above 1.25: 19, below 0.8: 21
+LINE, both kinds weighted alike: 0.892 (0.738 to 1.077): MISSED
