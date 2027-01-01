@@ -1163,6 +1163,9 @@ files multiply to 0.88 on others. `suite` solves a change, and the build without
 of applications in `batteries/families.toml`, and counts each family once. Its verdict counts for a
 landing like that of `speedup`.
 
+[The map of model families](experiments/model-families/coverage.md) lists the 220 that we know, which of them have a generator, and how
+large public models of each are. After adding a generator, give it a row in the lists there and run `python3 experiments/model-families/coverage.py`.
+
 ```sh
 target/release/mip-torture suite families --rows lp99.jsonl --reuse pool.jsonl              # MT_CANDIDATE over MT_BASELINE
 target/release/mip-torture suite families --rows pre99.jsonl --options mip_new_option=true --for bin-packing

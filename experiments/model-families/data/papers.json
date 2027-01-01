@@ -1,0 +1,18 @@
+{
+"Transmission switching": "[118 buses](http://oren.ieor.berkeley.edu/pubs/I.A.99.pdf) 1.0k × 509, 186 integer; 202k × 63k where any line may fail",
+"Fleet and tail assignment": "[Turkish Airlines, a day](https://ijocta.org/index.php/files/article/download/50/27) 402 × 536, all integer; [Lion Air](http://iosrjournals.org/iosr-jm/papers/Vol10-issue5/Version-1/L010516468.pdf) 7.7k × 9.5k, all integer",
+"Freight blocking and service networks": "[Chinese railway, 83 stations](https://repub.eur.nl/pub/103193/EI-2017-32.pdf) 14.6M × 7.3M, 150M nonzeros; [competition data](https://arxiv.org/html/1909.11310v2) 2.9M × 85k",
+"Traffic signals": "[a street with 10 signals](https://onlinepubs.trb.org/Onlinepubs/trr/1990/1287/1287-022.pdf) 160 × 66",
+"Robots and paths around obstacles": "[five drones at a bridge](https://eurognc.ceas.org/archive/EuroGNC2026/pdf/CEAS-GNC-2026-058.pdf) 23k columns, 18k integer; rows not stated",
+"Optical spectrum": "[Europe, 100 requests](https://opg.optica.org/jocn/abstract.cfm?uri=jocn-8-5-320) 20k × 162k, all integer; Germany, 200 requests: 12k × 1.7M",
+"Crude oil and pipelines": "[a Portuguese pipeline, a month](http://www.pomsmeetings.org/ConfProceedings/015/FullPapers/015-0687.pdf) 7.3k × 4.1k, 890 integer; written another way 11k × 5.3k, 2.2k integer",
+"Operating rooms": "[a Dutch hospital](https://onlinelibrary.wiley.com/doi/full/10.1111/deci.70020) 3.3k × 2.5k",
+"Satellite schedules": "[600 targets](https://www.cirrelt.ca/documentstravail/cirrelt-2024-28.pdf) 50k × 172k, 50k integer; written another way 1.5M × 4.6M, 1.7M integer",
+"Weapons and targets": "[missile planning](https://link.springer.com/article/10.1007/BF02216927) 986k columns, 2.4k integer; rows not stated",
+"Kidney exchange": "[1,400 patients, generated](https://pubsonline.informs.org/doi/10.1287/opre.2022.2374) 72k to 140k columns; rows not stated",
+"Causal networks": "[100 variables of a medical alarm](http://proceedings.mlr.press/v138/cussens20a/cussens20a.pdf) starts with 1.9k columns, all integer; rows come as needed",
+"Arc routing": "[test networks, average](https://logistik.bwl.uni-mainz.de/files/2018/12/LM-2012-03.pdf) 910 × 842, before the rows for connected tours",
+"Batch processes": "[two textbook plants](https://cepac.cheme.cmu.edu/pasilectures/cerda/paper-maravelias-2003.pdf) 1.3k × 745, 84 integer; 3.1k × 1.8k, 180 integer",
+"Container stowage": "[ship with room for 7,020 small containers](http://www.mendel-journal.org/index.php/mendel/article/download/6/4) at least 97k columns, all of them integer; ship for 9,000: 125k; rows not stated",
+"Distribution grids": "[33 buses](https://onlinelibrary.wiley.com/doi/full/10.1049/iet-gtd.2018.5242) 5.5k × 882"
+}
