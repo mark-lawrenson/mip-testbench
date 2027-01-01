@@ -66,6 +66,9 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 42 | 0 | 37 | 11 | 56 | 75 | 221 |
 | [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
 | [Presolve](#presolve) | 22 | 1 | 27 | 8 | 30 | 25 | 113 |
+| [LP kernel](#lp-kernel) | 41 | 0 | 41 | 12 | 60 | 76 | 230 |
+| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
+| [Presolve](#presolve) | 22 | 1 | 31 | 9 | 32 | 25 | 120 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 10 | 0 | 21 | 2 | 10 | 41 | 84 |
@@ -76,6 +79,7 @@ An entry looks like this:
 | All | 98 | 2 | 170 | 36 | 190 | 348 | 844 |
 | All | 101 | 2 | 158 | 35 | 178 | 346 | 820 |
 | All | 98 | 2 | 160 | 34 | 178 | 346 | 818 |
+| All | 97 | 2 | 172 | 36 | 191 | 348 | 846 |
 
 ## Tree size
 
@@ -447,9 +451,8 @@ An entry looks like this:
 | [LP-187](directions/lp-kernel.md#lp-187--a-reduced-cost-just-past-the-tolerance-after-dual-simplex--landed) | A reduced cost just past the tolerance after dual simplex | Landed | bf8f, from LPs that T-01a2c5c5 drew |
 | [LP-191](directions/lp-kernel.md#lp-191--without-a-basis-postsolve-moves-a-tiny-dual-off-the-kept-row--landed) | Without a basis, postsolve moves a tiny dual off the kept row | Landed | T-01a2c6b4-14f9, from stockholm in the LP baseline; T-01a2a085-bf9c traced it to the undo steps |
 | [LP-193](directions/lp-kernel.md#lp-193--ipx-starts-again-from-its-own-point-after-it-stalls-from-hipos--landed) | IPX starts again from its own point after it stalls from HiPO's | Landed | the LP baselines of T-01a2bfc6-cb4c and T-01a2bfc6-9c99, from heat-sources-0, a fork-only lost answer on b3; Opus 5.5 (T-01a2c7ab) traced it |
-| [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--active) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Active | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
-| [LP-195](directions/lp-kernel.md#lp-195--stop-walking-dense-columns-once-no-checked-equation-is-left--killed) | Stop walking dense columns once no checked equation is left | Killed | GPT-6.3 Astra (T-01a2c511-dc09), from the expanded LP comparison (block 10o) |
 | [LP-194](directions/lp-kernel.md#lp-194--wrong-duals-on-efficiency-analysis-lps-with-coefficients-up-to-2e8--landed) | Wrong duals on efficiency-analysis LPs with coefficients up to 2e8 | Landed | bf8f, from three LPs that `lp-applications` drew in checks of LP repairs |
+| [LP-195](directions/lp-kernel.md#lp-195--stop-walking-dense-columns-once-no-checked-equation-is-left--killed) | Stop walking dense columns once no checked equation is left | Killed | GPT-6.3 Astra (T-01a2c511-dc09), from the expanded LP comparison (block 10o) |
 | [LP-198](directions/lp-kernel.md#lp-198--a-false-infeasible-that-showed-with-the-dual-simplex-exit-on-a-proof--killed) | A false "Infeasible" that showed with the dual simplex exit on a proof | Killed | T-01a2bf9a-45d3, from the drawn text `dyad-20071` on `a67c27167` |
 | [LP-201](directions/lp-kernel.md#lp-201--solve-lps-with-only-free-rows-as-unconstrained--landed) | Solve LPs with only free rows as unconstrained | Landed | T-01a2c7ab, from foldfuzz seed 62586. |
 | [LP-158](directions/lp-kernel.md#lp-158--solve-again-after-every-refused-proof-of-infeasibility--landed) | Solve again after every refused proof of infeasibility | Landed | the coordinator, from four infeasible LPs of `lp-applications` that end without an answer |
