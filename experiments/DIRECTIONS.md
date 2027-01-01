@@ -61,6 +61,11 @@ An entry looks like this:
 | [LP kernel](#lp-kernel) | 42 | 0 | 44 | 12 | 65 | 76 | 239 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
+| [Tree size](#tree-size) | 10 | 0 | 17 | 9 | 16 | 68 | 120 |
+| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
+| [LP kernel](#lp-kernel) | 43 | 0 | 38 | 12 | 55 | 75 | 223 |
+| [Cuts](#cuts) | 6 | 1 | 16 | 2 | 15 | 52 | 92 |
+| [Presolve](#presolve) | 22 | 1 | 26 | 8 | 30 | 25 | 112 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 23 | 2 | 12 | 41 | 85 |
@@ -68,6 +73,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 94 | 1 | 183 | 38 | 205 | 346 | 867 |
+| All | 100 | 2 | 160 | 35 | 178 | 346 | 821 |
 
 ## Tree size
 
@@ -533,6 +539,7 @@ An entry looks like this:
 | [LP-326](directions/lp-kernel.md#lp-326--after-a-failed-simplex-solve-the-next-one-forgets-which-lp-it-has--landed) | After a failed simplex solve the next one forgets which LP it has | Landed | T-01a2cc0a, from failing-allocation tests made for LP-188 |
 | [LP-327](directions/lp-kernel.md#lp-327--a-changed-scaling-strategy-gives-a-wrong-optimum-on-the-next-run--parked) | A changed scaling strategy gives a wrong optimum on the next run | Parked | T-01a2cc0a |
 | [LP-332](directions/lp-kernel.md#lp-332--check-signs-in-the-first-pass-of-the-ray-repair-for-every-model--active) | Check signs in the first pass of the ray repair for every model | Active | T-01a2c226-9b19; the number was given by the coordinator |
+| [LP-339](directions/lp-kernel.md#lp-339--hipos-krylov-vector-loops-on-all-cores--parked) | HiPO's Krylov vector loops on all cores | Parked | the LP lead (T-01a2bfc6), implemented by T-01a2cc08 |
 
 ## Cuts
 

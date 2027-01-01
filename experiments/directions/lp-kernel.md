@@ -3147,3 +3147,14 @@ Ledger row:
 - **Decision:** In 0.2 (coordinator, 1 Jan): master says "Optimal" on 15 runs of 11 proven-unbounded models where 1.16.1 doesn't. Built on TREE-130's head, which cures 13 of the 15.
 - **Reopen if:** not applicable
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c226-9b19-71ca-a146-a8ff553a536b), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+
+### LP-339 · HiPO's Krylov vector loops on all cores · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** the LP lead (T-01a2bfc6), implemented by T-01a2cc08
+- **Cross-examined by:** T-01a2cc0a reviewed the task split and checked the two solve changes without LP-213. That check does not cover the vector change.
+- **Mechanism:** Split the vector work into fixed blocks and add the partial sums in block order so that the number of threads does not change the result. Compute row sizes once per iteration. Vector commit `22ddf93a62`, later `c8ccc4a8c5`.
+- **Evidence:** With crossover on and LP-213 `83207c2592` from the start, the three changes together (`60c0efe238` over `c054d13563`, primal clean-up `34b56bc229` and counter on both) cut the estimated eight-thread path to 0.934 [0.898, 0.971] across 82 names at cost seed 730914. No lost answer in compared pairs. This is not a timing or a count of the vector change alone.
+- **Decision:** The gate was incomplete: four paired timeouts and eight unresolved family checks. The 0.2 proposal for LP-213 switches only on stalls with crossover off, so few solves would use these loops. The flat-tree and forward-solve changes stay in the all-cores freeze independently.
+- **Reopen if:** LP-213 lands for crossover on.
+- **Links:** [ledger](../README.md#lp339), [count](https://ampcode.com/threads/T-01a2cc08-bdbc-72e2-93e6-35cabe54cd3b), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15)
