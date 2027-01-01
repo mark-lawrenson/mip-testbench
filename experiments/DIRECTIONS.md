@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 23 | 8 | 20 | 68 | 127 |
-| [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 16 | 48 | 85 |
+| [Parallel search](#parallel-search) | 2 | 0 | 18 | 0 | 16 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 46 | 12 | 67 | 76 | 245 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 96 | 1 | 185 | 38 | 208 | 346 | 874 |
+| All | 96 | 1 | 185 | 37 | 208 | 347 | 874 |
 
 ## Tree size
 
@@ -215,7 +215,7 @@ An entry looks like this:
 | [PAR-08](directions/parallel-search.md#par-08--root-sub-mips-beside-the-cut-loop--parked) | Root sub-MIPs beside the cut loop | Parked | Fable 5.2 (architecture oracle), as the parallel root |
 | [PAR-09](directions/parallel-search.md#par-09--root-sub-mips-as-deterministic-tasks-while-the-tree-starts--parked) | Root sub-MIPs as deterministic tasks while the tree starts | Parked | Fable 5.2 (5x roadmap, revision 13) |
 | [PAR-10](directions/parallel-search.md#par-10--four-search-threads-plus-helpers-against-eight--parked) | Four search threads plus helpers against eight | Parked | Fable 5.2 (results analyst), as brief 28 |
-| [PAR-11](directions/parallel-search.md#par-11--remove-the-single-worker-penalty-of-the-multi-worker-path--unexplored) | Remove the single-worker penalty of the multi-worker path | Unexplored | Fable 5.2 (work-inflation oracle), as swing 3 |
+| [PAR-11](directions/parallel-search.md#par-11--remove-the-single-worker-penalty-of-the-multi-worker-path--killed) | Remove the single-worker penalty of the multi-worker path | Killed | Fable 5.2 (work-inflation oracle), as swing 3 |
 | [PAR-12](directions/parallel-search.md#par-12--start-all-eight-workers-sooner-in-ramp-up--killed) | Start all eight workers sooner in ramp-up | Killed | Opus 5.5 (idle-core analysis), as item I3 |
 | [PAR-13](directions/parallel-search.md#par-13--shorten-or-overlap-the-serial-sync-between-rounds--landed) | Shorten or overlap the serial sync between rounds | Landed | Opus 5.5 (idle-core analysis), as item I4; profile and patch by Opus 5.6 |
 | [PAR-14](directions/parallel-search.md#par-14--hand-open-nodes-out-of-plunges-when-the-queue-is-starved--killed) | Hand open nodes out of plunges when the queue is starved | Killed | Opus 5.5 (idle-core analysis), as item I5 |

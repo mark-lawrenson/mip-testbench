@@ -112,16 +112,16 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Reopen if:** Someone finishes the missing solves and runs the saved scorer. The sibling-LP helper failed on its own (PAR-33), which weakens the case.
 - **Links:** [thread](https://ampcode.com/threads/T-01a29362-6075-767b-84fb-21f8d59699b8), [thread](https://ampcode.com/threads/T-01a294cd-bbdd-747a-a510-8f1e9ce18f87)
 
-### PAR-11 · Remove the single-worker penalty of the multi-worker path · Unexplored
+### PAR-11 · Remove the single-worker penalty of the multi-worker path · Killed
 
 - **Theme:** Parallel search
 - **Proposed by:** Fable 5.2 (work-inflation oracle), as swing 3
-- **Cross-examined by:** Opus 5.6 traced the record and found that neither proposed test was ever run
+- **Cross-examined by:** Opus 5.6 traced the record and found that neither proposed test was ever run; Opus 5.6 (PAR-11 thread) counted the penalty again on `d974cbe2ef`
 - **Mechanism:** The search does more work even when only one worker of the multi-worker code gets nodes. Equalise one difference at a time against `threads=1`, starting with the conflict score weight and then the restart vote. Also called: swing 3.
-- **Evidence:** On 23 long models and 3 seeds, one worker in that path took 1.10 times the nodes, 1.21 times the LP iterations and 1.31 times the work of 1 thread. The ceiling is 1.09 times in 8-thread wall.
-- **Decision:** No cause has been isolated, and swing 3 was listed below its 1.15 bar. Parts have been tried under other names. A1 repairs the conflict weight, but node inflation only went from 1.5485 to 1.4963 on noswot. Returning cuts to the worker's own pool (T2, G5) failed at 8 threads on fresh seeds.
-- **Reopen if:** A1 lands and the penalty remains, or a cause is found that also exists with one worker. The ramp-up study (PAR-02) closed without naming one.
-- **Links:** [ledger L230](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L230), [thread](https://ampcode.com/threads/T-01a28c97-3fd3-7341-bbe4-494ba43c6c42), [thread](https://ampcode.com/threads/T-01a29a72-32f6-717d-ab0a-cd4f61d48e27), [thread](https://ampcode.com/threads/T-01a29866-5de8-74b4-aba6-72feb7d15ff3)
+- **Evidence:** Counted again on `d974cbe2ef` at real `threads=8`, 17 long files, seeds 0 to 2, every solve optimal. The multi-worker path with one of eight workers getting nodes, over one worker: LP iterations 0.954 (0.844 to 1.078), nodes 0.754 (0.592 to 0.960), instructions of all threads 1.029 (0.951 to 1.114). Eight working workers over one: LP iterations 1.426 (1.136 to 1.791); over one of eight: 1.495 (1.142 to 1.957). So the extra LP iterations come with several workers at once. The old figures, on `77c3c66` with 23 long models and 3 seeds, were 1.10 times the nodes, 1.21 times the LP iterations and 1.31 times the work of 1 thread, a ceiling of 1.09 times in 8-thread wall.
+- **Decision:** Killed: no penalty shows, and the intervals leave at most 8% in LP iterations and 11% in instructions. Both lie below the old 1.21 and 1.31, though those were read against `threads=1` on another set of files. The count was exploratory, without a line, and no repair was built. Four files took more LP iterations with one of eight workers at all three seeds (noswot, qiu, rmatr100-p5, g200x740) and six took fewer; no file was run on fresh seeds. What changed since `77c3c66` was not traced. Parts had been tried under other names before: A1 repairs the conflict weight, but node inflation only went from 1.5485 to 1.4963 on noswot, and returning cuts to the worker's own pool (T2, G5) failed at 8 threads on fresh seeds.
+- **Reopen if:** The same count on the suite's families (b2, `4471-fbdb-par11-families`, queued) shows a penalty, or a later change to the worker set-up brings it back.
+- **Links:** [ledger](../README.md#par11), [thread](https://ampcode.com/threads/T-01a2cfc6-fbdb-73a0-9064-4c2b2565b2f1), [ledger L230](https://github.com/mark-lawrenson/mip-torture/blob/57f05b955b68ca40be26070ebb1eea1d1b22f580/experiments/README.md?plain=1#L230), [thread](https://ampcode.com/threads/T-01a28c97-3fd3-7341-bbe4-494ba43c6c42), [thread](https://ampcode.com/threads/T-01a29a72-32f6-717d-ab0a-cd4f61d48e27), [thread](https://ampcode.com/threads/T-01a29866-5de8-74b4-aba6-72feb7d15ff3)
 
 ### PAR-12 · Start all eight workers sooner in ramp-up · Killed
 
