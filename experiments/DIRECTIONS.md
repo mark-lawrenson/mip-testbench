@@ -59,6 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 9 | 0 | 18 | 9 | 20 | 68 | 124 |
 | [Parallel search](#parallel-search) | 2 | 0 | 18 | 1 | 15 | 49 | 85 |
 | [LP kernel](#lp-kernel) | 42 | 0 | 42 | 12 | 64 | 76 | 236 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 43 | 12 | 64 | 76 | 237 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 16 | 52 | 93 |
 | [Presolve](#presolve) | 24 | 1 | 31 | 12 | 33 | 25 | 126 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -68,6 +69,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 100 | 2 | 173 | 39 | 197 | 348 | 859 |
+| All | 100 | 2 | 174 | 39 | 197 | 348 | 860 |
 
 ## Tree size
 
@@ -528,6 +530,8 @@ An entry looks like this:
 | [LP-304](directions/lp-kernel.md#lp-304--primal-simplex-ends-unknown-on-an-infeasible-production-plan--landed) | Primal simplex ends Unknown on an infeasible production plan | Landed | T-01a2c5c5-a75d; cause by Opus 5.6 (T-01a2c511-dc09) |
 | [LP-313](directions/lp-kernel.md#lp-313--a-merged-columns-bound-is-exact-only-if-the-scale-is-exact-too--parked) | A merged column's bound is exact only if the scale is exact too | Parked | ba16 (T-01a2c6de), who found the fault and the repair |
 | [LP-290](directions/lp-kernel.md#lp-290--primal-simplex-is-slow-to-prove-infeasibility--parked) | Primal simplex is slow to prove infeasibility | Parked | T-01a2c6b3-b7d8, who found the LPs |
+| [LP-326](directions/lp-kernel.md#lp-326--after-a-failed-simplex-solve-the-next-one-forgets-which-lp-it-has--landed) | After a failed simplex solve the next one forgets which LP it has | Landed | T-01a2cc0a, from failing-allocation tests made for LP-188 |
+| [LP-327](directions/lp-kernel.md#lp-327--a-changed-scaling-strategy-gives-a-wrong-optimum-on-the-next-run--parked) | A changed scaling strategy gives a wrong optimum on the next run | Parked | T-01a2cc0a |
 
 ## Cuts
 

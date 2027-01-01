@@ -3108,3 +3108,26 @@ Ledger row:
 - **Decision:** Parked: 1.16.1 does the same, so it isn't a loss against upstream.
 - **Reopen if:** A benchmark LP needs primal simplex for such a proof.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c511-dc09-7600-aba0-56dc35b60e33), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), [T-01a2c6b3-b7d8](https://ampcode.com/threads/T-01a2c6b3-b7d8-74b9-8fdd-00fdb671437e). LPs: dan2 `~/handout/limit505/ten/`; logs of 1.16.1: dan2 `.amp/in/lp290/` of the thread's checkout.
+
+### LP-326 · After a failed simplex solve the next one forgets which LP it has · Landed
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2cc0a, from failing-allocation tests made for LP-188
+- **Cross-examined by:** a critic for the coordinator (T-01a2c35b). On `eabc2a0371` it found that a pointer to presolve's errors could stay behind if an exception left `Highs::run`; that is repaired. It read `cae470f4ce` clean but for two allocations, which `7d93c31ca5` removes.
+- **Mechanism:** If an exception such as out of memory ends a simplex solve, `HEkk::resetIfIncomplete` replaces all simplex data before the next one. That also dropped two facts that `Highs::callSolveLp` had just set: whether the LP is the user's own, and the errors that presolve left in it. Without the first, LP-260's rule doesn't go on where a dual has the wrong sign. Without the second, simplex takes what presolve rounded for a proof of infeasibility. Both facts now survive the reset, and `callSolveLp` clears them when its solve ends, also by an exception. Only the fork keeps these two facts, so the fault is the fork's own.
+- **Evidence:** On `c8ea456ba6`, after a failed solve, LP-260's unit LP ends "Optimal" at 0 where the optimum is -0.05, a feasible LP ends "Infeasible", and infeasible LPs end "Unknown". Of T-01a2cc0a's 240 tests with a failing allocation, 225 go wrong there and none with the repair; 228 control tests go wrong on neither. The unit case simplex-after-exception throws bad_alloc, a runtime_error and an int at both LPs, and both of its sections fail without the repair.
+  *Not run:* the LP panel and the MIP paths, because the change acts only after a failed solve; and 1.16.1.
+- **Decision:** Landed on fork master as [`a4fab1b0a1`](https://github.com/mark-lawrenson/TurboHiGHS/commit/a4fab1b0a1f52dc0d6caa59f48bdb3adf54e50e9).
+- **Reopen if:** A solve after an exception answers otherwise than a new object does.
+- **Links:** [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [finder](https://ampcode.com/threads/T-01a2cc0a-b8ff-77e6-bab5-7b2270bacc41), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-188, LP-194, LP-260. Programs and the 240 tests: dan2 `~/handout/lp-reset`.
+
+### LP-327 · A changed scaling strategy gives a wrong optimum on the next run · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2cc0a
+- **Cross-examined by:** T-01a2c7ab ran the reproducer again and got the same count. Nobody has tested the repair a second time.
+- **Mechanism:** If `simplex_scale_strategy` changes between two runs of one object, the LP is scaled anew, but simplex goes on with the factor of the LP as it was scaled before (T-01a2cc0a's reading). The draft drops the factor and the edge weights whenever an LP is moved into simplex.
+- **Evidence:** 42 of 2,400 small drawn LPs end "Optimal" at a wrong value on `c8ea456ba6`, with simplex and presolve off. Seed 45 gives -203 where a new object gives -6.34375. By T-01a2cc0a's figures 1.16.1 gets the same 42 wrong, and with the draft none of the 2,400 is wrong, nor any of 864 on larger LPs, where 12 were.
+- **Decision:** Parked until after 0.2, because 1.16.1 has the fault too.
+- **Reopen if:** the correctness work after 0.2 starts. Count first what the draft costs the MIP search, which keeps its factors between node LPs, and run the unit tests.
+- **Links:** [finder](https://ampcode.com/threads/T-01a2cc0a-b8ff-77e6-bab5-7b2270bacc41), [owner](https://ampcode.com/threads/T-01a2c7ab-6df0-73b8-bffe-99e975d4e58f), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-326. Reproducer and draft: dan2 `~/handout/lp327`.
