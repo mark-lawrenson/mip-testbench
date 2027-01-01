@@ -57,7 +57,7 @@ An entry looks like this:
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 8 | 0 | 23 | 8 | 20 | 68 | 127 |
-| [Parallel search](#parallel-search) | 2 | 0 | 18 | 0 | 16 | 49 | 85 |
+| [Parallel search](#parallel-search) | 2 | 0 | 19 | 0 | 16 | 49 | 86 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 46 | 12 | 67 | 76 | 245 |
 | [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 96 | 1 | 185 | 37 | 208 | 347 | 874 |
+| All | 96 | 1 | 186 | 37 | 208 | 347 | 875 |
 
 ## Tree size
 
@@ -290,6 +290,7 @@ An entry looks like this:
 | [PAR-84](directions/parallel-search.md#par-84--workers-hear-each-others-pseudocosts-and-upper-bound-live-and-nobody-waits--parked) | Workers hear each other's pseudocosts and upper bound live, and nobody waits | Parked | Opus 5.6 (the Rust port thread, T-01a2b9dd); the owner asked for the test |
 | [PAR-85](directions/parallel-search.md#par-85--waiting-threads-give-up-the-processor-when-there-are-more-threads-than-processors--landed) | Waiting threads give up the processor when there are more threads than processors | Landed | Opus 5.6 (T-01a2c025), from the landing checks of PRE-81 |
 | [PAR-87](directions/parallel-search.md#par-87--switch-off-lanes-during-root-cut-rounds--parked) | Switch off lanes during root cut rounds | Parked | T-01a2c6a0-8c13, from the search for regressions of v0.1 on generated models |
+| [PAR-88](directions/parallel-search.md#par-88--open-the-tree-from-the-first-root-lp-as-a-build--parked) | Open the tree from the first root LP, as a build | Parked | Opus 5.6 (solo-worker wall thread) as the second form of PAR-70; chosen for a build by the coordinator |
 
 ## LP kernel
 
