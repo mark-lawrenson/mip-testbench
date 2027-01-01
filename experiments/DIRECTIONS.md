@@ -63,11 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
-| [Primal/LNS](#primallns) | 8 | 0 | 22 | 2 | 12 | 41 | 85 |
+| [Primal/LNS](#primallns) | 7 | 0 | 23 | 2 | 12 | 41 | 85 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 94 | 1 | 182 | 38 | 205 | 346 | 866 |
+| All | 93 | 1 | 183 | 38 | 205 | 346 | 866 |
 
 ## Tree size
 
@@ -899,7 +899,7 @@ An entry looks like this:
 | [HEUR-68](directions/primal-lns.md#heur-68--one-lp-near-the-incumbent-chooses-the-columns-that-a-sub-mip-leaves-free--parked) | One LP near the incumbent chooses the columns that a sub-MIP leaves free | Parked | Opus 5.6 (thread on good solutions fast), after LB-RELAX (Huang and others, 2023) |
 | [HEUR-69](directions/primal-lns.md#heur-69--slope-scaling-before-the-repair-chains-on-fixed-charge-models--parked) | Slope scaling before the repair chains on fixed-charge models | Parked | Opus 5.6 (local search review), after Kim and Pardalos (1999) |
 | [HEUR-70](directions/primal-lns.md#heur-70--repair-chains-on-the-original-model-chosen-where-they-gain-more-than-dives--active) | Repair chains on the original model, chosen where they gain more than dives | Active | Opus 5.6 (local search review), after Blaise, Artigues and Benoist (2020); the switch by the owner |
-| [HEUR-71](directions/primal-lns.md#heur-71--lanes-dive-for-a-first-solution-while-there-is-none--active) | Lanes dive for a first solution while there is none | Active | Opus 5.6 (thread "good solutions fast") |
+| [HEUR-71](directions/primal-lns.md#heur-71--lanes-dive-for-a-first-solution-while-there-is-none--parked) | Lanes dive for a first solution while there is none | Parked | Opus 5.6 (thread "good solutions fast") |
 | [HEUR-72](directions/primal-lns.md#heur-72--drop-the-costs-and-look-for-any-point-at-the-dual-bound--killed) | Drop the costs and look for any point at the dual bound | Killed | Opus 5.6 (thread on last ideas for models that time out), from upstream's published log: 42 of 182 solved runs end with a solution, after the bound had already reached the optimum |
 | [HEUR-73](directions/primal-lns.md#heur-73--sub-mips-on-idle-threads-beside-the-roots-cut-rounds--active) | Sub-MIPs on idle threads beside the root's cut rounds | Active | Opus 5.6 (thread T-01a29aa5-7fa1), from the coordinator's question about early good solutions |
 | [HEUR-74](directions/primal-lns.md#heur-74--trust-the-fix-all-integral-rens-restricted-optimum-as-the-global-one-without-a-proof--killed) | Trust the fix-all-integral (RENS) restricted optimum as the global one, without a proof | Killed | Opus 5.6 (first-principles hunt), as candidate 1 of the testbench-policed bold work-skips |
