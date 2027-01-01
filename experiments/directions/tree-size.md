@@ -1380,3 +1380,14 @@ See [Research directions](../DIRECTIONS.md) for the index, the statuses and the 
 - **Decision:** Landed: with the repair of TREE-97, as the line sent on 31 December asked.
 - **Reopen if:** The small tree ends "Optimal" at a value that the search beats by more than the user's gaps.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2c02b-817e-70d8-bcba-46fc0b8f9da7), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), TREE-97
+
+### TREE-130 · Tiny matrix entries leave a small MIP without an answer · Parked
+
+- **Theme:** Tree size
+- **Proposed by:** the coordinator, from twelve texts of `strays` that the fork loses and 1.16.1 solves
+- **Cross-examined by:** nobody yet
+- **Mechanism:** The first solve drops entries up to 1e-9 of columns without a bound and ends "Optimal". The fork then solves again with them, and that solve ends without a proof. 1.16.1 drops every entry up to 1e-9 on loading. The repair tried here: an entry below 1e-13 is zero and asks for no second solve, as Gurobi [documents](https://docs.gurobi.com/projects/optimizer/en/current/concepts/numericguide/tolerances_scaling.html) below 1e-13 and SCIP with [`numerics/epsilon`](https://www.scipopt.org/doc/html/PARAMETERS.php) below 1e-9. Also called: zero rule, second solve.
+- **Evidence:** *The texts:* seven of the twelve still fail on `e286ecae1`. LP-150's `25afea396` cures five: 7dba480e, ff25efd4, 2ca198ac, 7faaac41 and 0bdda480. b2682aca and 5e5d73c0 stay, and 1.16.1 gets both right at seeds 0 to 2 with presolve on and off. b2682aca (presolve off, seed 0) is solved if either of its two tiny entries, 9.1e-16 and 1e-13, is left out. *The zero rule, two forms on `e4167e4b9`, exploratory, `strays` at seeds 130001 to 130003:* each makes one answer newly wrong, "Optimal" at the wrong value where the parent and 1.16.1 are right. The first form dropped the entries below 1e-13 in the second solve as well: `fb523422`, 1.5 for 0. The second skipped that solve if all dropped entries were below 1e-13: `9b43975c`, 0.1518 for 0. Both models also hold entries of 1e-13 or more. Dropping only some of the tiny entries is the likely cause, not a traced one. Both forms lose fewer answers than the parent, which doesn't make up for a wrong one.
+- **Decision:** Parked until LP-150 lands. The zero rule is dropped in both forms.
+- **Reopen if:** LP-150 has landed and b2682aca or 5e5d73c0 still ends without an answer.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2c030-cea3-76fb-b9cc-42fe962f64f6), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-150
