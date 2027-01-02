@@ -1255,19 +1255,19 @@ target/release/mip-torture suite lp-families --rows lp99.jsonl --read 8
 other sets until then but for this effort we've gotta be using the new testbench setup". An LP change is held against them in two ways:
 
 - *Right answers.* `run lp-applications` (simplex), `run ipx-applications` and, for a build with HiPO, `run hipo-applications`, each with a seed that nobody used.
-  `ipx-applications` has to exit 0. The fork's `master` fails the other two, so give them a `--bank` and then run the parent with the same
+  The fork's `master` fails all three, so give each a `--bank` and then run the parent with the same
   one: it replays the change's failures first. A failure blocks the landing only if the parent's `replay` line of that model says `"fails":false`. HiPO stops without an answer too often for that, so
   compare `incomplete.*` in `findings_seen` over `runs` with the parent's at the same seed, and give both in the line.
-  What `master` failed on 1 January (`e4167e4b9`): by simplex a solve error on `filter-design` and stops with `simplex_strategy` 4 on `shortest-cycles`, `shipping-cargo` and
-  `auction-design`, which HiGHS 1.16.1 shares, and three that it doesn't: an endless solve on `shortest-cycles`, a slow proof on `network-capacity-plan` and a stop on
-  `robust-production-inventory`, which LP-289 has repaired since. By HiPO stops in 3 to 4 solves of 100, in separate draws all of them on models without a solution, a wrong dual on `gas-network` and a value too high
-  on `filter-design`. 1.16.1 gets every stored one right. This paragraph ends when `master` passes both.
+  What `master` (`36bc252ae`) failed on 2 January, at 480 s a battery. By IPX a solve error on a `cost-sharing` model without a solution, which 1.16.1 gets right.
+  By simplex a solve error on `filter-design` and 13 stops, 12 of them with `simplex_strategy` 4, on `auction-design`, `shortest-cycles`, `information-inequalities` and `filter-design`. 1.16.1 shares those, but
+  not a stop on a `shortest-cycles` model without a solution. By HiPO, always without crossover, stops in 2 solves of 100, where all 31 stored ones are on models without a solution, and four wrong duals, on
+  `gas-network`, `margin-classifiers` and `filter-design`. 1.16.1 gets all of those right. This paragraph ends when `master` passes all three.
 - *Work.* Its line counts instructions on fresh models of the families, drawn by a `draw` that the coordinator gives out. Every family weighs the same, the
   interval is over families, and a family that doesn't answer is named and not dropped. `suite` with that `draw` in a copy of `lp-families.toml` or
   `lp-families-large.toml` does the solves and prints each family. It gives no verdict until its rule meets its line (MEAS-33).
 
 Seconds are still read on the older sets, until the timing sets of these families are there. Models 8 to 19 of the draws in the two files are kept for the full run
-of the LP work: `--read 8` at most. The older panels stay for development, but a claim that a gain carries over needs these families. This rule ends when the suite's verdict lands.
+of the LP work: `--read 8` at most. A count of LP-350 has solved 28 of them, which `lp-families.toml` names: the full run leaves those out or replaces them. The older panels stay for development, but a claim that a gain carries over needs these families. This rule ends when the suite's verdict lands.
 
 Every draw counts, whether anything solves it or not. The last line has all methods together: how many models each side answered, those that
 nothing solved, those where two answers disagree, what failed, which pairs were dropped because both sides hit the limit, and which models

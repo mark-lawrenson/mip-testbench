@@ -5,6 +5,8 @@
 # LP changes are judged by counts on these families, see "Which LP families judge" there. The suite's own verdict isn't there yet: its rule missed its
 # line, see MEAS-33. Models 8 to 19 of this draw are kept for the full run, so read 8, and take a fresh `draw` for a line. The `draw` is not that of families.toml: with the same one a
 # relaxed family would have the relaxations of the models that judge MIP changes.
+# A count of LP-350 has solved 28 of the kept models, so they are no longer unseen: 8, 9 and 10 of absolute-regression, adams-johnson, auction-design, audit-staffing,
+# budgeted-matching, clustering-bounds, code-decoding, code-size-bounds and continuous-multicommodity, and 10 of control-horizon.
 draw = 20261232
 pool = 72
 time_limit = 300

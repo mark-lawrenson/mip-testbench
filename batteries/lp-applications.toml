@@ -1,7 +1,7 @@
 # The families of linear programs that people solve, at small sizes, by primal and dual simplex. A third of the models
 # have a proven optimum, a third are proven infeasible, and of the others a feasible point is known.
 # For every change to the LP solvers: see "Which LP families judge" in HARNESS.md. The fork's master fails it, on models of `filter-design`,
-# `shortest-cycles`, `network-capacity-plan` and others, so a failure blocks a change only if its parent gets the stored model right.
+# `shortest-cycles`, `auction-design` and others, so a failure blocks a change only if its parent gets the stored model right.
 solvers = ["candidate-simplex"]
 lp_only = true
 baseline = "highs-simplex"
