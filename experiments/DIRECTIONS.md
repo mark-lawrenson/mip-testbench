@@ -68,6 +68,12 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 89 | 1 | 190 | 37 | 221 | 346 | 884 |
+| [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
+| [Primal/LNS](#primallns) | 7 | 0 | 23 | 2 | 13 | 41 | 86 |
+| [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
+| [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
+| [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
+| All | 90 | 1 | 191 | 37 | 216 | 348 | 883 |
 
 ## Tree size
 
@@ -933,6 +939,7 @@ An entry looks like this:
 | [HEUR-87](directions/primal-lns.md#heur-87--with-a-cutoff-a-sub-mip-of-the-tree-waits-until-the-queue-holds-a-node-for-every-worker--landed) | With a cutoff, a sub-MIP of the tree waits until the queue holds a node for every worker | Landed | T-01a2c975, from a replay of logs; built and counted by Opus 5.6 (adaptive ideas thread) |
 | [HEUR-88](directions/primal-lns.md#heur-88--with-a-cutoff-heuristics-also-keep-to-their-share-of-the-work-so-far--parked) | With a cutoff, heuristics also keep to their share of the work so far | Parked | Opus 5.6 (adaptive ideas thread), from the logs of 44 solves of 100 s or more, in which the tree's sub-MIPs took 23% of the work of all threads |
 | [HEUR-89](directions/primal-lns.md#heur-89--feasibility-jump-ends-with-its-first-solution--landed) | Feasibility Jump ends with its first solution | Landed | Opus 5.6 (adaptive ideas thread), from the clocks of 58 family models at 8 threads |
+| [HEUR-90](directions/primal-lns.md#heur-90--with-one-thread-no-root-sub-mips-beside-an-incumbent-near-the-root-lp--parked) | With one thread, no root sub-MIPs beside an incumbent near the root LP | Parked | the coordinator (Opus 5.6) asked for a rule that decides for each model; the rule is from Opus 5.6 (MIP swing thread), from 295 decisions in 96 families |
 
 ## Structural
 
