@@ -690,6 +690,10 @@ busy, over t1 alone. Keep the scale of a host while a run lasts, since later siz
 benchmark draws the model again and refuses one whose generator has changed: sort that family again then. `stale` in a `bench` line says that fewer
 than 60% of the pairs reached the bracket: sort again with a newer build.
 
+Since 2 January 2027 they hold 242 long models of 96 families and 464 middle ones of 112, from 22 to 24 draws of each of the 113 families on c1. `covering-design`
+has neither. Before a list is made, compare the instructions a second of each solve with those of its family at like lengths: on that day solves that
+shared their processors with a pinned job took half as long again, and the 24 of them were left out.
+
 **Nobody develops on these models.** `suite`, `pool` and `model` refuse their draw numbers, and a new list gets a new number, listed in `sort::TIMED`.
 
 **The sealed check.** `sealed-mip-t8` times models of the same open families under a draw number of their own, `sort::SEALED`, at eight
