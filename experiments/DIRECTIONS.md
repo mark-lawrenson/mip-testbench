@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 5 | 0 | 24 | 8 | 22 | 68 | 127 |
 | [Parallel search](#parallel-search) | 2 | 0 | 19 | 0 | 16 | 49 | 86 |
-| [LP kernel](#lp-kernel) | 42 | 0 | 49 | 12 | 73 | 77 | 253 |
+| [LP kernel](#lp-kernel) | 41 | 0 | 50 | 12 | 73 | 77 | 253 |
 | [Cuts](#cuts) | 3 | 1 | 17 | 2 | 19 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 89 | 1 | 191 | 37 | 221 | 346 | 885 |
+| All | 88 | 1 | 192 | 37 | 221 | 346 | 885 |
 
 ## Tree size
 
@@ -526,7 +526,7 @@ An entry looks like this:
 | [LP-286](directions/lp-kernel.md#lp-286--an-lp-keeps-a-cost-unless-most-of-it-has-cancelled--landed) | An LP keeps a cost unless most of it has cancelled | Landed | the LP lead (T-01a2bfc6), who found energy-system-expansion-5 without an answer; cause and repair by Opus 5.6 (T-01a2c511-dc09) |
 | [LP-288](directions/lp-kernel.md#lp-288--hipos-krylov-solver-weighs-a-dual-rows-error-by-the-distance-to-the-bound--parked) | HiPO's Krylov solver weighs a dual row's error by the distance to the bound | Parked | T-01a2c8a9, with a trial patch on LP-213's `82ffbc2d5` |
 | [LP-255](directions/lp-kernel.md#lp-255--a-stall-stop-in-hipos-krylov-solver--active) | A stall stop in HiPO's Krylov solver | Active | T-01a2c6b3-ff25, from the refinement traces of nj2 made for LP-225 |
-| [LP-225](directions/lp-kernel.md#lp-225--hipo-steps-and-vectors-setup-and-metis--active) | HiPO steps and vectors (setup and Metis) | Active | its owner thread; the number was given by the coordinator |
+| [LP-225](directions/lp-kernel.md#lp-225--hipo-steps-and-vectors-setup-and-metis--parked) | HiPO steps and vectors (setup and Metis) | Parked | T-01a2c967-07e2, from instruction counts of HiPO's analysis on 31 LPs |
 | [LP-262](directions/lp-kernel.md#lp-262--mehrotras-second-order-step-when-hipos-steps-stay-short--active) | Mehrotra's second-order step when HiPO's steps stay short | Active | the artifact "Commercial LP speed research", as "HiPO finishes without IPX"; taken up by Opus 5.6 (T-01a2cc08) after LP-254, single precision, was killed |
 | [LP-208](directions/lp-kernel.md#lp-208--placeholder-primal-simplex-repair-of-t-01a2cb5f-with-lp-279--active) | Placeholder: primal simplex repair of T-01a2cb5f, with LP-279 | Active | T-01a2cb5f |
 | [LP-289](directions/lp-kernel.md#lp-289--simplex-refuses-a-right-proof-of-infeasibility-with-free-basic-columns--landed) | Simplex refuses a right proof of infeasibility with free basic columns | Landed | T-01a2c6b3-b7d8, who found the LPs; cause and repair by Opus 5.6 (T-01a2c511-dc09) |

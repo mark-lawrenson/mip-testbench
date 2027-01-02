@@ -3026,16 +3026,16 @@ Ledger row:
 - **Reopen if:** not applicable
 - **Links:** fork `2a9105d82` (local, not pushed), [thread](https://ampcode.com/threads/T-01a2c6b3-ff25-740a-85ff-89e8c62fd43f), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85), LP-213, LP-262, LP-288
 
-### LP-225 · HiPO steps and vectors (setup and Metis) · Active
+### LP-225 · HiPO steps and vectors (setup and Metis) · Parked
 
 - **Theme:** LP kernel
-- **Proposed by:** its owner thread; the number was given by the coordinator
-- **Cross-examined by:** none yet
-- **Mechanism:** Placeholder until the owner writes the entry, so that the references of other entries resolve.
-- **Evidence:** None recorded here yet.
-- **Decision:** Open.
-- **Reopen if:** not applicable
-- **Links:** [thread](https://ampcode.com/threads/T-01a2c967-07e2-73e7-88cb-0f1ff8d67389), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
+- **Proposed by:** T-01a2c967-07e2, from instruction counts of HiPO's analysis on 31 LPs
+- **Cross-examined by:** a reviewer read an earlier version of the setup part (`a80ab8bf3`) and found no correctness bug.
+- **Mechanism:** HiPO tries several orderings and works out the supernode pattern for each. With the setup part it does so only for the ordering it chooses, so the factorisation and the iterates stay the same. Two further parts are separate commits: ordering both Newton systems at once, and running the halves of Metis's recursion in parallel.
+- **Evidence:** *Same path:* with crossover, at one and eight threads, 1,087 pairs of whole solves are the same as the parent's. One differed, shipping-cargo-0 at one thread, because presolve's clock cut off one run; with that search off it is the same at one and eight threads. flux-balance-1 is the same in all four whole solves. auction-design-6 and code-decoding-0 were compared only up to the hand-over from HiPO to IPX, and are the same there. *Instructions, whole solves at one thread, on the LPs finished so far and without those the clock cut off:* 0.994 on `lp-families-large` (32 families, 48 LPs) and 0.991 on everything else (100 members, 507 LPs); the highest member is at 1.0002. This is not the panel's result, because most of the open LPs are large. *Gates:* 196 unit tests pass, the 69 MIP paths are identical at one and eight threads (on an earlier base), and `run hipo`, `ipx` and `lp` are clean on b2. *Two systems at once* missed its line in the timing on b3: 0.999 (0.971 to 1.033).
+- **Decision:** Parked until after 0.2 by the LP lead, 2 Jan 2027 12:48Z. Nothing was found wrong with the setup part, but it gains about 1% and takes processors from the landings and the bigger LP changes. Two systems at once and Metis were already put off until after 0.2.
+- **Reopen if:** 0.2 is out. Still open for the setup part: 257 pairs at the hand-over, 18 finished LPs that test the hand-over rule itself, `run hipo` and `run ipx` with AVX-512, the verdict over the whole panel, and the unit tests after a new rebase. For two systems at once, first find out why neos-4321076-ruwer, ns1849932 and allcolor58 got over 10% slower.
+- **Links:** fork `d147ccb7fd` over `74fb9a60f0`, counted as `35dae887bd` over `fe069bfe09` (all local, not pushed), [thread](https://ampcode.com/threads/T-01a2c967-07e2-73e7-88cb-0f1ff8d67389), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)
 
 ### LP-262 · Mehrotra's second-order step when HiPO's steps stay short · Active
 
