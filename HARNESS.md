@@ -672,6 +672,11 @@ that HiGHS chooses. `speedup lp` wants "faster" on `lp-long` and no slowdown on 
 `hipo-mid`, for builds with HiPO. `lp-long-t8` and `lp-long-ipm` are named by hand. They take the place of `lp-bench`, `hipo-bench`, `lp-corpus` and
 `lp-large` in a claim of speed: those time two generators and fixed files, and stay for development.
 
+The first list (2 January 2027) comes from at most six draws of each of the 68 families, solved on t1 itself. It has middle models of 54 families and long ones of
+32, so `lp-long` speaks for half of the families. Six are on neither list: auction-design, crew-pairing-relaxation, cut-distances, farm-and-forest,
+minimum-cost-flow and published-tables. Some models take minutes to draw, which no timing counts but a run has to wait for.
+**`speedup lp` and `speedup hipo` judge nothing until a build against itself has read "no difference shown" on these models.**
+
 ```sh
 MT_CANDIDATE=<the build that sorts> target/release/mip-torture sort timing-models --rows sorted.jsonl --scale 1.4 --jobs 8 >models.jsonl
 target/release/mip-torture sort timing-models --rows sorted.jsonl --scale 1.4 --draws 10   # stop after ten draws a family; run it again to go on
@@ -707,8 +712,18 @@ is the same in every family. Each cell is how often the verdict is "faster":
 | 90 | 2 | 2.3% | 13% | 35% | 69% | 86% | 100% | 7% |
 | 90 | 4 | 2.2% | 25% | 61% | 93% | 99% | 100% | 5% |
 
-Two rounds see a gain of 10% only 72% of the time, so plan four where you expect about that much (`speedup long --rounds 4`, or `speedup t8 --rounds 4`).
-A gain under 10% is easily missed even so: give more rounds where one is expected. The noise of long models may be larger.
+**Long models are noisier than that.** On t1, on 2 January 2027, `long-seed` compared one build at two random seeds: 0.9445 (0.8635 to 1.0403), 160 pairs of
+84 families in two rounds. Estimated from that one run, for a change that takes another path through the search, `long-bench` says "faster":
+
+| Rounds | 3% faster | 5% | 8% | 10% | 15% | 20% | Half the interval |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 9% | 18% | 40% | 58% | 92% | 100% | 10% |
+| 4 | 11% | 23% | 51% | 71% | 97% | 100% | 9% |
+| 8 | 12% | 27% | 59% | 79% | 99% | 100% | 8% |
+
+So "not shown" says little about a gain under 15%. Plan four rounds for a claim (`speedup long --rounds 4`, or `speedup t8 --rounds 4`). More rounds than that
+help little, because much of the noise stays within a family from round to round. A build against itself read 0.9987 (0.9952 to 1.0023) on `long-bench` and
+1.0005 (0.9987 to 1.0022) on `mid-bench` there.
 
 ### A verdict needs enough pairs (`not shown`)
 
