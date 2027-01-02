@@ -62,12 +62,13 @@ An entry looks like this:
 | [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
-| [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
+| [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 8 | 8 | 20 |
 | [Primal/LNS](#primallns) | 7 | 0 | 22 | 2 | 13 | 41 | 85 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 90 | 1 | 190 | 37 | 217 | 348 | 883 |
+| All | 90 | 1 | 190 | 37 | 219 | 346 | 883 |
 
 ## Tree size
 
@@ -831,9 +832,9 @@ An entry looks like this:
 | [SYM-06](directions/symmetry.md#sym-06--turn-off-dual-fix-probing-to-keep-symmetry--killed) | Turn off dual-fix probing to keep symmetry | Killed | Opus 5.6 (speedup oracle) |
 | [SYM-07](directions/symmetry.md#sym-07--symmetry-handling-switched-off-as-a-measure-of-its-worth--killed) | Symmetry handling switched off, as a measure of its worth | Killed | Fable 5.2 (roadmap oracle) |
 | [SYM-08](directions/symmetry.md#sym-08--static-symmetry-breaking-rows--killed) | Static symmetry-breaking rows | Killed | Fable 5.2 (tree-size oracle) |
-| [SYM-09](directions/symmetry.md#sym-09--clique-merging-that-keeps-symmetry--killed) | Clique merging that keeps symmetry | Killed | Opus 5.6 (toy gap study) |
+| [SYM-09](directions/symmetry.md#sym-09--clique-merging-that-keeps-symmetry--landed) | Clique merging that keeps symmetry | Landed | Opus 5.6 (toy gap study); the form that landed by Opus 5.6 (adaptive ideas thread) |
 | [SYM-10](directions/symmetry.md#sym-10--order-rows-with-one-zero-the-same-way-in-both-orbitope-routines--landed) | Order rows with one zero the same way in both orbitope routines | Landed | Opus 5.6, while repairing SYM-04 |
-| [SYM-11](directions/symmetry.md#sym-11--leave-unmoved-columns-out-of-the-last-symmetry-component--killed) | Leave unmoved columns out of the last symmetry component | Killed | Opus 5.6 (census of permitted files) |
+| [SYM-11](directions/symmetry.md#sym-11--leave-unmoved-columns-out-of-the-last-symmetry-component--landed) | Leave unmoved columns out of the last symmetry component | Landed | Opus 5.6 (census of permitted files) |
 | [SYM-12](directions/symmetry.md#sym-12--keep-the-symmetry-group-in-step-with-the-global-box--parked) | Keep the symmetry group in step with the global box | Parked | Opus 5.6 (symmetry study) |
 | [SYM-13](directions/symmetry.md#sym-13--lexicographic-reduction-in-branching-order--parked) | Lexicographic reduction in branching order | Parked | Opus 5.6 (symmetry study), after van Doornmalen and Hojny's work in SCIP |
 | [SYM-14](directions/symmetry.md#sym-14--one-strong-branching-test-for-each-orbit--killed) | One strong-branching test for each orbit | Killed | Opus 5.6 (symmetry study) |
@@ -842,6 +843,7 @@ An entry looks like this:
 | [SYM-17](directions/symmetry.md#sym-17--replace-symmetric-continuous-columns-by-one--killed) | Replace symmetric continuous columns by one | Killed | Opus 5.6 (SCIP comparison) |
 | [SYM-18](directions/symmetry.md#sym-18--record-a-symmetry-as-soon-as-it-is-known--landed) | Record a symmetry as soon as it is known | Landed | Opus 5.6 (catalog synthesis) |
 | [SYM-19](directions/symmetry.md#sym-19--refine-a-cell-by-its-touched-vertices-alone--landed) | Refine a cell by its touched vertices alone | Landed | Opus 5.6 (catalog synthesis) |
+| [SYM-20](directions/symmetry.md#sym-20--orbitopes-inside-a-component-with-other-permutations--landed) | Orbitopes inside a component with other permutations | Landed | Opus 5.6 (adaptive ideas thread) |
 
 ## Primal/LNS
 
