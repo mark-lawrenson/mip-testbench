@@ -38,6 +38,16 @@ Profile, count, trace, tune and try things on the permitted files without a rule
   something. The ledger rows of the first ten fixes under this rule record what the critic cost and found, so that
   the step can be judged. This protects the fork from reviews that hand the author's conclusion back, and ends if the owner drops it.
 
+## Lost answers
+
+A change lands only if it loses no answer its parent gets right and makes no answer newly wrong, on
+benchmarks, model families and real models alike, a model recovered from an application included. One
+exception, for repairs alone (the owner, 2027-01-02, "Yes, on constructed tests only, with each loss
+named"): a repair that gets more answers right overall than its parent may lose some on constructed
+tests, the models built to break the solver (planted, near-parallel and contradiction sets, and models a
+critic or lead makes by hand), if its ledger row names each loss. A speedup may lose none. A critic's
+finding that only a constructed model shows is then a named loss, not a blocker.
+
 ## Before you start an experiment
 
 - Search [`experiments/DIRECTIONS.md`](experiments/DIRECTIONS.md), the catalog of every direction tried or proposed, so that you don't repeat one by accident. Say in a sentence what you do differently. That is enough to retry a killed idea too; its "Reopen if" line is advice.
