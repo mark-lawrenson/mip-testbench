@@ -8,6 +8,7 @@
 use crate::protocol::{Fields, Reply, Request};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Write};
+use std::os::unix::fs::MetadataExt;
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -182,12 +183,20 @@ impl Room {
         Room { list, spare, patience: Duration::from_secs(1800) }
     }
 
+    fn lock(&self) -> io::Result<File> {
+        fs::create_dir_all(&self.list)?;
+        if fs::metadata(&self.list)?.uid() != fs::metadata("/proc/self")?.uid() {
+            return Err(io::Error::other("the list of MT_ROOM belongs to another user"));
+        }
+        let lock = OpenOptions::new().create(true).truncate(false).write(true).open(self.list.join("lock"))?;
+        lock.lock()?;
+        Ok(lock)
+    }
+
     /// Waits until there is room for a solve with this cap, in megabytes.
     pub fn wait(&self, cap: u64) -> io::Result<Leave> {
         let started = Instant::now();
-        fs::create_dir_all(&self.list)?;
-        let lock = OpenOptions::new().create(true).truncate(false).write(true).open(self.list.join("lock"))?;
-        lock.lock()?;
+        let lock = self.lock().map_err(|error| io::Error::other(format!("{}: {error}", self.list.display())))?;
         // From here on no other solve starts, so those on the list end one by one, each by its own deadline.
         let leave = |waited| Leave { lock, list: self.list.clone(), cap, waited };
         let (wanted, mut told, mut hopeful) = (cap + self.spare, false, Instant::now());
@@ -240,7 +249,7 @@ impl Drop for Running {
 }
 
 /// How many megabytes each solve on the list can still take before it is at its cap. To be called with the lock. An entry
-/// whose process has ended is taken off: its harness was killed.
+/// whose process has ended is taken off, since its harness was killed, and so is one that can't be read.
 fn growing(list: &Path) -> io::Result<Vec<u64>> {
     let mut growth = vec![];
     for entry in fs::read_dir(list)? {
@@ -251,15 +260,19 @@ fn growing(list: &Path) -> io::Result<Vec<u64>> {
         // Its harness can take it off meanwhile.
         let Ok(text) = fs::read_to_string(&path) else { continue };
         let words: Vec<&str> = text.split(' ').collect();
-        match words[..] {
-            [pid, start, cap] if born(pid).as_deref() == Some(start) => {
+        let entry = match words[..] {
+            [pid, start, cap] if born(pid).as_deref() == Some(start) => cap.parse::<u64>().ok().map(|cap| (pid, cap)),
+            _ => None,
+        };
+        match entry {
+            Some((pid, cap)) => {
                 let held = |pid: &String| {
                     fs::read_to_string(format!("/proc/{pid}/status")).ok().and_then(|text| kilobytes(&text, "VmRSS:"))
                 };
                 let held = processes(pid).iter().filter_map(held).sum::<u64>() >> 10;
-                growth.push(cap.parse::<u64>().map_err(io::Error::other)?.saturating_sub(held));
+                growth.push(cap.saturating_sub(held));
             }
-            _ => drop(fs::remove_file(&path)),
+            None => drop(fs::remove_file(&path)),
         }
     }
     Ok(growth)
@@ -284,6 +297,7 @@ fn processes(pid: &str) -> Vec<String> {
 }
 
 /// The megabytes that are free, and all there are: of the machine, or of a cgroup around this harness that has fewer.
+/// Only cgroup v2 has the line and the files read here.
 fn memory() -> (u64, u64) {
     let info = fs::read_to_string("/proc/meminfo").unwrap_or_default();
     let of = |key| kilobytes(&info, key).unwrap_or(0) >> 10;
@@ -295,14 +309,15 @@ fn memory() -> (u64, u64) {
     limits.fold((of("MemAvailable:"), of("MemTotal:")), |(free, total), (left, limit)| (free.min(left), total.min(limit)))
 }
 
-/// The megabytes that a cgroup has left, and its limit, if it has one. Files it has read count as free, as in `MemAvailable`.
+/// The megabytes that a cgroup has left, and its limit, if it has one. Of the files it has read, those not in use count
+/// as free and half of the others, which is about what `MemAvailable` does.
 fn limited(cgroup: &Path) -> Option<(u64, u64)> {
     let read = |name: &str| fs::read_to_string(cgroup.join(name)).ok();
     let bytes = |name: &str| read(name)?.trim().parse::<u64>().ok();
     let limit = ["memory.max", "memory.high"].into_iter().filter_map(bytes).min()?;
     let stat = read("memory.stat").unwrap_or_default();
-    let files: u64 = ["inactive_file ", "active_file "].into_iter().filter_map(|key| kilobytes(&stat, key)).sum();
-    let held = bytes("memory.current")?.saturating_sub(files);
+    let files = |key| kilobytes(&stat, key).unwrap_or(0);
+    let held = bytes("memory.current")?.saturating_sub(files("inactive_file ") + files("active_file ") / 2);
     Some((limit.saturating_sub(held) >> 20, limit >> 20))
 }
 
@@ -708,7 +723,13 @@ for line in sys.stdin:
 
             // A harness that was killed leaves its entry, which counts no longer than its solver runs.
             std::mem::forget(run(&other));
+            // Nor does one that can't be read, whether its process lives or not.
+            let pid = other.child.id().to_string();
+            for (name, text) in [("bad-cap", format!("{pid} {} many", born(&pid).unwrap())), ("bad-words", "x".into())] {
+                fs::write(room.list.join(name), text).unwrap();
+            }
             assert_eq!(growing(&room.list).unwrap().len(), 1);
+            assert!(!room.list.join("bad-cap").exists() && !room.list.join("bad-words").exists());
             drop(other);
             assert!(room.wait(1).is_ok());
 
@@ -716,6 +737,9 @@ for line in sys.stdin:
             let missing = |cap| room.wait(cap).err().unwrap().to_string();
             assert!(missing(memory().1 - 1).contains("no solve runs"));
             assert!(missing(MANY).contains("in all"));
+            let foreign = Room { list: "/proc".into(), spare: 1, patience: Duration::ZERO };
+            let refused = foreign.wait(1).err().unwrap().to_string();
+            assert!(refused.starts_with("/proc: "), "{refused}");
         }
     }
 
@@ -730,9 +754,9 @@ for line in sys.stdin:
         write("memory.stat", format!("anon 5\nfile 7\ninactive_file {}\nactive_file {}\n", 200_u64 << 20, 50_u64 << 20));
         assert_eq!(limited(&dir), None);
         write("memory.max", format!("{}\n", 1000_u64 << 20));
-        assert_eq!(limited(&dir), Some((350, 1000)));
+        assert_eq!(limited(&dir), Some((325, 1000)));
         write("memory.high", format!("{}\n", 800_u64 << 20));
-        assert_eq!(limited(&dir), Some((150, 800)));
+        assert_eq!(limited(&dir), Some((125, 800)));
         fs::remove_dir_all(&dir).unwrap();
     }
 
