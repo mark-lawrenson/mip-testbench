@@ -185,3 +185,45 @@ Runs of `a4fab1b0a1` with presolve on and a limit of 20,000 iterations:
 No answer is wrong and upstream shares the fault, so the repair waits until after 0.2 (the coordinator,
 2 January 2027). Replay with `--solver candidate-simplex` for the fork, since plain `candidate` drops the
 stored method. These entries grant no skip.
+
+## Simplex calls an LP infeasible whose rows reach 4e10 (LP-366)
+
+`wrong-false-infeasible-80058822` is b8ff's random LP `w1000438`: 179 rows, 250 columns, exact optimum
+10324576202.0025, column values up to 3.9e11. It is a wrong answer that the fork's simplex gives with presolve
+off and 1.16.1's simplex doesn't.
+
+| Solver, one thread | Seed 0 | Seed 1 | Seed 2 |
+| --- | --- | --- | --- |
+| fork `0118f90cc8`, simplex, presolve off | Unknown | **Infeasible** | **Infeasible** |
+| fork, simplex, presolve on | Optimal | Optimal | Optimal |
+| 1.16.1, simplex, presolve off | Unknown | Unknown | Unknown |
+
+IPX with crossover says Infeasible too, on the fork with presolve on and off, and so does 1.16.1's `ipm`.
+
+A replay can't set the random seed for this solver, so the entry has the rows and columns in another order, for
+which seed 0 fails. Of 120 such orders, the fork's simplex says Infeasible on 8, Optimal on 3, "Solve error" on
+1 and Unknown on the rest. 1.16.1 says Unknown on the entry.
+
+**Cause.** LP-289 (`31bb812435`) lets an infeasibility proof keep a multiplier of up to 1e-9 on a row that has
+no side there, and charges that row as if it could reach no further than 1e10. This LP needs 4.05e10.
+
+**No cutoff cures it for free.** A proof holds while the rows reach no further than its gap divided by the sum
+of the multipliers it kept:
+
+| LP | The proof holds up to | In truth |
+| --- | --- | --- |
+| `w1000438` | 1.17e10 | feasible, needs 4.05e10 |
+| canc 6-771 | 1.36e10 | infeasible |
+| ray 51303-1485 | 3.2e10 | infeasible |
+| fresh 41301-313 | 1.7e12 | infeasible |
+| canc 3-586, 6-365 | about 1e16 | infeasible |
+
+The canc LPs are infeasible in the file's decimals and feasible once rounded to doubles; the other two are
+infeasible in both. A limit of 1e-11 instead of 1e-9 (`070fbafb24`) cures `w1000438` and loses the five right
+answers below it, in 148,396 simplex solves. A charge between 1.17e10 and 1.36e10 would be fitted to two LPs.
+The reach that follows from the column bounds can't replace the charge: in every proof checked, each kept row
+has a column without a bound, and so has no limit.
+
+The coordinator left the parent as it is (2 January 2027). LP-272's better multipliers, after 0.2, should close
+this entry. Replay it with `--solver candidate-simplex`, since plain `candidate` drops the stored method. It
+grants no skip.
