@@ -777,3 +777,15 @@ the v3 gates of CUT-90 (seed 1075018742) and has not been traced.
 `incomplete-must-solve-8fc90bc7` is a `short-day` case from the `infeasible` battery (seed 1031053930): 28 columns, 42 rows.
 With presolve `choose`, seed 1, 2 threads and feasibility jump off, `master` `1d26b4334` gives no answer in 5 s, and 1.16.1
 says "Infeasible" in 0.15 s. CUT-90 (`09d90f737`) gives the same no-answer at 3 of 3 replays, as its base does. Not traced.
+
+`bank/open/wrong-false-optimal-52877dc3` is an unbounded LP of 6 columns and 5 rows, which T-01a2d0db-990f wrote by hand while
+testing LP-336 (2 January 2027). Each column has to be at least 100 times the one before, and the first costs -1e-7. Along
+(1, 100, 1e4, 1e6, 1e8, 1e10) every row holds and the objective falls without end. The harness proves that.
+
+- Simplex says "Optimal" at 0 with presolve on and off, and so does IPX, with crossover and without. 1.16.1 and the fork with
+  LP-357 agree in all of these. HiPO without crossover says "Unbounded" since LP-357.
+- *Cause:* the row multipliers can shrink 100 times from each row to the next. Then only the last column has a dual of the wrong
+  sign, by 1e-10 of the cost, which the tolerance of 1e-7 lets pass. Without presolve simplex therefore says "Optimal" even if
+  the first column costs -100, and "Unbounded" at -10,000. Presolve compares the cost itself with the tolerance, and so sees
+  the ray from a cost of -1.1e-7 on.
+- If `solver=choose` picks HiPO and HiPO runs out of memory, HiGHS turns to IPX and so to this answer. That way is upstream's too.
