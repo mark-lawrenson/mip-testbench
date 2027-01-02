@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 5 | 0 | 24 | 8 | 22 | 68 | 127 |
 | [Parallel search](#parallel-search) | 2 | 0 | 19 | 0 | 16 | 49 | 86 |
-| [LP kernel](#lp-kernel) | 44 | 0 | 48 | 12 | 70 | 77 | 251 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 48 | 12 | 72 | 77 | 251 |
 | [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 92 | 1 | 189 | 37 | 214 | 348 | 881 |
+| All | 90 | 1 | 189 | 37 | 216 | 348 | 881 |
 
 ## Tree size
 
@@ -434,7 +434,7 @@ An entry looks like this:
 | [LP-136](directions/lp-kernel.md#lp-136--a-ray-makes-a-model-unbounded-only-if-its-integers-arent-refuted--landed) | A ray makes a model unbounded only if its integers aren't refuted | Landed | Opus 5.6 (thread T-01a2ab16, "good plans quickly"), from an audit of tests that compare rounded row values |
 | [LP-159](directions/lp-kernel.md#lp-159--the-report-prints-another-status-than-highs-returns--landed) | The report prints another status than HiGHS returns | Landed | Opus 5.6 (thread T-01a2ab16, "good plans quickly"), after T-01a2c025 saw the two differ; the coordinator (T-01a2c35b) ordered the repair |
 | [LP-143](directions/lp-kernel.md#lp-143--primal-simplex-distinguishes-bound-flips-from-cycling--landed) | Primal simplex distinguishes bound flips from cycling | Landed | Opus 5.6 (T-01a2a085-bf9c) |
-| [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--active) | A bound that needs a pivot on a matrix entry of 1e-13 | Active | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
+| [LP-150](directions/lp-kernel.md#lp-150--a-bound-that-needs-a-pivot-on-a-matrix-entry-of-1e-13--landed) | A bound that needs a pivot on a matrix entry of 1e-13 | Landed | Opus 5.6 (T-01a2c026-f722), from two lost answers of `strays`, `bank/open/incomplete-must-solve-730f41e3` and `-c0009715` |
 | [LP-183](directions/lp-kernel.md#lp-183--highs-not-the-kernel-solves-a-node-lp-that-has-to-be-more-exact--parked) | HiGHS, not the kernel, solves a node LP that has to be more exact | Parked | Opus 5.6 (T-01a29af8-afd4), from a generated model that needed thousands of nodes only with the kernel |
 | [LP-172](directions/lp-kernel.md#lp-172--solve-again-with-the-other-algorithm-after-a-simplex-error--landed) | Solve again with the other algorithm after a simplex error | Landed | bf8f, from draw 161, found during the checks of LP-171 |
 | [LP-184](directions/lp-kernel.md#lp-184--test-the-proof-of-infeasibility-before-the-perturbation-is-removed--landed) | Test the proof of infeasibility before the perturbation is removed | Landed | bf8f, from LPs that T-01a2c5c5 drew |
@@ -517,7 +517,7 @@ An entry looks like this:
 | [LP-265](directions/lp-kernel.md#lp-265--in-an-lp-dual-fixing-keeps-only-the-part-that-keeps-the-duals-valid--parked) | In an LP, dual fixing keeps only the part that keeps the duals valid | Parked | Opus 5.6 (T-01a2c511-dc09), from four wrong duals on xray-images-5 |
 | [LP-272](directions/lp-kernel.md#lp-272--simplex-claims-infeasible-on-feasible-random-lps--parked) | Simplex claims Infeasible on feasible random LPs | Parked | its owner thread; the number was given by the coordinator |
 | [LP-282](directions/lp-kernel.md#lp-282--a-second-solve-aborts-on-a-stale-factor-after-folding--landed) | A second solve aborts on a stale factor after folding | Landed | its owner thread; the number was given by the coordinator |
-| [LP-285](directions/lp-kernel.md#lp-285--a-second-solve-that-calls-a-bounded-root-lp-unbounded--active) | A second solve that calls a bounded root LP unbounded | Active | T-01a2c226-9b19, from two of 16 lost answers of `strays` |
+| [LP-285](directions/lp-kernel.md#lp-285--a-second-solve-that-calls-a-bounded-root-lp-unbounded--landed) | A second solve that calls a bounded root LP unbounded | Landed | T-01a2c226-9b19, from two of 16 lost answers of `strays` |
 | [LP-287](directions/lp-kernel.md#lp-287--an-lp-that-is-unbounded-along-a-ray-of-tiny-gain-is-called-optimal--unexplored) | An LP that is unbounded along a ray of tiny gain is called optimal | Unexplored | T-01a2c35b, from the critic of LP-260 |
 | [LP-291](directions/lp-kernel.md#lp-291--an-interior-point-answer-after-crossover-isnt-checked-for-wrong-dual-signs--parked) | An interior point answer after crossover isn't checked for wrong dual signs | Parked | T-01a2c7ab, from an LP that T-01a2cc0a found while testing LP-257 |
 | [LP-279](directions/lp-kernel.md#lp-279--a-change-under-test-by-the-pdhg-thread--active) | A change under test by the PDHG thread | Active | its owner thread; the number was given by the coordinator |
