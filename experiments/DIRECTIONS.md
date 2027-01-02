@@ -63,17 +63,11 @@ An entry looks like this:
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 8 | 8 | 20 |
-| [Primal/LNS](#primallns) | 7 | 0 | 22 | 2 | 13 | 41 | 85 |
-| [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
-| [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
-| [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 89 | 1 | 190 | 37 | 221 | 346 | 884 |
-| [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
 | [Primal/LNS](#primallns) | 7 | 0 | 23 | 2 | 13 | 41 | 86 |
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 90 | 1 | 191 | 37 | 216 | 348 | 883 |
+| All | 89 | 1 | 191 | 37 | 221 | 346 | 885 |
 
 ## Tree size
 
