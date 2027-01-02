@@ -67,8 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 90 | 1 | 190 | 37 | 217 | 348 | 883 |
-| All | 90 | 1 | 190 | 37 | 219 | 346 | 883 |
+| All | 90 | 1 | 190 | 37 | 220 | 346 | 884 |
 
 ## Tree size
 
