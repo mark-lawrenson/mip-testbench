@@ -692,6 +692,16 @@ than 60% of the pairs reached the bracket: sort again with a newer build.
 
 **Nobody develops on these models.** `suite`, `pool` and `model` refuse their draw numbers, and a new list gets a new number, listed in `sort::TIMED`.
 
+**The sealed check.** `sealed-mip-t8` and `sealed-lp-t8` time models of the same open families under a draw number of their own,
+`sort::SEALED`, at eight threads. They stand beside the 40 files of `speedup wide` and replace none of them. Only a frozen build reads them:
+
+```sh
+target/release/mip-torture speedup sealed-mip-t8 --rounds 2 --look "<why>"
+```
+
+Without `--look` the lists are refused, and each look is logged in `experiments/looks.jsonl`. Nobody has timed or developed on
+these models, but the generators are public: the check shows a gain that was fitted to single models, not one fitted to a family.
+
 **Families that others must not see** go into a checkout of their own. Write a copy of `batteries/timing-models.toml` there with its own draw number from
 `sort::TIMED` and either `suites = ["path/to/families.toml"]` or `[family.<name>]` tables, and give `sort` its path. The lines on standard output name the
 families: keep them there too, and point `sorted` of a copy of the battery at that file. `speedup` takes the path of the copy as its battery.
