@@ -3312,3 +3312,25 @@ Ledger row:
 - **Decision:** Killed, line missed. HiPO converges fast at the end, so few iterations are left. On most long LPs the sides are still wrong there; solving the projection accurately, or flipping the variables that end on the wrong side, didn't help. The cost is in the iterations and in HiPO's setup.
 - **Reopen if:** HiPO's late iterations become many or dear, as on limit-load, or the sides can be told earlier.
 - **Links:** [thread](https://ampcode.com/threads/T-01a2cc0a-e99d-725f-8a25-c683110d5513), [LP lead](https://ampcode.com/threads/T-01a2bfc6-9c99-7336-9502-cb04cf772a15), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85). Probe, tables and raw logs: dan2 `.amp/in/orb-backup/LPfeas/` of the thread's checkout and `~/T-01a2cc0a/feas/out/`.
+
+### LP-329 · HiPO dense fronts and fused Schur updates · Parked
+
+- **Theme:** LP kernel
+- **Proposed by:** T-01a2d08f-b1a7
+- **Cross-examined by:** none
+- **Mechanism:** Batch dense front products in panels of eight, and assemble children right before each clique tile's products (fusion), so that HiPO's Schur updates run nearer DGEMM's rate. Also tried: blicks, and OpenBLAS built with the fork.
+- **Evidence:** Exploratory, b3 (Ryzen 7700, OpenBLAS 0.3.29), isolated rates in Gflop/s on synthetic shapes (front of n rows and k columns), not timers inside LPs:
+
+  | n × k | HiPO 1 | DGEMM 1 | HiPO 8 | DGEMM 8 |
+  |---|---:|---:|---:|---:|
+  | 512 × 512 | 21 | 76 | 33 | 559 |
+  | 1024 × 1024 | 33 | 79 | 99 | 578 |
+  | 2048 × 2048 | 46 | 79 | 222 | 572 |
+  | 4096 × 4096 | 52 | 80 | 340 | 581 |
+  | 6000 × 128 | 57 | 80 | 397 | 538 |
+  | 12000 × 128 | 59 | n/a | 416 | n/a |
+
+  Real parent factors at eight threads reached 155 on code-decoding-0, 213 on correlated-equilibrium-5 and 270 on flux-balance-0. DGEMM is a reference, not a rate every factor can reach. Eight-panel batching alone saved 0.3% of iteration time. Fusion saved 2.4% per iteration and 3.6% per factor (geometric mean of paired median ratios, seven LPs, capped runs before the merge repair). None of that credits the tiling that e099 is landing: the parent 3aa628aacf already assembles by tile with indexed children. Fusion keeps children longer: blicks saved 12.9% per iteration and code-decoding-0 8.3%, but its peak rose by 508 MiB, and code-decoding-1 was 5.3% slower. OpenBLAS built with the fork changed all six tested paths.
+- **Decision:** Parked until after 0.2. Neither change enters 0.2.
+- **Reopen if:** profiles of real large factors with that tiling show enough time in slow dense products to save at least a sixth of the iteration (1.2×), and a candidate does so without keeping all children longer.
+- **Links:** [thread](https://ampcode.com/threads/T-01a2d08f-b1a7-70d5-8513-a65577ced0cd), [coordinator](https://ampcode.com/threads/T-01a2c35b-c04f-7210-9d8d-22909ffafc85)

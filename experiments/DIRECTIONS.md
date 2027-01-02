@@ -58,7 +58,7 @@ An entry looks like this:
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Tree size](#tree-size) | 5 | 0 | 24 | 8 | 22 | 68 | 127 |
 | [Parallel search](#parallel-search) | 2 | 0 | 19 | 0 | 16 | 49 | 86 |
-| [LP kernel](#lp-kernel) | 42 | 0 | 48 | 12 | 72 | 77 | 251 |
+| [LP kernel](#lp-kernel) | 42 | 0 | 49 | 12 | 72 | 77 | 252 |
 | [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 90 | 1 | 189 | 37 | 216 | 348 | 881 |
+| All | 90 | 1 | 190 | 37 | 216 | 348 | 882 |
 
 ## Tree size
 
@@ -547,6 +547,7 @@ An entry looks like this:
 | [LP-343](directions/lp-kernel.md#lp-343--rounding-along-a-ray-makes-simplex-call-an-lp-unbounded--landed) | Rounding along a ray makes simplex call an LP unbounded | Landed | Opus 5.6 (T-01a2d0db-33ca), from random LPs with planted answers that it drew for LP-335 |
 | [LP-244](directions/lp-kernel.md#lp-244--choose-hipos-system-by-a-cost-forecast-and-switch-when-a-solve-stalls--parked) | Choose HiPO's system by a cost forecast, and switch when a solve stalls | Parked | the owner's call for large structural LP bets, assigned by the LP lead (T-01a2bfc6); worked on by T-01a2cc0a-e99d |
 | [LP-309](directions/lp-kernel.md#lp-309--leave-out-the-last-part-of-a-hipo-solve-that-stops-at-a-point--killed) | Leave out the last part of a HiPO solve that stops at a point | Killed | the LP lead (T-01a2bfc6), from HiPO without crossover on the 26 long LPs where the default loses; the jump by Opus 5.6 (T-01a2cc0a) |
+| [LP-329](directions/lp-kernel.md#lp-329--hipo-dense-fronts-and-fused-schur-updates--parked) | HiPO dense fronts and fused Schur updates | Parked | T-01a2d08f-b1a7 |
 
 ## Cuts
 
