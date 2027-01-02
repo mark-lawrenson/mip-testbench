@@ -22,9 +22,11 @@ use std::collections::BTreeMap;
 use std::fs::OpenOptions;
 use std::io::Write;
 
-/// The draw numbers whose models are only sorted and timed: the open families', and those of the families
-/// that nobody develops on.
-pub const TIMED: [u64; 2] = [20270201, 20270202];
+/// The draw numbers whose models are only sorted and timed: the open families', those of the families
+/// that nobody develops on, and the sealed ones.
+pub const TIMED: [u64; 3] = [20270201, 20270202, SEALED];
+/// Models of the open families that are read for a frozen build alone, with `--look`.
+pub const SEALED: u64 = 20270203;
 /// What the usual size of a family is multiplied by, in quarters.
 const STEPS: [i64; 6] = [4, 6, 8, 12, 16, 24];
 /// How many draws a family gets before its sizes follow from what they gave, and how many at a time then.
@@ -86,14 +88,17 @@ impl Listed {
     }
 }
 
-/// The models of one list in a file that `run` printed, by family.
-pub fn listed(file: &str, list: &str) -> Result<Vec<Vec<Listed>>, String> {
+/// The models of one list in a file that `run` printed, by family. Only a run with `look` gets sealed ones.
+pub fn listed(file: &str, list: &str, look: bool) -> Result<Vec<Vec<Listed>>, String> {
     let text = std::fs::read_to_string(file).map_err(|error| format!("{file}: {error}"))?;
     let mut families: BTreeMap<String, Vec<Listed>> = BTreeMap::new();
     for line in text.lines() {
         let line: Value = serde_json::from_str(line).map_err(|error| format!("{file}: {error}"))?;
         if line["event"] == list {
             let model: Listed = serde_json::from_value(line).map_err(|error| format!("{file}: {error}"))?;
+            if model.draw == SEALED && !look {
+                return Err(format!("{file} lists sealed models: a frozen build reads them, with --look \"<why>\""));
+            }
             families.entry(model.family.clone()).or_default().push(model);
         }
     }
@@ -330,6 +335,24 @@ mod tests {
         assert_eq!((again.family.as_str(), &again.instance), ("drawn:covering-7", &case.instance));
         listed.member.size = 3;
         assert!(listed.case().unwrap_err().contains("no longer the model"));
+    }
+
+    #[test]
+    fn sealed_models_are_listed_only_for_a_look() {
+        let file = std::env::temp_dir().join(format!("mip-torture-sealed-{}", std::process::id()));
+        let line = |draw: u64| {
+            let member = serde_json::to_value(Member::default()).unwrap();
+            json!({"event": "long", "draw": draw, "family": "covering", "index": 7, "text": "", "seconds": 60.5, "member": member})
+        };
+        let read = |lines: &[Value], look: bool| {
+            std::fs::write(&file, lines.iter().map(|line| format!("{line}\n")).collect::<String>()).unwrap();
+            listed(file.to_str().unwrap(), "long", look)
+        };
+        assert!(read(&[line(20270201)], false).is_ok());
+        // One sealed model among open ones is enough to refuse the list.
+        assert!(read(&[line(20270201), line(20270203)], false).unwrap_err().contains("--look"));
+        assert_eq!(read(&[line(20270201), line(20270203)], true).unwrap()[0].len(), 2);
+        std::fs::remove_file(&file).unwrap();
     }
 
     #[test]

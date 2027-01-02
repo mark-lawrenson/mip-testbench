@@ -1,0 +1,27 @@
+# The sealed check on models of every open family of applications, for a frozen build, beside the 40 files of `speedup wide`:
+#
+#   mip-torture speedup sealed-mip-t8 --rounds 2 --look "<why>"
+#
+# The models have a draw number of their own (`sort::SEALED`), so nobody has developed on them or timed them before. Every other
+# command refuses them, and each reading is logged. The generators are public: only the models are unseen, not the families.
+solvers = ["baseline-t8", "candidate-t8"]
+processors = 8
+# Eight threads reserve a stack and a malloc arena each, and the limit is on the address space.
+memory_mb = 16384
+reference = "scip-exact"
+sorted = ["batteries/sealed-models.jsonl", "long"]
+transforms = ["permute", "scale-rows", "flip-sense"]
+# Eight threads take a long model in about 1/1.6 of the time that one does.
+time_limit = 300
+at_least = 10
+rounds = 2
+reference_time_limit = 60
+reference_audit = 0
+search = 0
+seconds = 86400
+cases_per_round = 1
+
+[policy]
+"numerical.*" = "record"
+"incomplete.*" = "record"
+"reference.unavailable" = "record"

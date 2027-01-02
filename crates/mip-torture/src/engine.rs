@@ -807,7 +807,7 @@ impl Engine {
                 return Err(format!("corpus {dir} has no instance that can be used\n{}", reasons.join("\n")));
             }
         }
-        let sorted = battery.sorted.as_ref().map_or(Ok(Vec::new()), |[file, list]| listed(file, list))?;
+        let sorted = battery.sorted.as_ref().map_or(Ok(Vec::new()), |[file, list]| listed(file, list, battery.look))?;
         if !sorted.is_empty() && (battery.corpus.is_some() || !battery.families.is_empty()) {
             return Err("a battery of sorted models has neither a corpus nor families".into());
         }
