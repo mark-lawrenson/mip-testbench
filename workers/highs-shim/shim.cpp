@@ -265,6 +265,8 @@ std::string solve(const std::string& path, const std::vector<std::pair<std::stri
   out.precision(17);
   out << "status=" << status;
   if (status == "error") out << " reason=model-status-" << model_status << "-run-" << run_status;
+  // Other solves with this status ended at another limit, or undecided.
+  if (model_status == kHighsModelStatusMemoryLimit) out << " reason=memory-limit";
 
   // A fork solves a MIP again without presolve if its first result is in doubt.
   // Upstream has no such value, and HiGHS clears it when it ends with an error.

@@ -29,7 +29,7 @@ use crate::bench::{Finish, Finishes};
 use crate::case::Case;
 use crate::engine::{SolverSpec, CRASH_EXIT, CRASH_SIGNAL, HANG, NO_ANSWER, OUT_OF_MEMORY};
 use crate::neighbour::numbered;
-use crate::pool::{Raw, Sandbox, Worker};
+use crate::pool::{Raw, Room, Sandbox, Worker};
 use crate::protocol::{self, field, get, Fields};
 use crate::real;
 use mt_kernel::mps;
@@ -429,6 +429,13 @@ impl<'a> Bench<'a> {
         let limit = self.experiment.time_limit;
         // A process of its own for every solve: what it does must not depend on what came before.
         let failed = |error: std::io::Error| format!("cannot run a worker: {error}");
+        if std::env::var_os("MT_ROOM").is_some() {
+            // The worker of the other build would keep the memory of its last solve while this one waits.
+            workers.clear();
+        }
+        // Before the request is sent, so that no seconds of a solve are spent here.
+        let room = Room::wait(self.lab.sandbox.memory_mb).map_err(failed)?;
+        let waited = room.as_ref().map(|room| room.waited);
         let worker = match workers.entry(solve.setting) {
             std::collections::hash_map::Entry::Occupied(entry) => {
                 let worker = entry.into_mut();
@@ -441,12 +448,18 @@ impl<'a> Bench<'a> {
                 entry.insert(Worker::spawn(&command, self.lab.sandbox).map_err(failed)?)
             }
         };
+        if let Some(room) = room {
+            room.taken_by(worker);
+        }
         let options = self.options(solve);
         let mut request: Fields = vec![field("rel_gap", 0), field("abs_gap", 0)];
         request.extend(options.iter().map(|(key, value)| field(key, value)));
         let raw = worker.solve(&model.text, &request, Duration::from_secs_f64(1.5 * limit + 60.0)).map_err(failed)?;
         let mut row = json!({"event": "row", "model": model.name, "text": model.digest,
                              "worker": setting.digest, "options": self.asked(solve), "again": solve.again});
+        if let Some(waited) = waited {
+            row["waited"] = json!((waited * 1000.0).round() / 1000.0);
+        }
         let (fields, seconds) = match raw {
             Raw::Reply { fields, seconds } => (fields, seconds),
             Raw::Hung { seconds } => {
@@ -493,6 +506,9 @@ impl<'a> Bench<'a> {
             ["status", "objective", "dual_bound", "x"].into_iter().flat_map(|key| get(&fields, key).unwrap_or("-").bytes());
         row["answer"] = json!(format!("{:016x}", crate::bank::digest(bytes)));
         row["status"] = json!(get(&fields, "status").unwrap_or_default());
+        if get(&fields, "reason") == Some("memory-limit") {
+            row["memory_limit"] = json!(true);
+        }
         if self.experiment.real {
             row["real"] = Value::Null;
         }
