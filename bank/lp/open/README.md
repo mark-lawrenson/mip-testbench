@@ -153,3 +153,35 @@ the fork at `2ec61e755` (LP-270) both say Optimal. At the final vertex the only 
 Its parent said "Primal infeasible or unbounded", because it passed on a claim of HiPO's for which
 there was no proof. Without that option, which a replay leaves out, it says Optimal as well. The LPs are
 `rays.py` 62-745 and 63-1548. These entries grant no skip.
+
+## Simplex goes round at the optimum (LP-363)
+
+| Entry | Model | Size | Optimum |
+| --- | --- | --- | --- |
+| `incomplete-no-answer-52dda623` | k12-3401606 | 745 rows, 958 columns | 3.4645573229e10 |
+| `incomplete-no-answer-84972bb9` | k12-3402999 | 791 rows, 1,035 columns | -1.8955248541e10 |
+
+Simplex with presolve on, one thread, has no answer on either. The thread that tested LP-188, which doesn't
+cause this, saw it at three random seeds for 300 s on the fork and for 150 s on 1.16.1. The entries stop after
+20 s on 1.16.1, which has no answer in 20 s with presolve off either. With presolve off the fork at `a4fab1b0a1` ends "Optimal" after 1,920 and 1,824 iterations,
+and that thread's exact check confirms the optima.
+
+Dual simplex reaches the optimal objective after about 1,600 iterations. Then it goes round, with 35 to 130
+primal infeasibilities that sum to 1e-4 to 1e-2. The likely cause, not proven, is the size of the values, near
+3e10: doubles there are 4e-6 apart, so the tolerance of 1e-7 is below rounding. That isn't the whole story,
+since the fork's solve with presolve off meets the tolerance.
+
+Runs of `a4fab1b0a1` with presolve on and a limit of 20,000 iterations:
+
+| Setting | k12-3401606 | k12-3402999 |
+| --- | --- | --- |
+| `primal_feasibility_tolerance` 1e-6 | no answer | Optimal, 19,431 iterations |
+| 1e-5 | no answer | Optimal, 1,681 |
+| 1e-4 | Optimal, 2,143 | Optimal, 1,755 |
+| 1e-3 | Optimal, 1,625 | Optimal, 1,635 |
+| `user_bound_scale` = -16 | Optimal, 1,611 | Optimal, 1,496 |
+| no scaling, no cost perturbation, or primal simplex | no answer | no answer |
+
+No answer is wrong and upstream shares the fault, so the repair waits until after 0.2 (the coordinator,
+2 January 2027). Replay with `--solver candidate-simplex` for the fork, since plain `candidate` drops the
+stored method. These entries grant no skip.

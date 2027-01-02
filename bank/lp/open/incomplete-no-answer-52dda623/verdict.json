@@ -1,0 +1,33 @@
+{
+  "certificates": {
+    "dual": null,
+    "farkas": null,
+    "point": null,
+    "ray": null,
+    "relaxed": null
+  },
+  "columns": 958,
+  "detail": "the solver stopped without a conclusion",
+  "family": "judge:k12-3401606",
+  "harness": "0.1.0",
+  "id": "incomplete-no-answer-52dda623",
+  "kind": "incomplete.no-answer",
+  "options": {
+    "abs_gap": "0",
+    "presolve": "on",
+    "random_seed": "0",
+    "rel_gap": "0",
+    "simplex_strategy": "1",
+    "solver": "simplex",
+    "threads": "1",
+    "time_limit": "20"
+  },
+  "repro": "cargo run --release -q -p mip-torture -- replay bank/lp/open/incomplete-no-answer-52dda623",
+  "rows": 745,
+  "solver": "highs-simplex",
+  "tolerances": {
+    "feasibility": "1e-6",
+    "integrality": "1e-5",
+    "objective": "max(1e-6, 1e-5 * max(|a|, |b|)) + 1e-13 * max(1, |a|, |b|)"
+  }
+}
