@@ -59,7 +59,7 @@ An entry looks like this:
 | [Tree size](#tree-size) | 8 | 0 | 23 | 8 | 20 | 68 | 127 |
 | [Parallel search](#parallel-search) | 2 | 0 | 19 | 0 | 16 | 49 | 86 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 46 | 12 | 67 | 76 | 245 |
-| [Cuts](#cuts) | 5 | 1 | 17 | 2 | 17 | 51 | 93 |
+| [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
 | [Presolve](#presolve) | 22 | 0 | 33 | 12 | 36 | 25 | 128 |
 | [Conflict analysis](#conflict-analysis) | 1 | 0 | 6 | 0 | 7 | 19 | 33 |
 | [Symmetry](#symmetry) | 1 | 0 | 3 | 0 | 5 | 10 | 19 |
@@ -68,6 +68,7 @@ An entry looks like this:
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
 | All | 96 | 1 | 186 | 37 | 208 | 347 | 875 |
+| All | 95 | 1 | 185 | 37 | 209 | 347 | 874 |
 
 ## Tree size
 
@@ -611,7 +612,7 @@ An entry looks like this:
 | [CUT-65](directions/cuts.md#cut-65--skip-rows-of-the-path-separator-that-no-cut-can-come-from--landed) | Skip rows of the path separator that no cut can come from | Landed | Opus 5.6 (thread on the time outside the node LP), from the "Reopen if" of CUT-36 |
 | [CUT-66](directions/cuts.md#cut-66--the-best-cuts-from-splits-on-one-binary-given-for-free-at-the-root--killed) | The best cuts from splits on one binary, given for free at the root | Killed | Opus 5.6 (dual-side root-gap thread) |
 | [CUT-67](directions/cuts.md#cut-67--take-the-hash-of-a-coefficient-from-its-bits--landed) | Take the hash of a coefficient from its bits | Landed | Opus 5.6 (thread on the time outside the node LP), which wrote the change |
-| [CUT-69](directions/cuts.md#cut-69--stop-the-root-cut-loop-earlier--active) | Stop the root cut loop earlier | Active | Opus 5.6 (root-to-proof thread) |
+| [CUT-69](directions/cuts.md#cut-69--stop-the-root-cut-loop-earlier--landed) | Stop the root cut loop earlier | Landed | Opus 5.6 (root-to-proof thread) |
 | [CUT-68](directions/cuts.md#cut-68--no-new-cut-rounds-at-a-node-that-a-rounds-end-cut-out-of-its-plunge--killed) | No new cut rounds at a node that a round's end cut out of its plunge | Killed | Opus 5.6 (8-thread coordinator thread), for the Space's request of 2026-12-24 |
 | [CUT-70](directions/cuts.md#cut-70--substitute-a-variable-bound-whose-controlling-column-is-a-general-integer--killed) | Substitute a variable bound whose controlling column is a general integer | Killed | Opus 5.6 (thread on multi-column splits), from a reading of the separators |
 | [CUT-71](directions/cuts.md#cut-71--bounds-from-overlapping-clusters-of-rows-solved-as-small-mips--parked) | Bounds from overlapping clusters of rows, solved as small MIPs | Parked | Opus 5.6 (hard-model thread) |
