@@ -6,7 +6,7 @@
 //! is known about a case. A worker that dies or misses its deadline is replaced.
 
 use crate::protocol::{Fields, Reply, Request};
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Write};
 use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
@@ -134,9 +134,98 @@ type Started = (Child, ChildStdin, Receiver<String>, Option<String>);
 /// `$MT_GUARD`: the cap on the memory of each worker of a guarded run, in megabytes. Such a run
 /// also stops each solve soon after its time limit (`engine::OVERRUN`), and neither counts as a crash.
 pub fn guard() -> Result<Option<u64>, String> {
-    let Some(text) = std::env::var_os("MT_GUARD") else { return Ok(None) };
+    megabytes("MT_GUARD")
+}
+
+fn megabytes(name: &str) -> Result<Option<u64>, String> {
+    let Some(text) = std::env::var_os(name) else { return Ok(None) };
     let cap = text.to_str().and_then(|text| text.parse().ok()).filter(|cap| *cap > 0);
-    cap.map(Some).ok_or_else(|| format!("MT_GUARD is {text:?}, not a number of megabytes"))
+    cap.map(Some).ok_or_else(|| format!("{name} is {text:?}, not a number of megabytes"))
+}
+
+/// Leave to start one solve, which no other harness on this machine gets until this is dropped. It is for runs of several
+/// harnesses on a server without swap, where a solve or a harness is killed when the memory is full.
+pub struct Room {
+    lock: File,
+    /// The seconds it took to get it.
+    pub waited: f64,
+}
+
+impl Room {
+    /// With `$MT_ROOM`, waits until so many megabytes stay free even if this solve and all that are running reach their caps.
+    /// Without it there is no waiting.
+    pub fn wait(cap: u64) -> io::Result<Option<Room>> {
+        let Some(spare) = megabytes("MT_ROOM").map_err(io::Error::other)? else { return Ok(None) };
+        let lock = std::env::temp_dir().join("mip-torture-room.lock");
+        Room::get(cap + spare, &lock, || growing().iter().map(|(_, more)| more).sum()).map(Some)
+    }
+
+    fn get(wanted: u64, lock: &Path, growth: impl Fn() -> u64) -> io::Result<Room> {
+        let started = Instant::now();
+        let lock = OpenOptions::new().create(true).truncate(false).write(true).open(lock)?;
+        lock.lock()?;
+        let memory = |key| kilobytes(&fs::read_to_string("/proc/meminfo").unwrap_or_default(), key).unwrap_or(0) >> 10;
+        let total = memory("MemTotal:");
+        if wanted > total {
+            return Err(io::Error::other(format!("a solve needs room for {wanted} MB, and this machine has {total}")));
+        }
+        let mut told = false;
+        while memory("MemAvailable:") < wanted + growth() {
+            if !told && started.elapsed() > Duration::from_secs(60) {
+                eprintln!("mip-torture: a solve has waited a minute for {wanted} MB beside what running solves may still take");
+                told = true;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        Ok(Room { lock, waited: started.elapsed().as_secs_f64() })
+    }
+
+    /// Waits until the solver of this worker has its cap, so that the next to ask for room sees it.
+    pub fn taken_by(self, worker: &Worker) {
+        let started = Instant::now();
+        while started.elapsed() < Duration::from_secs(10) {
+            let processes = worker.processes();
+            if growing().iter().any(|(pid, _)| processes.contains(pid)) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    }
+}
+
+/// By name and not by closing the file, of which a child that was just forked can hold a copy.
+impl Drop for Room {
+    fn drop(&mut self) {
+        let _ = self.lock.unlock();
+    }
+}
+
+/// The figure after `key` in a text such as `/proc/meminfo`.
+fn kilobytes(text: &str, key: &str) -> Option<u64> {
+    text.lines().find_map(|line| line.strip_prefix(key)?.split_whitespace().next()?.parse().ok())
+}
+
+/// The running solvers of this machine, and how many megabytes each can still take before it is at its cap. A solver is a
+/// process with a lower limit on its address space than its parent has: a harness can run below a limit too.
+fn growing() -> Vec<(String, u64)> {
+    let limit = |pid: &str| {
+        let text = fs::read_to_string(format!("/proc/{pid}/limits")).ok()?;
+        let soft = text.lines().find_map(|line| line.strip_prefix("Max address space")?.split_whitespace().next())?;
+        if soft == "unlimited" {
+            Some(u64::MAX)
+        } else {
+            soft.parse().ok()
+        }
+    };
+    let solver = |dir: io::Result<fs::DirEntry>| {
+        let pid = dir.ok()?.file_name().into_string().ok().filter(|name| name.parse::<u32>().is_ok())?;
+        let status = fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
+        // A process that is ending has no such line any more.
+        let held = kilobytes(&status, "VmRSS:")? >> 10;
+        let (own, parent) = (limit(&pid)?, limit(&kilobytes(&status, "PPid:")?.to_string())?);
+        (own < parent).then(|| (pid, (own >> 20).saturating_sub(held)))
+    };
+    fs::read_dir("/proc").into_iter().flatten().filter_map(solver).collect()
 }
 
 fn start(command: &[String], sandbox: &Sandbox, scratch: &Path) -> io::Result<Started> {
@@ -313,16 +402,19 @@ impl Worker {
     /// The most memory that the solver has held resident since it started, in megabytes, while it lives. The process
     /// that we started can be a wrapper of the solver's, and the kernel has a figure for each.
     pub fn held_mb(&self) -> Option<u64> {
-        let (mut most, mut left) = (None, vec![self.child.id().to_string()]);
+        let status = |pid: &String| fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default();
+        self.processes().iter().filter_map(|pid| kilobytes(&status(pid), "VmHWM:")).max().map(|most| most >> 10)
+    }
+
+    /// The process that we started and all below it.
+    fn processes(&self) -> Vec<String> {
+        let (mut all, mut left) = (vec![], vec![self.child.id().to_string()]);
         while let Some(pid) = left.pop() {
-            let status = fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default();
-            let held =
-                status.lines().find_map(|line| line.strip_prefix("VmHWM:")?.trim().strip_suffix(" kB")?.parse::<u64>().ok());
-            most = most.max(held);
             let children = fs::read_to_string(format!("/proc/{pid}/task/{pid}/children")).unwrap_or_default();
             left.extend(children.split_whitespace().map(String::from));
+            all.push(pid);
         }
-        most.map(|kilobytes| kilobytes >> 10)
+        all
     }
 
     /// The text of a file that the worker wrote for the last request, which is then gone.
@@ -502,6 +594,31 @@ for line in sys.stdin:
             assert!((1..100).contains(&worker.held_mb().unwrap()));
             worker.solve("big", &Fields::new(), Duration::from_secs(20)).unwrap();
             assert!((200..300).contains(&worker.held_mb().unwrap()));
+        }
+    }
+
+    #[test]
+    fn a_solve_waits_for_room_beside_the_solvers_that_run() {
+        for enabled in [false, true] {
+            let sandbox = Sandbox { enabled, read_only: vec![], memory_mb: 3000, sanitized: None };
+            let worker = Worker::spawn(&["cat".into()], &sandbox).unwrap();
+            let lock = worker.scratch.join("lock");
+            Room::get(1, &lock, || 0).unwrap().taken_by(&worker);
+            let processes = worker.processes();
+            let own: Vec<u64> = growing().into_iter().filter(|(pid, _)| processes.contains(pid)).map(|(_, more)| more).collect();
+            assert!(matches!(own[..], [more] if (2900..3000).contains(&more)), "{own:?}");
+
+            // The first waits for a solver that may still take all there is, and the second for the first.
+            let growth = AtomicU64::new(1 << 40);
+            std::thread::scope(|scope| {
+                let ask = || Room::get(1, &lock, || growth.load(Ordering::Relaxed)).unwrap().waited;
+                let asked = [scope.spawn(ask), scope.spawn(ask)];
+                std::thread::sleep(Duration::from_millis(300));
+                assert!(asked.iter().all(|ask| !ask.is_finished()));
+                growth.store(0, Ordering::Relaxed);
+                assert!(asked.into_iter().all(|ask| ask.join().unwrap() > 0.2));
+            });
+            assert!(Room::get(1 << 40, &lock, || 0).is_err());
         }
     }
 
