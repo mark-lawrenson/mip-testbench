@@ -388,6 +388,9 @@ fn command(args: &[String]) -> Result<bool, String> {
             }
         }
     }
+    for worker in [&candidate, &baseline, &upstream] {
+        read_only.extend(openblas_runpath(worker));
+    }
     for part in solvers.values_mut().flat_map(|spec| &mut spec.command) {
         if let Some(binary) = part.strip_prefix("{toolchain}/") {
             read_only.push(toolchain.join(binary));
@@ -504,6 +507,23 @@ fn command(args: &[String]) -> Result<bool, String> {
         ("replay", [entry]) => replay(&context, Path::new(entry)),
         _ => Err(USAGE.to_string()),
     }
+}
+
+/// The OpenBLAS directories a worker's RUNPATH names. A HiPO worker built against another
+/// toolchain than the one this run was given finds its OpenBLAS only there, and the sandbox
+/// clears LD_LIBRARY_PATH: without the mount every solve died before a case was tested.
+/// Only directories that hold a libopenblas are mounted, so a worker can't expose others.
+fn openblas_runpath(worker: &Path) -> Vec<PathBuf> {
+    let Ok(output) = Command::new("readelf").arg("-d").arg(worker).stderr(Stdio::null()).output() else { return vec![] };
+    let text = String::from_utf8_lossy(&output.stdout);
+    let paths = text.lines().filter(|line| line.contains("(RUNPATH)") || line.contains("(RPATH)"));
+    let paths = paths.filter_map(|line| Some(line.split_once('[')?.1.split_once(']')?.0.to_string()));
+    let dirs = paths.flat_map(|list| list.split(':').map(PathBuf::from).collect::<Vec<_>>());
+    let holds_openblas = |dir: &PathBuf| {
+        std::fs::read_dir(dir)
+            .is_ok_and(|entries| entries.flatten().any(|entry| entry.file_name().to_string_lossy().starts_with("libopenblas")))
+    };
+    dirs.filter(|dir| dir.is_absolute() && holds_openblas(dir)).collect()
 }
 
 /// Whether a solver is upstream as it is: the toolchain's own shim, or a worker that
