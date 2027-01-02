@@ -56,7 +56,7 @@ An entry looks like this:
 
 | Theme | Active | Reopened | Parked | Unexplored | Landed | Killed | All |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Tree size](#tree-size) | 8 | 0 | 23 | 8 | 20 | 68 | 127 |
+| [Tree size](#tree-size) | 5 | 0 | 24 | 8 | 22 | 68 | 127 |
 | [Parallel search](#parallel-search) | 2 | 0 | 19 | 0 | 16 | 49 | 86 |
 | [LP kernel](#lp-kernel) | 44 | 0 | 47 | 12 | 67 | 77 | 247 |
 | [Cuts](#cuts) | 4 | 1 | 17 | 2 | 18 | 51 | 93 |
@@ -67,7 +67,7 @@ An entry looks like this:
 | [Structural](#structural) | 1 | 0 | 9 | 1 | 5 | 3 | 19 |
 | [Measurement](#measurement) | 5 | 0 | 4 | 0 | 19 | 4 | 32 |
 | [Rust port](#rust-port) | 0 | 0 | 4 | 0 | 3 | 1 | 8 |
-| All | 95 | 1 | 187 | 37 | 209 | 348 | 877 |
+| All | 92 | 1 | 188 | 37 | 211 | 348 | 877 |
 
 ## Tree size
 
@@ -80,7 +80,7 @@ An entry looks like this:
 | [TREE-05](directions/tree-size.md#tree-05--size-of-the-per-model-settings-prize-four-arms--killed) | Size of the per-model settings prize (four arms) | Killed | Opus 5.5 (Track 3 worker) |
 | [TREE-06](directions/tree-size.md#tree-06--probe-fractional-binaries-against-the-incumbent-before-queueing--parked) | Probe fractional binaries against the incumbent before queueing | Parked | Astra 6.3 (big swings oracle) |
 | [TREE-07](directions/tree-size.md#tree-07--trial-trees-on-idle-root-cores-to-choose-settings--unexplored) | Trial trees on idle root cores to choose settings | Unexplored | Fable 5.2 (literature pick 5) |
-| [TREE-08](directions/tree-size.md#tree-08--reliability-threshold-driven-by-measured-lp-work--active) | Reliability threshold driven by measured LP work | Active | Neon (gap hunt against COPT and Gurobi) |
+| [TREE-08](directions/tree-size.md#tree-08--reliability-threshold-driven-by-measured-lp-work--parked) | Reliability threshold driven by measured LP work | Parked | Neon (gap hunt against COPT and Gurobi) |
 | [TREE-09](directions/tree-size.md#tree-09--backdoor-branching-priorities--unexplored) | Backdoor branching priorities | Unexplored | considered by Fable 5.2 (literature oracle) |
 | [TREE-10](directions/tree-size.md#tree-10--restart-when-a-tree-size-estimate-says-so--killed) | Restart when a tree-size estimate says so | Killed | considered by Fable 5.2 (literature oracle) |
 | [TREE-11](directions/tree-size.md#tree-11--faster-branching-candidate-and-pseudocost-scoring--landed) | Faster branching candidate and pseudocost scoring | Landed | Opus 5.5 (Search worker) |
@@ -130,10 +130,10 @@ An entry looks like this:
 | [TREE-55](directions/tree-size.md#tree-55--stop-a-plunge-at-a-node-with-a-poor-bound--killed) | Stop a plunge at a node with a poor bound | Killed | Opus 5.6 (oracle), from the split of the extra parallel work in PAR-47 |
 | [TREE-56](directions/tree-size.md#tree-56--prune-a-node-whose-lp-strip-has-no-integral-point--landed) | Prune a node whose LP strip has no integral point | Landed | Opus 5.6, from the missing answers of the node-LP kernel stack |
 | [TREE-60](directions/tree-size.md#tree-60--score-branching-candidates-by-pseudocost-and-tableau-row-together--parked) | Score branching candidates by pseudocost and tableau row together | Parked | Opus 5.6 (branching worker), from TREE-47 |
-| [TREE-61](directions/tree-size.md#tree-61--test-strong-branching-candidates-best-first-and-stop-when-none-can-win--active) | Test strong-branching candidates best first and stop when none can win | Active | Opus 5.6 (branching worker) |
+| [TREE-61](directions/tree-size.md#tree-61--test-strong-branching-candidates-best-first-and-stop-when-none-can-win--landed) | Test strong-branching candidates best first and stop when none can win | Landed | Opus 5.6 (branching worker) |
 | [TREE-62](directions/tree-size.md#tree-62--take-the-cutoff-of-a-start-from-the-integral-objective--landed) | Take the cutoff of a start from the integral objective | Landed | Opus 5.6 (tree-size diagnosis) |
 | [TREE-63](directions/tree-size.md#tree-63--offer-the-integral-solution-of-a-root-separation-round--parked) | Offer the integral solution of a root separation round | Parked | Opus 5.6 (stack thread), from the trace of the stored wrong answer `4946151d` |
-| [TREE-64](directions/tree-size.md#tree-64--pseudocost-samples-test-only-the-side-that-lacks-them-and-count-a-branching-once--active) | Pseudocost samples: test only the side that lacks them, and count a branching once | Active | Opus 5.6 (small-win batch) |
+| [TREE-64](directions/tree-size.md#tree-64--pseudocost-samples-test-only-the-side-that-lacks-them-and-count-a-branching-once--landed) | Pseudocost samples: test only the side that lacks them, and count a branching once | Landed | Opus 5.6 (small-win batch) |
 | [TREE-65](directions/tree-size.md#tree-65--keep-the-pseudocosts-of-a-sub-mip-that-restarts--killed) | Keep the pseudocosts of a sub-MIP that restarts | Killed | Opus 5.6 (small-win batch) |
 | [TREE-66](directions/tree-size.md#tree-66--count-an-integer-column-once-in-the-restart-rate--parked) | Count an integer column once in the restart rate | Parked | Opus 5.6 (restart audit of the node selection thread) |
 | [TREE-67](directions/tree-size.md#tree-67--root-and-search-settings-chosen-by-model-structure--killed) | Root and search settings chosen by model structure | Killed | Opus 5.6 (root tuning), from the owner's request for structure-driven tuning of the first phase |
