@@ -143,89 +143,172 @@ fn megabytes(name: &str) -> Result<Option<u64>, String> {
     cap.map(Some).ok_or_else(|| format!("{name} is {text:?}, not a number of megabytes"))
 }
 
-/// Leave to start one solve, which no other harness on this machine gets until this is dropped. It is for runs of several
-/// harnesses on a server without swap, where a solve or a harness is killed when the memory is full.
+/// `$MT_ROOM`: solves of several harnesses start only when the memory of the machine is enough for them all. It is for a
+/// server without swap, where a solve or a harness is killed when the memory is full.
 pub struct Room {
+    /// The list of the running solves that asked for room, a file each, and the lock by which solves ask one after the other.
+    /// Every harness has to have the same one. That of another user is refused, which ends the run.
+    list: PathBuf,
+    /// The megabytes that stay free even if all those solves reach their caps.
+    spare: u64,
+    /// How long a solve waits when none of those is running, so that nothing it knows of will free memory.
+    patience: Duration,
+}
+
+/// Leave to start one solve, which no other solve gets until this is dropped.
+pub struct Leave {
     lock: File,
+    list: PathBuf,
+    cap: u64,
     /// The seconds it took to get it.
     pub waited: f64,
 }
 
+/// A running solve on the list, until this is dropped.
+pub struct Running(PathBuf);
+
 impl Room {
-    /// With `$MT_ROOM`, waits until so many megabytes stay free even if this solve and all that are running reach their caps.
-    /// Without it there is no waiting.
-    pub fn wait(cap: u64) -> io::Result<Option<Room>> {
-        let Some(spare) = megabytes("MT_ROOM").map_err(io::Error::other)? else { return Ok(None) };
-        let lock = std::env::temp_dir().join("mip-torture-room.lock");
-        Room::get(cap + spare, &lock, || growing().iter().map(|(_, more)| more).sum()).map(Some)
+    pub fn asked() -> Result<Option<Room>, String> {
+        let Some(spare) = megabytes("MT_ROOM")? else { return Ok(None) };
+        if guard()?.is_some() {
+            return Err(
+                "MT_ROOM and MT_GUARD can't be used together: a guarded worker's memory isn't on the list of MT_ROOM".into()
+            );
+        }
+        Ok(Some(Room::new("/dev/shm/mip-torture-room".into(), spare)))
     }
 
-    fn get(wanted: u64, lock: &Path, growth: impl Fn() -> u64) -> io::Result<Room> {
+    pub fn new(list: PathBuf, spare: u64) -> Room {
+        Room { list, spare, patience: Duration::from_secs(1800) }
+    }
+
+    /// Waits until there is room for a solve with this cap, in megabytes.
+    pub fn wait(&self, cap: u64) -> io::Result<Leave> {
         let started = Instant::now();
-        let lock = OpenOptions::new().create(true).truncate(false).write(true).open(lock)?;
+        fs::create_dir_all(&self.list)?;
+        let lock = OpenOptions::new().create(true).truncate(false).write(true).open(self.list.join("lock"))?;
         lock.lock()?;
-        let memory = |key| kilobytes(&fs::read_to_string("/proc/meminfo").unwrap_or_default(), key).unwrap_or(0) >> 10;
-        let total = memory("MemTotal:");
-        if wanted > total {
-            return Err(io::Error::other(format!("a solve needs room for {wanted} MB, and this machine has {total}")));
-        }
-        let mut told = false;
-        while memory("MemAvailable:") < wanted + growth() {
+        // From here on no other solve starts, so those on the list end one by one, each by its own deadline.
+        let leave = |waited| Leave { lock, list: self.list.clone(), cap, waited };
+        let (wanted, mut told, mut hopeful) = (cap + self.spare, false, Instant::now());
+        loop {
+            let (free, total) = memory();
+            if wanted > total {
+                return Err(io::Error::other(format!("a solve needs room for {wanted} MB, and there are {total} in all")));
+            }
+            let growth = growing(&self.list)?;
+            if free >= wanted + growth.iter().sum::<u64>() {
+                return Ok(leave(started.elapsed().as_secs_f64()));
+            }
+            if !growth.is_empty() {
+                hopeful = Instant::now();
+            } else if hopeful.elapsed() > self.patience {
+                let text = format!("a solve needs room for {wanted} MB, {free} are free, and no solve runs that could free more");
+                return Err(io::Error::other(text));
+            }
             if !told && started.elapsed() > Duration::from_secs(60) {
                 eprintln!("mip-torture: a solve has waited a minute for {wanted} MB beside what running solves may still take");
                 told = true;
             }
             std::thread::sleep(Duration::from_millis(100));
         }
-        Ok(Room { lock, waited: started.elapsed().as_secs_f64() })
     }
+}
 
-    /// Waits until the solver of this worker has its cap, so that the next to ask for room sees it.
-    pub fn taken_by(self, worker: &Worker) {
-        let started = Instant::now();
-        while started.elapsed() < Duration::from_secs(10) {
-            let processes = worker.processes();
-            if growing().iter().any(|(pid, _)| processes.contains(pid)) {
-                return;
-            }
-            std::thread::sleep(Duration::from_millis(1));
-        }
+impl Leave {
+    /// Puts the solve of this worker on the list, and lets the next one ask.
+    pub fn taken_by(self, worker: &Worker) -> io::Result<Running> {
+        let serial = SCRATCH_SERIAL.fetch_add(1, Ordering::Relaxed);
+        let running = Running(self.list.join(format!("{}-{serial}", std::process::id())));
+        let pid = worker.child.id().to_string();
+        fs::write(&running.0, format!("{pid} {} {}", born(&pid).unwrap_or_default(), self.cap))?;
+        Ok(running)
     }
 }
 
 /// By name and not by closing the file, of which a child that was just forked can hold a copy.
-impl Drop for Room {
+impl Drop for Leave {
     fn drop(&mut self) {
         let _ = self.lock.unlock();
     }
 }
 
-/// The figure after `key` in a text such as `/proc/meminfo`.
-fn kilobytes(text: &str, key: &str) -> Option<u64> {
-    text.lines().find_map(|line| line.strip_prefix(key)?.split_whitespace().next()?.parse().ok())
+impl Drop for Running {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
 }
 
-/// The running solvers of this machine, and how many megabytes each can still take before it is at its cap. A solver is a
-/// process with a lower limit on its address space than its parent has: a harness can run below a limit too.
-fn growing() -> Vec<(String, u64)> {
-    let limit = |pid: &str| {
-        let text = fs::read_to_string(format!("/proc/{pid}/limits")).ok()?;
-        let soft = text.lines().find_map(|line| line.strip_prefix("Max address space")?.split_whitespace().next())?;
-        if soft == "unlimited" {
-            Some(u64::MAX)
-        } else {
-            soft.parse().ok()
+/// How many megabytes each solve on the list can still take before it is at its cap. To be called with the lock. An entry
+/// whose process has ended is taken off: its harness was killed.
+fn growing(list: &Path) -> io::Result<Vec<u64>> {
+    let mut growth = vec![];
+    for entry in fs::read_dir(list)? {
+        let path = entry?.path();
+        if path.ends_with("lock") {
+            continue;
         }
-    };
-    let solver = |dir: io::Result<fs::DirEntry>| {
-        let pid = dir.ok()?.file_name().into_string().ok().filter(|name| name.parse::<u32>().is_ok())?;
-        let status = fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
-        // A process that is ending has no such line any more.
-        let held = kilobytes(&status, "VmRSS:")? >> 10;
-        let (own, parent) = (limit(&pid)?, limit(&kilobytes(&status, "PPid:")?.to_string())?);
-        (own < parent).then(|| (pid, (own >> 20).saturating_sub(held)))
-    };
-    fs::read_dir("/proc").into_iter().flatten().filter_map(solver).collect()
+        // Its harness can take it off meanwhile.
+        let Ok(text) = fs::read_to_string(&path) else { continue };
+        let words: Vec<&str> = text.split(' ').collect();
+        match words[..] {
+            [pid, start, cap] if born(pid).as_deref() == Some(start) => {
+                let held = |pid: &String| {
+                    fs::read_to_string(format!("/proc/{pid}/status")).ok().and_then(|text| kilobytes(&text, "VmRSS:"))
+                };
+                let held = processes(pid).iter().filter_map(held).sum::<u64>() >> 10;
+                growth.push(cap.parse::<u64>().map_err(io::Error::other)?.saturating_sub(held));
+            }
+            _ => drop(fs::remove_file(&path)),
+        }
+    }
+    Ok(growth)
+}
+
+/// When a process started, by the clock of the kernel, while it lives: its number can belong to another one later.
+fn born(pid: &str) -> Option<String> {
+    let stat = fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    let mut words = stat.rsplit_once(") ")?.1.split(' ');
+    (words.next()? != "Z").then(|| words.nth(18).map(String::from))?
+}
+
+/// A process and all below it.
+fn processes(pid: &str) -> Vec<String> {
+    let (mut all, mut left) = (vec![], vec![pid.to_string()]);
+    while let Some(pid) = left.pop() {
+        let children = fs::read_to_string(format!("/proc/{pid}/task/{pid}/children")).unwrap_or_default();
+        left.extend(children.split_whitespace().map(String::from));
+        all.push(pid);
+    }
+    all
+}
+
+/// The megabytes that are free, and all there are: of the machine, or of a cgroup around this harness that has fewer.
+fn memory() -> (u64, u64) {
+    let info = fs::read_to_string("/proc/meminfo").unwrap_or_default();
+    let of = |key| kilobytes(&info, key).unwrap_or(0) >> 10;
+    let own = fs::read_to_string("/proc/self/cgroup").unwrap_or_default();
+    let own = own.lines().find_map(|line| line.strip_prefix("0::/")).unwrap_or_default();
+    let root = Path::new("/sys/fs/cgroup");
+    let around = root.join(own);
+    let limits = around.ancestors().take_while(|dir| dir.starts_with(root)).filter_map(limited);
+    limits.fold((of("MemAvailable:"), of("MemTotal:")), |(free, total), (left, limit)| (free.min(left), total.min(limit)))
+}
+
+/// The megabytes that a cgroup has left, and its limit, if it has one. Files it has read count as free, as in `MemAvailable`.
+fn limited(cgroup: &Path) -> Option<(u64, u64)> {
+    let read = |name: &str| fs::read_to_string(cgroup.join(name)).ok();
+    let bytes = |name: &str| read(name)?.trim().parse::<u64>().ok();
+    let limit = ["memory.max", "memory.high"].into_iter().filter_map(bytes).min()?;
+    let stat = read("memory.stat").unwrap_or_default();
+    let files: u64 = ["inactive_file ", "active_file "].into_iter().filter_map(|key| kilobytes(&stat, key)).sum();
+    let held = bytes("memory.current")?.saturating_sub(files);
+    Some((limit.saturating_sub(held) >> 20, limit >> 20))
+}
+
+/// The figure after `key` in a text such as `/proc/meminfo`, which has kilobytes.
+fn kilobytes(text: &str, key: &str) -> Option<u64> {
+    text.lines().find_map(|line| line.strip_prefix(key)?.split_whitespace().next()?.parse().ok())
 }
 
 fn start(command: &[String], sandbox: &Sandbox, scratch: &Path) -> io::Result<Started> {
@@ -403,18 +486,11 @@ impl Worker {
     /// that we started can be a wrapper of the solver's, and the kernel has a figure for each.
     pub fn held_mb(&self) -> Option<u64> {
         let status = |pid: &String| fs::read_to_string(format!("/proc/{pid}/status")).unwrap_or_default();
-        self.processes().iter().filter_map(|pid| kilobytes(&status(pid), "VmHWM:")).max().map(|most| most >> 10)
-    }
-
-    /// The process that we started and all below it.
-    fn processes(&self) -> Vec<String> {
-        let (mut all, mut left) = (vec![], vec![self.child.id().to_string()]);
-        while let Some(pid) = left.pop() {
-            let children = fs::read_to_string(format!("/proc/{pid}/task/{pid}/children")).unwrap_or_default();
-            left.extend(children.split_whitespace().map(String::from));
-            all.push(pid);
-        }
-        all
+        processes(&self.child.id().to_string())
+            .iter()
+            .filter_map(|pid| kilobytes(&status(pid), "VmHWM:"))
+            .max()
+            .map(|most| most >> 10)
     }
 
     /// The text of a file that the worker wrote for the last request, which is then gone.
@@ -598,28 +674,61 @@ for line in sys.stdin:
     }
 
     #[test]
-    fn a_solve_waits_for_room_beside_the_solvers_that_run() {
+    fn a_solve_waits_only_for_solves_that_asked_for_room() {
+        const MANY: u64 = 1 << 40;
         for enabled in [false, true] {
-            let sandbox = Sandbox { enabled, read_only: vec![], memory_mb: 3000, sanitized: None };
-            let worker = Worker::spawn(&["cat".into()], &sandbox).unwrap();
-            let lock = worker.scratch.join("lock");
-            Room::get(1, &lock, || 0).unwrap().taken_by(&worker);
-            let processes = worker.processes();
-            let own: Vec<u64> = growing().into_iter().filter(|(pid, _)| processes.contains(pid)).map(|(_, more)| more).collect();
-            assert!(matches!(own[..], [more] if (2900..3000).contains(&more)), "{own:?}");
+            // A cap that no machine has room for, if it counts.
+            let sandbox = Sandbox { enabled, read_only: vec![], memory_mb: 1 << 30, sanitized: None };
+            let worker = || Worker::spawn(&["cat".into()], &sandbox).unwrap();
+            let (first, other) = (worker(), worker());
+            let room = Room { list: first.scratch.join("room"), spare: 1, patience: Duration::from_millis(300) };
+            assert!(room.wait(1).unwrap().waited < 10.0, "the others never asked");
 
-            // The first waits for a solver that may still take all there is, and the second for the first.
-            let growth = AtomicU64::new(1 << 40);
+            let run = |worker: &Worker| {
+                let mut leave = room.wait(1).unwrap();
+                leave.cap = MANY;
+                leave.taken_by(worker).unwrap()
+            };
+            let running = run(&first);
+            let held = MANY - growing(&room.list).unwrap()[0];
+            assert!((1..100).contains(&held), "{held}");
             std::thread::scope(|scope| {
-                let ask = || Room::get(1, &lock, || growth.load(Ordering::Relaxed)).unwrap().waited;
-                let asked = [scope.spawn(ask), scope.spawn(ask)];
-                std::thread::sleep(Duration::from_millis(300));
+                // The first waits for the running solve, longer than its patience, and the second for the first.
+                let asked = [(); 2].map(|()| scope.spawn(|| room.wait(1).unwrap().waited));
+                std::thread::sleep(Duration::from_millis(900));
                 assert!(asked.iter().all(|ask| !ask.is_finished()));
-                growth.store(0, Ordering::Relaxed);
-                assert!(asked.into_iter().all(|ask| ask.join().unwrap() > 0.2));
+                drop(running);
+                assert!(asked.into_iter().all(|ask| ask.join().unwrap() > 0.8));
             });
-            assert!(Room::get(1 << 40, &lock, || 0).is_err());
+
+            // A harness that was killed leaves its entry, which counts no longer than its solver runs.
+            std::mem::forget(run(&other));
+            assert_eq!(growing(&room.list).unwrap().len(), 1);
+            drop(other);
+            assert!(room.wait(1).is_ok());
+
+            // Nobody can give what is missing now: this one ends after its patience, and that one at once.
+            let missing = |cap| room.wait(cap).err().unwrap().to_string();
+            assert!(missing(memory().1 - 1).contains("no solve runs"));
+            assert!(missing(MANY).contains("in all"));
         }
+    }
+
+    #[test]
+    fn a_cgroup_has_left_what_it_holds_besides_files() {
+        let dir = std::env::temp_dir().join(format!("mip-torture-cgroup-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let write = |name: &str, text: String| fs::write(dir.join(name), text).unwrap();
+        write("memory.max", "max\n".into());
+        write("memory.high", "max\n".into());
+        write("memory.current", format!("{}\n", 900_u64 << 20));
+        write("memory.stat", format!("anon 5\nfile 7\ninactive_file {}\nactive_file {}\n", 200_u64 << 20, 50_u64 << 20));
+        assert_eq!(limited(&dir), None);
+        write("memory.max", format!("{}\n", 1000_u64 << 20));
+        assert_eq!(limited(&dir), Some((350, 1000)));
+        write("memory.high", format!("{}\n", 800_u64 << 20));
+        assert_eq!(limited(&dir), Some((150, 800)));
+        fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

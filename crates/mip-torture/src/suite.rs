@@ -960,7 +960,15 @@ mod tests {
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 1024, sanitized: None };
         let command = json!({"command": ["bash", "-c", WORKER]});
         let solvers = serde_json::from_value(json!({"candidate": command, "highs": command})).unwrap();
-        let lab = Lab { sandbox: &sandbox, solvers: &solvers, jobs: Some(4), processors: vec![], rows: &rows, reuse: vec![] };
+        let lab = Lab {
+            sandbox: &sandbox,
+            solvers: &solvers,
+            jobs: Some(4),
+            processors: vec![],
+            rows: &rows,
+            reuse: vec![],
+            room: None,
+        };
         let options: BTreeMap<&str, &str> = options.split(' ').filter_map(|option| option.split_once('=')).collect();
         let experiment =
             json!({"corpus": "x", "seeds": [0, 1], "time_limit": 5, "real": true, "arm": {"change": {"options": options}}});
@@ -1058,7 +1066,8 @@ mod tests {
         let suite: Suite = serde_json::from_value(json!({"draw": 1, "pool": 20, "time_limit": 5, "family": family})).unwrap();
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 1024, sanitized: None };
         let rows = std::path::Path::new("/no/rows");
-        let lab = Lab { sandbox: &sandbox, solvers: &BTreeMap::new(), jobs: None, processors: vec![], rows, reuse: vec![] };
+        let lab =
+            Lab { sandbox: &sandbox, solvers: &BTreeMap::new(), jobs: None, processors: vec![], rows, reuse: vec![], room: None };
         let files = Files::new();
         let order = |change: Option<u64>| -> Vec<u64> {
             let pool = Pool::open(&suite, &files, &lab, &Side::default(), change).unwrap();

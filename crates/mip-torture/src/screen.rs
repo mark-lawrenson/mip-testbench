@@ -567,7 +567,15 @@ mod tests {
         };
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 1024, sanitized: None };
         let solvers = serde_json::from_value(json!({"candidate": {"command": ["bash", "-c", WORKER]}})).unwrap();
-        let lab = Lab { sandbox: &sandbox, solvers: &solvers, jobs: Some(4), processors: vec![], rows: &rows, reuse: vec![] };
+        let lab = Lab {
+            sandbox: &sandbox,
+            solvers: &solvers,
+            jobs: Some(4),
+            processors: vec![],
+            rows: &rows,
+            reuse: vec![],
+            room: None,
+        };
         let cases = names.iter().map(case).collect();
         let read = run(&set, 1, line, &experiment, cases, &lab);
         let _ = std::fs::remove_file(&rows);
