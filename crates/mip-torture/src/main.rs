@@ -1276,6 +1276,7 @@ fn in_lab<T>(
         processors: processors.collect(),
         rows: Path::new(rows),
         reuse: context.flags.get("reuse").into_iter().flat_map(|files| files.split(',')).map(Path::new).collect(),
+        room: pool::Room::asked()?,
     })
 }
 

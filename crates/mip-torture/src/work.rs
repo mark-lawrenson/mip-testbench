@@ -243,6 +243,8 @@ pub struct Lab<'a> {
     /// Where rows are read from and added to, and files whose rows are only read.
     pub rows: &'a Path,
     pub reuse: Vec<&'a Path>,
+    /// Each solve waits here until the machine has memory for it, if there is one.
+    pub room: Option<Room>,
 }
 
 pub struct Bench<'a> {
@@ -429,13 +431,13 @@ impl<'a> Bench<'a> {
         let limit = self.experiment.time_limit;
         // A process of its own for every solve: what it does must not depend on what came before.
         let failed = |error: std::io::Error| format!("cannot run a worker: {error}");
-        if std::env::var_os("MT_ROOM").is_some() {
+        if self.lab.room.is_some() {
             // The worker of the other build would keep the memory of its last solve while this one waits.
             workers.clear();
         }
         // Before the request is sent, so that no seconds of a solve are spent here.
-        let room = Room::wait(self.lab.sandbox.memory_mb).map_err(failed)?;
-        let waited = room.as_ref().map(|room| room.waited);
+        let leave = self.lab.room.as_ref().map(|room| room.wait(self.lab.sandbox.memory_mb)).transpose().map_err(failed)?;
+        let waited = leave.as_ref().map(|leave| leave.waited);
         let worker = match workers.entry(solve.setting) {
             std::collections::hash_map::Entry::Occupied(entry) => {
                 let worker = entry.into_mut();
@@ -448,13 +450,12 @@ impl<'a> Bench<'a> {
                 entry.insert(Worker::spawn(&command, self.lab.sandbox).map_err(failed)?)
             }
         };
-        if let Some(room) = room {
-            room.taken_by(worker);
-        }
+        let running = leave.map(|leave| leave.taken_by(worker)).transpose().map_err(failed)?;
         let options = self.options(solve);
         let mut request: Fields = vec![field("rel_gap", 0), field("abs_gap", 0)];
         request.extend(options.iter().map(|(key, value)| field(key, value)));
         let raw = worker.solve(&model.text, &request, Duration::from_secs_f64(1.5 * limit + 60.0)).map_err(failed)?;
+        drop(running);
         let mut row = json!({"event": "row", "model": model.name, "text": model.digest,
                              "worker": setting.digest, "options": self.asked(solve), "again": solve.again});
         if let Some(waited) = waited {
@@ -1167,6 +1168,7 @@ mod tests {
             early=on) bound=0.999995;;
             status=*) status=${option#*=};;
             lost=on) status=limit;;
+            memory=on) status="limit reason=memory-limit";;
             counts=on) counts=discarded_lp_iterations=1000;;
             counts=none) counts=discarded_lp_iterations=0;;
             counts=vary) counts=discarded_lp_iterations=$(date +%N | sed 's/^0*//');;
@@ -1187,6 +1189,10 @@ mod tests {
     }
 
     fn attempt(models: &[&str], experiment: &str, file: &Path) -> Result<(Vec<Value>, bool), String> {
+        attempt_in(None, models, experiment, file)
+    }
+
+    fn attempt_in(room: Option<Room>, models: &[&str], experiment: &str, file: &Path) -> Result<(Vec<Value>, bool), String> {
         let experiment: Experiment = toml::from_str(experiment).unwrap();
         experiment.check().unwrap();
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 1024, sanitized: None };
@@ -1200,8 +1206,31 @@ mod tests {
             );
             Case::certify(&format!("corpus:{name}"), mps::parse(&text).unwrap(), Default::default()).unwrap()
         };
-        let lab = Lab { sandbox: &sandbox, solvers: &solvers, jobs: Some(2), processors: vec![], rows: file, reuse: vec![] };
+        let lab =
+            Lab { sandbox: &sandbox, solvers: &solvers, jobs: Some(2), processors: vec![], rows: file, reuse: vec![], room };
         run(&experiment, models.iter().map(|name| case(name)).collect(), &lab, "trial")
+    }
+
+    #[test]
+    fn rows_say_how_long_a_solve_waited_for_room_and_whether_it_ran_out_of_memory() {
+        let dir = std::env::temp_dir().join(format!("mip-torture-room-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let arm = "families = ['x']\ncases = 1\ntime_limit = 5\nseeds = [1]\n[arm.full.options]\nmemory = 'on'\n";
+        for (name, room) in [("with", Some(Room::new(dir.join("list"), 1))), ("without", None)] {
+            let waits = room.is_some();
+            attempt_in(room, &["easy", "hard"], arm, &dir.join(name)).unwrap();
+            let text = std::fs::read_to_string(dir.join(name)).unwrap();
+            let rows: Vec<Value> = text.lines().map(|line| serde_json::from_str(line).unwrap()).collect();
+            let rows: Vec<&Value> = rows.iter().filter(|row| row["event"] == "row").collect();
+            assert_eq!(rows.len(), 4);
+            for row in rows {
+                assert_eq!(row["waited"].is_f64(), waits, "{row}");
+                assert_eq!(row["memory_limit"] == true, row["options"]["memory"] == "on", "{row}");
+            }
+        }
+        // No solve is left on the list.
+        assert_eq!(std::fs::read_dir(dir.join("list")).unwrap().count(), 1);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -1361,8 +1390,15 @@ mod tests {
         let text = format!("NAME wide\nROWS\n N cost\n L row\nCOLUMNS\n{columns}RHS\n r row 1\nENDATA\n");
         let sandbox = Sandbox { enabled: false, read_only: vec![], memory_mb: 1024, sanitized: None };
         let solvers = serde_json::from_value(json!({"candidate": {"command": ["bash"]}})).unwrap();
-        let lab =
-            Lab { sandbox: &sandbox, solvers: &solvers, jobs: None, processors: vec![], rows: Path::new(""), reuse: vec![] };
+        let lab = Lab {
+            sandbox: &sandbox,
+            solvers: &solvers,
+            jobs: None,
+            processors: vec![],
+            rows: Path::new(""),
+            reuse: vec![],
+            room: None,
+        };
         let open = |files: &str| {
             let experiment = format!("corpus = 'x'\ntime_limit = 5\nseeds = [1]\nfiles = {files}\n[arm.same]\n");
             let experiment: Experiment = toml::from_str(&experiment).unwrap();

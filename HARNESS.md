@@ -922,10 +922,13 @@ has the cap as `guard_mb`. `timing` lines have `peak_mb`, the most memory each s
 since it started, and `stopped`, how long a stopped one had run. It needs a systemd user session (`XDG_RUNTIME_DIR`).
 
 With `MT_ROOM=N` in the environment, `suite` and `work` start a solve only when N megabytes would stay free even if
-it and all solvers that are running on the machine reached their `memory_mb`. That is for several harnesses on a server
-without swap, where full memory gets a solve or a harness killed. They ask one after the other, by a lock in `$TMPDIR`,
-which has to be the same for all of them. Both builds wait alike, and outside `seconds`: each row has it as `waited`.
-With or without `MT_ROOM`, the row of a solve that HiGHS ended for lack of memory has `memory_limit`.
+it and all running solves that asked for room too reached their `memory_mb`. That is for several harnesses on a server
+without swap, where full memory gets a solve or a harness killed. Free memory is that of the machine, or of a cgroup
+around the harness that has less. Solves ask one after the other, by a list in `/dev/shm/mip-torture-room`. Programs that
+aren't on it count only by what they hold, so give it to every harness on the machine. If memory is missing for half an hour
+while no solve on the list runs, the harness stops with an error; its rows are kept. `MT_GUARD` and `MT_ROOM` together are
+refused. Both builds wait alike, and outside `seconds`: each row has it as `waited`. With or without `MT_ROOM`, the row
+of a solve that HiGHS ended for lack of memory has `memory_limit`.
 
 A verdict of `--rounds N` can be split over machines that are alike: `speedup wide --rounds N --part guards`
 on one, `--part K` for each round K on any, and then `--from` with all their outputs, which gives the lines one
